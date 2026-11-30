@@ -1,0 +1,2 @@
+# Development & Browser Automation (not installed in production Docker image)
+playwright>=1.40.0

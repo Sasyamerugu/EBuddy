@@ -1,13 +1,19 @@
 """
 Automated Playwright verification script for Diagnostic Live UI.
 Captures screenshots for all required verification milestones.
+
+Prerequisites (development environment only):
+    pip install -r requirements-dev.txt
+
+Usage:
+    python scripts/verify_diagnostic_browser.py
 """
 import os
 import time
 from playwright.sync_api import sync_playwright
 
 SCREENSHOT_DIRS = [
-    r"docs\screenshots",
+    r"docs\evidence\diagnostic",
     r"C:\Users\SUSHEEL SAGAR\.gemini\antigravity\brain\8a3159a0-6f9f-46f9-b7aa-060120871c03\screenshots"
 ]
 

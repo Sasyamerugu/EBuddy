@@ -46,3 +46,9 @@ Thumbs.db
 *.sqlite3
 pgdata/
 
+# Testing & Browser automation temporary artifacts
+test-results/
+playwright-report/
+docs/screenshots/
+*.tmp.png
+
