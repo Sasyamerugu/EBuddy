@@ -407,7 +407,7 @@ class DiagnosticService:
         """
         session = self.repository.get_session(session_id)
         if not session or session.get("student_id") != student_id:
-            raise SessionNotFoundError(f"Session {session_id} not found for student {student_id}")
+            raise SessionNotFoundError(f"session_not_found: Session {session_id} not found for student {student_id}")
 
         if session.get("status") != "active":
             return {
@@ -496,26 +496,26 @@ class DiagnosticService:
         # 1. Session check
         session = self.repository.get_session(session_id)
         if not session or session.get("student_id") != student_id:
-            raise SessionNotFoundError(f"Session {session_id} not found for student {student_id}")
+            raise SessionNotFoundError(f"session_not_found: Session {session_id} not found for student {student_id}")
 
         # 2. Status check
         if session.get("status") != "active":
-            raise SessionNotActiveError(f"Session {session_id} is {session.get('status')}")
+            raise SessionNotActiveError(f"session_not_active: Session {session_id} is {session.get('status')}")
 
         # 3. Exercise existence in kb.exercise
         exercise = self._get_exercise(exercise_id)
         if not exercise:
-            raise ExerciseNotFoundError(f"Exercise {exercise_id} not found in question bank")
+            raise ExerciseNotFoundError(f"exercise_not_found: Exercise {exercise_id} not found in question bank")
 
         # 4. Must match current_exercise_id
         curr_id = session.get("current_exercise_id")
         if exercise_id != curr_id:
-            raise NotCurrentExerciseError(f"Exercise {exercise_id} is not the current question (current: {curr_id})")
+            raise NotCurrentExerciseError(f"not_current_exercise: Exercise {exercise_id} is not the current question (current: {curr_id})")
 
         # 5. Duplicate answer check
         existing_responses = self.repository.list_responses(session_id)
         if any(r["exercise_id"] == exercise_id for r in existing_responses):
-            raise AlreadyAnsweredError(f"Exercise {exercise_id} already answered in session {session_id}")
+            raise AlreadyAnsweredError(f"already_answered: Exercise {exercise_id} already answered in session {session_id}")
 
         # 6. Grade against stored correct_answer
         temp_ex = Exercise(

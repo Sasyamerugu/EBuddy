@@ -65,18 +65,15 @@ def run_skeleton():
     ex = diag_res["exercise"]
     ans_req = AnswerRequest(
         exercise_id=ex["exercise_id"],
-        skill_id=ex["skill_id"],
         title=ex["title"],
         question_text=ex["question_text"],
         exercise_type=ex.get("exercise_type", "mcq"),
         options=ex.get("options", ["A", "B", "C", "D"]),
-        correct_answer=ex.get("correct_answer", "A"),
         student_answer="A"
     )
     print(f"REQUEST: POST /api/student/{student_id}/diagnostic/answer")
     print(json.dumps({
         "exercise_id": ans_req.exercise_id,
-        "skill_id": ans_req.skill_id,
         "student_answer": ans_req.student_answer
     }, indent=2))
     ans_res = submit_diagnostic_answer(student_id, ans_req)
@@ -115,20 +112,19 @@ def run_skeleton():
 
     # 5. Practice / Exercise Submission
     print("\n--- 5. LEARN & PRACTISE EXERCISE SUBMISSION ---")
+    diag_next = next_diagnostic_question(student_id)
+    ex2 = diag_next.get("exercise") or {}
     practise_req = AnswerRequest(
-        exercise_id="EX_PRACTISE_EE301",
-        skill_id="SKILL_ELECTRIC_MACHINES",
-        title="Transformer Equivalent Circuit",
-        question_text="Calculate primary equivalent impedance.",
-        exercise_type="numeric",
-        options=[],
-        correct_answer="5.0 + j8.4",
-        student_answer="5.0 + j8.4"
+        exercise_id=ex2.get("exercise_id", "EX_EE_CIRC_002"),
+        title=ex2.get("title", "Practice Exercise"),
+        question_text=ex2.get("question_text", "Adaptive Practice Item"),
+        exercise_type=ex2.get("exercise_type", "mcq"),
+        options=ex2.get("options", ["A", "B", "C", "D"]),
+        student_answer="B"
     )
     print(f"REQUEST: POST /api/student/{student_id}/diagnostic/answer (Practise Submission)")
     print(json.dumps({
         "exercise_id": practise_req.exercise_id,
-        "skill_id": practise_req.skill_id,
         "student_answer": practise_req.student_answer
     }, indent=2))
     practise_res = submit_diagnostic_answer(student_id, practise_req)

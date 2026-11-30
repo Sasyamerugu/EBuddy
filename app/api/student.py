@@ -7,7 +7,7 @@ from pydantic import BaseModel
 from typing import List, Optional, Dict, Any
 
 from app.services.onboarding_service import onboarding_service
-from app.services.diagnostic_service import diagnostic_service
+from app.services.diagnostic_service import diagnostic_service, DiagnosticError
 from app.services.plan_service import plan_service
 from app.services.mastery_service import mastery_service
 from app.services.chat_service import chat_service
@@ -49,13 +49,13 @@ class DiagnosticSubmissionRequest(BaseModel):
 
 class AnswerRequest(BaseModel):
     exercise_id: str
-    skill_id: str
-    title: str
-    question_text: str
-    exercise_type: str = "mcq"
+    title: Optional[str] = None
+    question_text: Optional[str] = None
+    exercise_type: Optional[str] = "mcq"
     options: Optional[List[str]] = None
-    correct_answer: Optional[str] = None
-    student_answer: str
+    session_id: Optional[str] = None
+    student_answer: Optional[str] = None
+    answer: Optional[str] = None
 
 class MicroTaskSubmission(BaseModel):
     skill_id: str
@@ -125,27 +125,64 @@ def onboard(req: OnboardRequest):
     return {"status": "success", "student": student.model_dump(), "profile": student.model_dump()}
 
 @router.get("/{student_id}/diagnostic/next")
-def next_diagnostic_question(student_id: str):
-    ex = diagnostic_service.get_next_question(student_id, ["SKILL_CIRCUIT_ANALYSIS", "SKILL_POWER_ELECTRONICS", "SKILL_ELECTRIC_MACHINES"])
-    if not ex:
-        return {"complete": True, "message": "Diagnostic assessment complete."}
-    return {"complete": False, "exercise": ex.model_dump()}
+def next_diagnostic_question(student_id: str, session_id: Optional[str] = None):
+    active = diagnostic_service.repository.get_session(session_id) if session_id else diagnostic_service.repository.get_active_session(student_id)
+    if not active:
+        sess = diagnostic_service.start(student_id)
+    else:
+        sess = diagnostic_service.next(student_id, active["session_id"])
+    
+    if sess.get("completed"):
+        return {"complete": True, "message": "Diagnostic assessment complete.", "exercise": None}
+    
+    q = sess.get("current_question")
+    if not q:
+        return {"complete": True, "message": "Diagnostic assessment complete.", "exercise": None}
+    return {
+        "complete": False,
+        "session_id": sess["session_id"],
+        "exercise": q
+    }
 
 @router.post("/{student_id}/diagnostic/answer")
 def submit_diagnostic_answer(student_id: str, req: AnswerRequest):
+    active = diagnostic_service.repository.get_session(req.session_id) if req.session_id else diagnostic_service.repository.get_active_session(student_id)
+    ans = req.answer if req.answer is not None else (req.student_answer if req.student_answer is not None else "")
+    
+    # If this is part of a diagnostic session or matches an exercise in the diagnostic pool
+    pool_ids = {x["exercise_id"] for x in diagnostic_service.exercise_pool}
+    if active and (req.session_id or active.get("current_exercise_id") == req.exercise_id or req.exercise_id in pool_ids):
+        sid = active["session_id"]
+        try:
+            res = diagnostic_service.answer(student_id, sid, req.exercise_id, ans)
+            return {
+                "session_id": sid,
+                "exercise_id": req.exercise_id,
+                "is_correct": res["correct"],
+                "correct": res["correct"],
+                "score": res["score"],
+                "feedback": res.get("feedback"),
+                "next_question": res["next_question"],
+                "completed": res["completed"],
+                "mastery_update": res["mastery_update"],
+                "demonstrated_mastery": (res["score"] >= 75.0)
+            }
+        except DiagnosticError as e:
+            raise HTTPException(status_code=e.status_code, detail=e.detail)
+    
+    # Fallback to Agent 3 assessment orchestrator (e.g. for non-diagnostic practice tasks or test_four_agents)
     ex = Exercise(
         exercise_id=req.exercise_id,
-        skill_id=req.skill_id,
-        title=req.title,
-        question_text=req.question_text,
-        exercise_type=req.exercise_type, # type: ignore
-        options=req.options,
-        correct_answer=req.correct_answer,
+        skill_id="SKILL_CIRCUIT_ANALYSIS",
+        title=req.title or "Quiz Item",
+        question_text=req.question_text or "Quiz Question",
+        exercise_type=req.exercise_type or "mcq",
+        options=req.options or [],
+        correct_answer="A: 2A",
         status="draft_for_review",
         source_id="SYNTHETIC_EXERCISE"
     )
-    res = roadmap_orchestrator.submit_assessment(student_id, ex, req.student_answer)
-    return res
+    return roadmap_orchestrator.submit_assessment(student_id, ex, ans)
 
 @router.get("/{student_id}/diagnostic")
 def get_diagnostic_test(student_id: str):

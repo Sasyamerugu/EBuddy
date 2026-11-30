@@ -16,7 +16,7 @@ from app.contracts.kb import Exercise
 from app.contracts.proposal import ChangeProposal
 from app.kb.repositories import CourseRepo, GoalRepo, SkillRepo, ResourceRepo
 from app.services.onboarding_service import onboarding_service
-from app.services.diagnostic_service import diagnostic_service
+from app.services.diagnostic_service import diagnostic_service, DiagnosticError
 from app.services.plan_service import plan_service
 from app.services.roadmap_orchestrator import roadmap_orchestrator
 
@@ -40,9 +40,11 @@ class DiagnosticStartRequest(BaseModel):
     goal_id: Optional[str] = None
 
 class DiagnosticAnswerRequest(BaseModel):
+    student_id: Optional[str] = None
+    session_id: Optional[str] = None
     exercise_id: str
-    skill_id: str
-    student_answer: str
+    answer: Optional[str] = None
+    student_answer: Optional[str] = None
 
 class ChatQueryRequest(BaseModel):
     student_id: str
@@ -241,38 +243,80 @@ def get_current_roadmap(student_id: str):
 # -----------------------------------------------------------------------------
 @router.post("/diagnostic/start")
 def start_diagnostic(req: DiagnosticStartRequest):
-    """Initializes/resets adaptive diagnostic assessment session."""
+    """Initializes or resumes adaptive diagnostic assessment session."""
     onboarding_service.ensure_student_onboarded(req.student_id, req.goal_id)
-    diagnostic_service.reset_session(req.student_id)
-    return {
-        "status": "ready",
-        "student_id": req.student_id,
-        "message": "Diagnostic assessment initialized."
-    }
+    try:
+        res = diagnostic_service.start(req.student_id, req.goal_id)
+        return {
+            "session_id": res["session_id"],
+            "student_id": req.student_id,
+            "current_question": res["current_question"],
+            "resumed": res["resumed"],
+            "completed": res["completed"]
+        }
+    except DiagnosticError as e:
+        raise HTTPException(status_code=e.status_code, detail=e.detail)
+
+@router.get("/diagnostic/next")
+def get_diagnostic_next(session_id: str = Query(...), student_id: str = Query(...)):
+    """READ-ONLY: returns current question for session without advancing."""
+    try:
+        res = diagnostic_service.next(student_id, session_id)
+        return {
+            "session_id": res["session_id"],
+            "current_question": res["current_question"],
+            "completed": res["completed"]
+        }
+    except DiagnosticError as e:
+        raise HTTPException(status_code=e.status_code, detail=e.detail)
+
+@router.post("/diagnostic/answer")
+def submit_diagnostic_answer_unified(req: DiagnosticAnswerRequest):
+    """Submits answer for current question in session."""
+    student_id = req.student_id
+    if not student_id:
+        raise HTTPException(status_code=400, detail="student_id is required")
+    session_id = req.session_id
+    if not session_id:
+        active = diagnostic_service.repository.get_active_session(student_id)
+        if not active:
+            raise HTTPException(status_code=404, detail="session_not_found")
+        session_id = active["session_id"]
+
+    ans = req.answer if req.answer is not None else (req.student_answer or "")
+    try:
+        res = diagnostic_service.answer(student_id, session_id, req.exercise_id, ans)
+        return {
+            "session_id": res["session_id"],
+            "correct": res["correct"],
+            "score": res["score"],
+            "next_question": res["next_question"],
+            "completed": res["completed"],
+            "mastery_update": res["mastery_update"]
+        }
+    except DiagnosticError as e:
+        raise HTTPException(status_code=e.status_code, detail=e.detail)
 
 @router.get("/diagnostic/{student_id}/next")
 def get_next_diagnostic(student_id: str):
-    """
-    Serves next adaptive question driving AdaptiveDiagnostic (app/engine/diagnostic.py).
-    One question at a time.
-    """
+    """Backwards-compatibility route for app.js UI."""
     onboarding_service.ensure_student_onboarded(student_id)
-    goal = onboarding_service.goals.get(student_id)
-    
-    # Candidate skills for goal
-    reqs = plan_service.goal_requirements.get(goal.goal_id if goal else "", [])
-    candidate_skills = [r.skill_id for r in reqs] or ["SKILL_CIRCUIT_ANALYSIS", "SKILL_POWER_ELECTRONICS", "SKILL_ELECTRIC_MACHINES"]
-    
+    active = diagnostic_service.repository.get_active_session(student_id)
+    if not active:
+        sess = diagnostic_service.start(student_id)
+    else:
+        sess = diagnostic_service.next(student_id, active["session_id"])
+
     state = diagnostic_service.get_diagnostic_state(student_id)
-    if state["is_complete"]:
+    if sess.get("completed"):
         return {
             "complete": True,
             "message": "Adaptive diagnostic assessment complete.",
             "state": state
         }
 
-    item = diagnostic_service.get_next_question(student_id, candidate_skills)
-    if not item:
+    q = sess.get("current_question")
+    if not q:
         return {
             "complete": True,
             "message": "Assessment complete.",
@@ -282,48 +326,44 @@ def get_next_diagnostic(student_id: str):
     return {
         "complete": False,
         "exercise": {
-            "exercise_id": item.exercise_id,
-            "skill_id": item.skill_id,
-            "title": item.title,
-            "question_text": item.question_text,
-            "exercise_type": item.exercise_type,
-            "options": item.options or [],
-            "difficulty_0_100": item.difficulty_0_100,
-            "status": item.status,
-            "source_id": item.source_id
+            "exercise_id": q["exercise_id"],
+            "skill_id": q["skill_id"],
+            "title": q["title"],
+            "question_text": q["question_text"],
+            "exercise_type": q["exercise_type"],
+            "options": q.get("options", []),
+            "difficulty_0_100": q["difficulty_0_100"],
+            "status": q["item_status"]
         },
         "state": state
     }
 
 @router.post("/diagnostic/{student_id}/answer")
 def submit_diagnostic_answer_ui(student_id: str, req: DiagnosticAnswerRequest):
-    """Submits answer, evaluates via CAT engine, updates theta ability and confidence."""
+    """Backwards-compatibility route for app.js UI."""
     onboarding_service.ensure_student_onboarded(student_id)
-    
-    # Find exercise from item bank or build instance
-    item_ex = None
-    for ex in diagnostic_service.diagnostic_engine.item_bank:
-        if ex.exercise_id == req.exercise_id:
-            item_ex = ex
-            break
-            
-    if not item_ex:
-        item_ex = Exercise(
-            exercise_id=req.exercise_id,
-            skill_id=req.skill_id,
-            title=f"Diagnostic Item {req.exercise_id}",
-            question_text="Diagnostic question",
-            exercise_type="mcq",
-            options=["A", "B", "C", "D"],
-            correct_answer=req.student_answer,
-            status="draft_for_review",
-            source_id="AI_DRAFT"
-        )
-
-    res = roadmap_orchestrator.submit_assessment(student_id, item_ex, req.student_answer)
-    state = diagnostic_service.get_diagnostic_state(student_id)
-    res["diagnostic_state"] = state
-    return res
+    active = diagnostic_service.repository.get_active_session(student_id)
+    if not active:
+        active = diagnostic_service.start(student_id)
+    sid = active["session_id"]
+    ans = req.answer if req.answer is not None else (req.student_answer or "")
+    try:
+        res = diagnostic_service.answer(student_id, sid, req.exercise_id, ans)
+        state = diagnostic_service.get_diagnostic_state(student_id)
+        return {
+            "session_id": sid,
+            "exercise_id": req.exercise_id,
+            "is_correct": res["correct"],
+            "correct": res["correct"],
+            "score": res["score"],
+            "feedback": res.get("feedback"),
+            "diagnostic_state": state,
+            "state": state,
+            "complete": res["completed"],
+            "next_question": res["next_question"]
+        }
+    except DiagnosticError as e:
+        raise HTTPException(status_code=e.status_code, detail=e.detail)
 
 # -----------------------------------------------------------------------------
 # 5. Tutor Chat Endpoint (Page 5)
