@@ -112,3 +112,13 @@ def test_api_diagnostic_endpoints_flow():
     })
     assert r_dup.status_code == 409
     assert "already_answered" in r_dup.json()["detail"] or "not_current_exercise" in r_dup.json()["detail"]
+
+    # 8. Review while active -> 409
+    r_rev_active = client.get(f"/api/diagnostic/{session_id}/review?student_id={sid}")
+    assert r_rev_active.status_code == 409
+    assert "session_not_active" in r_rev_active.json()["detail"]
+
+    # 9. Review ownership mismatch -> 404
+    r_rev_mismatch = client.get(f"/api/diagnostic/{session_id}/review?student_id=DIFFERENT_USER")
+    assert r_rev_mismatch.status_code == 404
+

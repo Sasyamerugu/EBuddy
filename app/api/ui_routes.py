@@ -313,6 +313,14 @@ def submit_diagnostic_answer_unified(req: DiagnosticAnswerRequest):
     except EmptyAnswerError as e:
         raise HTTPException(status_code=422, detail="empty_answer")
 
+@router.get("/diagnostic/{session_id}/review")
+def get_diagnostic_review(session_id: str, student_id: str = Query(...)):
+    """Returns detailed review of completed diagnostic session. 409 if not completed; 404 if not found/mismatch."""
+    try:
+        return diagnostic_service.get_review(student_id, session_id)
+    except DiagnosticError as e:
+        raise HTTPException(status_code=e.status_code, detail=e.detail)
+
 @router.get("/diagnostic/{student_id}/next")
 def get_next_diagnostic(student_id: str):
     """Backwards-compatibility route for app.js UI."""

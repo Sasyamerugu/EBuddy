@@ -238,3 +238,73 @@ def test_duplicate_race_maps_to_409():
         assert "409" in str(exc_info.value) or getattr(exc_info.value, "status_code", None) == 409
         assert "already_answered" in str(exc_info.value) or getattr(exc_info.value, "detail", "") == "already_answered"
 
+
+def test_answer_response_reveals_nothing_while_active():
+    """While diagnostic session is active, answer response does not reveal correct option, solution, or explanation."""
+    from app.services.diagnostic_service import DiagnosticService
+    from tests.fake_diagnostic_repo import InMemoryDiagnosticRepository
+
+    repo = InMemoryDiagnosticRepository()
+    svc = DiagnosticService(repository=repo)
+    session = svc.start_session("CONF_STU_EE_POWER_01", goal_id="GOAL_EE_CORE_POWER")
+    q = svc.get_next_question(session["session_id"], student_id="CONF_STU_EE_POWER_01")
+
+    # Submit wrong answer
+    res_wrong = svc.submit_answer(session["session_id"], "CONF_STU_EE_POWER_01", q["exercise_id"], student_answer="WRONG_ANS")
+    assert res_wrong["is_correct"] is False
+    assert res_wrong["feedback"] in ("Incorrect", "Recorded.")
+    assert "correct_option" not in res_wrong
+    assert "correct_answer" not in res_wrong
+    assert "solution" not in res_wrong
+    assert "The correct option is" not in res_wrong.get("feedback", "")
+
+
+def test_review_only_after_completion():
+    """Review is 409 while active, 404 on ownership mismatch, and returns full review when completed."""
+    from app.services.diagnostic_service import DiagnosticService
+    from tests.fake_diagnostic_repo import InMemoryDiagnosticRepository
+
+    repo = InMemoryDiagnosticRepository()
+    svc = DiagnosticService(repository=repo)
+    session = svc.start_session("CONF_STU_EE_POWER_01", goal_id="GOAL_EE_CORE_POWER")
+    sid = session["session_id"]
+
+    # 1. Active session -> 409 session_not_active
+    with pytest.raises(Exception) as exc_info:
+        svc.get_review("CONF_STU_EE_POWER_01", sid)
+    assert getattr(exc_info.value, "status_code", None) == 409 or "session_not_active" in str(exc_info.value)
+
+    # 2. Ownership mismatch -> 404
+    with pytest.raises(Exception) as exc_info:
+        svc.get_review("DIFFERENT_STUDENT", sid)
+    assert getattr(exc_info.value, "status_code", None) == 404 or "session_not_found" in str(exc_info.value)
+
+    # 3. Answer questions until completion
+    while True:
+        sess = repo.get_session(sid)
+        curr_ex = sess.get("current_exercise_id")
+        if not curr_ex:
+            break
+        res = svc.submit_answer(sid, "CONF_STU_EE_POWER_01", curr_ex, student_answer="A")
+        if res.get("status") == "completed":
+            break
+
+    # 4. Completed session -> Review returns items with correct_option and skill_summary
+    review = svc.get_review("CONF_STU_EE_POWER_01", sid)
+    assert review["status"] == "completed"
+    assert len(review["items"]) > 0
+    item = review["items"][0]
+    assert "exercise_id" in item
+    assert "skill_id" in item
+    assert "question_text" in item
+    assert "options" in item
+    assert "student_answer" in item
+    assert "is_correct" in item
+    assert "correct_option" in item
+    assert "item_status" in item
+    assert len(review["skill_summary"]) > 0
+    for skill_data in review["skill_summary"].values():
+        assert "answered" in skill_data
+        assert "correct" in skill_data
+
+

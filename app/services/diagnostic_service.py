@@ -548,6 +548,8 @@ class DiagnosticService:
             status = "completed"
             completion_reason = comp_reason
 
+        active_feedback = "Correct" if is_correct else "Incorrect"
+
         return {
             "is_correct": is_correct,
             "correct": is_correct,
@@ -562,7 +564,7 @@ class DiagnosticService:
             },
             "session_id": session_id,
             "exercise_id": exercise_id,
-            "feedback": grade_result.get("feedback"),
+            "feedback": active_feedback,
             "completed": (status == "completed"),
             "mastery_update": {
                 "skill_states": [s.model_dump() for s in updated_states]
@@ -643,6 +645,52 @@ class DiagnosticService:
             "confidence": conf,
             "is_complete": (active.get("status") == "completed"),
             "history": responses
+        }
+
+    def get_review(self, student_id: str, session_id: str) -> Dict[str, Any]:
+        """
+        Returns full review of completed diagnostic session.
+        If session is not completed, raises SessionNotActiveError(409).
+        If session does not belong to student_id or not found, raises SessionNotFoundError(404).
+        """
+        session = self.repository.get_session(session_id)
+        if not session or session.get("student_id") != student_id:
+            raise SessionNotFoundError(f"session_not_found: Session {session_id} not found for student {student_id}")
+
+        if session.get("status") != "completed":
+            raise SessionNotActiveError(f"session_not_active: Session {session_id} is {session.get('status')}, review only available when completed")
+
+        responses = self.repository.list_responses(session_id)
+        items = []
+        skill_summary: Dict[str, Dict[str, int]] = {}
+
+        for r in responses:
+            ex = self._get_exercise(r["exercise_id"])
+            skill = r.get("skill_id") or (ex.get("skill_id") if ex else "GENERAL")
+            if skill not in skill_summary:
+                skill_summary[skill] = {"answered": 0, "correct": 0}
+            skill_summary[skill]["answered"] += 1
+            if r.get("is_correct"):
+                skill_summary[skill]["correct"] += 1
+
+            correct_opt = ex.get("correct_answer", "") if ex else ""
+            items.append({
+                "exercise_id": r["exercise_id"],
+                "skill_id": skill,
+                "question_text": ex.get("question_text", "") if ex else "",
+                "options": list(ex.get("options", [])) if ex else [],
+                "student_answer": r.get("answer", ""),
+                "is_correct": bool(r.get("is_correct")),
+                "correct_option": correct_opt,
+                "item_status": ex.get("status", "draft_for_review") if ex else "draft_for_review"
+            })
+
+        return {
+            "session_id": session_id,
+            "student_id": student_id,
+            "status": "completed",
+            "items": items,
+            "skill_summary": skill_summary
         }
 
     def reset_session(self, student_id: str):

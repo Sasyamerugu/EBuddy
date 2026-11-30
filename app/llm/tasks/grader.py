@@ -93,7 +93,7 @@ class Grader:
             return {
                 "score": score,
                 "is_correct": is_correct,
-                "feedback": "Correct answer!" if is_correct else f"Incorrect. The correct option is: {exercise.correct_answer}"
+                "feedback": "Correct" if is_correct else "Incorrect"
             }
 
         # Deterministic evaluation for Numeric with tolerance
@@ -109,7 +109,7 @@ class Grader:
             return {
                 "score": score,
                 "is_correct": is_correct,
-                "feedback": "Correct answer!" if is_correct else f"Incorrect. The correct value is: {exercise.correct_answer}"
+                "feedback": "Correct" if is_correct else "Incorrect"
             }
 
         # Subjective / Short-answer evaluation via LLM
