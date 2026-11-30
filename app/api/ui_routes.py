@@ -158,8 +158,14 @@ def get_student_details(student_id: str):
     }
 
 @router.get("/skills")
-def list_skills():
-    """Returns mapping of skill_id to human-readable name from kb.skill."""
+def list_skills(db: Session = Depends(get_db)):
+    """Returns mapping of skill_id to human-readable name from kb.skill in PostgreSQL."""
+    try:
+        rows = db.execute(text("SELECT skill_id, name FROM kb.skill")).fetchall()
+        if rows:
+            return {r[0]: r[1] for r in rows}
+    except Exception as e:
+        logger.warning(f"Error querying kb.skill from DB, falling back to repository: {e}")
     return {s.skill_id: s.name for s in skill_repo.list_all()}
 
 # -----------------------------------------------------------------------------
