@@ -239,6 +239,21 @@ To drop and reseed the database to a verified state:
   ```
 *Both scripts run `scripts/seed_loader.py --reset`, executing `docker/init.sql` and loading all 2,399+ seed rows in strict foreign-key dependency order. Running reset twice yields 100% identical row counts.*
 
+### Picking Up Seed Data Changes (Database Reseed)
+Because `docker/entrypoint.sh` optimizes startup speed by checking `ops.seed_state` and skips re-seeding when `ops.seed_state = 'completed'`, pulling upstream seed changes (such as modifications to `data/seed/kb/exercise.csv`) does not automatically mutate an already-seeded database volume.
+
+After pulling data changes or modifying CSV files, reload the database by running:
+```bash
+# Inside the running Docker container:
+docker compose exec app python scripts/seed_loader.py --reset
+
+# Or by recreating the persistent database volume:
+docker compose down -v && docker compose up -d --build
+
+# Or locally with Python (with DB connection active):
+python scripts/seed_loader.py --reset
+```
+
 ### Reactive Re-processing Triggers
 Native PostgreSQL triggers on editable tables publish change events into `ops.reprocess_queue` and dispatch `pg_notify('reprocess_channel', ...)` notifications:
 ```sql
