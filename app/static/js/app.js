@@ -329,7 +329,7 @@ const EBuddy = {
 
       container.innerHTML = `
         <div class="card" style="text-align: center; padding: 36px; max-width: 720px; margin: 0 auto;">
-          <span class="badge badge-verified" style="font-size: 1rem; padding: 6px 16px; margin-bottom: 16px;">
+          <span class="badge badge-complete" style="font-size: 1rem; padding: 6px 16px; margin-bottom: 16px;">
             ✓ ASSESSMENT COMPLETE
           </span>
           <h2 style="margin: 16px 0; color: var(--color-primary);">Adaptive Diagnostic Finished</h2>
@@ -395,7 +395,7 @@ const EBuddy = {
               <div style="padding: 16px; margin-bottom: 16px; background: white; border: 1px solid var(--border-light); border-left: 4px solid ${it.is_correct ? '#28a745' : '#dc3545'}; border-radius: 6px;">
                 <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 8px;">
                   <span style="font-weight: 700; font-size: 0.9rem; color: var(--text-secondary);">Item ${idx + 1} (${it.exercise_id})</span>
-                  <span class="badge badge-${it.is_correct ? 'verified' : 'draft'}" style="font-weight: 600;">
+                  <span class="badge badge-${it.is_correct ? 'correct' : 'incorrect'}" style="font-weight: 600;">
                     ${it.is_correct ? '✓ Correct' : '✗ Incorrect'}
                   </span>
                 </div>
@@ -434,9 +434,7 @@ const EBuddy = {
     const renderQuestion = (sessionId, question, progress, itemStatus) => {
       const qNum = (progress.answered || 0) + 1;
       const maxItems = progress.max_items || 8;
-      const statusBadge = itemStatus === "draft_for_review" ?
-        `<span class="badge" style="background: #fff3cd; color: #856404; border: 1px solid #ffeeba; font-size: 0.8rem; padding: 3px 8px; border-radius: 4px; font-weight: 600;">Draft – not yet reviewed</span>` :
-        `<span class="badge badge-verified" style="font-size: 0.8rem; padding: 3px 8px; font-weight: 600;">Verified</span>`;
+      const statusBadge = `<span class="badge" style="background: #fff3cd; color: #856404; border: 1px solid #ffeeba; font-size: 0.8rem; padding: 3px 8px; border-radius: 4px; font-weight: 600;">Draft – not yet reviewed</span>`;
 
       container.innerHTML = `
         <div class="card" style="max-width: 760px; margin: 0 auto;">

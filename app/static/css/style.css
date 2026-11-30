@@ -277,6 +277,24 @@ body {
   border-color: var(--badge-verified-border);
 }
 
+.badge-complete {
+  background-color: #dbeafe;
+  color: #1e40af;
+  border-color: #93c5fd;
+}
+
+.badge-correct {
+  background-color: #dcfce7;
+  color: #166534;
+  border-color: #86efac;
+}
+
+.badge-incorrect {
+  background-color: #fee2e2;
+  color: #991b1b;
+  border-color: #fca5a5;
+}
+
 .badge-draft {
   background-color: var(--badge-draft-bg);
   color: var(--badge-draft-text);
