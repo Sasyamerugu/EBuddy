@@ -1,0 +1,116 @@
+"""
+In-Memory Fake Diagnostic Repository for Testing (Item 1a).
+
+Stores diagnostic sessions and responses in memory to support unit testing without PostgreSQL.
+"""
+
+import uuid
+from typing import Dict, Any, List, Optional
+from datetime import datetime, timezone
+from app.services.diagnostic_repository import DiagnosticRepository, DuplicateResponseError
+
+
+class InMemoryDiagnosticRepository(DiagnosticRepository):
+    """Test-only in-memory implementation of DiagnosticRepository."""
+
+    def __init__(self):
+        self.sessions: Dict[str, Dict[str, Any]] = {}
+        self.responses: Dict[str, List[Dict[str, Any]]] = {}
+
+    def create_session(
+        self,
+        student_id: str,
+        goal_id: Optional[str] = None,
+        persona_id: Optional[str] = None,
+        candidate_skills: Optional[List[str]] = None,
+        session_id: Optional[str] = None
+    ) -> Dict[str, Any]:
+        # Enforce partial unique index: single active session per student
+        for s in self.sessions.values():
+            if s["student_id"] == student_id and s["status"] == "active":
+                raise ValueError(f"Student {student_id} already has an active session {s['session_id']}")
+
+        sid = session_id or f"DIAG_{uuid.uuid4().hex[:12]}"
+        now = datetime.now(timezone.utc)
+        record = {
+            "session_id": sid,
+            "student_id": student_id,
+            "goal_id": goal_id,
+            "persona_id": persona_id,
+            "status": "active",
+            "current_exercise_id": None,
+            "candidate_skills": candidate_skills or [],
+            "ability_estimate": 50.0,
+            "confidence": 0.0,
+            "completion_reason": None,
+            "created_at": now,
+            "completed_at": None,
+        }
+        self.sessions[sid] = record
+        self.responses[sid] = []
+        return dict(record)
+
+    def get_session(self, session_id: str) -> Optional[Dict[str, Any]]:
+        sess = self.sessions.get(session_id)
+        if not sess:
+            return None
+        out = dict(sess)
+        out["responses"] = list(self.responses.get(session_id, []))
+        return out
+
+    def get_active_session(self, student_id: str) -> Optional[Dict[str, Any]]:
+        for sess in self.sessions.values():
+            if sess["student_id"] == student_id and sess["status"] == "active":
+                out = dict(sess)
+                out["responses"] = list(self.responses.get(sess["session_id"], []))
+                return out
+        return None
+
+    def set_current_exercise(self, session_id: str, exercise_id: Optional[str]) -> None:
+        if session_id in self.sessions:
+            self.sessions[session_id]["current_exercise_id"] = exercise_id
+
+    def record_response(
+        self,
+        session_id: str,
+        exercise_id: str,
+        skill_id: Optional[str],
+        answer: str,
+        is_correct: bool,
+        score: float,
+        duration_seconds: int = 0,
+        feedback: Optional[str] = None
+    ) -> Dict[str, Any]:
+        resp_list = self.responses.setdefault(session_id, [])
+        for r in resp_list:
+            if r["exercise_id"] == exercise_id:
+                raise DuplicateResponseError(f"Duplicate response for session {session_id} and exercise {exercise_id}")
+
+        resp = {
+            "response_id": len(resp_list) + 1,
+            "session_id": session_id,
+            "exercise_id": exercise_id,
+            "skill_id": skill_id,
+            "answer": answer,
+            "is_correct": is_correct,
+            "score": score,
+            "duration_seconds": duration_seconds,
+            "feedback": feedback,
+            "responded_at": datetime.now(timezone.utc)
+        }
+        resp_list.append(resp)
+        return dict(resp)
+
+    def list_responses(self, session_id: str) -> List[Dict[str, Any]]:
+        return list(self.responses.get(session_id, []))
+
+    def complete_session(self, session_id: str, reason: str = "completed") -> None:
+        if session_id in self.sessions:
+            self.sessions[session_id]["status"] = "completed"
+            self.sessions[session_id]["completion_reason"] = reason
+            self.sessions[session_id]["completed_at"] = datetime.now(timezone.utc)
+
+    def abandon_session(self, session_id: str) -> None:
+        if session_id in self.sessions:
+            self.sessions[session_id]["status"] = "abandoned"
+            self.sessions[session_id]["completed_at"] = datetime.now(timezone.utc)

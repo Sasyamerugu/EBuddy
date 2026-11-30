@@ -88,8 +88,6 @@ class TestDBDependent(unittest.TestCase):
             triggers = cur.fetchall()
             self.assertGreater(len(triggers), 0, "Reprocess triggers must be registered")
 
-    import pytest
-    @pytest.mark.xfail(strict=True, reason="item1 pending")
     def test_diagnostic_postgres_persistence(self):
         """
         Verify persistent diagnostic schema in PostgreSQL (Item 1a):
@@ -98,13 +96,18 @@ class TestDBDependent(unittest.TestCase):
         - Verifies partial unique index rejects a 2nd active session for the same student.
         """
         import psycopg
-        student_id = "CONF_STU_EE_POWER_01"
+        student_id = "TEST_STU_DIAG_PERSIST_01"
         session_id_1 = "DIAG_SESS_TEST_01"
         session_id_2 = "DIAG_SESS_TEST_02"
         
         with self.conn.cursor() as cur:
             # Clean up test rows if present
             cur.execute("DELETE FROM student.diagnostic_session WHERE session_id IN (%s, %s);", (session_id_1, session_id_2))
+            cur.execute("""
+                INSERT INTO student.student (student_id, programme_id, year, current_semester, cgpa, is_synthetic)
+                VALUES (%s, 'BTECH_EE', 3, 5, 8.5, TRUE)
+                ON CONFLICT (student_id) DO NOTHING;
+            """, (student_id,))
             
             # 1. Insert active session
             cur.execute("""
@@ -118,7 +121,7 @@ class TestDBDependent(unittest.TestCase):
                 INSERT INTO student.diagnostic_response
                 (session_id, exercise_id, skill_id, answer, is_correct, score)
                 VALUES (%s, %s, %s, %s, TRUE, 1.0);
-            """, (session_id_1, "EX_EE_NET_01", "SKILL_CIRCUIT_ANALYSIS", "B"))
+            """, (session_id_1, "EX_EE_CIRC_001", "SKILL_CIRCUIT_ANALYSIS", "B"))
             
             # 3. Re-read and assert fields match
             cur.execute("SELECT status, ability_estimate, confidence FROM student.diagnostic_session WHERE session_id = %s;", (session_id_1,))
@@ -131,7 +134,7 @@ class TestDBDependent(unittest.TestCase):
             cur.execute("SELECT exercise_id, is_correct, score FROM student.diagnostic_response WHERE session_id = %s;", (session_id_1,))
             resp_row = cur.fetchone()
             self.assertIsNotNone(resp_row)
-            self.assertEqual(resp_row[0], "EX_EE_NET_01")
+            self.assertEqual(resp_row[0], "EX_EE_CIRC_001")
             self.assertTrue(resp_row[1])
             self.assertEqual(float(resp_row[2]), 1.0)
             
@@ -147,6 +150,7 @@ class TestDBDependent(unittest.TestCase):
             # Clean up
             with self.conn.cursor() as cur2:
                 cur2.execute("DELETE FROM student.diagnostic_session WHERE session_id IN (%s, %s);", (session_id_1, session_id_2))
+                cur2.execute("DELETE FROM student.student WHERE student_id = %s;", (student_id,))
                 self.conn.commit()
 
 if __name__ == "__main__":
