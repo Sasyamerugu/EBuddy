@@ -355,4 +355,35 @@ def test_selection_sequence_is_deterministic():
     assert seq1 == seq2
 
 
+def test_empty_pool_for_goal_returns_skills_without_items():
+    """If goal's required skills have no items, start returns status=completed and skills_without_items list."""
+    from app.services.diagnostic_service import DiagnosticService
+    from tests.fake_diagnostic_repo import InMemoryDiagnosticRepository
+
+    pool = [
+        {
+            "exercise_id": "EX_OTHER_01",
+            "skill_id": "SKILL_UNRELATED_XYZ",
+            "title": "Other",
+            "question_text": "Sample",
+            "exercise_type": "mcq",
+            "options": ["A: 1", "B: 2"],
+            "correct_answer": "A: 1",
+            "difficulty_0_100": 50.0,
+            "status": "approved"
+        }
+    ]
+    repo = InMemoryDiagnosticRepository(exercise_pool=pool)
+    svc = DiagnosticService(repository=repo, exercise_pool=pool)
+
+    # GOAL_EE_CORE_POWER requires skills like SKILL_POWER_SYSTEMS, none in pool
+    res = svc.start("STU_EMPTY_TEST", goal_id="GOAL_EE_CORE_POWER")
+    assert res["status"] == "completed"
+    assert res["question"] is None
+    assert res["completion_reason"] == "item_pool_exhausted"
+    assert "skills_without_items" in res
+    assert len(res["skills_without_items"]) > 0
+    assert "SKILL_POWER_SYSTEMS" in res["skills_without_items"]
+
+
 

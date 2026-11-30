@@ -248,7 +248,7 @@ def start_diagnostic(req: DiagnosticStartRequest):
     onboarding_service.ensure_student_onboarded(req.student_id, req.goal_id)
     try:
         res = diagnostic_service.start(req.student_id, req.goal_id)
-        return {
+        ret = {
             "session_id": res["session_id"],
             "resumed": res["resumed"],
             "status": res["status"],
@@ -256,8 +256,12 @@ def start_diagnostic(req: DiagnosticStartRequest):
             "progress": res["progress"],
             "student_id": req.student_id,
             "current_question": res["question"],
-            "completed": res["completed"]
+            "completed": res["completed"],
+            "completion_reason": res.get("completion_reason")
         }
+        if "skills_without_items" in res:
+            ret["skills_without_items"] = res["skills_without_items"]
+        return ret
     except DiagnosticError as e:
         raise HTTPException(status_code=e.status_code, detail=e.detail)
 
@@ -294,7 +298,7 @@ def submit_diagnostic_answer_unified(req: DiagnosticAnswerRequest):
     ans = req.answer if req.answer is not None else req.student_answer
     try:
         res = diagnostic_service.answer(student_id, session_id, req.exercise_id, ans)
-        return {
+        ret = {
             "is_correct": res["is_correct"],
             "score": res["score"],
             "item_status": res["item_status"],
@@ -308,6 +312,9 @@ def submit_diagnostic_answer_unified(req: DiagnosticAnswerRequest):
             "feedback": res.get("feedback"),
             "mastery_update": res.get("mastery_update")
         }
+        if "skills_without_items" in res:
+            ret["skills_without_items"] = res["skills_without_items"]
+        return ret
     except DiagnosticError as e:
         raise HTTPException(status_code=e.status_code, detail=e.detail)
     except EmptyAnswerError as e:
