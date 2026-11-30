@@ -308,3 +308,51 @@ def test_review_only_after_completion():
         assert "correct" in skill_data
 
 
+def test_selection_sequence_is_deterministic():
+    """Two independent service instances with the same pool and session_id yield identical exercise sequence over >= 5 steps."""
+    from app.services.diagnostic_service import DiagnosticService
+    from tests.fake_diagnostic_repo import InMemoryDiagnosticRepository, DEFAULT_TEST_EXERCISES
+
+    pool = list(DEFAULT_TEST_EXERCISES)
+    repo1 = InMemoryDiagnosticRepository(exercise_pool=pool)
+    repo2 = InMemoryDiagnosticRepository(exercise_pool=pool)
+
+    svc1 = DiagnosticService(repository=repo1, exercise_pool=pool)
+    svc2 = DiagnosticService(repository=repo2, exercise_pool=pool)
+
+    sid = "DIAG_DETERM_SESSION"
+    svc1.repository.create_session("STU_1", goal_id="GOAL_EE_CORE_POWER", session_id=sid)
+    svc2.repository.create_session("STU_1", goal_id="GOAL_EE_CORE_POWER", session_id=sid)
+
+    seq1 = []
+    seq2 = []
+
+    answers_script = ["A", "B", "A", "C", "A", "B"]
+
+    q1 = svc1.start("STU_1", goal_id="GOAL_EE_CORE_POWER")
+    q2 = svc2.start("STU_1", goal_id="GOAL_EE_CORE_POWER")
+
+    curr_q1 = q1["question"]
+    curr_q2 = q2["question"]
+
+    assert curr_q1 is not None
+    assert curr_q2 is not None
+    seq1.append(curr_q1["exercise_id"])
+    seq2.append(curr_q2["exercise_id"])
+
+    for ans in answers_script[:5]:
+        res1 = svc1.answer("STU_1", sid, curr_q1["exercise_id"], answer=ans)
+        res2 = svc2.answer("STU_1", sid, curr_q2["exercise_id"], answer=ans)
+        curr_q1 = res1.get("next_question")
+        curr_q2 = res2.get("next_question")
+        if curr_q1:
+            seq1.append(curr_q1["exercise_id"])
+        if curr_q2:
+            seq2.append(curr_q2["exercise_id"])
+
+    assert len(seq1) >= 5
+    assert len(seq2) >= 5
+    assert seq1 == seq2
+
+
+

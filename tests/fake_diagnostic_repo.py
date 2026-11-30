@@ -13,7 +13,7 @@ from app.services.diagnostic_repository import DiagnosticRepository, DuplicateRe
 DEFAULT_TEST_EXERCISES = [
     {
         "exercise_id": f"EX_TEST_{i:02d}",
-        "skill_id": "SKILL_EE_01",
+        "skill_id": ["SKILL_POWER_SYSTEMS", "SKILL_POWER_ELECTRONICS", "SKILL_ELECTRIC_MACHINES"][i % 3],
         "title": f"Question {i}",
         "question_text": f"Test question prompt {i}",
         "exercise_type": "mcq",
@@ -26,7 +26,7 @@ DEFAULT_TEST_EXERCISES = [
 ] + [
     {
         "exercise_id": "EX_DIFFERENT_01",
-        "skill_id": "SKILL_EE_01",
+        "skill_id": "SKILL_POWER_SYSTEMS",
         "title": "Different Question",
         "question_text": "Different question prompt",
         "exercise_type": "mcq",

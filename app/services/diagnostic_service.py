@@ -7,6 +7,7 @@ Runtime strictly requires kb.exercise in PostgreSQL; unit tests inject an exerci
 """
 
 import uuid
+import hashlib
 import logging
 from typing import List, Dict, Any, Optional, Set, Tuple
 from datetime import datetime, timezone
@@ -250,54 +251,141 @@ class DiagnosticService:
             "item_status": ex.get("status", "draft_for_review")
         }
 
+    def _get_goal_skills(self, goal_id: Optional[str]) -> List[str]:
+        """
+        Retrieves required skills for the goal reusing goal requirements from plan_service and DB.
+        Reuses existing relevance/gaps logic (app/services/plan_service.py:33, app/engine/gaps.py:26).
+        """
+        if not goal_id:
+            return []
+
+        # 1. From in-memory plan_service goal_requirements (app/services/plan_service.py:33)
+        try:
+            from app.services.plan_service import plan_service
+            if goal_id in plan_service.goal_requirements:
+                return [req.skill_id for req in plan_service.goal_requirements[goal_id]]
+        except Exception:
+            pass
+
+        # 2. From PostgreSQL kb.goal_skill_requirement
+        if isinstance(self.repository, PostgresDiagnosticRepository):
+            try:
+                query = "SELECT skill_id FROM kb.goal_skill_requirement WHERE goal_id = %s ORDER BY importance DESC, skill_id ASC;"
+                with psycopg.connect(self.repository.db_url, row_factory=dict_row) as conn:
+                    with conn.cursor() as cur:
+                        cur.execute(query, (goal_id,))
+                        rows = cur.fetchall()
+                        if rows:
+                            return [r["skill_id"] for r in rows]
+            except Exception:
+                pass
+
+        # 3. From persona diagnostic blueprints
+        try:
+            from app.personas.registry import registry
+            for p in registry.list_personas():
+                if p.diagnostic and p.diagnostic.get("blueprint", {}).get("target_skills"):
+                    if p.persona_id in goal_id.lower() or goal_id in str(p.spec or ""):
+                        return list(p.diagnostic["blueprint"]["target_skills"])
+        except Exception:
+            pass
+
+        return []
+
     def _select_next_question(
         self,
         session_id: str,
         goal_id: Optional[str] = None
-    ) -> Tuple[Optional[Dict[str, Any]], Optional[str]]:
+    ) -> Tuple[Optional[Dict[str, Any]], Optional[str], List[str]]:
         """
-        Selects next question, excluding answered exercises.
-        Returns (next_item, completion_reason).
+        Deterministic selection rule (C2):
+        1. Candidate skills = the goal's required skills (reuse relevance/gaps logic: app/services/plan_service.py:33),
+           restricted to skills that have >= 1 unasked item.
+        2. Next item:
+           a. The skill with the fewest answered items (ties -> lowest current confidence).
+           b. Then the item whose difficulty_0_100 is closest to the current ability estimate.
+           c. Final tie-break = lowest sha256(f"{session_id}:{exercise_id}") hex.
+        No random, no hash().
+        Returns: (next_item, completion_reason, skills_without_items)
         """
+        session = self.repository.get_session(session_id)
+        student_id = session.get("student_id") if session else None
         responses = self.repository.list_responses(session_id)
         answered_ids: Set[str] = {r["exercise_id"] for r in responses}
 
         # Check stopping criteria
         n_answers = len(responses)
         if n_answers >= 8:
-            return None, "max_items"
+            return None, "max_items", []
         if n_answers >= 5:
             ability, conf = self.diagnostic_engine.estimate_ability_and_confidence(responses)
             if conf >= 0.85:
-                return None, "confidence_reached"
+                return None, "confidence_reached", []
 
-        # Determine target difficulty
-        if not responses:
-            target_diff = 50.0
+        # Current ability estimate
+        if responses:
+            current_ability, _ = self.diagnostic_engine.estimate_ability_and_confidence(responses)
         else:
-            last_resp = responses[-1]
-            last_ex = self._get_exercise(last_resp["exercise_id"])
-            last_diff = float(last_ex["difficulty_0_100"]) if last_ex else 50.0
-            if last_resp.get("is_correct"):
-                target_diff = min(95.0, last_diff + 15.0)
-            else:
-                target_diff = max(15.0, last_diff - 15.0)
+            current_ability = 50.0
 
-        # Candidate pool excluding already answered exercises
-        available = [ex for ex in self.exercise_pool if ex["exercise_id"] not in answered_ids]
-        if not available:
-            return None, "item_pool_exhausted"
+        # Confidence map per skill
+        student_states = self.skill_states.get(student_id, []) if student_id else []
+        conf_map = {s.skill_id: s.confidence for s in student_states}
 
-        # Pick candidate closest to target difficulty
-        best_item = None
-        best_diff = 999.0
-        for ex in available:
-            gap = abs(float(ex["difficulty_0_100"]) - target_diff)
-            if gap < best_diff:
-                best_diff = gap
-                best_item = ex
+        # Candidate skills from goal
+        goal_skills = self._get_goal_skills(goal_id)
+        if not goal_skills:
+            # Fallback to skills available in exercise pool
+            goal_skills = sorted(list({ex.get("skill_id") for ex in self.exercise_pool if ex.get("skill_id")}))
 
-        return best_item, None
+        # Skills without items in the pool
+        skills_without_items = [s for s in goal_skills if not any(ex.get("skill_id") == s for ex in self.exercise_pool)]
+
+        # Candidate skills restricted to skills that have >= 1 unasked item
+        candidate_skills = [
+            s for s in goal_skills
+            if any(ex.get("skill_id") == s and ex["exercise_id"] not in answered_ids for ex in self.exercise_pool)
+        ]
+
+        if not candidate_skills:
+            skills_with_no_remaining = [
+                s for s in goal_skills
+                if not any(ex.get("skill_id") == s and ex["exercise_id"] not in answered_ids for ex in self.exercise_pool)
+            ]
+            return None, "item_pool_exhausted", skills_with_no_remaining
+
+        # Skill selection: fewest answered items, ties -> lowest current confidence, then alphabetical
+        def skill_answered_count(skill: str) -> int:
+            count = 0
+            for r in responses:
+                if r.get("skill_id") == skill:
+                    count += 1
+                else:
+                    ex = self._get_exercise(r["exercise_id"])
+                    if ex and ex.get("skill_id") == skill:
+                        count += 1
+            return count
+
+        candidate_skills.sort(
+            key=lambda s: (skill_answered_count(s), conf_map.get(s, 0.0), s)
+        )
+        chosen_skill = candidate_skills[0]
+
+        # Item selection within chosen_skill: closest to current ability, tie-break lowest sha256 hex
+        unasked_in_skill = [
+            ex for ex in self.exercise_pool
+            if ex.get("skill_id") == chosen_skill and ex["exercise_id"] not in answered_ids
+        ]
+
+        unasked_in_skill.sort(
+            key=lambda ex: (
+                abs(float(ex.get("difficulty_0_100", 50.0)) - current_ability),
+                hashlib.sha256(f"{session_id}:{ex['exercise_id']}".encode("utf-8")).hexdigest()
+            )
+        )
+
+        best_item = unasked_in_skill[0]
+        return best_item, None, []
 
     def start(self, student_id: str, goal_id: Optional[str] = None) -> Dict[str, Any]:
         """
@@ -320,9 +408,10 @@ class DiagnosticService:
 
         sid = session["session_id"]
         curr_ex_id = session.get("current_exercise_id")
+        skills_without_items: List[str] = []
 
         if not curr_ex_id and session.get("status") == "active":
-            first_q, reason = self._select_next_question(sid, goal_id)
+            first_q, reason, skills_without_items = self._select_next_question(sid, goal_id)
             if first_q:
                 curr_ex_id = first_q["exercise_id"]
                 self.repository.set_current_exercise(sid, curr_ex_id)
@@ -338,7 +427,8 @@ class DiagnosticService:
 
         responses = self.repository.list_responses(sid)
         status = session.get("status", "active")
-        return {
+        completion_reason = session.get("completion_reason")
+        res = {
             "session_id": sid,
             "resumed": resumed,
             "status": status,
@@ -350,8 +440,12 @@ class DiagnosticService:
             },
             "student_id": student_id,
             "goal_id": session.get("goal_id"),
-            "completed": (status == "completed")
+            "completed": (status == "completed"),
+            "completion_reason": completion_reason
         }
+        if completion_reason == "item_pool_exhausted":
+            res["skills_without_items"] = skills_without_items
+        return res
 
     def start_session(self, student_id: str, goal_id: Optional[str] = None) -> Dict[str, Any]:
         """Alias for start()."""
@@ -531,7 +625,7 @@ class DiagnosticService:
         self.skill_states[student_id] = updated_states
 
         # 9. Select next question
-        next_item, comp_reason = self._select_next_question(session_id, session.get("goal_id"))
+        next_item, comp_reason, skills_without_items = self._select_next_question(session_id, session.get("goal_id"))
         all_responses = self.repository.list_responses(session_id)
         answered_count = len(all_responses)
 
@@ -550,7 +644,7 @@ class DiagnosticService:
 
         active_feedback = "Correct" if is_correct else "Incorrect"
 
-        return {
+        res = {
             "is_correct": is_correct,
             "correct": is_correct,
             "score": score,
@@ -571,6 +665,9 @@ class DiagnosticService:
             },
             "demonstrated_mastery": (score >= 75.0)
         }
+        if completion_reason == "item_pool_exhausted":
+            res["skills_without_items"] = skills_without_items
+        return res
 
     def submit_answer(
         self,
