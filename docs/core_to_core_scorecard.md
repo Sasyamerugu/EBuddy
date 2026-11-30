@@ -1,6 +1,6 @@
 # Core to Core Evaluation Scorecard
 
-*Evaluated on 2026-12-01 02:45:35 across 32 synthetic student profiles.*
+*Evaluated on 2026-12-01 02:48:01 across 32 synthetic student profiles.*
 
 ## 1. Summary Metrics
 
