@@ -134,10 +134,9 @@ def trigger_reprocessing(student_id: str, req: ReprocessRequest):
     if not student:
         raise HTTPException(status_code=404, detail="Student not found.")
 
-    # 1. Recompute skill states from evidence ledger
-    ev_list = diagnostic_service.evidence_ledger.get(student_id, [])
-    diagnostic_service.state_updater.update_states(student_id, ev_list)
-    states = diagnostic_service.skill_states.get(student_id, [])
+    # 1. Recompute skill states from evidence repository
+    ev_list = diagnostic_service.get_evidence(student_id)
+    states = diagnostic_service.get_skill_states(student_id)
 
     # 2. Recompute readiness gate
     target_area = "AREA_EE_POWER_SYS" if "EE" in student.programme_id else "AREA_MM_ALLOYS"

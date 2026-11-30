@@ -61,7 +61,8 @@ class DiagnosticRepository(ABC):
         is_correct: bool,
         score: float,
         duration_seconds: int = 0,
-        feedback: Optional[str] = None
+        feedback: Optional[str] = None,
+        student_id: Optional[str] = None
     ) -> Dict[str, Any]:
         """Records an answer response. Unique per (session_id, exercise_id); raises DuplicateResponseError on conflict."""
         pass
@@ -175,7 +176,8 @@ class PostgresDiagnosticRepository(DiagnosticRepository):
         is_correct: bool,
         score: float,
         duration_seconds: int = 0,
-        feedback: Optional[str] = None
+        feedback: Optional[str] = None,
+        student_id: Optional[str] = None
     ) -> Dict[str, Any]:
         query = """
             INSERT INTO student.diagnostic_response
@@ -183,11 +185,32 @@ class PostgresDiagnosticRepository(DiagnosticRepository):
             VALUES (%s, %s, %s, %s, %s, %s, %s, %s, CURRENT_TIMESTAMP)
             RETURNING response_id, session_id, exercise_id, skill_id, answer, is_correct, score, duration_seconds, feedback, responded_at;
         """
+        evidence_query = """
+            INSERT INTO student.evidence (
+                evidence_id, student_id, skill_id, source_type, source_ref, score, weight, observed_at, created_at
+            ) VALUES (
+                %s, %s, %s, 'diagnostic', %s, %s, 1.0, CURRENT_TIMESTAMP, CURRENT_TIMESTAMP
+            )
+            ON CONFLICT (source_type, source_ref) DO NOTHING;
+        """
         try:
             with self._get_connection() as conn:
                 with conn.cursor() as cur:
+                    stu_id = student_id
+                    if not stu_id:
+                        cur.execute("SELECT student_id FROM student.diagnostic_session WHERE session_id = %s;", (session_id,))
+                        s_row = cur.fetchone()
+                        if s_row:
+                            stu_id = s_row["student_id"]
+
                     cur.execute(query, (session_id, exercise_id, skill_id, answer, is_correct, score, duration_seconds, feedback))
                     row = cur.fetchone()
+
+                    if stu_id and skill_id:
+                        eid = f"EV_{uuid.uuid4().hex[:12]}"
+                        source_ref = f"{session_id}:{exercise_id}"
+                        cur.execute(evidence_query, (eid, stu_id, skill_id, source_ref, float(score)))
+
                     conn.commit()
                     return dict(row)
         except psycopg.errors.UniqueViolation as e:

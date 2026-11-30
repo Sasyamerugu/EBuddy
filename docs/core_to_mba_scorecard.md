@@ -1,6 +1,6 @@
 # Core to MBA Evaluation Scorecard
 
-*Evaluated on 2026-11-30 22:54:18 across 32 synthetic student profiles (16 EE, 16 MM).*
+*Evaluated on 2026-12-01 02:43:32 across 32 synthetic student profiles (16 EE, 16 MM).*
 
 ## 1. Summary Metrics & Hard Verification Gates
 

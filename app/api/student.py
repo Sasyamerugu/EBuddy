@@ -333,8 +333,8 @@ def check_readiness_gate(student_id: str, area_id: Optional[str] = None):
         raise HTTPException(status_code=404, detail="Student not found.")
 
     target_area = area_id or ("AREA_EE_POWER_SYS" if "EE" in student.programme_id else "AREA_MM_ALLOYS")
-    states = diagnostic_service.skill_states.get(student_id, [])
-    ev_list = diagnostic_service.evidence_ledger.get(student_id, [])
+    states = diagnostic_service.get_skill_states(student_id)
+    ev_list = diagnostic_service.get_evidence(student_id)
 
     res = readiness_gate_engine.evaluate_gate(
         student_id=student_id,

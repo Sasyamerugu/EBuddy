@@ -25,6 +25,10 @@ from app.services.diagnostic_repository import (
     PostgresDiagnosticRepository,
     DuplicateResponseError
 )
+from app.services.evidence_repository import (
+    EvidenceRepository,
+    PostgresEvidenceRepository
+)
 
 logger = logging.getLogger("ebuddy.diagnostic_service")
 
@@ -103,16 +107,46 @@ def _normalize_exercise_dict(ex: Any) -> Dict[str, Any]:
     return dict(ex)
 
 
+class DynamicSkillStates(dict):
+    """Dynamically derives skill states on read from evidence repository (Mastery Persistence)."""
+    def __init__(self, service: 'DiagnosticService'):
+        super().__init__()
+        self._service = service
+
+    def get(self, student_id: str, default=None):
+        states = self._service.get_skill_states(student_id)
+        if states:
+            return states
+        return default if default is not None else []
+
+    def __getitem__(self, student_id: str):
+        return self._service.get_skill_states(student_id)
+
+
 class DiagnosticService:
     def __init__(
         self,
         repository: Optional[DiagnosticRepository] = None,
-        exercise_pool: Optional[List[Any]] = None
+        exercise_pool: Optional[List[Any]] = None,
+        evidence_repo: Optional[EvidenceRepository] = None
     ):
         if repository is not None:
             self.repository = repository
         else:
             self.repository = PostgresDiagnosticRepository()
+
+        if evidence_repo is not None:
+            self.evidence_repo = evidence_repo
+        elif hasattr(self.repository, "evidence_repo") and self.repository.evidence_repo is not None:
+            self.evidence_repo = self.repository.evidence_repo
+        elif isinstance(self.repository, PostgresDiagnosticRepository):
+            self.evidence_repo = PostgresEvidenceRepository(self.repository.db_url)
+        else:
+            from tests.fake_evidence_repo import InMemoryEvidenceRepository
+            self.evidence_repo = InMemoryEvidenceRepository()
+
+        if hasattr(self.repository, "evidence_repo") and self.repository.evidence_repo is None:
+            self.repository.evidence_repo = self.evidence_repo
 
         self._exercise_pool_override = exercise_pool
         if exercise_pool is not None:
@@ -125,8 +159,20 @@ class DiagnosticService:
         self.diagnostic_engine = AdaptiveDiagnostic()
         self.state_updater = SkillStateUpdater()
         self.grader = Grader()
-        self.evidence_ledger: Dict[str, List[EvidenceItem]] = {}
-        self.skill_states: Dict[str, List[SkillState]] = {}
+        self.skill_states = DynamicSkillStates(self)
+
+    def get_skill_states(self, student_id: str) -> List[SkillState]:
+        """Derives skill states on read dynamically from persisted evidence."""
+        if dict.__contains__(self.skill_states, student_id):
+            cached = dict.__getitem__(self.skill_states, student_id)
+            if cached:
+                return cached
+        items = self.evidence_repo.list_evidence_items(student_id)
+        return self.state_updater.update_states(student_id, items)
+
+    def get_evidence(self, student_id: str) -> List[EvidenceItem]:
+        """Returns typed evidence items for student from evidence repository."""
+        return self.evidence_repo.list_evidence_items(student_id)
 
     def _load_exercise_pool_from_db(self) -> List[Dict[str, Any]]:
         """
@@ -602,7 +648,7 @@ class DiagnosticService:
         is_correct = bool(grade_result.get("is_correct", False))
         score = float(grade_result.get("score", 0.0))
 
-        # 7. Record response in repository (maps DuplicateResponseError to 409 already_answered)
+        # 7. Record response and evidence in repository atomically
         try:
             self.repository.record_response(
                 session_id=session_id,
@@ -611,27 +657,24 @@ class DiagnosticService:
                 answer=answer,
                 is_correct=is_correct,
                 score=score,
-                feedback=grade_result.get("feedback")
+                feedback=grade_result.get("feedback"),
+                student_id=student_id
             )
         except DuplicateResponseError as e:
             raise AlreadyAnsweredError("already_answered") from e
 
-        # 8. Pass result to mastery (diagnostic does NOT write roadmap)
-        ev = EvidenceItem(
-            evidence_id=f"EV_{uuid.uuid4().hex[:8]}",
-            student_id=student_id,
-            skill_id=exercise.get("skill_id", "GENERAL"),
-            source_type="diagnostic",
-            score=score,
-            reliability=1.0,
-            attempts=1,
-            recorded_at=datetime.now(timezone.utc)
-        )
-        self.evidence_ledger.setdefault(student_id, []).append(ev)
-        updated_states = self.state_updater.update_states(
-            student_id, self.evidence_ledger[student_id]
-        )
-        self.skill_states[student_id] = updated_states
+        # Ensure evidence record if repository didn't record it
+        if exercise.get("skill_id"):
+            self.evidence_repo.record_evidence(
+                student_id=student_id,
+                skill_id=exercise["skill_id"],
+                source_type="diagnostic",
+                source_ref=f"{session_id}:{exercise_id}",
+                score=score,
+                weight=1.0
+            )
+
+        updated_states = self.get_skill_states(student_id)
 
         # 9. Select next question
         next_item, comp_reason, skills_without_items = self._select_next_question(session_id, session.get("goal_id"))
@@ -696,19 +739,13 @@ class DiagnosticService:
     ) -> None:
         """Helper for legacy callers to append evidence directly."""
         score = 100.0 if is_correct else 0.0
-        ev = EvidenceItem(
-            evidence_id=f"EV_{uuid.uuid4().hex[:8]}",
+        self.evidence_repo.record_evidence(
             student_id=student_id,
             skill_id=skill_id,
             source_type="diagnostic",
+            source_ref=f"diag_legacy_{uuid.uuid4().hex[:12]}",
             score=score,
-            reliability=1.0,
-            attempts=1,
-            recorded_at=datetime.now(timezone.utc)
-        )
-        self.evidence_ledger.setdefault(student_id, []).append(ev)
-        self.skill_states[student_id] = self.state_updater.update_states(
-            student_id, self.evidence_ledger[student_id]
+            weight=1.0
         )
 
     def get_session(self, session_id: str, student_id: Optional[str] = None) -> Optional[Dict[str, Any]]:
@@ -800,8 +837,8 @@ class DiagnosticService:
         active = self.repository.get_active_session(student_id)
         if active:
             self.repository.abandon_session(active["session_id"])
-        self.evidence_ledger[student_id] = []
-        self.skill_states[student_id] = []
+        self.evidence_repo.clear_for_student(student_id)
+        dict.pop(self.skill_states, student_id, None)
 
 
 diagnostic_service = DiagnosticService()

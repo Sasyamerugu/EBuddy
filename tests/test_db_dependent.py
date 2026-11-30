@@ -181,6 +181,8 @@ class TestDBDependent(unittest.TestCase):
 import pytest
 from app.services.diagnostic_repository import PostgresDiagnosticRepository, DuplicateResponseError
 from tests.fake_diagnostic_repo import InMemoryDiagnosticRepository
+from app.services.evidence_repository import PostgresEvidenceRepository
+from tests.fake_evidence_repo import InMemoryEvidenceRepository
 
 
 @pytest.fixture(params=["in_memory", "postgres"])
@@ -291,6 +293,83 @@ def test_repo_contract_list_order(repo_context):
     assert len(responses) == 2
     assert responses[0]["exercise_id"] == ex1
     assert responses[1]["exercise_id"] == ex2
+
+
+# Parametrized EvidenceRepository Contract Tests (InMemory & Postgres)
+@pytest.fixture(params=["in_memory", "postgres"])
+def evidence_repo_context(request):
+    """Fixture providing evidence repository instance and test setup/teardown."""
+    repo_type = request.param
+    student_id = f"TEST_EV_CONTRACT_{repo_type.upper()}"
+
+    if repo_type == "in_memory":
+        repo = InMemoryEvidenceRepository()
+        yield repo, student_id
+    else:
+        repo = PostgresEvidenceRepository(PG_CONN_STRING)
+        # Ensure student exists for FK constraint
+        with psycopg.connect(PG_CONN_STRING) as conn:
+            with conn.cursor() as cur:
+                cur.execute("""
+                    INSERT INTO student.student (student_id, programme_id, year, current_semester, cgpa, is_synthetic)
+                    VALUES (%s, 'BTECH_EE', 3, 5, 8.5, TRUE)
+                    ON CONFLICT (student_id) DO NOTHING;
+                """, (student_id,))
+                cur.execute("DELETE FROM student.evidence WHERE student_id = %s;", (student_id,))
+                conn.commit()
+
+        try:
+            yield repo, student_id
+        finally:
+            with psycopg.connect(PG_CONN_STRING) as conn:
+                with conn.cursor() as cur:
+                    cur.execute("DELETE FROM student.evidence WHERE student_id = %s;", (student_id,))
+                    cur.execute("DELETE FROM student.student WHERE student_id = %s;", (student_id,))
+                    conn.commit()
+
+
+def test_evidence_repo_contract_record_and_list(evidence_repo_context):
+    """Contract: records evidence and lists in chronological order."""
+    repo, student_id = evidence_repo_context
+    ev1 = repo.record_evidence(student_id, "SKILL_POWER_SYSTEMS", "diagnostic", f"{student_id}_D1", 85.0, 1.0)
+    assert ev1["student_id"] == student_id
+    assert float(ev1["score"]) == 85.0
+    assert ev1["source_type"] == "diagnostic"
+
+    ev2 = repo.record_evidence(student_id, "SKILL_POWER_SYSTEMS", "exercise", f"{student_id}_E1", 90.0, 0.6)
+    assert float(ev2["score"]) == 90.0
+
+    all_ev = repo.list_evidence(student_id)
+    assert len(all_ev) == 2
+    assert all_ev[0]["evidence_id"] == ev1["evidence_id"]
+    assert all_ev[1]["evidence_id"] == ev2["evidence_id"]
+
+
+def test_evidence_repo_contract_duplicate_idempotency(evidence_repo_context):
+    """Contract: inserting identical (source_type, source_ref) is idempotent without duplication."""
+    repo, student_id = evidence_repo_context
+    ref = f"{student_id}_DUP_TEST"
+    ev1 = repo.record_evidence(student_id, "SKILL_CIRCUIT_ANALYSIS", "diagnostic", ref, 75.0, 1.0)
+    ev2 = repo.record_evidence(student_id, "SKILL_CIRCUIT_ANALYSIS", "diagnostic", ref, 100.0, 1.0)
+
+    assert ev2["evidence_id"] == ev1["evidence_id"]
+    assert float(ev2["score"]) == 75.0
+
+    all_ev = repo.list_evidence(student_id)
+    assert len(all_ev) == 1
+
+
+def test_evidence_repo_contract_clear_for_student(evidence_repo_context):
+    """Contract: clear_for_student deletes evidence only for targeted student."""
+    repo, student_id = evidence_repo_context
+    other_student = f"{student_id}_OTHER"
+    repo.record_evidence(student_id, "SKILL_POWER_ELECTRONICS", "quiz", f"{student_id}_Q1", 80.0)
+    repo.record_evidence(other_student, "SKILL_POWER_ELECTRONICS", "quiz", f"{other_student}_Q2", 90.0)
+
+    repo.clear_for_student(student_id)
+    assert len(repo.list_evidence(student_id)) == 0
+    assert len(repo.list_evidence(other_student)) >= 1
+    repo.clear_for_student(other_student)
 
 
 if __name__ == "__main__":

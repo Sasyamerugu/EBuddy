@@ -243,11 +243,19 @@ class RoadmapOrchestrator:
         Strict Single-Writer Rule: If performance is poor, Agent 3 emits an AdaptationProposal.
         The roadmap is NOT changed until the student reviews and approves it.
         """
-        existing_ev = diagnostic_service.evidence_ledger.get(student_id, [])
+        existing_ev = diagnostic_service.get_evidence(student_id)
         eval_result = self.agent_3.evaluate_submission(student_id, exercise, student_answer, existing_ev)
 
-        # Update evidence and states
-        diagnostic_service.evidence_ledger.setdefault(student_id, []).append(eval_result["new_evidence_item"])
+        # Update evidence and states via repository
+        new_ev = eval_result["new_evidence_item"]
+        diagnostic_service.evidence_repo.record_evidence(
+            student_id=student_id,
+            skill_id=new_ev.skill_id,
+            source_type="exercise",
+            source_ref=f"submission_{uuid.uuid4().hex[:12]}",
+            score=new_ev.score,
+            weight=new_ev.reliability
+        )
         diagnostic_service.skill_states[student_id] = eval_result["updated_states"]
 
         proposal: Optional[ChangeProposal] = None

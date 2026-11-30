@@ -27,22 +27,18 @@ class AdaptService:
         old_plan = plan_service.get_plan(student_id)
         old_items = old_plan.items if old_plan else []
 
-        # 1. Record quiz score evidence
-        ev = EvidenceItem(
-            evidence_id=f"EV_QUIZ_{uuid.uuid4().hex[:8]}",
+        # 1. Record quiz score evidence via EvidenceRepository
+        diagnostic_service.evidence_repo.record_evidence(
             student_id=student_id,
             skill_id=skill_id,
             source_type="quiz",
+            source_ref=f"quiz_{uuid.uuid4().hex[:12]}",
             score=score,
-            reliability=1.2,
-            attempts=1,
-            recorded_at=datetime.now(timezone.utc)
+            weight=1.2
         )
-        diagnostic_service.evidence_ledger.setdefault(student_id, []).append(ev)
 
-        # 2. Update SkillStates
-        updated_states = self.state_updater.update_states(student_id, diagnostic_service.evidence_ledger[student_id])
-        diagnostic_service.skill_states[student_id] = updated_states
+        # 2. Update SkillStates dynamically
+        updated_states = diagnostic_service.get_skill_states(student_id)
 
         # 3. Regenerate Plan
         new_plan_data = plan_service.create_or_update_plan(student_id)

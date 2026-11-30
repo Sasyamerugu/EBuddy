@@ -41,10 +41,16 @@ DEFAULT_TEST_EXERCISES = [
 class InMemoryDiagnosticRepository(DiagnosticRepository):
     """Test-only in-memory implementation of DiagnosticRepository."""
 
-    def __init__(self, exercise_pool: Optional[List[Dict[str, Any]]] = None):
+    def __init__(
+        self,
+        exercise_pool: Optional[List[Dict[str, Any]]] = None,
+        evidence_repo: Optional[Any] = None
+    ):
         self.sessions: Dict[str, Dict[str, Any]] = {}
         self.responses: Dict[str, List[Dict[str, Any]]] = {}
         self.exercise_pool = exercise_pool if exercise_pool is not None else list(DEFAULT_TEST_EXERCISES)
+        self.evidence_repo = evidence_repo
+        self._fail_evidence_insert = False
 
     def create_session(
         self,
@@ -113,7 +119,8 @@ class InMemoryDiagnosticRepository(DiagnosticRepository):
         is_correct: bool,
         score: float,
         duration_seconds: int = 0,
-        feedback: Optional[str] = None
+        feedback: Optional[str] = None,
+        student_id: Optional[str] = None
     ) -> Dict[str, Any]:
         resp_list = self.responses.setdefault(session_id, [])
         for r in resp_list:
@@ -133,6 +140,24 @@ class InMemoryDiagnosticRepository(DiagnosticRepository):
             "responded_at": datetime.now(timezone.utc)
         }
         resp_list.append(resp)
+
+        if self._fail_evidence_insert:
+            resp_list.pop()
+            raise RuntimeError("Forced evidence insertion failure")
+
+        if self.evidence_repo:
+            sess = self.sessions.get(session_id, {})
+            stu_id = student_id or sess.get("student_id")
+            if stu_id and skill_id:
+                self.evidence_repo.record_evidence(
+                    student_id=stu_id,
+                    skill_id=skill_id,
+                    source_type="diagnostic",
+                    source_ref=f"{session_id}:{exercise_id}",
+                    score=score,
+                    weight=1.0
+                )
+
         return dict(resp)
 
     def list_responses(self, session_id: str) -> List[Dict[str, Any]]:
