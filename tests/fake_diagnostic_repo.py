@@ -23,12 +23,17 @@ class InMemoryDiagnosticRepository(DiagnosticRepository):
         goal_id: Optional[str] = None,
         persona_id: Optional[str] = None,
         candidate_skills: Optional[List[str]] = None,
-        session_id: Optional[str] = None
+        session_id: Optional[str] = None,
+        status: str = "active"
     ) -> Dict[str, Any]:
+        if status not in ("active", "completed", "abandoned"):
+            raise ValueError(f"Invalid status: {status}. Must be active, completed, or abandoned.")
+
         # Enforce partial unique index: single active session per student
-        for s in self.sessions.values():
-            if s["student_id"] == student_id and s["status"] == "active":
-                raise ValueError(f"Student {student_id} already has an active session {s['session_id']}")
+        if status == "active":
+            for s in self.sessions.values():
+                if s["student_id"] == student_id and s["status"] == "active":
+                    raise ValueError(f"Student {student_id} already has an active session {s['session_id']}")
 
         sid = session_id or f"DIAG_{uuid.uuid4().hex[:12]}"
         now = datetime.now(timezone.utc)
@@ -37,7 +42,7 @@ class InMemoryDiagnosticRepository(DiagnosticRepository):
             "student_id": student_id,
             "goal_id": goal_id,
             "persona_id": persona_id,
-            "status": "active",
+            "status": status,
             "current_exercise_id": None,
             "candidate_skills": candidate_skills or [],
             "ability_estimate": 50.0,

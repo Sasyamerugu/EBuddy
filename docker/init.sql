@@ -423,7 +423,7 @@ CREATE TABLE IF NOT EXISTS student.diagnostic_session (
     student_id VARCHAR(100) NOT NULL REFERENCES student.student(student_id) ON DELETE CASCADE,
     goal_id VARCHAR(50) REFERENCES kb.goal(goal_id),
     persona_id VARCHAR(100),
-    status VARCHAR(20) NOT NULL DEFAULT 'active', -- active, completed, abandoned
+    status VARCHAR(20) NOT NULL DEFAULT 'active' CHECK (status IN ('active', 'completed', 'abandoned')),
     current_exercise_id VARCHAR(100) REFERENCES kb.exercise(exercise_id),
     candidate_skills TEXT,
     ability_estimate NUMERIC(5, 2) DEFAULT 50.0,

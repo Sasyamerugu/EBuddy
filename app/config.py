@@ -33,9 +33,9 @@ class Settings(BaseSettings):
         url = self.DATABASE_URL
         if "@db:" in url and not os.path.exists("/.dockerenv"):
             if self.LOCAL_DATABASE_URL:
-                return self.LOCAL_DATABASE_URL
-            return url.replace("@db:", "@localhost:")
-        return url
+                return self.LOCAL_DATABASE_URL.replace("@localhost:", "@127.0.0.1:")
+            return url.replace("@db:", "@127.0.0.1:")
+        return url.replace("@localhost:", "@127.0.0.1:")
 
 settings = Settings()
 

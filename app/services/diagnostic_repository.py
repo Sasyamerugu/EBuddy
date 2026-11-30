@@ -111,12 +111,17 @@ class PostgresDiagnosticRepository(DiagnosticRepository):
             RETURNING session_id, student_id, goal_id, persona_id, status, current_exercise_id,
                       candidate_skills, ability_estimate, confidence, completion_reason, created_at, completed_at;
         """
-        with self._get_connection() as conn:
-            with conn.cursor() as cur:
-                cur.execute(query, (sid, student_id, goal_id, persona_id, skills_str))
-                row = cur.fetchone()
-                conn.commit()
-                return dict(row)
+        try:
+            with self._get_connection() as conn:
+                with conn.cursor() as cur:
+                    cur.execute(query, (sid, student_id, goal_id, persona_id, skills_str))
+                    row = cur.fetchone()
+                    conn.commit()
+                    return dict(row)
+        except psycopg.errors.UniqueViolation as e:
+            if "uq_diagnostic_session_student_active" in str(e):
+                raise ValueError(f"Student {student_id} already has an active session") from e
+            raise
 
     def get_session(self, session_id: str) -> Optional[Dict[str, Any]]:
         query = """

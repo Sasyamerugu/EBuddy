@@ -9,6 +9,8 @@ DATABASE_URL = os.getenv("DATABASE_URL", "postgresql://ebuddy_user:ebuddy_passwo
 if "@db:" in DATABASE_URL and not os.path.exists("/.dockerenv"):
     DATABASE_URL = os.getenv("LOCAL_DATABASE_URL", "postgresql://ebuddy_user:ebuddy_password@127.0.0.1:5432/ebuddy")
 
+DATABASE_URL = DATABASE_URL.replace("@localhost:", "@127.0.0.1:")
+
 if DATABASE_URL.startswith("postgresql+psycopg://"):
     PG_CONN_STRING = DATABASE_URL.replace("postgresql+psycopg://", "postgresql://")
 else:
@@ -152,6 +154,144 @@ class TestDBDependent(unittest.TestCase):
                 cur2.execute("DELETE FROM student.diagnostic_session WHERE session_id IN (%s, %s);", (session_id_1, session_id_2))
                 cur2.execute("DELETE FROM student.student WHERE student_id = %s;", (student_id,))
                 self.conn.commit()
+
+    def test_diagnostic_session_status_check_constraint(self):
+        """Verify student.diagnostic_session status CHECK constraint rejects invalid statuses."""
+        student_id = "TEST_STU_STATUS_CHK"
+        with self.conn.cursor() as cur:
+            cur.execute("""
+                INSERT INTO student.student (student_id, programme_id, year, current_semester, cgpa, is_synthetic)
+                VALUES (%s, 'BTECH_EE', 3, 5, 8.5, TRUE)
+                ON CONFLICT (student_id) DO NOTHING;
+            """, (student_id,))
+            with self.assertRaises((psycopg.errors.CheckViolation, psycopg.IntegrityError)):
+                cur.execute("""
+                    INSERT INTO student.diagnostic_session (session_id, student_id, status)
+                    VALUES ('DIAG_INVALID_STATUS_01', %s, 'invalid_status');
+                """, (student_id,))
+            self.conn.rollback()
+
+            with self.conn.cursor() as cur2:
+                cur2.execute("DELETE FROM student.diagnostic_session WHERE session_id = 'DIAG_INVALID_STATUS_01';")
+                cur2.execute("DELETE FROM student.student WHERE student_id = %s;", (student_id,))
+                self.conn.commit()
+
+
+# Parametrized DiagnosticRepository Contract Tests (InMemory & Postgres)
+import pytest
+from app.services.diagnostic_repository import PostgresDiagnosticRepository, DuplicateResponseError
+from tests.fake_diagnostic_repo import InMemoryDiagnosticRepository
+
+
+@pytest.fixture(params=["in_memory", "postgres"])
+def repo_context(request):
+    """Fixture providing repository instance and test setup/teardown for contract tests."""
+    repo_type = request.param
+    student_id = f"TEST_CONTRACT_{repo_type.upper()}"
+    ex1 = "EX_EE_CIRC_001"
+    ex2 = "EX_EE_CIRC_002"
+
+    if repo_type == "in_memory":
+        repo = InMemoryDiagnosticRepository()
+        yield repo, student_id, ex1, ex2
+    else:
+        repo = PostgresDiagnosticRepository(PG_CONN_STRING)
+        # Ensure student exists for FK constraint
+        with psycopg.connect(PG_CONN_STRING) as conn:
+            with conn.cursor() as cur:
+                cur.execute("""
+                    INSERT INTO student.student (student_id, programme_id, year, current_semester, cgpa, is_synthetic)
+                    VALUES (%s, 'BTECH_EE', 3, 5, 8.5, TRUE)
+                    ON CONFLICT (student_id) DO NOTHING;
+                """, (student_id,))
+                # Clean up any leftover sessions from previous failed runs
+                cur.execute("DELETE FROM student.diagnostic_session WHERE student_id = %s;", (student_id,))
+                conn.commit()
+
+        try:
+            yield repo, student_id, ex1, ex2
+        finally:
+            with psycopg.connect(PG_CONN_STRING) as conn:
+                with conn.cursor() as cur:
+                    cur.execute("DELETE FROM student.diagnostic_session WHERE student_id = %s;", (student_id,))
+                    cur.execute("DELETE FROM student.student WHERE student_id = %s;", (student_id,))
+                    conn.commit()
+
+
+def test_repo_contract_single_active_session(repo_context):
+    """Contract: single active session rule per student."""
+    repo, student_id, _, _ = repo_context
+    s1 = repo.create_session(student_id, goal_id="GOAL_EE_CORE_POWER")
+    assert s1["status"] == "active"
+
+    # Attempting to create a second active session for the same student must fail with ValueError
+    with pytest.raises(ValueError) as exc:
+        repo.create_session(student_id, goal_id="GOAL_EE_POWER_ELEC")
+    assert "already has an active session" in str(exc.value)
+
+    active = repo.get_active_session(student_id)
+    assert active is not None
+    assert active["session_id"] == s1["session_id"]
+
+
+def test_repo_contract_duplicate_response_rejection(repo_context):
+    """Contract: recording duplicate response for same session + exercise raises DuplicateResponseError."""
+    repo, student_id, ex1, _ = repo_context
+    s1 = repo.create_session(student_id, goal_id="GOAL_EE_CORE_POWER")
+    sid = s1["session_id"]
+
+    resp1 = repo.record_response(sid, ex1, "SKILL_CIRCUIT_ANALYSIS", "A", True, 1.0)
+    assert resp1["is_correct"] is True
+
+    with pytest.raises(DuplicateResponseError):
+        repo.record_response(sid, ex1, "SKILL_CIRCUIT_ANALYSIS", "B", False, 0.0)
+
+
+def test_repo_contract_complete_and_abandon(repo_context):
+    """Contract: complete_session and abandon_session update status and free active slot."""
+    repo, student_id, _, _ = repo_context
+    s1 = repo.create_session(student_id, goal_id="GOAL_EE_CORE_POWER")
+    sid1 = s1["session_id"]
+
+    repo.complete_session(sid1, reason="converged")
+    fetched1 = repo.get_session(sid1)
+    assert fetched1["status"] == "completed"
+    assert fetched1["completion_reason"] == "converged"
+    assert fetched1["completed_at"] is not None
+    assert repo.get_active_session(student_id) is None
+
+    # New active session can now be created
+    s2 = repo.create_session(student_id, goal_id="GOAL_EE_CORE_POWER")
+    sid2 = s2["session_id"]
+    assert s2["status"] == "active"
+    assert repo.get_active_session(student_id)["session_id"] == sid2
+
+    # Abandon session
+    repo.abandon_session(sid2)
+    fetched2 = repo.get_session(sid2)
+    assert fetched2["status"] == "abandoned"
+    assert fetched2["completed_at"] is not None
+    assert repo.get_active_session(student_id) is None
+
+    # Can create third session
+    s3 = repo.create_session(student_id, goal_id="GOAL_EE_CORE_POWER")
+    assert s3["status"] == "active"
+
+
+def test_repo_contract_list_order(repo_context):
+    """Contract: list_responses returns responses in the order recorded."""
+    repo, student_id, ex1, ex2 = repo_context
+    s1 = repo.create_session(student_id, goal_id="GOAL_EE_CORE_POWER")
+    sid = s1["session_id"]
+
+    repo.record_response(sid, ex1, "SKILL_CIRCUIT_ANALYSIS", "A", True, 1.0)
+    repo.record_response(sid, ex2, "SKILL_CIRCUIT_ANALYSIS", "B", False, 0.0)
+
+    responses = repo.list_responses(sid)
+    assert len(responses) == 2
+    assert responses[0]["exercise_id"] == ex1
+    assert responses[1]["exercise_id"] == ex2
+
 
 if __name__ == "__main__":
     unittest.main()
