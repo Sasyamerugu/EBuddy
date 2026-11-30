@@ -400,7 +400,7 @@ const EBuddy = {
                   ${it.question_text}
                 </div>
                 <div style="font-size: 0.88rem; margin-bottom: 6px;">
-                  <strong>Your Answer:</strong> <span style="color: ${it.is_correct ? '#28a745' : '#dc3545'};">${it.student_answer || "(None)"}</span>
+                  <strong>Your Answer:</strong> <span style="color: ${it.is_correct ? '#28a745' : '#dc3545'};">${it.answer || "(None)"}</span>
                 </div>
                 <div style="font-size: 0.88rem; color: #155724; background: #d4edda; padding: 6px 10px; border-radius: 4px; display: inline-block;">
                   <strong>Correct Answer:</strong> ${it.correct_option}

@@ -681,12 +681,10 @@ class DiagnosticService:
         session_id: str,
         student_id: str,
         exercise_id: str,
-        student_answer: Optional[str] = None,
-        answer: Optional[str] = None
+        answer: str
     ) -> Dict[str, Any]:
-        """Alias matching test signatures."""
-        ans = student_answer if student_answer is not None else answer
-        return self.answer(student_id, session_id, exercise_id, ans)
+        """Submits answer to active diagnostic session."""
+        return self.answer(student_id, session_id, exercise_id, answer)
 
     def record_answer(
         self,
@@ -783,7 +781,7 @@ class DiagnosticService:
                 "skill_id": skill,
                 "question_text": ex.get("question_text", "") if ex else "",
                 "options": list(ex.get("options", [])) if ex else [],
-                "student_answer": r.get("answer", ""),
+                "answer": r.get("answer", ""),
                 "is_correct": bool(r.get("is_correct")),
                 "correct_option": correct_opt,
                 "item_status": ex.get("status", "draft_for_review") if ex else "draft_for_review"

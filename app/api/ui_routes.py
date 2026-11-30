@@ -44,8 +44,7 @@ class DiagnosticAnswerRequest(BaseModel):
     student_id: Optional[str] = None
     session_id: Optional[str] = None
     exercise_id: str
-    answer: Optional[str] = None
-    student_answer: Optional[str] = None
+    answer: str
 
 class ChatQueryRequest(BaseModel):
     student_id: str
@@ -291,7 +290,7 @@ def submit_diagnostic_answer_unified(req: DiagnosticAnswerRequest):
             raise HTTPException(status_code=404, detail="session_not_found")
         session_id = active["session_id"]
 
-    ans = req.answer if req.answer is not None else req.student_answer
+    ans = req.answer
     try:
         res = diagnostic_service.answer(student_id, session_id, req.exercise_id, ans)
         ret = {

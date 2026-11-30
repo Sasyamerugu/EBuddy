@@ -27,7 +27,7 @@ def test_answer_advances_to_new_question():
     q1 = svc.get_next_question(session["session_id"], student_id="CONF_STU_EE_POWER_01")
     assert q1 is not None
     
-    res = svc.submit_answer(session["session_id"], "CONF_STU_EE_POWER_01", q1["exercise_id"], student_answer="A")
+    res = svc.submit_answer(session["session_id"], "CONF_STU_EE_POWER_01", q1["exercise_id"], answer="A")
     assert res["is_correct"] is not None
     
     q2 = svc.get_next_question(session["session_id"], student_id="CONF_STU_EE_POWER_01")
@@ -45,7 +45,7 @@ def test_unknown_exercise_returns_404_and_is_not_graded():
     session = svc.start_session("CONF_STU_EE_POWER_01", goal_id="GOAL_EE_CORE_POWER")
     
     with pytest.raises(Exception) as exc_info:
-        svc.submit_answer(session["session_id"], "CONF_STU_EE_POWER_01", "NONEXISTENT_EX_999", student_answer="A")
+        svc.submit_answer(session["session_id"], "CONF_STU_EE_POWER_01", "NONEXISTENT_EX_999", answer="A")
     assert "404" in str(exc_info.value) or "Not Found" in str(exc_info.value) or getattr(exc_info.value, "status_code", None) == 404
     assert len(repo.list_responses(session["session_id"])) == 0
 
@@ -61,7 +61,7 @@ def test_wrong_exercise_for_session_returns_409():
     q1 = svc.get_next_question(session["session_id"], student_id="CONF_STU_EE_POWER_01")
     
     with pytest.raises(Exception) as exc_info:
-        svc.submit_answer(session["session_id"], "CONF_STU_EE_POWER_01", "EX_DIFFERENT_01", student_answer="A")
+        svc.submit_answer(session["session_id"], "CONF_STU_EE_POWER_01", "EX_DIFFERENT_01", answer="A")
     assert "409" in str(exc_info.value) or "Conflict" in str(exc_info.value) or getattr(exc_info.value, "status_code", None) == 409
 
 
@@ -74,10 +74,10 @@ def test_duplicate_answer_rejected_409():
     svc = DiagnosticService(repository=repo)
     session = svc.start_session("CONF_STU_EE_POWER_01", goal_id="GOAL_EE_CORE_POWER")
     q1 = svc.get_next_question(session["session_id"], student_id="CONF_STU_EE_POWER_01")
-    svc.submit_answer(session["session_id"], "CONF_STU_EE_POWER_01", q1["exercise_id"], student_answer="A")
+    svc.submit_answer(session["session_id"], "CONF_STU_EE_POWER_01", q1["exercise_id"], answer="A")
     
     with pytest.raises(Exception) as exc_info:
-        svc.submit_answer(session["session_id"], "CONF_STU_EE_POWER_01", q1["exercise_id"], student_answer="B")
+        svc.submit_answer(session["session_id"], "CONF_STU_EE_POWER_01", q1["exercise_id"], answer="B")
     assert "409" in str(exc_info.value) or "Duplicate" in str(exc_info.value) or getattr(exc_info.value, "status_code", None) == 409
 
 
@@ -92,7 +92,7 @@ def test_wrong_answer_graded_incorrect():
     q1 = svc.get_next_question(session["session_id"], student_id="CONF_STU_EE_POWER_01")
     
     # Deliberately supply definitely wrong option
-    res = svc.submit_answer(session["session_id"], "CONF_STU_EE_POWER_01", q1["exercise_id"], student_answer="WRONG_OPTION_XYZ")
+    res = svc.submit_answer(session["session_id"], "CONF_STU_EE_POWER_01", q1["exercise_id"], answer="WRONG_OPTION_XYZ")
     assert res["is_correct"] is False
     assert res["score"] == 0.0
 
@@ -118,7 +118,7 @@ def test_session_persists_across_service_instances():
     svc1 = DiagnosticService(repository=repo)
     session = svc1.start_session("CONF_STU_EE_POWER_01", goal_id="GOAL_EE_CORE_POWER")
     q1 = svc1.get_next_question(session["session_id"], student_id="CONF_STU_EE_POWER_01")
-    svc1.submit_answer(session["session_id"], "CONF_STU_EE_POWER_01", q1["exercise_id"], student_answer="A")
+    svc1.submit_answer(session["session_id"], "CONF_STU_EE_POWER_01", q1["exercise_id"], answer="A")
     
     svc2 = DiagnosticService(repository=repo)
     sess2 = svc2.get_session(session["session_id"], student_id="CONF_STU_EE_POWER_01")
@@ -149,7 +149,7 @@ def test_diagnostic_does_not_write_roadmap():
     svc = DiagnosticService(repository=repo)
     session = svc.start_session("CONF_STU_EE_POWER_01", goal_id="GOAL_EE_CORE_POWER")
     q = svc.get_next_question(session["session_id"], student_id="CONF_STU_EE_POWER_01")
-    svc.submit_answer(session["session_id"], "CONF_STU_EE_POWER_01", q["exercise_id"], student_answer="A")
+    svc.submit_answer(session["session_id"], "CONF_STU_EE_POWER_01", q["exercise_id"], answer="A")
     assert not hasattr(repo, "roadmap_written") or not repo.roadmap_written
 
 
@@ -234,7 +234,7 @@ def test_duplicate_race_maps_to_409():
 
     with patch.object(repo, "record_response", side_effect=DuplicateResponseError("unique constraint violation")):
         with pytest.raises(Exception) as exc_info:
-            svc.submit_answer(session["session_id"], "CONF_STU_EE_POWER_01", q1["exercise_id"], student_answer="A")
+            svc.submit_answer(session["session_id"], "CONF_STU_EE_POWER_01", q1["exercise_id"], answer="A")
         assert "409" in str(exc_info.value) or getattr(exc_info.value, "status_code", None) == 409
         assert "already_answered" in str(exc_info.value) or getattr(exc_info.value, "detail", "") == "already_answered"
 
@@ -250,7 +250,7 @@ def test_answer_response_reveals_nothing_while_active():
     q = svc.get_next_question(session["session_id"], student_id="CONF_STU_EE_POWER_01")
 
     # Submit wrong answer
-    res_wrong = svc.submit_answer(session["session_id"], "CONF_STU_EE_POWER_01", q["exercise_id"], student_answer="WRONG_ANS")
+    res_wrong = svc.submit_answer(session["session_id"], "CONF_STU_EE_POWER_01", q["exercise_id"], answer="WRONG_ANS")
     assert res_wrong["is_correct"] is False
     assert res_wrong["feedback"] in ("Incorrect", "Recorded.")
     assert "correct_option" not in res_wrong
@@ -285,7 +285,7 @@ def test_review_only_after_completion():
         curr_ex = sess.get("current_exercise_id")
         if not curr_ex:
             break
-        res = svc.submit_answer(sid, "CONF_STU_EE_POWER_01", curr_ex, student_answer="A")
+        res = svc.submit_answer(sid, "CONF_STU_EE_POWER_01", curr_ex, answer="A")
         if res.get("status") == "completed":
             break
 
@@ -298,7 +298,7 @@ def test_review_only_after_completion():
     assert "skill_id" in item
     assert "question_text" in item
     assert "options" in item
-    assert "student_answer" in item
+    assert "answer" in item
     assert "is_correct" in item
     assert "correct_option" in item
     assert "item_status" in item

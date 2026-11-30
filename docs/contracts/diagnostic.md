@@ -113,7 +113,7 @@ All legacy route aliases (`/api/diagnostic/{student_id}/next|answer`, `/api/stud
         "skill_id": "string",
         "question_text": "string",
         "options": ["A: ...", "B: ..."],
-        "student_answer": "string",
+        "answer": "string",
         "is_correct": true,
         "correct_option": "string",
         "item_status": "draft_for_review"
