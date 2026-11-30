@@ -26,9 +26,9 @@ for i in range(30):
             else:
                 print('Database not seeded yet. Triggering seed load...')
                 sys.exit(10)
-    except psycopg.errors.UndefinedTable:
-        # ops.seed_state doesn't exist yet (init.sql hasn't run)
-        print('Database schemas not initialized. Triggering seed load...')
+    except (psycopg.errors.UndefinedTable, psycopg.errors.InvalidSchemaName):
+        # ops.seed_state doesn't exist yet (init.sql hasn't run or old volume before ops.seed_state existed)
+        print('Database not seeded or ops.seed_state missing. Triggering seed load...')
         sys.exit(10)
     except Exception as e:
         print(f'Waiting for database (attempt {i+1}/30)...')

@@ -418,6 +418,39 @@ CREATE TABLE IF NOT EXISTS student.preference (
     pace VARCHAR(20) DEFAULT 'standard'
 );
 
+CREATE TABLE IF NOT EXISTS student.diagnostic_session (
+    session_id VARCHAR(100) PRIMARY KEY,
+    student_id VARCHAR(100) NOT NULL REFERENCES student.student(student_id) ON DELETE CASCADE,
+    goal_id VARCHAR(50) REFERENCES kb.goal(goal_id),
+    persona_id VARCHAR(100),
+    status VARCHAR(20) NOT NULL DEFAULT 'active', -- active, completed, abandoned
+    current_exercise_id VARCHAR(100) REFERENCES kb.exercise(exercise_id),
+    candidate_skills TEXT,
+    ability_estimate NUMERIC(5, 2) DEFAULT 50.0,
+    confidence NUMERIC(4, 3) DEFAULT 0.0,
+    completion_reason VARCHAR(50),
+    created_at TIMESTAMP WITH TIME ZONE DEFAULT CURRENT_TIMESTAMP,
+    completed_at TIMESTAMP WITH TIME ZONE
+);
+
+CREATE UNIQUE INDEX IF NOT EXISTS uq_diagnostic_session_student_active 
+ON student.diagnostic_session (student_id) 
+WHERE status = 'active';
+
+CREATE TABLE IF NOT EXISTS student.diagnostic_response (
+    response_id SERIAL PRIMARY KEY,
+    session_id VARCHAR(100) NOT NULL REFERENCES student.diagnostic_session(session_id) ON DELETE CASCADE,
+    exercise_id VARCHAR(100) NOT NULL REFERENCES kb.exercise(exercise_id),
+    skill_id VARCHAR(100) REFERENCES kb.skill(skill_id),
+    answer TEXT NOT NULL,
+    is_correct BOOLEAN NOT NULL,
+    score NUMERIC(5, 2) NOT NULL DEFAULT 0.0,
+    duration_seconds INT DEFAULT 0,
+    feedback TEXT,
+    responded_at TIMESTAMP WITH TIME ZONE DEFAULT CURRENT_TIMESTAMP,
+    UNIQUE (session_id, exercise_id)
+);
+
 -- =============================================================================
 -- SCHEMA: plan (Semester Plans, Schedule Items, Diff Audits)
 -- =============================================================================

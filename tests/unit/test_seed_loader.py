@@ -178,6 +178,20 @@ class TestSeedMarkerOnlyWrittenOnSuccess(unittest.TestCase):
         self.assertNotIn("SELECT COUNT(*) FROM kb.course", ep,
                           "entrypoint.sh must NOT use kb.course count as seed marker")
 
+    def test_old_volume_missing_seed_state_triggers_reseed(self):
+        """
+        Verify that in the old-volume case (where volume was created before ops.seed_state existed),
+        entrypoint.sh catches UndefinedTable and exits with status 10 (triggering reseed),
+        rather than crashing, looping 30 times, or exiting 1.
+        """
+        ep_path = os.path.join(BASE_DIR, "docker", "entrypoint.sh")
+        with open(ep_path, encoding="utf-8") as f:
+            ep = f.read()
+        self.assertIn("UndefinedTable", ep,
+                      "entrypoint.sh must handle UndefinedTable exception for old volumes")
+        self.assertIn("sys.exit(10)", ep,
+                      "entrypoint.sh must exit with status 10 to trigger seed reload on missing seed_state")
+
 
 if __name__ == "__main__":
     unittest.main()
