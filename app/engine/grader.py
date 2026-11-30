@@ -1,10 +1,9 @@
 """
-Grader task for deterministic evaluation of MCQ/numeric questions and LLM evaluation for open-ended tasks.
+Deterministic grader engine for strict MCQ and numeric evaluation.
 """
 
 from typing import Dict, Any, Optional, List, Set
 from app.contracts.kb import Exercise
-from app.llm.client import llm_client
 
 
 class EmptyAnswerError(Exception):
@@ -112,17 +111,5 @@ class Grader:
                 "feedback": "Correct" if is_correct else "Incorrect"
             }
 
-        # Subjective / Short-answer evaluation via LLM
-        prompt = (
-            f"Grader Task.\n"
-            f"Question: {exercise.question_text}\n"
-            f"Reference Solution: {exercise.correct_answer}\n"
-            f"Student Answer: {student_answer}\n"
-            f"Return JSON with 'score' (0-100), 'is_correct' (bool), and 'feedback'."
-        )
-        res = llm_client.generate(prompt, schema={"type": "object"}, purpose="grader")
-        return {
-            "score": float(res.get("score", 70.0)),
-            "is_correct": bool(res.get("is_correct", True)),
-            "feedback": res.get("feedback", "Good effort. Review core principles.")
-        }
+        # Unsupported or open-ended exercise types cannot be graded deterministically
+        raise ValueError(f"Deterministic grader does not support exercise type: {exercise.exercise_type}")

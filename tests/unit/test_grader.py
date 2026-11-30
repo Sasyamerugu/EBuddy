@@ -1,6 +1,6 @@
 import pytest
 from app.contracts.kb import Exercise
-from app.llm.tasks.grader import Grader, EmptyAnswerError, check_mcq_answer
+from app.engine.grader import Grader, EmptyAnswerError, check_mcq_answer
 
 
 def test_grader_empty_answers_raise_422():

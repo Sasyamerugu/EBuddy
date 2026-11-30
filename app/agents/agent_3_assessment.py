@@ -7,7 +7,7 @@ from app.contracts.plan import Plan
 from app.contracts.kb import Exercise
 from app.contracts.proposal import ChangeProposal
 from app.engine.skill_state import SkillStateUpdater
-from app.llm.tasks.grader import Grader
+from app.engine.grader import Grader
 from app.llm.tasks.question_gen import QuestionGenerator
 
 class AssessmentMasteryAgent:

@@ -19,7 +19,7 @@ from app.contracts.student import EvidenceItem, SkillState
 from app.contracts.kb import Exercise
 from app.engine.diagnostic import AdaptiveDiagnostic
 from app.engine.skill_state import SkillStateUpdater
-from app.llm.tasks.grader import Grader, EmptyAnswerError
+from app.engine.grader import Grader, EmptyAnswerError
 from app.services.diagnostic_repository import (
     DiagnosticRepository,
     PostgresDiagnosticRepository,

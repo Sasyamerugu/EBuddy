@@ -17,7 +17,7 @@ from app.contracts.proposal import ChangeProposal
 from app.kb.repositories import CourseRepo, GoalRepo, SkillRepo, ResourceRepo
 from app.services.onboarding_service import onboarding_service
 from app.services.diagnostic_service import diagnostic_service, DiagnosticError
-from app.llm.tasks.grader import EmptyAnswerError
+from app.engine.grader import EmptyAnswerError
 from app.services.plan_service import plan_service
 from app.services.roadmap_orchestrator import roadmap_orchestrator
 

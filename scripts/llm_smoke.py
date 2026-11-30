@@ -2,7 +2,7 @@
 """
 LLM Smoke Test Script.
 Reads LLM_MODEL / LLM_API_KEY from environment, executes real or configured calls
-through app.llm.client for IntentRouter, Explainer, and Grader, and verifies rows in ops.llm_call_log.
+through app.llm.client for IntentRouter, Explainer, and Clarifier, and verifies rows in ops.llm_call_log.
 
 Rules:
 - If LLM_API_KEY is empty, unset, or a placeholder ('your_api_key...'), exits non-zero with 'NOT RUN'.
@@ -36,9 +36,8 @@ def main():
 
     from app.llm.tasks.intent_router import IntentRouter
     from app.llm.tasks.explainer import Explainer
-    from app.llm.tasks.grader import Grader
+    from app.llm.tasks.clarifier import Clarifier
     from app.contracts.chat import ContextCard
-    from app.contracts.kb import Exercise
 
     # Dummy context card
     card = ContextCard(
@@ -66,23 +65,11 @@ def main():
     expl_res = explainer.explain_recommendation("EE3L007 Electrical Power Transmission and Distribution", card)
     print(f"   Explainer output summary: {expl_res.short_summary}")
 
-    # 3. Grader smoke call (subjective exercise)
-    print("3. Calling Grader (subjective evaluation)...")
-    grader = Grader()
-    ex = Exercise(
-        exercise_id="SMOKE_EX_01",
-        skill_id="SKILL_POWER_SYSTEMS",
-        title="Power System Stability",
-        question_text="Explain the physical significance of equal area criterion in single-machine infinite-bus stability.",
-        exercise_type="subjective",
-        correct_answer="Equal area criterion states that the rotor accelerates during fault when P_m > P_e and decelerates after fault clearing when P_e > P_m; stability is maintained if decelerating area equals or exceeds accelerating area.",
-        difficulty_0_100=70.0,
-        status="verified",
-        source_id="DESIGN_TEAM",
-        verified=True
-    )
-    grade_res = grader.grade_answer(ex, "The rotor accelerates while fault is active and decelerates when electric power exceeds mechanical power after clearing. Equal areas mean system remains synchronized.")
-    print(f"   Grader score: {grade_res.get('score')} | Feedback: {grade_res.get('feedback')}")
+    # 3. Clarifier smoke call
+    print("3. Calling Clarifier...")
+    clarifier = Clarifier()
+    clar_res = clarifier.ask_clarification("Should I focus on power electronics or signals?", card)
+    print(f"   Clarifier question: {clar_res.get('clarifying_question')}")
 
     # Query ops.llm_call_log to verify rows were recorded
     try:

@@ -214,7 +214,7 @@ def test_exercise_option_preservation_and_evaluation():
     """
     from app.contracts.kb import Exercise
     from app.engine.diagnostic import AdaptiveDiagnostic
-    from app.llm.tasks.grader import Grader
+    from app.engine.grader import Grader
 
     orig = Exercise(
         exercise_id="EX_SHUFFLE_TEST",

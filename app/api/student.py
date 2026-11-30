@@ -8,7 +8,7 @@ from typing import List, Optional, Dict, Any
 
 from app.services.onboarding_service import onboarding_service
 from app.services.diagnostic_service import diagnostic_service, DiagnosticError
-from app.llm.tasks.grader import EmptyAnswerError
+from app.engine.grader import EmptyAnswerError
 from app.services.plan_service import plan_service
 from app.services.mastery_service import mastery_service
 from app.services.chat_service import chat_service
