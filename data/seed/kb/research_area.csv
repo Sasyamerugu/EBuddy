@@ -1,29 +1,29 @@
-area_id,name
-AREA_PWR,Power Systems & Energy
-AREA_PED,Power Electronics & Drives
-AREA_CSP,Communications & Signal Processing
-AREA_RMA,"RF, Microwave & Antennas"
-AREA_VLS,"VLSI, Devices & Sensors"
-AREA_CTL,Control Systems
-AREA_MM_PROC,Process Metallurgy & Iron/Steelmaking
-AREA_MM_PHYS,"Physical Metallurgy, Thin Films & High Entropy Alloys"
-AREA_MM_MECH,Mechanical Metallurgy & Additive Manufacturing
-AREA_MM_BIO,Biomaterials & Tissue Scaffold Engineering
-AREA_MM_ENG,"Energy Materials, Batteries & Thermoelectrics"
-AREA_MM_MIN,"Mineral Processing, Recycling & Corrosion"
-AREA_EE_POWER_SYS,Smart Grid & Power System Stability
-AREA_EE_POWER_ELEC,Power Electronic Converters & EV Drives
-AREA_EE_RENEWABLES,Microgrids & Clean Energy Systems
-AREA_EE_CONTROL,Nonlinear & Adaptive Control Systems
-AREA_EE_VLSI,CMOS Analog/Digital VLSI & Edge AI Hardware
-AREA_EE_HIGH_VOLTAGE,High Voltage Engineering & Dielectrics
-AREA_EE_SIGNAL_PROC,Biomedical & Multirate Signal Processing
-AREA_MM_PHYSICAL_MET,Physical Metallurgy & Phase Transformations
-AREA_MM_ALLOY_DESIGN,High-Entropy & Aerospace Structural Alloys
-AREA_MM_THERMO_EXTR,High-Temperature Process Metallurgy & Thermodynamics
-AREA_MM_MECHANICAL,"Fracture Mechanics, Creep & Fatigue"
-AREA_MM_CORROSION,Electrochemical Corrosion & Surface Engineering
-AREA_MM_SOLIDIFICATION,Solidification Kinetics & Advanced Casting
-AREA_MM_COMPUTATIONAL,Computational Materials Modeling & Phase-Field
-AREA_MM_ENERGY_MAT,Electrochemical Energy Storage Materials
-AREA_MM_MINERAL_PROC,Mineral Beneficiation & Sustainable Extraction
+area_id,name,source_id,status
+AREA_PWR,Power Systems & Energy,IITBBS_RESEARCH_ALL,verified
+AREA_PED,Power Electronics & Drives,IITBBS_RESEARCH_ALL,verified
+AREA_CSP,Communications & Signal Processing,IITBBS_RESEARCH_ALL,verified
+AREA_RMA,"RF, Microwave & Antennas",IITBBS_RESEARCH_ALL,verified
+AREA_VLS,"VLSI, Devices & Sensors",IITBBS_RESEARCH_ALL,verified
+AREA_CTL,Control Systems,IITBBS_RESEARCH_ALL,verified
+AREA_MM_PROC,Process Metallurgy & Iron/Steelmaking,IITBBS_SMMME_PROJECTS_2026,verified
+AREA_MM_PHYS,"Physical Metallurgy, Thin Films & High Entropy Alloys",IITBBS_SMMME_PROJECTS_2026,verified
+AREA_MM_MECH,Mechanical Metallurgy & Additive Manufacturing,IITBBS_SMMME_PROJECTS_2026,verified
+AREA_MM_BIO,Biomaterials & Tissue Scaffold Engineering,IITBBS_SMMME_PROJECTS_2026,verified
+AREA_MM_ENG,"Energy Materials, Batteries & Thermoelectrics",IITBBS_SMMME_PROJECTS_2026,verified
+AREA_MM_MIN,"Mineral Processing, Recycling & Corrosion",IITBBS_SMMME_PROJECTS_2026,verified
+AREA_EE_POWER_SYS,Smart Grid & Power System Stability,IITBBS_RESEARCH_V2,draft_for_review
+AREA_EE_POWER_ELEC,Power Electronic Converters & EV Drives,IITBBS_RESEARCH_V2,draft_for_review
+AREA_EE_RENEWABLES,Microgrids & Clean Energy Systems,IITBBS_RESEARCH_V2,draft_for_review
+AREA_EE_CONTROL,Nonlinear & Adaptive Control Systems,IITBBS_RESEARCH_V2,draft_for_review
+AREA_EE_VLSI,CMOS Analog/Digital VLSI & Edge AI Hardware,IITBBS_RESEARCH_V2,draft_for_review
+AREA_EE_HIGH_VOLTAGE,High Voltage Engineering & Dielectrics,IITBBS_RESEARCH_V2,draft_for_review
+AREA_EE_SIGNAL_PROC,Biomedical & Multirate Signal Processing,IITBBS_RESEARCH_V2,draft_for_review
+AREA_MM_PHYSICAL_MET,Physical Metallurgy & Phase Transformations,IITBBS_SMMME_FACULTY_2026,draft_for_review
+AREA_MM_ALLOY_DESIGN,High-Entropy & Aerospace Structural Alloys,IITBBS_SMMME_FACULTY_2026,draft_for_review
+AREA_MM_THERMO_EXTR,High-Temperature Process Metallurgy & Thermodynamics,IITBBS_SMMME_FACULTY_2026,draft_for_review
+AREA_MM_MECHANICAL,"Fracture Mechanics, Creep & Fatigue",IITBBS_SMMME_FACULTY_2026,draft_for_review
+AREA_MM_CORROSION,Electrochemical Corrosion & Surface Engineering,IITBBS_SMMME_FACULTY_2026,draft_for_review
+AREA_MM_SOLIDIFICATION,Solidification Kinetics & Advanced Casting,IITBBS_SMMME_FACULTY_2026,draft_for_review
+AREA_MM_COMPUTATIONAL,Computational Materials Modeling & Phase-Field,IITBBS_SMMME_FACULTY_2026,draft_for_review
+AREA_MM_ENERGY_MAT,Electrochemical Energy Storage Materials,IITBBS_SMMME_FACULTY_2026,draft_for_review
+AREA_MM_MINERAL_PROC,Mineral Beneficiation & Sustainable Extraction,IITBBS_MME_CURRICULUM_2016_17,draft_for_review
