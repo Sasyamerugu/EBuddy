@@ -386,4 +386,61 @@ def test_empty_pool_for_goal_returns_skills_without_items():
     assert "SKILL_POWER_SYSTEMS" in res["skills_without_items"]
 
 
+def test_confidence_stop_requires_skill_coverage():
+    """confidence_reached may fire only when every candidate skill that has items has at least 1 answered item."""
+    from app.services.diagnostic_service import DiagnosticService
+    from tests.fake_diagnostic_repo import InMemoryDiagnosticRepository
+
+    # Two skills in candidate pool: SKILL_A and SKILL_B
+    pool = [
+        {
+            "exercise_id": f"EX_A_{i}",
+            "skill_id": "SKILL_A",
+            "title": f"Item A {i}",
+            "question_text": "Q text",
+            "exercise_type": "mcq",
+            "options": ["A: 1", "B: 2"],
+            "correct_answer": "A: 1",
+            "difficulty_0_100": 50.0,
+            "status": "approved"
+        }
+        for i in range(1, 10)
+    ] + [
+        {
+            "exercise_id": "EX_B_1",
+            "skill_id": "SKILL_B",
+            "title": "Item B 1",
+            "question_text": "Q text",
+            "exercise_type": "mcq",
+            "options": ["A: 1", "B: 2"],
+            "correct_answer": "A: 1",
+            "difficulty_0_100": 50.0,
+            "status": "approved"
+        }
+    ]
+
+    repo = InMemoryDiagnosticRepository(exercise_pool=pool)
+    svc = DiagnosticService(repository=repo, exercise_pool=pool)
+    sid = "SESSION_COVERAGE_TEST"
+    repo.create_session("STU_COV", goal_id=None, session_id=sid)
+
+    # Manually inject 5 answers for SKILL_A to achieve high confidence
+    for i in range(1, 6):
+        repo.record_response(sid, f"EX_A_{i}", "SKILL_A", "A", is_correct=True, score=100.0)
+
+    # Next question must NOT be stopped with confidence_reached, because SKILL_B has 0 answered items
+    next_item, reason, _ = svc._select_next_question(sid, goal_id=None)
+    assert reason is None, f"Expected reason to be None, got {reason}"
+    assert next_item is not None
+    assert next_item["skill_id"] == "SKILL_B"
+
+    # Now answer SKILL_B
+    repo.record_response(sid, "EX_B_1", "SKILL_B", "A", is_correct=True, score=100.0)
+
+    # Now all skills with items (SKILL_A, SKILL_B) are covered (>= 1 answered)
+    next_item_2, reason_2, _ = svc._select_next_question(sid, goal_id=None)
+    assert reason_2 == "confidence_reached"
+    assert next_item_2 is None
+
+
 

@@ -313,14 +313,38 @@ class DiagnosticService:
         responses = self.repository.list_responses(session_id)
         answered_ids: Set[str] = {r["exercise_id"] for r in responses}
 
+        # Candidate skills from goal
+        goal_skills = self._get_goal_skills(goal_id)
+        if not goal_skills:
+            # Fallback to skills available in exercise pool
+            goal_skills = sorted(list({ex.get("skill_id") for ex in self.exercise_pool if ex.get("skill_id")}))
+
+        # Skills that have items in the pool
+        skills_with_items = [s for s in goal_skills if any(ex.get("skill_id") == s for ex in self.exercise_pool)]
+
+        # Skills without items in the pool
+        skills_without_items = [s for s in goal_skills if not any(ex.get("skill_id") == s for ex in self.exercise_pool)]
+
         # Check stopping criteria
         n_answers = len(responses)
         if n_answers >= 8:
             return None, "max_items", []
         if n_answers >= 5:
-            ability, conf = self.diagnostic_engine.estimate_ability_and_confidence(responses)
-            if conf >= 0.85:
-                return None, "confidence_reached", []
+            # D2: confidence_reached may fire only when every candidate skill that has items has at least 1 answered item
+            answered_skills = set()
+            for r in responses:
+                if r.get("skill_id"):
+                    answered_skills.add(r["skill_id"])
+                else:
+                    ex = self._get_exercise(r["exercise_id"])
+                    if ex and ex.get("skill_id"):
+                        answered_skills.add(ex["skill_id"])
+
+            all_skills_covered = all(s in answered_skills for s in skills_with_items)
+            if all_skills_covered:
+                ability, conf = self.diagnostic_engine.estimate_ability_and_confidence(responses)
+                if conf >= 0.85:
+                    return None, "confidence_reached", []
 
         # Current ability estimate
         if responses:
@@ -331,15 +355,6 @@ class DiagnosticService:
         # Confidence map per skill
         student_states = self.skill_states.get(student_id, []) if student_id else []
         conf_map = {s.skill_id: s.confidence for s in student_states}
-
-        # Candidate skills from goal
-        goal_skills = self._get_goal_skills(goal_id)
-        if not goal_skills:
-            # Fallback to skills available in exercise pool
-            goal_skills = sorted(list({ex.get("skill_id") for ex in self.exercise_pool if ex.get("skill_id")}))
-
-        # Skills without items in the pool
-        skills_without_items = [s for s in goal_skills if not any(ex.get("skill_id") == s for ex in self.exercise_pool)]
 
         # Candidate skills restricted to skills that have >= 1 unasked item
         candidate_skills = [
