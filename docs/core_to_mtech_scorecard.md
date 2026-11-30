@@ -1,6 +1,6 @@
 # Core to M.Tech Evaluation Scorecard
 
-*Evaluated on 2026-11-30 22:17:25 across 32 synthetic student profiles (16 EE, 16 MM).*
+*Evaluated on 2026-11-30 22:26:43 across 32 synthetic student profiles (16 EE, 16 MM).*
 
 ## 1. Summary Metrics
 

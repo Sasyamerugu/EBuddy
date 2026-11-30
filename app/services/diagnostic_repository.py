@@ -111,9 +111,15 @@ class PostgresDiagnosticRepository(DiagnosticRepository):
             RETURNING session_id, student_id, goal_id, persona_id, status, current_exercise_id,
                       candidate_skills, ability_estimate, confidence, completion_reason, created_at, completed_at;
         """
+        ensure_student_query = """
+            INSERT INTO student.student (student_id, programme_id, year, current_semester, cgpa, is_synthetic)
+            VALUES (%s, 'BTECH_EE', 3, 5, 8.5, TRUE)
+            ON CONFLICT (student_id) DO NOTHING;
+        """
         try:
             with self._get_connection() as conn:
                 with conn.cursor() as cur:
+                    cur.execute(ensure_student_query, (student_id,))
                     cur.execute(query, (sid, student_id, goal_id, persona_id, skills_str))
                     row = cur.fetchone()
                     conn.commit()
