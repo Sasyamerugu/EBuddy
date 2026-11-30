@@ -396,6 +396,22 @@ CREATE TABLE IF NOT EXISTS student.skill_evidence (
     notes TEXT
 );
 
+CREATE TABLE IF NOT EXISTS student.evidence (
+    evidence_id VARCHAR(100) PRIMARY KEY,
+    student_id VARCHAR(100) NOT NULL REFERENCES student.student(student_id) ON DELETE CASCADE,
+    skill_id VARCHAR(100) NOT NULL REFERENCES kb.skill(skill_id) ON DELETE CASCADE,
+    source_type VARCHAR(50) NOT NULL CHECK (source_type IN ('diagnostic', 'exercise', 'quiz', 'self_report', 'seed')),
+    source_ref VARCHAR(255) NOT NULL,
+    score NUMERIC(5, 2) NOT NULL CHECK (score >= 0.0 AND score <= 100.0),
+    weight NUMERIC(4, 2) NOT NULL DEFAULT 1.0,
+    observed_at TIMESTAMP WITH TIME ZONE DEFAULT CURRENT_TIMESTAMP,
+    created_at TIMESTAMP WITH TIME ZONE DEFAULT CURRENT_TIMESTAMP,
+    CONSTRAINT uq_evidence_source UNIQUE (source_type, source_ref)
+);
+
+CREATE INDEX IF NOT EXISTS idx_evidence_student ON student.evidence(student_id);
+CREATE INDEX IF NOT EXISTS idx_evidence_skill ON student.evidence(skill_id);
+
 CREATE TABLE IF NOT EXISTS student.skill_state (
     student_id VARCHAR(100) REFERENCES student.student(student_id) ON DELETE CASCADE,
     skill_id VARCHAR(100) REFERENCES kb.skill(skill_id) ON DELETE CASCADE,
