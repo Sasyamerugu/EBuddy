@@ -1,4 +1,4 @@
-# ==============================================================================
+﻿# ==============================================================================
 # CI Pipeline Script for Personalised Learning Buddy (PowerShell)
 # ==============================================================================
 $ErrorActionPreference = "Stop"
@@ -28,6 +28,13 @@ Write-Host "=== Step 4: Knowledge-Base Integrity and Provenance Check ===" -Fore
 python scripts/check_data.py
 if ($LASTEXITCODE -ne 0) {
     Write-Error "Data integrity verification failed!"
+    exit 1
+}
+
+Write-Host "=== Step 4B: Foreign Key Orphan & List-Column Integrity Check ===" -ForegroundColor Cyan
+python scripts/check_fk_orphans.py
+if ($LASTEXITCODE -ne 0) {
+    Write-Error "Foreign key orphan or list-column check failed!"
     exit 1
 }
 

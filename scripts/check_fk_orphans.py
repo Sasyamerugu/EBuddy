@@ -210,6 +210,39 @@ def load_all_seed_tables_in_memory(base_dir: str = BASE_DIR) -> Dict[str, List[D
     return table_data
 
 
+def check_list_columns(base_dir: str = BASE_DIR) -> List[Dict[str, Any]]:
+    """
+    Checks all list-valued columns (e.g. semicolon-delimited lists such as
+    completed_courses in data/seed/personas/*/students.csv).
+    Every code in the list must exist in kb.course.
+    """
+    table_data = load_all_seed_tables_in_memory(base_dir)
+    course_rows = table_data.get("kb.course", [])
+    known_courses = {str(r.get("course_id", "")).strip() for r in course_rows}
+
+    violations = []
+    persona_pattern = os.path.join(base_dir, "data", "seed", "personas", "*", "students.csv")
+    for persona_file in sorted(glob.glob(persona_pattern)):
+        rel_persona_path = os.path.relpath(persona_file, base_dir).replace("\\", "/")
+        with open(persona_file, "r", encoding="utf-8") as f:
+            reader = csv.DictReader(f)
+            for row_idx, row in enumerate(reader, start=2):
+                completed_raw = row.get("completed_courses", "")
+                if completed_raw:
+                    courses = [c.strip() for c in completed_raw.split(";") if c.strip()]
+                    for c_code in courses:
+                        if c_code not in known_courses:
+                            violations.append({
+                                "file": rel_persona_path,
+                                "row": row_idx,
+                                "column": "completed_courses",
+                                "value": c_code,
+                                "referenced_table": "kb.course",
+                                "referenced_column": "course_id"
+                            })
+    return violations
+
+
 def check_all_foreign_keys(base_dir: str = BASE_DIR) -> List[Dict[str, Any]]:
     """
     Performs comprehensive pre-load foreign key orphan detection.
@@ -361,28 +394,42 @@ def check_all_foreign_keys(base_dir: str = BASE_DIR) -> List[Dict[str, Any]]:
 
 def main():
     print("=" * 80)
-    print("Foreign Key Orphan Detection Scan (data/seed/ & docker/init.sql)")
+    print("Foreign Key Orphan & List-Column Integrity Scan (data/seed/ & docker/init.sql)")
     print("=" * 80)
 
     try:
         orphans = check_all_foreign_keys(BASE_DIR)
+        list_violations = check_list_columns(BASE_DIR)
     except Exception as e:
         print(f"[FATAL] Failed to scan foreign key constraints: {e}")
         sys.exit(2)
 
-    if not orphans:
-        print("\n[OK] Clean bill of health! Zero foreign key orphans found across all seed files.")
+    has_errors = False
+    if orphans:
+        has_errors = True
+        print(f"\n[ALERT] Found {len(orphans)} foreign key orphan violation(s):\n")
+        print(f"{'File':<45} {'Row':<5} {'Column':<20} {'Value':<25} {'Referenced Table'}")
+        print("-" * 125)
+        for o in orphans:
+            print(f"{o['file']:<45} {o['row']:<5} {o['column']:<20} {o['value']:<25} {o['referenced_table']}({o['referenced_column']})")
+        print("-" * 125)
+        print(f"Total Orphans: {len(orphans)}")
+
+    if list_violations:
+        has_errors = True
+        print(f"\n[ALERT] Found {len(list_violations)} list-column integrity violation(s):\n")
+        print(f"{'File':<45} {'Row':<5} {'Column':<20} {'Value':<25} {'Referenced Table'}")
+        print("-" * 125)
+        for lv in list_violations:
+            print(f"{lv['file']:<45} {lv['row']:<5} {lv['column']:<20} {lv['value']:<25} {lv['referenced_table']}({lv['referenced_column']})")
+        print("-" * 125)
+        print(f"Total List-Column Violations: {len(list_violations)}")
+
+    if not has_errors:
+        print("\n[OK] Clean bill of health! Zero foreign key orphans and zero list-column violations found.")
         sys.exit(0)
 
-    print(f"\n[ALERT] Found {len(orphans)} foreign key orphan violation(s):\n")
-    print(f"{'File':<45} {'Row':<5} {'Column':<20} {'Value':<25} {'Referenced Table'}")
-    print("-" * 125)
-    for o in orphans:
-        print(f"{o['file']:<45} {o['row']:<5} {o['column']:<20} {o['value']:<25} {o['referenced_table']}({o['referenced_column']})")
-
-    print("-" * 125)
-    print(f"Total Orphans: {len(orphans)}")
-    print("\nPlease resolve all orphans prior to executing database seed loader.")
+    print("\nPlease resolve all violations prior to executing database seed loader.")
     sys.exit(1)
 
 
