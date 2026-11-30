@@ -17,16 +17,22 @@ client = TestClient(app)
 
 
 def test_api_diagnostic_endpoints_flow():
-    sid = "CONF_STU_EE_POWER_01"
+    import uuid
+    sid = f"STU_FLOW_{uuid.uuid4().hex[:8]}"
 
     # 1. Start diagnostic
     r_start = client.post("/api/diagnostic/start", json={"student_id": sid, "goal_id": "GOAL_EE_CORE_POWER"})
     assert r_start.status_code == 200
     data_start = r_start.json()
     assert "session_id" in data_start
+    assert "resumed" in data_start
+    assert data_start["status"] in ("active", "completed", "abandoned")
+    assert "progress" in data_start
+    assert "answered" in data_start["progress"]
+    assert "max_items" in data_start["progress"]
     session_id = data_start["session_id"]
-    assert data_start["current_question"] is not None
-    q = data_start["current_question"]
+    assert data_start["question"] is not None
+    q = data_start["question"]
     assert "answer_key" not in q
     assert "correct_answer" not in q
     assert "solution" not in q
@@ -34,11 +40,25 @@ def test_api_diagnostic_endpoints_flow():
     # 2. GET /api/diagnostic/next (idempotent read)
     r_next1 = client.get(f"/api/diagnostic/next?session_id={session_id}&student_id={sid}")
     assert r_next1.status_code == 200
+    next_data1 = r_next1.json()
+    assert next_data1["status"] in ("active", "completed", "abandoned")
+    assert "progress" in next_data1
+    assert "question" in next_data1
     r_next2 = client.get(f"/api/diagnostic/next?session_id={session_id}&student_id={sid}")
     assert r_next2.status_code == 200
-    assert r_next1.json()["current_question"]["exercise_id"] == r_next2.json()["current_question"]["exercise_id"]
+    assert r_next1.json()["question"]["exercise_id"] == r_next2.json()["question"]["exercise_id"]
 
-    curr_ex_id = r_next1.json()["current_question"]["exercise_id"]
+    curr_ex_id = r_next1.json()["question"]["exercise_id"]
+
+    # 2b. Empty answer -> 422
+    r_empty = client.post("/api/diagnostic/answer", json={
+        "student_id": sid,
+        "session_id": session_id,
+        "exercise_id": curr_ex_id,
+        "answer": ""
+    })
+    assert r_empty.status_code == 422
+    assert "empty_answer" in str(r_empty.json())
 
     # 3. Standard error: non-current exercise -> 409
     other_ex_id = "EX_EE_CIRC_002" if curr_ex_id != "EX_EE_CIRC_002" else "EX_EE_CIRC_001"
@@ -74,10 +94,14 @@ def test_api_diagnostic_endpoints_flow():
     })
     assert r_ans.status_code == 200
     ans_data = r_ans.json()
-    assert "correct" in ans_data
+    assert "is_correct" in ans_data
     assert "score" in ans_data
+    assert "item_status" in ans_data
+    assert ans_data["status"] in ("active", "completed", "abandoned")
     assert "next_question" in ans_data
-    assert "mastery_update" in ans_data
+    assert "progress" in ans_data
+    assert "answered" in ans_data["progress"]
+    assert "max_items" in ans_data["progress"]
 
     # 7. Standard error: duplicate answer -> 409
     r_dup = client.post("/api/diagnostic/answer", json={

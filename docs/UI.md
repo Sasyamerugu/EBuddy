@@ -44,9 +44,14 @@ The backend exposes clean REST endpoints wrapping the underlying domain services
 - `GET /api/roadmap/{student_id}`: Returns the current active roadmap plan for the student.
 
 ### Computerized Adaptive Diagnostic (CAT)
-- `POST /api/diagnostic/start`: Body `{ student_id: str, goal_id?: str }`. Initializes or resets an adaptive assessment session.
-- `GET /api/diagnostic/{student_id}/next`: Retrieves the next adaptive exercise item (one question at a time) or signals completion.
-- `POST /api/diagnostic/{student_id}/answer`: Body `{ exercise_id: str, skill_id: str, student_answer: str }`. Evaluates response, adjusts running ability $\theta$, updates standard error, and returns immediate feedback.
+- `POST /api/diagnostic/start`: Body `{ student_id: str, goal_id?: str }`. Initializes or resumes adaptive assessment session.
+  - Response: `{ session_id: str, resumed: bool, status: "active"|"completed"|"abandoned", question: QuestionPayload, progress: { answered: int, max_items: int } }`
+- `GET /api/diagnostic/next?session_id=...&student_id=...`: Idempotent read-only retrieval of current question.
+  - Response: `{ session_id: str, status: "active"|"completed"|"abandoned", question: QuestionPayload|null, completion_reason: str|null, progress: { answered: int, max_items: int } }`
+- `POST /api/diagnostic/answer`: Body `{ student_id: str, session_id: str, exercise_id: str, answer: str }`. Evaluates response deterministically (no LLM for MCQ/numeric; strict option/text match; empty answer returns HTTP 422).
+  - Response: `{ is_correct: bool, score: float, item_status: str, status: "active"|"completed"|"abandoned", next_question: QuestionPayload|null, completion_reason: str|null, progress: { answered: int, max_items: int } }`
+- `GET /api/diagnostic/{student_id}/next`: Backwards-compatibility route for legacy frontend.
+- `POST /api/diagnostic/{student_id}/answer`: Backwards-compatibility route for legacy frontend.
 
 ### Conversational Tutor Chat
 - `POST /api/chat`: Body `{ student_id: str, message: str }`. Routes query through IntentRouter and Explainer. If model key is not configured, gracefully falls back to deterministic institutional responses with a clear banner. Always cites referenced KB codes.

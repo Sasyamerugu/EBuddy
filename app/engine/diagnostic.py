@@ -7,9 +7,7 @@ from app.contracts.kb import Exercise
 from app.engine.interfaces import IAdaptiveDiagnostic
 
 def _load_default_item_bank(csv_path: Optional[str] = None) -> List[Exercise]:
-    if not csv_path:
-        csv_path = os.path.join("data", "seed", "kb", "exercise.csv")
-    if not os.path.exists(csv_path):
+    if not csv_path or not os.path.exists(csv_path):
         return []
     items = []
     with open(csv_path, "r", encoding="utf-8") as f:
@@ -82,10 +80,8 @@ class AdaptiveDiagnostic(IAdaptiveDiagnostic):
     ):
         if item_bank is not None:
             self.item_bank = item_bank
-        elif seed_dir:
-            self.item_bank = _load_default_item_bank(os.path.join(seed_dir, "exercise.csv"))
         else:
-            self.item_bank = _load_default_item_bank()
+            self.item_bank = []
         self.min_items = min_items
         self.max_items = max_items
         self.confidence_threshold = confidence_threshold

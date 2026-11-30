@@ -218,3 +218,23 @@ def test_ownership_mismatch_returns_404():
     with pytest.raises(Exception) as exc_info:
         svc.get_next_question(session["session_id"], student_id="DIFFERENT_STUDENT_02")
     assert "404" in str(exc_info.value) or "Not Found" in str(exc_info.value) or getattr(exc_info.value, "status_code", None) == 404
+
+
+def test_duplicate_race_maps_to_409():
+    """When repository raises DuplicateResponseError (e.g. concurrent race on unique constraint), service maps to 409 already_answered."""
+    from unittest.mock import patch
+    from app.services.diagnostic_service import DiagnosticService
+    from tests.fake_diagnostic_repo import InMemoryDiagnosticRepository
+    from app.services.diagnostic_repository import DuplicateResponseError
+
+    repo = InMemoryDiagnosticRepository()
+    svc = DiagnosticService(repository=repo)
+    session = svc.start_session("CONF_STU_EE_POWER_01", goal_id="GOAL_EE_CORE_POWER")
+    q1 = svc.get_next_question(session["session_id"], student_id="CONF_STU_EE_POWER_01")
+
+    with patch.object(repo, "record_response", side_effect=DuplicateResponseError("unique constraint violation")):
+        with pytest.raises(Exception) as exc_info:
+            svc.submit_answer(session["session_id"], "CONF_STU_EE_POWER_01", q1["exercise_id"], student_answer="A")
+        assert "409" in str(exc_info.value) or getattr(exc_info.value, "status_code", None) == 409
+        assert "already_answered" in str(exc_info.value) or getattr(exc_info.value, "detail", "") == "already_answered"
+

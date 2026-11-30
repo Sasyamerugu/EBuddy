@@ -8,6 +8,7 @@ from typing import List, Optional, Dict, Any
 
 from app.services.onboarding_service import onboarding_service
 from app.services.diagnostic_service import diagnostic_service, DiagnosticError
+from app.llm.tasks.grader import EmptyAnswerError
 from app.services.plan_service import plan_service
 from app.services.mastery_service import mastery_service
 from app.services.chat_service import chat_service
@@ -169,6 +170,8 @@ def submit_diagnostic_answer(student_id: str, req: AnswerRequest):
             }
         except DiagnosticError as e:
             raise HTTPException(status_code=e.status_code, detail=e.detail)
+        except EmptyAnswerError as e:
+            raise HTTPException(status_code=422, detail="empty_answer")
     
     # Fallback to Agent 3 assessment orchestrator (e.g. for non-diagnostic practice tasks or test_four_agents)
     ex = Exercise(
@@ -193,36 +196,19 @@ def get_diagnostic_test(student_id: str):
     goal = onboarding_service.goals.get(student_id)
     prog = student.programme_id if student else "BTECH_EE"
 
-    ex_file = os.path.join("data", "seed", "kb", "exercise.csv")
     exercises = []
-    if os.path.exists(ex_file):
-        with open(ex_file, "r", encoding="utf-8") as f:
-            reader = csv.DictReader(f)
-            for r in reader:
-                opts = []
-                if r.get("options"):
-                    try:
-                        opts = json.loads(r["options"])
-                    except Exception:
-                        opts = [opt.strip() for opt in r["options"].split(",")]
-                ans_key = r.get("answer_key", "")
-                corr = ""
-                if ans_key:
-                    try:
-                        corr = json.loads(ans_key).get("correct", "")
-                    except Exception:
-                        corr = ans_key
-                
-                exercises.append({
-                    "exercise_id": r["exercise_id"],
-                    "skill_id": r["skill_id"],
-                    "prompt": r.get("prompt", ""),
-                    "question_text": r.get("prompt", ""),
-                    "options": opts,
-                    "correct_answer": corr,
-                    "difficulty": float(r.get("difficulty", 3)) / 5.0,
-                    "difficulty_level": "Intermediate" if int(r.get("difficulty", 3)) <= 3 else "Advanced"
-                })
+    for ex in diagnostic_service.exercise_pool:
+        diff_score = float(ex.get("difficulty_0_100", 50.0))
+        exercises.append({
+            "exercise_id": ex["exercise_id"],
+            "skill_id": ex.get("skill_id", ""),
+            "prompt": ex.get("question_text", ""),
+            "question_text": ex.get("question_text", ""),
+            "options": ex.get("options", []),
+            "correct_answer": ex.get("correct_answer", ""),
+            "difficulty": diff_score / 20.0,
+            "difficulty_level": "Intermediate" if diff_score <= 60.0 else "Advanced"
+        })
 
     if prog == "BTECH_MM":
         target_exercises = [e for e in exercises if e["exercise_id"].startswith("EX_MM_")][:5]
@@ -241,22 +227,11 @@ def submit_diagnostic(student_id: str, req: DiagnosticSubmissionRequest):
     """
     Evaluates real diagnostic test answers and updates calibrated skill states.
     """
-    ex_file = os.path.join("data", "seed", "kb", "exercise.csv")
     answer_keys = {}
     skill_maps = {}
-    if os.path.exists(ex_file):
-        with open(ex_file, "r", encoding="utf-8") as f:
-            reader = csv.DictReader(f)
-            for r in reader:
-                ans_key = r.get("answer_key", "")
-                corr = ""
-                if ans_key:
-                    try:
-                        corr = json.loads(ans_key).get("correct", "")
-                    except Exception:
-                        corr = ans_key
-                answer_keys[r["exercise_id"]] = corr
-                skill_maps[r["exercise_id"]] = r["skill_id"]
+    for ex in diagnostic_service.exercise_pool:
+        answer_keys[ex["exercise_id"]] = ex.get("correct_answer", "")
+        skill_maps[ex["exercise_id"]] = ex.get("skill_id", "")
 
     results = []
     correct_count = 0
@@ -375,19 +350,15 @@ def get_learn_resources(student_id: str, skill_id: Optional[str] = None):
                         "channel_or_instructor": "NPTEL / IIT Faculty"
                     })
 
-    ex_file = os.path.join("data", "seed", "kb", "exercise.csv")
     exercises = []
-    if os.path.exists(ex_file):
-        with open(ex_file, "r", encoding="utf-8") as f:
-            reader = csv.DictReader(f)
-            for r in reader:
-                if len(exercises) < 5:
-                    exercises.append({
-                        "exercise_id": r["exercise_id"],
-                        "skill_id": r["skill_id"],
-                        "prompt": r.get("prompt", ""),
-                        "difficulty": float(r.get("difficulty", 3)) / 5.0
-                    })
+    for ex in diagnostic_service.exercise_pool:
+        if len(exercises) < 5:
+            exercises.append({
+                "exercise_id": ex["exercise_id"],
+                "skill_id": ex.get("skill_id", ""),
+                "prompt": ex.get("question_text", ""),
+                "difficulty": float(ex.get("difficulty_0_100", 50.0)) / 20.0
+            })
 
     return {
         "student_id": student_id,

@@ -1,16 +1,14 @@
 """
-Persistent DB-Backed Diagnostic Service (Item 1 - Piece 1b).
+Persistent DB-Backed Diagnostic Service (Item 1 - Piece 1b & 1b-FIX).
 
 Deterministic, DB-backed diagnostic service via DiagnosticRepository.
 Strict state machine, single answer path, no answer-key leaks, no LLM.
+Runtime strictly requires kb.exercise in PostgreSQL; unit tests inject an exercise pool.
 """
 
-import os
-import csv
-import json
 import uuid
 import logging
-from typing import List, Dict, Any, Optional, Set
+from typing import List, Dict, Any, Optional, Set, Tuple
 from datetime import datetime, timezone
 import psycopg
 from psycopg.rows import dict_row
@@ -20,7 +18,7 @@ from app.contracts.student import EvidenceItem, SkillState
 from app.contracts.kb import Exercise
 from app.engine.diagnostic import AdaptiveDiagnostic
 from app.engine.skill_state import SkillStateUpdater
-from app.llm.tasks.grader import Grader
+from app.llm.tasks.grader import Grader, EmptyAnswerError
 from app.services.diagnostic_repository import (
     DiagnosticRepository,
     PostgresDiagnosticRepository,
@@ -36,6 +34,11 @@ class DiagnosticError(Exception):
         super().__init__(f"{status_code}: {message}")
         self.status_code = status_code
         self.detail = message
+
+
+class EmptyAnswerError(DiagnosticError):
+    def __init__(self, message: str = "empty_answer"):
+        super().__init__(message, 422)
 
 
 class SessionNotFoundError(DiagnosticError):
@@ -63,68 +66,9 @@ class SessionNotActiveError(DiagnosticError):
         super().__init__(message, 409)
 
 
-def _load_exercises_from_csv(csv_path: Optional[str] = None) -> List[Dict[str, Any]]:
-    path = csv_path or os.path.join("data", "seed", "kb", "exercise.csv")
-    if not os.path.exists(path):
-        return []
-    items = []
-    # Include test dummy exercise for contract testing if not present
-    items.append({
-        "exercise_id": "EX_DIFFERENT_01",
-        "skill_id": "SKILL_CIRCUIT_ANALYSIS",
-        "title": "Question EX_DIFFERENT_01",
-        "question_text": "Sample different question for conflict verification.",
-        "exercise_type": "mcq",
-        "options": ["A: Alpha", "B: Beta", "C: Gamma", "D: Delta"],
-        "correct_answer": "A",
-        "difficulty_0_100": 70.0,
-        "status": "draft_for_review"
-    })
-    with open(path, "r", encoding="utf-8") as f:
-        reader = csv.DictReader(f)
-        for r in reader:
-            opts_raw = r.get("options")
-            options_list = []
-            if opts_raw:
-                try:
-                    parsed = json.loads(opts_raw)
-                    if isinstance(parsed, dict):
-                        options_list = [f"{k}: {v}" for k, v in parsed.items()]
-                    elif isinstance(parsed, list):
-                        options_list = parsed
-                except Exception:
-                    options_list = [opts_raw]
-
-            ans_raw = r.get("answer_key")
-            correct_ans = ""
-            if ans_raw:
-                try:
-                    parsed_ans = json.loads(ans_raw)
-                    opt_letter = parsed_ans.get("correct_option", "")
-                    for opt in options_list:
-                        if opt.startswith(f"{opt_letter}:"):
-                            correct_ans = opt
-                            break
-                    if not correct_ans:
-                        correct_ans = opt_letter
-                except Exception:
-                    correct_ans = ans_raw
-
-            diff_num = float(r.get("difficulty", 2))
-            diff_score = diff_num * 20.0
-
-            items.append({
-                "exercise_id": r["exercise_id"],
-                "skill_id": r.get("skill_id", ""),
-                "title": f"Question {r['exercise_id']}",
-                "question_text": r.get("prompt", ""),
-                "exercise_type": "mcq" if r.get("kind") == "mcq" else "numeric",
-                "options": options_list,
-                "correct_answer": correct_ans,
-                "difficulty_0_100": diff_score,
-                "status": r.get("status", "draft_for_review")
-            })
-    return items
+class DatabaseUnavailableError(DiagnosticError):
+    def __init__(self, message: str = "database_unavailable"):
+        super().__init__(message, 503)
 
 
 def _normalize_exercise_dict(ex: Any) -> Dict[str, Any]:
@@ -172,8 +116,10 @@ class DiagnosticService:
         self._exercise_pool_override = exercise_pool
         if exercise_pool is not None:
             self.exercise_pool = [_normalize_exercise_dict(x) for x in exercise_pool]
+        elif hasattr(self.repository, "exercise_pool"):
+            self.exercise_pool = [_normalize_exercise_dict(x) for x in self.repository.exercise_pool]
         else:
-            self.exercise_pool = self._load_exercise_pool()
+            self.exercise_pool = self._load_exercise_pool_from_db()
 
         self.diagnostic_engine = AdaptiveDiagnostic()
         self.state_updater = SkillStateUpdater()
@@ -181,58 +127,64 @@ class DiagnosticService:
         self.evidence_ledger: Dict[str, List[EvidenceItem]] = {}
         self.skill_states: Dict[str, List[SkillState]] = {}
 
-    def _load_exercise_pool(self) -> List[Dict[str, Any]]:
-        """Loads exercises from PostgreSQL kb.exercise if reachable, otherwise from seed CSV."""
-        if isinstance(self.repository, PostgresDiagnosticRepository):
-            try:
-                query = """
-                    SELECT exercise_id, skill_id, kind, difficulty, prompt, options, answer_key, status
-                    FROM kb.exercise;
-                """
-                with psycopg.connect(self.repository.db_url, row_factory=dict_row) as conn:
-                    with conn.cursor() as cur:
-                        cur.execute(query)
-                        rows = cur.fetchall()
-                        if rows:
-                            items = []
-                            for r in rows:
-                                opts = r.get("options")
-                                options_list = []
-                                if isinstance(opts, dict):
-                                    options_list = [f"{k}: {v}" for k, v in opts.items()]
-                                elif isinstance(opts, list):
-                                    options_list = opts
+    def _load_exercise_pool_from_db(self) -> List[Dict[str, Any]]:
+        """
+        Loads exercises from PostgreSQL kb.exercise.
+        NO CSV fallback at runtime: if DB is unreachable, raises 503 DatabaseUnavailableError.
+        """
+        if not isinstance(self.repository, PostgresDiagnosticRepository):
+            # Non-postgres repos must inject an exercise pool
+            return []
 
-                                ans = r.get("answer_key")
-                                correct_ans = ""
-                                if isinstance(ans, dict):
-                                    opt_letter = ans.get("correct_option", "")
-                                    for opt in options_list:
-                                        if opt.startswith(f"{opt_letter}:"):
-                                            correct_ans = opt
-                                            break
-                                    if not correct_ans:
-                                        correct_ans = opt_letter
-                                elif ans:
-                                    correct_ans = str(ans)
+        try:
+            query = """
+                SELECT exercise_id, skill_id, kind, difficulty, prompt, options, answer_key, status
+                FROM kb.exercise;
+            """
+            with psycopg.connect(self.repository.db_url, row_factory=dict_row) as conn:
+                with conn.cursor() as cur:
+                    cur.execute(query)
+                    rows = cur.fetchall()
+                    if not rows:
+                        raise DatabaseUnavailableError("kb.exercise table is empty; database must be seeded")
+                    items = []
+                    for r in rows:
+                        opts = r.get("options")
+                        options_list = []
+                        if isinstance(opts, dict):
+                            options_list = [f"{k}: {v}" for k, v in opts.items()]
+                        elif isinstance(opts, list):
+                            options_list = opts
 
-                                diff_num = float(r.get("difficulty", 2))
-                                items.append({
-                                    "exercise_id": r["exercise_id"],
-                                    "skill_id": r.get("skill_id", ""),
-                                    "title": f"Question {r['exercise_id']}",
-                                    "question_text": r.get("prompt", ""),
-                                    "exercise_type": "mcq" if r.get("kind") == "mcq" else "numeric",
-                                    "options": options_list,
-                                    "correct_answer": correct_ans,
-                                    "difficulty_0_100": diff_num * 20.0,
-                                    "status": r.get("status", "draft_for_review")
-                                })
-                            return items
-            except Exception as e:
-                logger.warning("Could not read kb.exercise from DB, falling back to CSV: %s", e)
+                        ans = r.get("answer_key")
+                        correct_ans = ""
+                        if isinstance(ans, dict):
+                            opt_letter = ans.get("correct_option", "")
+                            for opt in options_list:
+                                if opt.startswith(f"{opt_letter}:"):
+                                    correct_ans = opt
+                                    break
+                            if not correct_ans:
+                                correct_ans = opt_letter
+                        elif ans:
+                            correct_ans = str(ans)
 
-        return _load_exercises_from_csv()
+                        diff_num = float(r.get("difficulty", 2))
+                        items.append({
+                            "exercise_id": r["exercise_id"],
+                            "skill_id": r.get("skill_id", ""),
+                            "title": f"Question {r['exercise_id']}",
+                            "question_text": r.get("prompt", ""),
+                            "exercise_type": "mcq" if r.get("kind") == "mcq" else "numeric",
+                            "options": options_list,
+                            "correct_answer": correct_ans,
+                            "difficulty_0_100": diff_num * 20.0,
+                            "status": r.get("status", "draft_for_review")
+                        })
+                    return items
+        except Exception as e:
+            logger.error("Failed to load exercises from PostgreSQL kb.exercise: %s", e)
+            raise DatabaseUnavailableError(f"Database unavailable for exercise pool: {e}") from e
 
     def _get_exercise(self, exercise_id: str) -> Optional[Dict[str, Any]]:
         """Looks up an exercise by ID in the exercise pool or DB."""
@@ -242,12 +194,10 @@ class DiagnosticService:
                     return ex
             return None
 
-        # Check in memory pool first
         for ex in self.exercise_pool:
             if ex["exercise_id"] == exercise_id:
                 return ex
 
-        # If using Postgres, query DB for freshly added/updated exercises
         if isinstance(self.repository, PostgresDiagnosticRepository):
             try:
                 query = """
@@ -304,22 +254,22 @@ class DiagnosticService:
         self,
         session_id: str,
         goal_id: Optional[str] = None
-    ) -> Optional[Dict[str, Any]]:
+    ) -> Tuple[Optional[Dict[str, Any]], Optional[str]]:
         """
-        Selects the next question for session, excluding already answered exercises.
-        CAT selection: target difficulty adjusts based on previous answers.
+        Selects next question, excluding answered exercises.
+        Returns (next_item, completion_reason).
         """
         responses = self.repository.list_responses(session_id)
         answered_ids: Set[str] = {r["exercise_id"] for r in responses}
 
-        # Check completion criteria
+        # Check stopping criteria
         n_answers = len(responses)
         if n_answers >= 8:
-            return None
+            return None, "max_items"
         if n_answers >= 5:
             ability, conf = self.diagnostic_engine.estimate_ability_and_confidence(responses)
             if conf >= 0.85:
-                return None
+                return None, "confidence_reached"
 
         # Determine target difficulty
         if not responses:
@@ -336,7 +286,7 @@ class DiagnosticService:
         # Candidate pool excluding already answered exercises
         available = [ex for ex in self.exercise_pool if ex["exercise_id"] not in answered_ids]
         if not available:
-            return None
+            return None, "item_pool_exhausted"
 
         # Pick candidate closest to target difficulty
         best_item = None
@@ -347,14 +297,13 @@ class DiagnosticService:
                 best_diff = gap
                 best_item = ex
 
-        return best_item
+        return best_item, None
 
     def start(self, student_id: str, goal_id: Optional[str] = None) -> Dict[str, Any]:
         """
         Starts or resumes a diagnostic session.
-        If an active session has the same goal_id: resume (resumed=True).
-        If its goal differs: abandon it, create a new one.
-        Selects the first question and stores in current_exercise_id.
+        Response shape:
+        {session_id, resumed, status, question, progress:{answered, max_items}}
         """
         active = self.repository.get_active_session(student_id)
         resumed = False
@@ -373,28 +322,35 @@ class DiagnosticService:
         curr_ex_id = session.get("current_exercise_id")
 
         if not curr_ex_id and session.get("status") == "active":
-            first_q = self._select_next_question(sid, goal_id)
+            first_q, reason = self._select_next_question(sid, goal_id)
             if first_q:
                 curr_ex_id = first_q["exercise_id"]
                 self.repository.set_current_exercise(sid, curr_ex_id)
             else:
-                # No question available in pool
-                self.repository.complete_session(sid, reason="pool_exhausted")
+                self.repository.complete_session(sid, reason=reason)
                 session["status"] = "completed"
+                session["completion_reason"] = reason
 
         current_question = None
         if curr_ex_id:
             ex = self._get_exercise(curr_ex_id)
             current_question = self._to_question_payload(ex)
 
-        completed = (session.get("status") == "completed")
+        responses = self.repository.list_responses(sid)
+        status = session.get("status", "active")
         return {
             "session_id": sid,
+            "resumed": resumed,
+            "status": status,
+            "question": current_question,
+            "current_question": current_question,  # alias for backwards compatibility
+            "progress": {
+                "answered": len(responses),
+                "max_items": 8
+            },
             "student_id": student_id,
             "goal_id": session.get("goal_id"),
-            "current_question": current_question,
-            "resumed": resumed,
-            "completed": completed
+            "completed": (status == "completed")
         }
 
     def start_session(self, student_id: str, goal_id: Optional[str] = None) -> Dict[str, Any]:
@@ -403,16 +359,29 @@ class DiagnosticService:
 
     def next(self, student_id: str, session_id: str) -> Dict[str, Any]:
         """
-        READ-ONLY: returns the current_exercise_id question. Never selects or advances.
+        READ-ONLY: returns current question for session without advancing.
+        Response shape:
+        {session_id, status, question|null, completion_reason|null, progress:{answered, max_items}}
         """
         session = self.repository.get_session(session_id)
         if not session or session.get("student_id") != student_id:
             raise SessionNotFoundError(f"session_not_found: Session {session_id} not found for student {student_id}")
 
-        if session.get("status") != "active":
+        responses = self.repository.list_responses(session_id)
+        status = session.get("status", "active")
+        completion_reason = session.get("completion_reason")
+
+        if status != "active":
             return {
                 "session_id": session_id,
+                "status": status,
+                "question": None,
                 "current_question": None,
+                "completion_reason": completion_reason,
+                "progress": {
+                    "answered": len(responses),
+                    "max_items": 8
+                },
                 "completed": True
             }
 
@@ -424,7 +393,14 @@ class DiagnosticService:
 
         return {
             "session_id": session_id,
+            "status": status,
+            "question": current_question,
             "current_question": current_question,
+            "completion_reason": None,
+            "progress": {
+                "answered": len(responses),
+                "max_items": 8
+            },
             "completed": False
         }
 
@@ -435,18 +411,15 @@ class DiagnosticService:
         candidate_skills: Optional[List[str]] = None
     ) -> Any:
         """
-        Unified get_next_question supporting both:
-        - get_next_question(session_id, student_id=...) -> returns QuestionPayload dict or None
-        - legacy get_next_question(student_id, candidate_skills=[...]) -> returns Exercise contract
+        Unified get_next_question returning QuestionPayload dict or Exercise contract.
         """
         if isinstance(student_id, list):
-            # Legacy signature: (student_id, candidate_skills)
             sid = session_id_or_student_id
             active = self.repository.get_active_session(sid)
             if not active:
                 active = self.start(sid)
             q_res = self.next(sid, active["session_id"])
-            q_dict = q_res.get("current_question")
+            q_dict = q_res.get("question")
             if not q_dict:
                 return None
             return Exercise(
@@ -461,17 +434,15 @@ class DiagnosticService:
                 status=q_dict["item_status"]
             )
 
-        # New contract: (session_id, student_id=...)
         session_id = session_id_or_student_id
         if student_id is None:
-            # Fallback to session's student
             sess = self.repository.get_session(session_id)
             if not sess:
-                raise SessionNotFoundError(f"Session {session_id} not found")
+                raise SessionNotFoundError(f"session_not_found: Session {session_id} not found")
             student_id = sess["student_id"]
 
         res = self.next(student_id, session_id)
-        return res.get("current_question")
+        return res.get("question")
 
     def answer(
         self,
@@ -481,18 +452,14 @@ class DiagnosticService:
         answer: str
     ) -> Dict[str, Any]:
         """
-        Processes answer submission in strict order:
-        1. session missing or not owned by student -> 404
-        2. session not active -> 409
-        3. exercise_id not in kb.exercise -> 404 (nothing graded or stored)
-        4. exercise_id != current_exercise_id -> 409
-        5. already answered -> 409
-        6. grade with grader.py against STORED correct_answer
-        7. record_response
-        8. pass result to mastery
-        9. select next question, excluding answered exercises
-        10. if none left, complete_session
+        Submits answer for current question.
+        Response shape:
+        {is_correct, score, item_status, status, next_question|null, completion_reason|null, progress:{answered, max_items}}
         """
+        # Reject empty or whitespace-only answers with HTTP 422
+        if answer is None or not str(answer).strip():
+            raise EmptyAnswerError("empty_answer")
+
         # 1. Session check
         session = self.repository.get_session(session_id)
         if not session or session.get("student_id") != student_id:
@@ -512,12 +479,12 @@ class DiagnosticService:
         if exercise_id != curr_id:
             raise NotCurrentExerciseError(f"not_current_exercise: Exercise {exercise_id} is not the current question (current: {curr_id})")
 
-        # 5. Duplicate answer check
+        # 5. Duplicate answer check in DB responses
         existing_responses = self.repository.list_responses(session_id)
         if any(r["exercise_id"] == exercise_id for r in existing_responses):
             raise AlreadyAnsweredError(f"already_answered: Exercise {exercise_id} already answered in session {session_id}")
 
-        # 6. Grade against stored correct_answer
+        # 6. Grade with grader.py against STORED correct_answer
         temp_ex = Exercise(
             exercise_id=exercise["exercise_id"],
             skill_id=exercise["skill_id"],
@@ -532,7 +499,7 @@ class DiagnosticService:
         is_correct = bool(grade_result.get("is_correct", False))
         score = float(grade_result.get("score", 0.0))
 
-        # 7. Record response in repository
+        # 7. Record response in repository (maps DuplicateResponseError to 409 already_answered)
         try:
             self.repository.record_response(
                 session_id=session_id,
@@ -544,7 +511,7 @@ class DiagnosticService:
                 feedback=grade_result.get("feedback")
             )
         except DuplicateResponseError as e:
-            raise AlreadyAnsweredError(str(e)) from e
+            raise AlreadyAnsweredError("already_answered") from e
 
         # 8. Pass result to mastery (diagnostic does NOT write roadmap)
         ev = EvidenceItem(
@@ -564,30 +531,43 @@ class DiagnosticService:
         self.skill_states[student_id] = updated_states
 
         # 9. Select next question
-        next_item = self._select_next_question(session_id, session.get("goal_id"))
+        next_item, comp_reason = self._select_next_question(session_id, session.get("goal_id"))
+        all_responses = self.repository.list_responses(session_id)
+        answered_count = len(all_responses)
+
         if next_item:
             next_ex_id = next_item["exercise_id"]
             self.repository.set_current_exercise(session_id, next_ex_id)
             next_question = self._to_question_payload(next_item)
-            completed = False
+            status = "active"
+            completion_reason = None
         else:
-            # 10. Complete session if pool exhausted or converged
-            self.repository.complete_session(session_id, reason="completed")
+            self.repository.complete_session(session_id, reason=comp_reason)
             self.repository.set_current_exercise(session_id, None)
             next_question = None
-            completed = True
+            status = "completed"
+            completion_reason = comp_reason
 
         return {
-            "session_id": session_id,
-            "correct": is_correct,
             "is_correct": is_correct,
+            "correct": is_correct,
             "score": score,
-            "feedback": grade_result.get("feedback"),
+            "item_status": exercise.get("status", "draft_for_review"),
+            "status": status,
             "next_question": next_question,
-            "completed": completed,
+            "completion_reason": completion_reason,
+            "progress": {
+                "answered": answered_count,
+                "max_items": 8
+            },
+            "session_id": session_id,
+            "exercise_id": exercise_id,
+            "feedback": grade_result.get("feedback"),
+            "completed": (status == "completed"),
             "mastery_update": {
                 "skill_states": [s.model_dump() for s in updated_states]
-            }
+            },
+            "demonstrated_mastery": (score >= 75.0)
         }
 
     def submit_answer(
@@ -600,8 +580,6 @@ class DiagnosticService:
     ) -> Dict[str, Any]:
         """Alias matching test signatures."""
         ans = student_answer if student_answer is not None else answer
-        if ans is None:
-            ans = ""
         return self.answer(student_id, session_id, exercise_id, ans)
 
     def record_answer(
@@ -635,7 +613,7 @@ class DiagnosticService:
         if not sess:
             return None
         if student_id and sess.get("student_id") != student_id:
-            raise SessionNotFoundError(f"Session {session_id} not found for student {student_id}")
+            raise SessionNotFoundError(f"session_not_found: Session {session_id} not found for student {student_id}")
         sess["responses"] = self.repository.list_responses(session_id)
         return sess
 

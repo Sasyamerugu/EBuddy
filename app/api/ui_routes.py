@@ -17,6 +17,7 @@ from app.contracts.proposal import ChangeProposal
 from app.kb.repositories import CourseRepo, GoalRepo, SkillRepo, ResourceRepo
 from app.services.onboarding_service import onboarding_service
 from app.services.diagnostic_service import diagnostic_service, DiagnosticError
+from app.llm.tasks.grader import EmptyAnswerError
 from app.services.plan_service import plan_service
 from app.services.roadmap_orchestrator import roadmap_orchestrator
 
@@ -249,9 +250,12 @@ def start_diagnostic(req: DiagnosticStartRequest):
         res = diagnostic_service.start(req.student_id, req.goal_id)
         return {
             "session_id": res["session_id"],
-            "student_id": req.student_id,
-            "current_question": res["current_question"],
             "resumed": res["resumed"],
+            "status": res["status"],
+            "question": res["question"],
+            "progress": res["progress"],
+            "student_id": req.student_id,
+            "current_question": res["question"],
             "completed": res["completed"]
         }
     except DiagnosticError as e:
@@ -264,7 +268,11 @@ def get_diagnostic_next(session_id: str = Query(...), student_id: str = Query(..
         res = diagnostic_service.next(student_id, session_id)
         return {
             "session_id": res["session_id"],
-            "current_question": res["current_question"],
+            "status": res["status"],
+            "question": res["question"],
+            "completion_reason": res.get("completion_reason"),
+            "progress": res["progress"],
+            "current_question": res["question"],
             "completed": res["completed"]
         }
     except DiagnosticError as e:
@@ -283,19 +291,27 @@ def submit_diagnostic_answer_unified(req: DiagnosticAnswerRequest):
             raise HTTPException(status_code=404, detail="session_not_found")
         session_id = active["session_id"]
 
-    ans = req.answer if req.answer is not None else (req.student_answer or "")
+    ans = req.answer if req.answer is not None else req.student_answer
     try:
         res = diagnostic_service.answer(student_id, session_id, req.exercise_id, ans)
         return {
-            "session_id": res["session_id"],
-            "correct": res["correct"],
+            "is_correct": res["is_correct"],
             "score": res["score"],
+            "item_status": res["item_status"],
+            "status": res["status"],
             "next_question": res["next_question"],
+            "completion_reason": res.get("completion_reason"),
+            "progress": res["progress"],
+            "session_id": res["session_id"],
+            "correct": res["is_correct"],
             "completed": res["completed"],
-            "mastery_update": res["mastery_update"]
+            "feedback": res.get("feedback"),
+            "mastery_update": res.get("mastery_update")
         }
     except DiagnosticError as e:
         raise HTTPException(status_code=e.status_code, detail=e.detail)
+    except EmptyAnswerError as e:
+        raise HTTPException(status_code=422, detail="empty_answer")
 
 @router.get("/diagnostic/{student_id}/next")
 def get_next_diagnostic(student_id: str):

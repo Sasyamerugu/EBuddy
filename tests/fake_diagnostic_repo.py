@@ -10,12 +10,41 @@ from datetime import datetime, timezone
 from app.services.diagnostic_repository import DiagnosticRepository, DuplicateResponseError
 
 
+DEFAULT_TEST_EXERCISES = [
+    {
+        "exercise_id": f"EX_TEST_{i:02d}",
+        "skill_id": "SKILL_EE_01",
+        "title": f"Question {i}",
+        "question_text": f"Test question prompt {i}",
+        "exercise_type": "mcq",
+        "options": ["A: 5.0 mA", "B: 10.0 mA", "C: 2.5 mA", "D: 1.0 mA"],
+        "correct_answer": "A: 5.0 mA",
+        "difficulty_0_100": 30.0 + i * 5.0,
+        "status": "approved"
+    }
+    for i in range(1, 15)
+] + [
+    {
+        "exercise_id": "EX_DIFFERENT_01",
+        "skill_id": "SKILL_EE_01",
+        "title": "Different Question",
+        "question_text": "Different question prompt",
+        "exercise_type": "mcq",
+        "options": ["A: 1", "B: 2"],
+        "correct_answer": "A: 1",
+        "difficulty_0_100": 90.0,
+        "status": "approved"
+    }
+]
+
+
 class InMemoryDiagnosticRepository(DiagnosticRepository):
     """Test-only in-memory implementation of DiagnosticRepository."""
 
-    def __init__(self):
+    def __init__(self, exercise_pool: Optional[List[Dict[str, Any]]] = None):
         self.sessions: Dict[str, Dict[str, Any]] = {}
         self.responses: Dict[str, List[Dict[str, Any]]] = {}
+        self.exercise_pool = exercise_pool if exercise_pool is not None else list(DEFAULT_TEST_EXERCISES)
 
     def create_session(
         self,
