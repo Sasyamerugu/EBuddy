@@ -145,6 +145,24 @@ def test_api_proposals():
     data = res.json()
     assert "proposals" in data
 
+def test_api_student_mastery_breakdown():
+    """Verify GET /api/student/{student_id}/mastery returns per-skill breakdown (P4)."""
+    sid = "CONF_STU_EE_POWER_01"
+    res = client.get(f"/api/student/{sid}/mastery")
+    assert res.status_code == 200
+    data = res.json()
+    assert "status" in data
+    assert "demonstrated_proficiency" in data
+    assert "skills" in data
+    assert isinstance(data["skills"], list)
+    for sk in data["skills"]:
+        assert "skill_id" in sk
+        assert "skill_name" in sk
+        assert "estimated_level" in sk
+        assert "confidence" in sk
+        assert "evidence_count" in sk
+        assert "last_updated" in sk
+
 def test_api_admin_endpoints():
     """Verify admin status, table listing, and table preview."""
     r_stat = client.get("/api/admin/status")
