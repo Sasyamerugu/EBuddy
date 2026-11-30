@@ -39,11 +39,25 @@ class MasteryService:
     def check_mastery(self, student_id: str) -> Dict[str, Any]:
         student = onboarding_service.students.get(student_id)
         if not student:
-            raise ValueError(f"Student {student_id} not found")
+            from app.contracts.student import StudentProfile
+            student = StudentProfile(
+                student_id=student_id,
+                name=student_id,
+                programme_id="BTECH_EE",
+                current_semester=5,
+                cgpa=8.5,
+                is_synthetic=True
+            )
 
         goal = onboarding_service.goals.get(student_id)
         if not goal:
-            goal = Goal(goal_id="GOAL_EE_CORE_POWER", title="Core Electrical Engineering", department="EE")
+            goal = Goal(
+                goal_id="GOAL_EE_CORE_POWER",
+                name="Core Electrical Engineering",
+                category="career",
+                description="Core EE",
+                source_id="KB"
+            )
 
         evidence = self.evidence_repo.list_evidence_items(student_id)
 
