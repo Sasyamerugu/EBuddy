@@ -448,14 +448,12 @@ class DiagnosticService:
             "resumed": resumed,
             "status": status,
             "question": current_question,
-            "current_question": current_question,  # alias for backwards compatibility
             "progress": {
                 "answered": len(responses),
                 "max_items": 8
             },
             "student_id": student_id,
             "goal_id": session.get("goal_id"),
-            "completed": (status == "completed"),
             "completion_reason": completion_reason
         }
         if completion_reason == "item_pool_exhausted":
@@ -485,13 +483,11 @@ class DiagnosticService:
                 "session_id": session_id,
                 "status": status,
                 "question": None,
-                "current_question": None,
                 "completion_reason": completion_reason,
                 "progress": {
                     "answered": len(responses),
                     "max_items": 8
-                },
-                "completed": True
+                }
             }
 
         curr_ex_id = session.get("current_exercise_id")
@@ -504,13 +500,11 @@ class DiagnosticService:
             "session_id": session_id,
             "status": status,
             "question": current_question,
-            "current_question": current_question,
             "completion_reason": None,
             "progress": {
                 "answered": len(responses),
                 "max_items": 8
-            },
-            "completed": False
+            }
         }
 
     def get_next_question(
@@ -661,7 +655,6 @@ class DiagnosticService:
 
         res = {
             "is_correct": is_correct,
-            "correct": is_correct,
             "score": score,
             "item_status": exercise.get("status", "draft_for_review"),
             "status": status,
@@ -674,7 +667,6 @@ class DiagnosticService:
             "session_id": session_id,
             "exercise_id": exercise_id,
             "feedback": active_feedback,
-            "completed": (status == "completed"),
             "mastery_update": {
                 "skill_states": [s.model_dump() for s in updated_states]
             },

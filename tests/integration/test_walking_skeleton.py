@@ -1,8 +1,7 @@
 import pytest
 from app.api.student import (
-    onboard, generate_plan, get_plan, next_diagnostic_question,
-    submit_diagnostic_answer, get_mastery, chat,
-    OnboardRequest, AnswerRequest, ChatRequest
+    onboard, generate_plan, get_plan, get_mastery, chat,
+    OnboardRequest, ChatRequest
 )
 from app.api.simulator import simulate_quiz_score, QuizSimulationRequest
 from app.api.admin import list_personas, get_stats
@@ -27,24 +26,17 @@ def test_walking_skeleton_end_to_end():
     assert res_onboard["status"] == "success"
     assert res_onboard["student"]["student_id"] == student_id
 
-    # Step 2: Diagnostic question retrieval
-    diag_res = next_diagnostic_question(student_id)
-    assert "complete" in diag_res
+    # Step 2: Diagnostic question retrieval via canonical service
+    from app.services.diagnostic_service import diagnostic_service
+    diag_start = diagnostic_service.start(student_id, goal_id="GOAL_EE_CORE_POWER")
+    assert diag_start["session_id"]
+    sid = diag_start["session_id"]
+    assert diag_start["status"] in ("active", "completed")
 
-    # Step 3: Diagnostic submission
-    if not diag_res["complete"]:
-        ex = diag_res["exercise"]
-        ans_req = AnswerRequest(
-            exercise_id=ex["exercise_id"],
-            skill_id=ex["skill_id"],
-            title=ex["title"],
-            question_text=ex["question_text"],
-            exercise_type=ex.get("exercise_type", "mcq"),
-            options=ex.get("options", ["A", "B", "C", "D"]),
-            correct_answer=ex.get("correct_answer", "A"),
-            student_answer="A"
-        )
-        res_diag_ans = submit_diagnostic_answer(student_id, ans_req)
+    # Step 3: Diagnostic submission via canonical service
+    if diag_start["status"] == "active" and diag_start.get("question"):
+        ex = diag_start["question"]
+        res_diag_ans = diagnostic_service.answer(student_id, sid, ex["exercise_id"], "A")
         assert "score" in res_diag_ans
         assert "feedback" in res_diag_ans
 

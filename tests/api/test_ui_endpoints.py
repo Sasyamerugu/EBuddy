@@ -88,29 +88,34 @@ def test_api_roadmap_generate_ee_and_mme():
 def test_api_diagnostic_flow():
     """Verify adaptive diagnostic session initialization, question retrieval, and answer submission."""
     sid = "CONF_STU_EE_POWER_01"
-    r_start = client.post("/api/diagnostic/start", json={"student_id": sid})
+    r_start = client.post("/api/diagnostic/start", json={"student_id": sid, "goal_id": "GOAL_EE_CORE_POWER"})
     assert r_start.status_code == 200
+    start_data = r_start.json()
+    assert "session_id" in start_data
+    session_id = start_data["session_id"]
+    assert start_data["status"] in ("active", "completed")
 
-    r_next = client.get(f"/api/diagnostic/{sid}/next")
+    r_next = client.get(f"/api/diagnostic/next?session_id={session_id}&student_id={sid}")
     assert r_next.status_code == 200
     d_next = r_next.json()
-    assert "complete" in d_next
-    if not d_next["complete"]:
-        ex = d_next["exercise"]
+    assert d_next["status"] in ("active", "completed")
+    if d_next["status"] == "active" and d_next.get("question"):
+        ex = d_next["question"]
         assert "exercise_id" in ex
         assert "options" in ex
         
         # Submit an answer
-        r_ans = client.post(f"/api/diagnostic/{sid}/answer", json={
+        r_ans = client.post("/api/diagnostic/answer", json={
+            "student_id": sid,
+            "session_id": session_id,
             "exercise_id": ex["exercise_id"],
-            "skill_id": ex["skill_id"],
-            "student_answer": ex["options"][0] if ex["options"] else "A"
+            "answer": "A"
         })
         assert r_ans.status_code == 200
         d_ans = r_ans.json()
         assert "score" in d_ans
         assert "is_correct" in d_ans
-        assert "diagnostic_state" in d_ans
+        assert "feedback" in d_ans
 
 def test_api_chat_flow():
     """Verify tutor chat routing through IntentRouter -> Explainer with cited KB codes."""

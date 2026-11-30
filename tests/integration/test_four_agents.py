@@ -2,9 +2,10 @@ import pytest
 from app.api.student import (
     onboard, generate_plan, get_plan, get_weekly_roadmap, get_roadmap_versions,
     get_learn_today, get_proposals, decide_proposal, chat,
-    submit_diagnostic_answer,
-    OnboardRequest, AnswerRequest, ChatRequest, ProposalDecisionRequest
+    OnboardRequest, ChatRequest, ProposalDecisionRequest
 )
+from app.services.roadmap_orchestrator import roadmap_orchestrator
+from app.contracts.kb import Exercise
 
 def test_four_agents_system_and_single_writer_rule():
     student_id = "STU_FOUR_AGENTS_TEST_01"
@@ -81,7 +82,7 @@ def test_four_agents_system_and_single_writer_rule():
     # STAGE 3: Agent 3 (Assessment / Quiz Agent)
     # =========================================================================
     # Submit incorrect answer to simulate low score (< 75%)
-    ans_req = AnswerRequest(
+    ex = Exercise(
         exercise_id="EX_EE_DIAG_QUIZ_01",
         skill_id="SKILL_CIRCUIT_ANALYSIS",
         title="Mesh Current Analysis",
@@ -89,9 +90,10 @@ def test_four_agents_system_and_single_writer_rule():
         exercise_type="mcq",
         options=["A: 2A", "B: 5A", "C: 10A", "D: 0A"],
         correct_answer="A: 2A",
-        student_answer="D: 0A" # Wrong
+        status="draft_for_review",
+        source_id="SYNTHETIC_EXERCISE"
     )
-    eval_res = submit_diagnostic_answer(student_id, ans_req)
+    eval_res = roadmap_orchestrator.submit_assessment(student_id, ex, "D: 0A")
     assert eval_res["score"] == 0.0
     assert eval_res["demonstrated_mastery"] is False
     # Agent 3 generated a remediation proposal!

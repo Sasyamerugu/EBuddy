@@ -255,8 +255,6 @@ def start_diagnostic(req: DiagnosticStartRequest):
             "question": res["question"],
             "progress": res["progress"],
             "student_id": req.student_id,
-            "current_question": res["question"],
-            "completed": res["completed"],
             "completion_reason": res.get("completion_reason")
         }
         if "skills_without_items" in res:
@@ -275,9 +273,7 @@ def get_diagnostic_next(session_id: str = Query(...), student_id: str = Query(..
             "status": res["status"],
             "question": res["question"],
             "completion_reason": res.get("completion_reason"),
-            "progress": res["progress"],
-            "current_question": res["question"],
-            "completed": res["completed"]
+            "progress": res["progress"]
         }
     except DiagnosticError as e:
         raise HTTPException(status_code=e.status_code, detail=e.detail)
@@ -307,8 +303,6 @@ def submit_diagnostic_answer_unified(req: DiagnosticAnswerRequest):
             "completion_reason": res.get("completion_reason"),
             "progress": res["progress"],
             "session_id": res["session_id"],
-            "correct": res["is_correct"],
-            "completed": res["completed"],
             "feedback": res.get("feedback"),
             "mastery_update": res.get("mastery_update")
         }
@@ -325,74 +319,6 @@ def get_diagnostic_review(session_id: str, student_id: str = Query(...)):
     """Returns detailed review of completed diagnostic session. 409 if not completed; 404 if not found/mismatch."""
     try:
         return diagnostic_service.get_review(student_id, session_id)
-    except DiagnosticError as e:
-        raise HTTPException(status_code=e.status_code, detail=e.detail)
-
-@router.get("/diagnostic/{student_id}/next")
-def get_next_diagnostic(student_id: str):
-    """Backwards-compatibility route for app.js UI."""
-    onboarding_service.ensure_student_onboarded(student_id)
-    active = diagnostic_service.repository.get_active_session(student_id)
-    if not active:
-        sess = diagnostic_service.start(student_id)
-    else:
-        sess = diagnostic_service.next(student_id, active["session_id"])
-
-    state = diagnostic_service.get_diagnostic_state(student_id)
-    if sess.get("completed"):
-        return {
-            "complete": True,
-            "message": "Adaptive diagnostic assessment complete.",
-            "state": state
-        }
-
-    q = sess.get("current_question")
-    if not q:
-        return {
-            "complete": True,
-            "message": "Assessment complete.",
-            "state": state
-        }
-
-    return {
-        "complete": False,
-        "exercise": {
-            "exercise_id": q["exercise_id"],
-            "skill_id": q["skill_id"],
-            "title": q["title"],
-            "question_text": q["question_text"],
-            "exercise_type": q["exercise_type"],
-            "options": q.get("options", []),
-            "difficulty_0_100": q["difficulty_0_100"],
-            "status": q["item_status"]
-        },
-        "state": state
-    }
-
-@router.post("/diagnostic/{student_id}/answer")
-def submit_diagnostic_answer_ui(student_id: str, req: DiagnosticAnswerRequest):
-    """Backwards-compatibility route for app.js UI."""
-    onboarding_service.ensure_student_onboarded(student_id)
-    active = diagnostic_service.repository.get_active_session(student_id)
-    if not active:
-        active = diagnostic_service.start(student_id)
-    sid = active["session_id"]
-    ans = req.answer if req.answer is not None else (req.student_answer or "")
-    try:
-        res = diagnostic_service.answer(student_id, sid, req.exercise_id, ans)
-        state = diagnostic_service.get_diagnostic_state(student_id)
-        return {
-            "session_id": sid,
-            "exercise_id": req.exercise_id,
-            "is_correct": res["correct"],
-            "correct": res["correct"],
-            "score": res["score"],
-            "feedback": res.get("feedback"),
-            "diagnostic_state": state,
-            "state": state,
-            "complete": res["completed"],
-            "next_question": res["next_question"]
-        }
     except DiagnosticError as e:
         raise HTTPException(status_code=e.status_code, detail=e.detail)
 

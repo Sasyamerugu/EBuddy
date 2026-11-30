@@ -3,9 +3,12 @@ import sys
 sys.path.insert(0, os.path.abspath("."))
 import json
 from app.api.student import (
-    onboard, generate_plan, get_plan, next_diagnostic_question,
-    submit_diagnostic_answer, get_mastery, chat,
-    OnboardRequest, AnswerRequest, ChatRequest
+    onboard, generate_plan, get_plan, get_mastery, chat,
+    OnboardRequest, ChatRequest
+)
+from app.api.ui_routes import (
+    start_diagnostic, get_diagnostic_next, submit_diagnostic_answer_unified,
+    DiagnosticStartRequest, DiagnosticAnswerRequest
 )
 from app.api.simulator import simulate_quiz_score, QuizSimulationRequest
 from app.services.plan_service import plan_service
@@ -46,40 +49,41 @@ def run_skeleton():
     }, indent=2))
 
     # 2. Diagnostic Question
-    print("\n--- 2. ADAPTIVE DIAGNOSTIC (NEXT ITEM) ---")
-    print(f"REQUEST: GET /api/student/{student_id}/diagnostic/next")
-    diag_res = next_diagnostic_question(student_id)
+    print("\n--- 2. ADAPTIVE DIAGNOSTIC (START & NEXT ITEM) ---")
+    print("REQUEST: POST /api/diagnostic/start")
+    start_res = start_diagnostic(DiagnosticStartRequest(student_id=student_id, goal_id="GOAL_EE_CORE_POWER"))
+    session_id = start_res["session_id"]
+    q = start_res["question"]
     print("RESPONSE:")
     print(json.dumps({
-        "complete": diag_res["complete"],
-        "exercise": {
-            "exercise_id": diag_res["exercise"]["exercise_id"],
-            "skill_id": diag_res["exercise"]["skill_id"],
-            "title": diag_res["exercise"]["title"],
-            "question_text": diag_res["exercise"]["question_text"]
-        } if not diag_res["complete"] else {}
+        "session_id": session_id,
+        "status": start_res["status"],
+        "progress": start_res["progress"],
+        "question": {
+            "exercise_id": q["exercise_id"],
+            "skill_id": q["skill_id"],
+            "title": q["title"],
+            "question_text": q["question_text"]
+        } if q else None
     }, indent=2))
 
     # 3. Diagnostic Answer
     print("\n--- 3. ADAPTIVE DIAGNOSTIC (ANSWER SUBMISSION) ---")
-    ex = diag_res["exercise"]
-    ans_req = AnswerRequest(
-        exercise_id=ex["exercise_id"],
-        title=ex["title"],
-        question_text=ex["question_text"],
-        exercise_type=ex.get("exercise_type", "mcq"),
-        options=ex.get("options", ["A", "B", "C", "D"]),
-        student_answer="A"
+    ans_req = DiagnosticAnswerRequest(
+        student_id=student_id,
+        session_id=session_id,
+        exercise_id=q["exercise_id"],
+        answer="A"
     )
-    print(f"REQUEST: POST /api/student/{student_id}/diagnostic/answer")
+    print("REQUEST: POST /api/diagnostic/answer")
     print(json.dumps({
         "exercise_id": ans_req.exercise_id,
-        "student_answer": ans_req.student_answer
+        "answer": ans_req.answer
     }, indent=2))
-    ans_res = submit_diagnostic_answer(student_id, ans_req)
+    ans_res = submit_diagnostic_answer_unified(ans_req)
     print("RESPONSE:")
     print(json.dumps({
-        "exercise_id": ans_res.get("exercise_id"),
+        "exercise_id": ans_req.exercise_id,
         "is_correct": ans_res.get("is_correct"),
         "score": ans_res.get("score"),
         "feedback": ans_res.get("feedback")
@@ -112,25 +116,23 @@ def run_skeleton():
 
     # 5. Practice / Exercise Submission
     print("\n--- 5. LEARN & PRACTISE EXERCISE SUBMISSION ---")
-    diag_next = next_diagnostic_question(student_id)
-    ex2 = diag_next.get("exercise") or {}
-    practise_req = AnswerRequest(
-        exercise_id=ex2.get("exercise_id", "EX_EE_CIRC_002"),
-        title=ex2.get("title", "Practice Exercise"),
-        question_text=ex2.get("question_text", "Adaptive Practice Item"),
-        exercise_type=ex2.get("exercise_type", "mcq"),
-        options=ex2.get("options", ["A", "B", "C", "D"]),
-        student_answer="B"
+    diag_next = get_diagnostic_next(session_id=session_id, student_id=student_id)
+    q2 = diag_next.get("question") or {}
+    practise_req = DiagnosticAnswerRequest(
+        student_id=student_id,
+        session_id=session_id,
+        exercise_id=q2.get("exercise_id", "EX_EE_CIRC_002"),
+        answer="B"
     )
-    print(f"REQUEST: POST /api/student/{student_id}/diagnostic/answer (Practise Submission)")
+    print("REQUEST: POST /api/diagnostic/answer (Practise Submission)")
     print(json.dumps({
         "exercise_id": practise_req.exercise_id,
-        "student_answer": practise_req.student_answer
+        "answer": practise_req.answer
     }, indent=2))
-    practise_res = submit_diagnostic_answer(student_id, practise_req)
+    practise_res = submit_diagnostic_answer_unified(practise_req)
     print("RESPONSE:")
     print(json.dumps({
-        "exercise_id": practise_res.get("exercise_id"),
+        "exercise_id": practise_req.exercise_id,
         "is_correct": practise_res.get("is_correct"),
         "score": practise_res.get("score"),
         "feedback": practise_res.get("feedback")

@@ -122,3 +122,14 @@ def test_api_diagnostic_endpoints_flow():
     r_rev_mismatch = client.get(f"/api/diagnostic/{session_id}/review?student_id=DIFFERENT_USER")
     assert r_rev_mismatch.status_code == 404
 
+
+def test_deleted_legacy_diagnostic_routes_return_404():
+    """Verify that all deleted legacy diagnostic endpoints return HTTP 404 Not Found."""
+    sid = "CONF_STU_EE_POWER_01"
+    assert client.get(f"/api/diagnostic/{sid}/next").status_code == 404
+    assert client.post(f"/api/diagnostic/{sid}/answer", json={"exercise_id": "EX_01", "student_answer": "A"}).status_code == 404
+    assert client.get(f"/api/student/{sid}/diagnostic/next").status_code == 404
+    assert client.post(f"/api/student/{sid}/diagnostic/answer", json={"exercise_id": "EX_01", "answer": "A"}).status_code == 404
+    assert client.get(f"/api/student/{sid}/diagnostic").status_code == 404
+    assert client.post(f"/api/student/{sid}/diagnostic", json={"answers": {}}).status_code == 404
+
