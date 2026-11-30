@@ -66,7 +66,14 @@ class OnboardingService:
 
         prog = target["programme_id"]
         if not goal_id:
-            goal_id = "GOAL_MM_PROCESS_ENGINEER" if prog == "BTECH_MM" else "GOAL_EE_CORE_POWER"
+            if "UPSC" in student_id:
+                goal_id = "GOAL_UPSC_CSE"
+            elif "STARTUP" in student_id:
+                goal_id = "GOAL_STARTUP_TECH"
+            elif prog == "BTECH_MM":
+                goal_id = "GOAL_MM_PROCESS_ENGINEER"
+            else:
+                goal_id = "GOAL_EE_CORE_POWER"
 
         # If already onboarded with exact goal, return
         if student_id in self.students and self.goals.get(student_id) and self.goals[student_id].goal_id == goal_id:

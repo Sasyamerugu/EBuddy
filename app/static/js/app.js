@@ -605,14 +605,16 @@ const EBuddy = {
     const startNewSession = async () => {
       container.innerHTML = `<div style="color: var(--text-muted); padding: 40px 0; text-align: center;">Starting diagnostic assessment...</div>`;
       try {
-        let goalId = null;
-        try {
-          const stuRes = await fetch(`/api/students/${encodeURIComponent(studentId)}`);
-          if (stuRes.ok) {
-            const stuData = await stuRes.json();
-            goalId = stuData.goal_id || null;
-          }
-        } catch (_) {}
+        let goalId = localStorage.getItem("ebuddy_active_goal_id") || null;
+        if (!goalId) {
+          try {
+            const stuRes = await fetch(`/api/students/${encodeURIComponent(studentId)}`);
+            if (stuRes.ok) {
+              const stuData = await stuRes.json();
+              goalId = stuData.goal_id || null;
+            }
+          } catch (_) {}
+        }
 
         const startPayload = { student_id: studentId };
         if (goalId) startPayload.goal_id = goalId;
