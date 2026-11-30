@@ -90,5 +90,13 @@ if ($network_violators.Count -gt 0) {
 }
 Write-Host "Airgap scan passed cleanly. All network I/O strictly isolated to app/llm/client.py." -ForegroundColor Green
 
+Write-Host "=== Step 6B: Frontend External Asset & CDN Scan ===" -ForegroundColor Cyan
+$cdn_violators = git grep -nE "https?://" app/templates app/static
+if ($cdn_violators) {
+    Write-Error "External URL / CDN assets detected in app/templates or app/static: $cdn_violators"
+    exit 1
+}
+Write-Host "Frontend asset audit passed cleanly. Zero external CDN or network dependencies." -ForegroundColor Green
+
 Write-Host "`n✅ ALL CI PIPELINE CHECKS PASSED SUCCESSFULLY!" -ForegroundColor Green
 exit 0

@@ -56,6 +56,15 @@ if [ -n "$VIOLATORS" ]; then
 fi
 echo "Airgap scan passed cleanly. All network I/O strictly isolated to app/llm/client.py."
 
+echo "=== Step 6B: Frontend External Asset & CDN Scan ==="
+CDN_VIOLATORS=$(git grep -nE "https?://" app/templates app/static || true)
+if [ -n "$CDN_VIOLATORS" ]; then
+    echo "ERROR: External URL / CDN assets detected in app/templates or app/static:"
+    echo "$CDN_VIOLATORS"
+    exit 1
+fi
+echo "Frontend asset audit passed cleanly. Zero external CDN or network dependencies."
+
 echo "✅ ALL CI PIPELINE CHECKS PASSED SUCCESSFULLY!"
 exit 0
 

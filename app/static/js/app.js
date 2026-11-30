@@ -283,129 +283,375 @@ const EBuddy = {
     const container = document.getElementById("diagnostic-container");
     if (!container) return;
 
-    const loadQuestion = async () => {
-      try {
-        const res = await fetch(`/api/diagnostic/${studentId}/next`);
-        const data = await res.json();
+    // Helper: format skill ID into human-readable name
+    const formatSkillName = (s) => {
+      if (!s) return "";
+      return s.replace(/^SKILL_/, "")
+              .replace(/_/g, " ")
+              .toLowerCase()
+              .replace(/\b\w/g, c => c.toUpperCase());
+    };
 
-        if (data.complete) {
-          const st = data.state || {};
-          container.innerHTML = `
-            <div class="card" style="text-align: center; padding: 36px;">
-              <span class="badge badge-verified" style="font-size: 1rem; padding: 6px 16px; margin-bottom: 16px;">
-                ✓ ASSESSMENT COMPLETE
-              </span>
-              <h2 style="margin: 16px 0; color: var(--color-primary);">Adaptive Ability Assessment Concluded</h2>
-              <div style="font-size: 2.5rem; font-weight: 800; color: var(--color-accent); margin-bottom: 8px;">
-                ${st.ability_estimate || 50.0} <span style="font-size: 1.2rem; color: var(--text-muted);">/ 100</span>
-              </div>
-              <p style="color: var(--text-secondary); margin-bottom: 20px;">
-                Confidence Spread Rating: <strong>${st.confidence >= 0.84 ? 'High Confidence (Converged)' : 'Moderate Confidence'}</strong> (${st.confidence || 0.85})
-              </p>
-              <div style="display: flex; justify-content: center; gap: 12px;">
-                <a href="/roadmap" class="btn btn-primary">View Adapted Roadmap</a>
-                <button id="btn-restart-diag" class="btn btn-secondary">Retake Assessment</button>
-              </div>
-            </div>
-          `;
-          const restartBtn = document.getElementById("btn-restart-diag");
-          if (restartBtn) {
-            restartBtn.onclick = async () => {
-              await fetch("/api/diagnostic/start", {
-                method: "POST",
-                headers: { "Content-Type": "application/json" },
-                body: JSON.stringify({ student_id: studentId })
-              });
-              loadQuestion();
-            };
-          }
-          return;
-        }
+    // Helper: extract option key (A, B, C, D)
+    const getOptionKey = (opt) => {
+      if (!opt) return "";
+      const str = String(opt).trim();
+      if (str.includes(":")) return str.split(":")[0].trim().toUpperCase();
+      if (str.includes(")")) return str.split(")")[0].trim().toUpperCase();
+      return str.charAt(0).toUpperCase();
+    };
 
-        const ex = data.exercise;
-        const st = data.state || {};
-        const qNum = (st.answers_count || 0) + 1;
+    // Helper: render completion view
+    const renderCompletion = async (sessionId, statusData) => {
+      const reasonCode = statusData.completion_reason || "completed";
+      let reasonText = "Assessment concluded successfully.";
+      if (reasonCode === "confidence_reached") {
+        reasonText = "Target ability confidence achieved across candidate domain skills.";
+      } else if (reasonCode === "max_items") {
+        reasonText = "Maximum assessment question limit reached (8/8 items answered).";
+      } else if (reasonCode === "item_pool_exhausted") {
+        reasonText = "All available questions in the question bank have been completed.";
+      }
 
-        container.innerHTML = `
-          <div class="card">
-            <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 16px; border-bottom: 1px solid var(--border-light); padding-bottom: 12px;">
-              <div>
-                <span class="badge badge-code">${ex.exercise_id}</span>
-                <span class="badge badge-${ex.status === 'verified' ? 'verified' : 'draft'}">${ex.status}</span>
-                <span class="badge badge-info">${ex.skill_id}</span>
-              </div>
-              <span style="font-weight: 700; font-size: 0.9rem; color: var(--text-secondary);">
-                Question ${qNum} of max ${st.max_items || 8}
-              </span>
-            </div>
+      const skillsWithout = statusData.skills_without_items || [];
+      const skillsWithoutHtml = skillsWithout.length > 0 ? `
+        <div class="alert alert-warning" style="margin: 16px 0; text-align: left; background: #fff3cd; color: #856404; border: 1px solid #ffeeba; border-radius: var(--radius-md); padding: 12px 16px;">
+          <strong>Notice:</strong> No practice questions are available yet for: 
+          <strong>${skillsWithout.map(formatSkillName).join(", ")}</strong>.
+        </div>
+      ` : "";
 
-            <h3 style="font-size: 1.15rem; line-height: 1.6; margin-bottom: 20px; color: var(--text-primary);">
-              ${ex.question_text}
-            </h3>
-
-            <div style="display: flex; flex-direction: column; gap: 12px; margin-bottom: 24px;">
-              ${(ex.options || []).map((opt, i) => `
-                <label style="display: flex; gap: 12px; align-items: center; padding: 12px 16px; border: 1px solid var(--border-light); border-radius: var(--radius-md); cursor: pointer; background: #fafafa;">
-                  <input type="radio" name="diag_opt" value="${opt}" style="width: 18px; height: 18px;">
-                  <span style="font-size: 0.95rem;">${opt}</span>
-                </label>
-              `).join("")}
-            </div>
-
-            <div id="diag-feedback" style="margin-bottom: 16px;"></div>
-
-            <div style="display: flex; justify-content: space-between; align-items: center;">
-              <span style="font-size: 0.85rem; color: var(--text-muted);">
-                Estimated Running Ability: <strong>${st.ability_estimate || 50.0}</strong>
-              </span>
-              <button id="btn-submit-answer" class="btn btn-primary">Submit Answer</button>
-            </div>
+      container.innerHTML = `
+        <div class="card" style="text-align: center; padding: 36px; max-width: 720px; margin: 0 auto;">
+          <span class="badge badge-verified" style="font-size: 1rem; padding: 6px 16px; margin-bottom: 16px;">
+            ✓ ASSESSMENT COMPLETE
+          </span>
+          <h2 style="margin: 16px 0; color: var(--color-primary);">Adaptive Diagnostic Finished</h2>
+          <p style="font-size: 1.05rem; color: var(--text-secondary); margin-bottom: 20px;">
+            ${reasonText}
+          </p>
+          ${skillsWithoutHtml}
+          <div style="display: flex; justify-content: center; gap: 12px; margin-top: 24px; flex-wrap: wrap;">
+            <button id="btn-review-answers" class="btn btn-secondary">Review Answers</button>
+            <button id="btn-restart-diag" class="btn btn-primary">Start a New Diagnostic</button>
+            <a href="/roadmap" class="btn btn-secondary">View Roadmap</a>
           </div>
-        `;
+          <div id="diag-review-container" style="margin-top: 28px; text-align: left;"></div>
+        </div>
+      `;
 
-        const submitBtn = document.getElementById("btn-submit-answer");
-        submitBtn.onclick = async () => {
-          const sel = document.querySelector('input[name="diag_opt"]:checked');
-          if (!sel) return alert("Please select an answer.");
-          
-          submitBtn.disabled = true;
-          submitBtn.textContent = "Grading...";
+      const restartBtn = document.getElementById("btn-restart-diag");
+      if (restartBtn) {
+        restartBtn.onclick = () => {
+          sessionStorage.removeItem("ebuddy_diag_session_id");
+          sessionStorage.removeItem("ebuddy_diag_student_id");
+          startNewSession();
+        };
+      }
 
+      const reviewBtn = document.getElementById("btn-review-answers");
+      if (reviewBtn) {
+        reviewBtn.onclick = async () => {
+          reviewBtn.disabled = true;
+          reviewBtn.textContent = "Loading Review...";
+          const revContainer = document.getElementById("diag-review-container");
           try {
-            const ansRes = await fetch(`/api/diagnostic/${studentId}/answer`, {
-              method: "POST",
-              headers: { "Content-Type": "application/json" },
-              body: JSON.stringify({
-                exercise_id: ex.exercise_id,
-                skill_id: ex.skill_id,
-                student_answer: sel.value
-              })
-            });
-            const ansData = await ansRes.json();
+            const revRes = await fetch(`/api/diagnostic/${sessionId}/review?student_id=${encodeURIComponent(studentId)}`);
+            if (!revRes.ok) {
+              const err = await revRes.json();
+              revContainer.innerHTML = `<div class="alert alert-danger" style="margin-top: 12px;">Failed to load review: ${err.detail || revRes.statusText}</div>`;
+              reviewBtn.disabled = false;
+              reviewBtn.textContent = "Review Answers";
+              return;
+            }
+            const revData = await revRes.json();
             
-            const fbEl = document.getElementById("diag-feedback");
-            fbEl.innerHTML = `
-              <div class="alert ${ansData.is_correct ? 'alert-info' : 'alert-warning'}">
-                <strong>${ansData.is_correct ? '✓ Correct!' : '✗ Incorrect'}</strong> — Score: ${ansData.score}/100. ${ansData.feedback || ''}
+            // Render Skill Summary
+            const skillSummary = revData.skill_summary || {};
+            const skillSummaryHtml = Object.keys(skillSummary).length > 0 ? `
+              <div style="margin-bottom: 24px; padding: 16px; background: #f8f9fa; border-radius: var(--radius-md); border: 1px solid var(--border-light);">
+                <h4 style="margin: 0 0 12px 0; font-size: 1rem; color: var(--text-primary);">Skill Performance Summary</h4>
+                <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 12px;">
+                  ${Object.entries(skillSummary).map(([sk, info]) => `
+                    <div style="padding: 10px 14px; background: white; border: 1px solid var(--border-light); border-radius: 6px;">
+                      <div style="font-weight: 600; font-size: 0.9rem; margin-bottom: 4px;">${formatSkillName(sk)}</div>
+                      <div style="font-size: 0.85rem; color: var(--text-secondary);">
+                        Score: <strong>${info.correct}/${info.answered}</strong> (${Math.round((info.correct / (info.answered || 1)) * 100)}%)
+                      </div>
+                    </div>
+                  `).join("")}
+                </div>
               </div>
-            `;
+            ` : "";
 
-            setTimeout(() => {
-              loadQuestion();
-            }, 1200);
-          } catch (err) {
-            alert("Error submitting answer: " + err.message);
-            submitBtn.disabled = false;
-            submitBtn.textContent = "Submit Answer";
+            // Render Questions List
+            const itemsHtml = (revData.items || []).map((it, idx) => `
+              <div style="padding: 16px; margin-bottom: 16px; background: white; border: 1px solid var(--border-light); border-left: 4px solid ${it.is_correct ? '#28a745' : '#dc3545'}; border-radius: 6px;">
+                <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 8px;">
+                  <span style="font-weight: 700; font-size: 0.9rem; color: var(--text-secondary);">Item ${idx + 1} (${it.exercise_id})</span>
+                  <span class="badge badge-${it.is_correct ? 'verified' : 'draft'}" style="font-weight: 600;">
+                    ${it.is_correct ? '✓ Correct' : '✗ Incorrect'}
+                  </span>
+                </div>
+                <div style="font-size: 0.85rem; color: var(--color-primary); margin-bottom: 6px; font-weight: 500;">
+                  ${formatSkillName(it.skill_id)}
+                </div>
+                <div style="font-size: 0.95rem; margin-bottom: 12px; color: var(--text-primary); line-height: 1.5;">
+                  ${it.question_text}
+                </div>
+                <div style="font-size: 0.88rem; margin-bottom: 6px;">
+                  <strong>Your Answer:</strong> <span style="color: ${it.is_correct ? '#28a745' : '#dc3545'};">${it.student_answer || "(None)"}</span>
+                </div>
+                <div style="font-size: 0.88rem; color: #155724; background: #d4edda; padding: 6px 10px; border-radius: 4px; display: inline-block;">
+                  <strong>Correct Answer:</strong> ${it.correct_option}
+                </div>
+              </div>
+            `).join("");
+
+            revContainer.innerHTML = `
+              <hr style="margin: 24px 0; border: none; border-top: 1px solid var(--border-light);" />
+              <h3 style="font-size: 1.2rem; margin-bottom: 16px; color: var(--text-primary);">Detailed Assessment Review</h3>
+              ${skillSummaryHtml}
+              ${itemsHtml}
+            `;
+            reviewBtn.style.display = "none";
+          } catch (e) {
+            revContainer.innerHTML = `<div class="alert alert-danger" style="margin-top: 12px;">Error retrieving review: ${e.message}</div>`;
+            reviewBtn.disabled = false;
+            reviewBtn.textContent = "Review Answers";
           }
         };
-
-      } catch (err) {
-        container.innerHTML = `<div class="alert alert-danger">Error loading diagnostic: ${err.message}</div>`;
       }
     };
 
-    loadQuestion();
+    // Helper: render question card
+    const renderQuestion = (sessionId, question, progress, itemStatus) => {
+      const qNum = (progress.answered || 0) + 1;
+      const maxItems = progress.max_items || 8;
+      const statusBadge = itemStatus === "draft_for_review" ?
+        `<span class="badge" style="background: #fff3cd; color: #856404; border: 1px solid #ffeeba; font-size: 0.8rem; padding: 3px 8px; border-radius: 4px; font-weight: 600;">Draft – not yet reviewed</span>` :
+        `<span class="badge badge-verified" style="font-size: 0.8rem; padding: 3px 8px; font-weight: 600;">Verified</span>`;
+
+      container.innerHTML = `
+        <div class="card" style="max-width: 760px; margin: 0 auto;">
+          <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 16px; border-bottom: 1px solid var(--border-light); padding-bottom: 12px; flex-wrap: wrap; gap: 8px;">
+            <div style="display: flex; gap: 8px; align-items: center; flex-wrap: wrap;">
+              <span class="badge badge-code">${question.exercise_id}</span>
+              ${statusBadge}
+              <span class="badge badge-info">${formatSkillName(question.skill_id)}</span>
+            </div>
+            <span style="font-weight: 700; font-size: 0.95rem; color: var(--text-secondary);">
+              Question ${qNum} of ${maxItems}
+            </span>
+          </div>
+
+          <h3 style="font-size: 1.15rem; line-height: 1.6; margin-bottom: 20px; color: var(--text-primary); font-weight: 600;">
+            ${question.question_text}
+          </h3>
+
+          <div id="diag-options-group" style="display: flex; flex-direction: column; gap: 12px; margin-bottom: 24px;">
+            ${(question.options || []).map((opt) => {
+              const optKey = getOptionKey(opt);
+              return `
+                <label style="display: flex; gap: 12px; align-items: flex-start; padding: 12px 16px; border: 1px solid var(--border-light); border-radius: var(--radius-md); cursor: pointer; background: #fafafa; transition: border-color 0.15s ease;">
+                  <input type="radio" name="diag_opt" value="${optKey}" style="margin-top: 3px; width: 18px; height: 18px; cursor: pointer;">
+                  <span style="font-size: 0.95rem; line-height: 1.5; color: var(--text-primary);">${opt}</span>
+                </label>
+              `;
+            }).join("")}
+          </div>
+
+          <div id="diag-error-box"></div>
+          <div id="diag-feedback-box" style="margin-bottom: 16px;"></div>
+
+          <div style="display: flex; justify-content: space-between; align-items: center; border-top: 1px solid var(--border-light); padding-top: 16px;">
+            <span style="font-size: 0.85rem; color: var(--text-muted);">
+              Selection: Strict deterministic evaluation
+            </span>
+            <button id="btn-submit-answer" class="btn btn-primary" disabled>Submit Answer</button>
+          </div>
+        </div>
+      `;
+
+      const submitBtn = document.getElementById("btn-submit-answer");
+      const radioInputs = container.querySelectorAll('input[name="diag_opt"]');
+      const errorBox = document.getElementById("diag-error-box");
+      const feedbackBox = document.getElementById("diag-feedback-box");
+
+      // Enable submit button once an option is chosen
+      radioInputs.forEach(radio => {
+        radio.addEventListener("change", () => {
+          submitBtn.disabled = false;
+          errorBox.innerHTML = "";
+        });
+      });
+
+      submitBtn.onclick = async () => {
+        const checked = container.querySelector('input[name="diag_opt"]:checked');
+        if (!checked) {
+          errorBox.innerHTML = `<div class="alert alert-danger" style="margin-bottom: 16px;">Please choose an answer before submitting.</div>`;
+          return;
+        }
+
+        const chosenKey = checked.value;
+        submitBtn.disabled = true;
+        submitBtn.textContent = "Submitting...";
+        errorBox.innerHTML = "";
+
+        try {
+          const ansRes = await fetch("/api/diagnostic/answer", {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify({
+              student_id: studentId,
+              session_id: sessionId,
+              exercise_id: question.exercise_id,
+              answer: chosenKey
+            })
+          });
+
+          if (!ansRes.ok) {
+            const errData = await ansRes.json().catch(() => ({}));
+            const detail = String(errData.detail || "");
+
+            if (ansRes.status === 422 || detail === "empty_answer") {
+              errorBox.innerHTML = `<div class="alert alert-danger" style="margin-bottom: 16px;">Please select an option before submitting.</div>`;
+              submitBtn.disabled = false;
+              submitBtn.textContent = "Submit Answer";
+              return;
+            }
+
+            if (detail.includes("not_current_exercise") || detail.includes("already_answered")) {
+              errorBox.innerHTML = `<div class="alert alert-warning" style="margin-bottom: 16px;">This question is no longer current. Reloading current question...</div>`;
+              setTimeout(() => loadActiveSession(sessionId), 1000);
+              return;
+            }
+
+            if (detail.includes("session_not_found") || detail.includes("session_not_active")) {
+              errorBox.innerHTML = `
+                <div class="alert alert-danger" style="margin-bottom: 16px;">
+                  Session expired or inactive.
+                  <button id="btn-start-new-inline" class="btn btn-secondary btn-sm" style="margin-left: 8px;">Start a new diagnostic</button>
+                </div>
+              `;
+              const btnNew = document.getElementById("btn-start-new-inline");
+              if (btnNew) btnNew.onclick = () => {
+                sessionStorage.removeItem("ebuddy_diag_session_id");
+                sessionStorage.removeItem("ebuddy_diag_student_id");
+                startNewSession();
+              };
+              return;
+            }
+
+            if (ansRes.status === 503 || detail.includes("database_unavailable")) {
+              errorBox.innerHTML = `<div class="alert alert-danger" style="margin-bottom: 16px;">Service unavailable, try again.</div>`;
+              submitBtn.disabled = false;
+              submitBtn.textContent = "Submit Answer";
+              return;
+            }
+
+            errorBox.innerHTML = `<div class="alert alert-danger" style="margin-bottom: 16px;">Error: ${detail || ansRes.statusText}</div>`;
+            submitBtn.disabled = false;
+            submitBtn.textContent = "Submit Answer";
+            return;
+          }
+
+          const ansData = await ansRes.json();
+          feedbackBox.innerHTML = `
+            <div class="alert ${ansData.is_correct ? 'alert-info' : 'alert-warning'}" style="padding: 10px 16px;">
+              <strong>${ansData.is_correct ? '✓ Correct' : '✗ Incorrect'}</strong>
+            </div>
+          `;
+
+          setTimeout(() => {
+            if (ansData.status === "completed" || !ansData.next_question) {
+              renderCompletion(sessionId, ansData);
+            } else {
+              renderQuestion(sessionId, ansData.next_question, ansData.progress, ansData.next_question.item_status || ansData.item_status);
+            }
+          }, 800);
+
+        } catch (err) {
+          errorBox.innerHTML = `<div class="alert alert-danger" style="margin-bottom: 16px;">Network error: ${err.message}</div>`;
+          submitBtn.disabled = false;
+          submitBtn.textContent = "Submit Answer";
+        }
+      };
+    };
+
+    // Helper: load active session via GET /api/diagnostic/next
+    const loadActiveSession = async (sessionId) => {
+      try {
+        const nextRes = await fetch(`/api/diagnostic/next?session_id=${encodeURIComponent(sessionId)}&student_id=${encodeURIComponent(studentId)}`);
+        if (!nextRes.ok) {
+          sessionStorage.removeItem("ebuddy_diag_session_id");
+          sessionStorage.removeItem("ebuddy_diag_student_id");
+          await startNewSession();
+          return;
+        }
+
+        const nextData = await nextRes.json();
+        if (nextData.status === "completed" || !nextData.question) {
+          renderCompletion(sessionId, nextData);
+        } else {
+          renderQuestion(sessionId, nextData.question, nextData.progress, nextData.question.item_status);
+        }
+      } catch (err) {
+        container.innerHTML = `<div class="alert alert-danger">Error retrieving question: ${err.message}</div>`;
+      }
+    };
+
+    // Helper: start new session via POST /api/diagnostic/start
+    const startNewSession = async () => {
+      container.innerHTML = `<div style="color: var(--text-muted); padding: 40px 0; text-align: center;">Starting diagnostic assessment...</div>`;
+      try {
+        let goalId = null;
+        try {
+          const stuRes = await fetch(`/api/students/${encodeURIComponent(studentId)}`);
+          if (stuRes.ok) {
+            const stuData = await stuRes.json();
+            goalId = stuData.goal_id || null;
+          }
+        } catch (_) {}
+
+        const startPayload = { student_id: studentId };
+        if (goalId) startPayload.goal_id = goalId;
+
+        const startRes = await fetch("/api/diagnostic/start", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify(startPayload)
+        });
+
+        if (!startRes.ok) {
+          const errData = await startRes.json().catch(() => ({}));
+          container.innerHTML = `<div class="alert alert-danger">Failed to start diagnostic: ${errData.detail || startRes.statusText}</div>`;
+          return;
+        }
+
+        const startData = await startRes.json();
+        sessionStorage.setItem("ebuddy_diag_session_id", startData.session_id);
+        sessionStorage.setItem("ebuddy_diag_student_id", studentId);
+
+        if (startData.status === "completed" || !startData.question) {
+          renderCompletion(startData.session_id, startData);
+        } else {
+          renderQuestion(startData.session_id, startData.question, startData.progress, startData.question.item_status);
+        }
+      } catch (err) {
+        container.innerHTML = `<div class="alert alert-danger">Failed to start assessment: ${err.message}</div>`;
+      }
+    };
+
+    // Entry point: check existing session in sessionStorage
+    const savedSessionId = sessionStorage.getItem("ebuddy_diag_session_id");
+    const savedStudentId = sessionStorage.getItem("ebuddy_diag_student_id");
+
+    if (savedSessionId && savedStudentId === studentId) {
+      await loadActiveSession(savedSessionId);
+    } else {
+      await startNewSession();
+    }
   },
 
   // ---------------------------------------------------------------------------
