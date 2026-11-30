@@ -58,6 +58,14 @@ def test_api_goals_filtering():
     assert "GOAL_CROSS_SDE_DATA" in mm_ids # Cross-branch
     assert "GOAL_EE_CORE_POWER" not in mm_ids
 
+def test_api_skills():
+    res = client.get("/api/skills")
+    assert res.status_code == 200
+    data = res.json()
+    assert isinstance(data, dict)
+    assert "SKILL_ELECTRIC_MACHINES" in data
+    assert data["SKILL_ELECTRIC_MACHINES"] == "Electrical Machines & Electromechanics"
+
 def test_api_roadmap_generate_ee_and_mme():
     """Verify deterministic roadmap generation for both EE and MME profiles."""
     # EE roadmap

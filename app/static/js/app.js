@@ -283,13 +283,19 @@ const EBuddy = {
     const container = document.getElementById("diagnostic-container");
     if (!container) return;
 
-    // Helper: format skill ID into human-readable name
+    // Fetch canonical skill display names from kb.skill
+    let skillMap = {};
+    try {
+      const sRes = await fetch("/api/skills");
+      if (sRes.ok) {
+        skillMap = await sRes.json();
+      }
+    } catch (_) {}
+
+    // Helper: format skill ID using kb.skill name (fallback to id)
     const formatSkillName = (s) => {
       if (!s) return "";
-      return s.replace(/^SKILL_/, "")
-              .replace(/_/g, " ")
-              .toLowerCase()
-              .replace(/\b\w/g, c => c.toUpperCase());
+      return skillMap[s] || s;
     };
 
     // Helper: extract option key (A, B, C, D)

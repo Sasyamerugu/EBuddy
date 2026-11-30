@@ -157,6 +157,11 @@ def get_student_details(student_id: str):
         "goal_name": goal.name if goal else None
     }
 
+@router.get("/skills")
+def list_skills():
+    """Returns mapping of skill_id to human-readable name from kb.skill."""
+    return {s.skill_id: s.name for s in skill_repo.list_all()}
+
 # -----------------------------------------------------------------------------
 # 2. Goals Endpoint (Page 2)
 # -----------------------------------------------------------------------------
