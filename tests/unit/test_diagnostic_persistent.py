@@ -1,0 +1,234 @@
+"""
+Unit Tests for Persistent Diagnostic Service (Item 1).
+
+Tests the DiagnosticService against the persistent DiagnosticRepository contract
+using an in-memory test repository.
+All new tests are marked with @pytest.mark.xfail(strict=True, reason="item1 pending")
+until implemented.
+"""
+
+import pytest
+from typing import Dict, Any, List, Optional
+from datetime import datetime, timezone
+
+
+# --- Test Stubs / Pending Imports ---
+# When implemented in 1a-3 / Piece 1b, these will import from app.services.diagnostic_service
+# and tests.fake_diagnostic_repo.
+
+@pytest.mark.xfail(strict=True, reason="item1 pending")
+def test_answer_advances_to_new_question():
+    """Submitting an answer to the current question advances the session to a new question."""
+    from app.services.diagnostic_service import DiagnosticService
+    from tests.fake_diagnostic_repo import InMemoryDiagnosticRepository
+    
+    repo = InMemoryDiagnosticRepository()
+    svc = DiagnosticService(repository=repo)
+    session = svc.start_session("CONF_STU_EE_POWER_01", goal_id="GOAL_EE_CORE_POWER")
+    q1 = svc.get_next_question(session["session_id"], student_id="CONF_STU_EE_POWER_01")
+    assert q1 is not None
+    
+    res = svc.submit_answer(session["session_id"], "CONF_STU_EE_POWER_01", q1["exercise_id"], student_answer="A")
+    assert res["is_correct"] is not None
+    
+    q2 = svc.get_next_question(session["session_id"], student_id="CONF_STU_EE_POWER_01")
+    if q2 is not None:
+        assert q2["exercise_id"] != q1["exercise_id"]
+
+
+@pytest.mark.xfail(strict=True, reason="item1 pending")
+def test_unknown_exercise_returns_404_and_is_not_graded():
+    """Attempting to answer an unknown exercise returns 404 and does not grade."""
+    from app.services.diagnostic_service import DiagnosticService
+    from tests.fake_diagnostic_repo import InMemoryDiagnosticRepository
+    
+    repo = InMemoryDiagnosticRepository()
+    svc = DiagnosticService(repository=repo)
+    session = svc.start_session("CONF_STU_EE_POWER_01", goal_id="GOAL_EE_CORE_POWER")
+    
+    with pytest.raises(Exception) as exc_info:
+        svc.submit_answer(session["session_id"], "CONF_STU_EE_POWER_01", "NONEXISTENT_EX_999", student_answer="A")
+    assert "404" in str(exc_info.value) or "Not Found" in str(exc_info.value) or getattr(exc_info.value, "status_code", None) == 404
+    assert len(repo.list_responses(session["session_id"])) == 0
+
+
+@pytest.mark.xfail(strict=True, reason="item1 pending")
+def test_wrong_exercise_for_session_returns_409():
+    """Attempting to answer an exercise that is not the current active question for session returns 409."""
+    from app.services.diagnostic_service import DiagnosticService
+    from tests.fake_diagnostic_repo import InMemoryDiagnosticRepository
+    
+    repo = InMemoryDiagnosticRepository()
+    svc = DiagnosticService(repository=repo)
+    session = svc.start_session("CONF_STU_EE_POWER_01", goal_id="GOAL_EE_CORE_POWER")
+    q1 = svc.get_next_question(session["session_id"], student_id="CONF_STU_EE_POWER_01")
+    
+    with pytest.raises(Exception) as exc_info:
+        svc.submit_answer(session["session_id"], "CONF_STU_EE_POWER_01", "EX_DIFFERENT_01", student_answer="A")
+    assert "409" in str(exc_info.value) or "Conflict" in str(exc_info.value) or getattr(exc_info.value, "status_code", None) == 409
+
+
+@pytest.mark.xfail(strict=True, reason="item1 pending")
+def test_duplicate_answer_rejected_409():
+    """Submitting duplicate answer for an already answered question returns 409."""
+    from app.services.diagnostic_service import DiagnosticService
+    from tests.fake_diagnostic_repo import InMemoryDiagnosticRepository
+    
+    repo = InMemoryDiagnosticRepository()
+    svc = DiagnosticService(repository=repo)
+    session = svc.start_session("CONF_STU_EE_POWER_01", goal_id="GOAL_EE_CORE_POWER")
+    q1 = svc.get_next_question(session["session_id"], student_id="CONF_STU_EE_POWER_01")
+    svc.submit_answer(session["session_id"], "CONF_STU_EE_POWER_01", q1["exercise_id"], student_answer="A")
+    
+    with pytest.raises(Exception) as exc_info:
+        svc.submit_answer(session["session_id"], "CONF_STU_EE_POWER_01", q1["exercise_id"], student_answer="B")
+    assert "409" in str(exc_info.value) or "Duplicate" in str(exc_info.value) or getattr(exc_info.value, "status_code", None) == 409
+
+
+@pytest.mark.xfail(strict=True, reason="item1 pending")
+def test_wrong_answer_graded_incorrect():
+    """Wrong answer is graded as incorrect with score 0.0."""
+    from app.services.diagnostic_service import DiagnosticService
+    from tests.fake_diagnostic_repo import InMemoryDiagnosticRepository
+    
+    repo = InMemoryDiagnosticRepository()
+    svc = DiagnosticService(repository=repo)
+    session = svc.start_session("CONF_STU_EE_POWER_01", goal_id="GOAL_EE_CORE_POWER")
+    q1 = svc.get_next_question(session["session_id"], student_id="CONF_STU_EE_POWER_01")
+    
+    # Deliberately supply definitely wrong option
+    res = svc.submit_answer(session["session_id"], "CONF_STU_EE_POWER_01", q1["exercise_id"], student_answer="WRONG_OPTION_XYZ")
+    assert res["is_correct"] is False
+    assert res["score"] == 0.0
+
+
+@pytest.mark.xfail(strict=True, reason="item1 pending")
+def test_no_placeholder_questions_when_pool_empty():
+    """When the question pool is exhausted, service does not manufacture placeholder questions."""
+    from app.services.diagnostic_service import DiagnosticService
+    from tests.fake_diagnostic_repo import InMemoryDiagnosticRepository
+    
+    repo = InMemoryDiagnosticRepository()
+    svc = DiagnosticService(repository=repo, exercise_pool=[])  # empty pool
+    session = svc.start_session("CONF_STU_EE_POWER_01", goal_id="GOAL_EE_CORE_POWER")
+    q = svc.get_next_question(session["session_id"], student_id="CONF_STU_EE_POWER_01")
+    assert q is None
+
+
+@pytest.mark.xfail(strict=True, reason="item1 pending")
+def test_session_persists_across_service_instances():
+    """Two service instances sharing the same repository observe identical session state."""
+    from app.services.diagnostic_service import DiagnosticService
+    from tests.fake_diagnostic_repo import InMemoryDiagnosticRepository
+    
+    repo = InMemoryDiagnosticRepository()
+    svc1 = DiagnosticService(repository=repo)
+    session = svc1.start_session("CONF_STU_EE_POWER_01", goal_id="GOAL_EE_CORE_POWER")
+    q1 = svc1.get_next_question(session["session_id"], student_id="CONF_STU_EE_POWER_01")
+    svc1.submit_answer(session["session_id"], "CONF_STU_EE_POWER_01", q1["exercise_id"], student_answer="A")
+    
+    svc2 = DiagnosticService(repository=repo)
+    sess2 = svc2.get_session(session["session_id"], student_id="CONF_STU_EE_POWER_01")
+    assert sess2["status"] == "active"
+    assert len(sess2["responses"]) == 1
+    assert sess2["responses"][0]["exercise_id"] == q1["exercise_id"]
+
+
+@pytest.mark.xfail(strict=True, reason="item1 pending")
+def test_selection_is_deterministic_for_same_session():
+    """Calling get_next_question repeatedly on the same session without answering yields identical question."""
+    from app.services.diagnostic_service import DiagnosticService
+    from tests.fake_diagnostic_repo import InMemoryDiagnosticRepository
+    
+    repo = InMemoryDiagnosticRepository()
+    svc = DiagnosticService(repository=repo)
+    session = svc.start_session("CONF_STU_EE_POWER_01", goal_id="GOAL_EE_CORE_POWER")
+    q_a = svc.get_next_question(session["session_id"], student_id="CONF_STU_EE_POWER_01")
+    q_b = svc.get_next_question(session["session_id"], student_id="CONF_STU_EE_POWER_01")
+    assert q_a["exercise_id"] == q_b["exercise_id"]
+
+
+@pytest.mark.xfail(strict=True, reason="item1 pending")
+def test_diagnostic_does_not_write_roadmap():
+    """Running diagnostic assessment does not generate or persist a study plan or roadmap."""
+    from app.services.diagnostic_service import DiagnosticService
+    from tests.fake_diagnostic_repo import InMemoryDiagnosticRepository
+    
+    repo = InMemoryDiagnosticRepository()
+    svc = DiagnosticService(repository=repo)
+    session = svc.start_session("CONF_STU_EE_POWER_01", goal_id="GOAL_EE_CORE_POWER")
+    q = svc.get_next_question(session["session_id"], student_id="CONF_STU_EE_POWER_01")
+    svc.submit_answer(session["session_id"], "CONF_STU_EE_POWER_01", q["exercise_id"], student_answer="A")
+    assert not hasattr(repo, "roadmap_written") or not repo.roadmap_written
+
+
+@pytest.mark.xfail(strict=True, reason="item1 pending")
+def test_next_is_idempotent():
+    """Calling get_next_question repeatedly has no side effects on responses or question index."""
+    from app.services.diagnostic_service import DiagnosticService
+    from tests.fake_diagnostic_repo import InMemoryDiagnosticRepository
+    
+    repo = InMemoryDiagnosticRepository()
+    svc = DiagnosticService(repository=repo)
+    session = svc.start_session("CONF_STU_EE_POWER_01", goal_id="GOAL_EE_CORE_POWER")
+    for _ in range(5):
+        q = svc.get_next_question(session["session_id"], student_id="CONF_STU_EE_POWER_01")
+    assert len(repo.list_responses(session["session_id"])) == 0
+
+
+@pytest.mark.xfail(strict=True, reason="item1 pending")
+def test_question_payload_has_no_answer_key():
+    """The question payload exposed to the student must not contain answer_key or solution details."""
+    from app.services.diagnostic_service import DiagnosticService
+    from tests.fake_diagnostic_repo import InMemoryDiagnosticRepository
+    
+    repo = InMemoryDiagnosticRepository()
+    svc = DiagnosticService(repository=repo)
+    session = svc.start_session("CONF_STU_EE_POWER_01", goal_id="GOAL_EE_CORE_POWER")
+    q = svc.get_next_question(session["session_id"], student_id="CONF_STU_EE_POWER_01")
+    assert "answer_key" not in q
+    assert "correct_option" not in q
+    assert "solution" not in q
+
+
+@pytest.mark.xfail(strict=True, reason="item1 pending")
+def test_start_resumes_active_session():
+    """Starting diagnostic when an active session exists for same goal resumes it."""
+    from app.services.diagnostic_service import DiagnosticService
+    from tests.fake_diagnostic_repo import InMemoryDiagnosticRepository
+    
+    repo = InMemoryDiagnosticRepository()
+    svc = DiagnosticService(repository=repo)
+    s1 = svc.start_session("CONF_STU_EE_POWER_01", goal_id="GOAL_EE_CORE_POWER")
+    s2 = svc.start_session("CONF_STU_EE_POWER_01", goal_id="GOAL_EE_CORE_POWER")
+    assert s1["session_id"] == s2["session_id"]
+
+
+@pytest.mark.xfail(strict=True, reason="item1 pending")
+def test_start_with_different_goal_abandons_old():
+    """Starting diagnostic with a different goal abandons existing active session."""
+    from app.services.diagnostic_service import DiagnosticService
+    from tests.fake_diagnostic_repo import InMemoryDiagnosticRepository
+    
+    repo = InMemoryDiagnosticRepository()
+    svc = DiagnosticService(repository=repo)
+    s1 = svc.start_session("CONF_STU_EE_POWER_01", goal_id="GOAL_EE_CORE_POWER")
+    s2 = svc.start_session("CONF_STU_EE_POWER_01", goal_id="GOAL_EE_POWER_ELEC")
+    assert s1["session_id"] != s2["session_id"]
+    old = repo.get_session(s1["session_id"])
+    assert old["status"] == "abandoned"
+
+
+@pytest.mark.xfail(strict=True, reason="item1 pending")
+def test_ownership_mismatch_returns_404():
+    """Attempting to access or submit for another student's session raises 404 / NotFound."""
+    from app.services.diagnostic_service import DiagnosticService
+    from tests.fake_diagnostic_repo import InMemoryDiagnosticRepository
+    
+    repo = InMemoryDiagnosticRepository()
+    svc = DiagnosticService(repository=repo)
+    session = svc.start_session("CONF_STU_EE_POWER_01", goal_id="GOAL_EE_CORE_POWER")
+    
+    with pytest.raises(Exception) as exc_info:
+        svc.get_next_question(session["session_id"], student_id="DIFFERENT_STUDENT_02")
+    assert "404" in str(exc_info.value) or "Not Found" in str(exc_info.value) or getattr(exc_info.value, "status_code", None) == 404
