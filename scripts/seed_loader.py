@@ -338,6 +338,16 @@ def load_all_seeds(conn):
             with conn.cursor() as cur:
                 cur.execute("TRUNCATE TABLE ops.reprocess_queue;")
             print("  ops.reprocess_queue: Truncated to 0 (clean state after initial seed load)")
+
+            # Write seed completion marker inside the SAME transaction
+            with conn.cursor() as cur:
+                cur.execute("""
+                    INSERT INTO ops.seed_state (id, status, total_rows, completed_at, seed_version)
+                    VALUES (1, 'completed', %s, CURRENT_TIMESTAMP, 'v1')
+                    ON CONFLICT (id) DO UPDATE
+                    SET status = 'completed', total_rows = %s, completed_at = CURRENT_TIMESTAMP;
+                """, (total_loaded, total_loaded))
+            print(f"  ops.seed_state: Marked 'completed' with {total_loaded} total rows")
         print("\n[OK] Entire seed dataset loaded and committed in single transaction.")
     except Exception as e:
         print(f"\n[FAILED] Error during seed load: {e}. Transaction rolled back.")

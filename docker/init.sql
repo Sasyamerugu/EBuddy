@@ -258,7 +258,9 @@ CREATE TABLE IF NOT EXISTS kb.mastery_criteria (
 
 CREATE TABLE IF NOT EXISTS kb.research_area (
     area_id VARCHAR(50) PRIMARY KEY,
-    name VARCHAR(255) NOT NULL
+    name VARCHAR(255) NOT NULL,
+    source_id VARCHAR(100) REFERENCES kb.source(source_id),
+    status VARCHAR(50) DEFAULT 'draft_for_review'
 );
 
 CREATE TABLE IF NOT EXISTS kb.faculty (
@@ -510,6 +512,14 @@ CREATE TABLE IF NOT EXISTS plan.roadmap_version (
 -- =============================================================================
 -- SCHEMA: ops (Operations, LLM Audit, Reprocessing Queue)
 -- =============================================================================
+
+CREATE TABLE IF NOT EXISTS ops.seed_state (
+    id INT PRIMARY KEY DEFAULT 1 CHECK (id = 1),  -- singleton row
+    status VARCHAR(20) NOT NULL DEFAULT 'pending', -- pending, completed, failed
+    total_rows INT NOT NULL DEFAULT 0,
+    completed_at TIMESTAMP WITH TIME ZONE,
+    seed_version VARCHAR(50)
+);
 
 CREATE TABLE IF NOT EXISTS ops.reprocess_queue (
     event_id SERIAL PRIMARY KEY,

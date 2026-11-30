@@ -15,15 +15,21 @@ for i in range(30):
     try:
         conn = psycopg.connect(db_url, connect_timeout=3)
         with conn.cursor() as cur:
-            cur.execute('SELECT COUNT(*) FROM kb.course;')
-            cnt = cur.fetchone()[0]
-            print(f'Database connected. Existing courses count: {cnt}')
-            if cnt == 0:
-                print('Database empty! Triggering seed load...')
-                sys.exit(10)
-            else:
-                print('Database already seeded.')
+            # Use ops.seed_state completion marker, not kb.course count
+            cur.execute(\"\"\"
+                SELECT status FROM ops.seed_state WHERE id = 1;
+            \"\"\")
+            row = cur.fetchone()
+            if row and row[0] == 'completed':
+                print('Database already seeded (ops.seed_state = completed).')
                 sys.exit(0)
+            else:
+                print('Database not seeded yet. Triggering seed load...')
+                sys.exit(10)
+    except psycopg.errors.UndefinedTable:
+        # ops.seed_state doesn't exist yet (init.sql hasn't run)
+        print('Database schemas not initialized. Triggering seed load...')
+        sys.exit(10)
     except Exception as e:
         print(f'Waiting for database (attempt {i+1}/30)...')
         time.sleep(1)
