@@ -1,6 +1,16 @@
-import os
-import csv
+"""
+PostgreSQL-backed repository for MBA and Core-to-MBA knowledge base tables.
+Replaces runtime CSV reads with live queries against kb.mba_*, kb.career_path,
+kb.branch_pi_*, and kb.profile_* tables while preserving the CoreToMBARepo interface.
+"""
+
+from datetime import date, datetime
+from decimal import Decimal
 from typing import List, Dict, Optional, Any
+import psycopg
+from psycopg.rows import dict_row
+
+from app.config import settings
 from app.contracts.core_to_mba import (
     MBARoute,
     MBAExam,
@@ -25,21 +35,33 @@ from app.contracts.core_to_mba import (
     ProfileAuditRubric,
     ProfileAction,
     StoryDraft,
-    DecisionOption
+    DecisionOption,
 )
+
+
+def _norm_row(row: Dict[str, Any]) -> Dict[str, Any]:
+    """Normalize Postgres types (date, Decimal) to match Pydantic contract fields."""
+    out: Dict[str, Any] = {}
+    for k, v in row.items():
+        if isinstance(v, (date, datetime)):
+            out[k] = v.isoformat()
+        elif isinstance(v, Decimal):
+            out[k] = float(v)
+        else:
+            out[k] = v
+    return out
+
 
 class CoreToMBARepo:
     """
-    In-memory and file-backed repository for general MBA entities and Core to MBA entities.
-    Loads from data/seed/mba/ and data/seed/core_to_mba/.
+    PostgreSQL-backed repository for MBA entities and Core-to-MBA entities.
     """
-    def __init__(
-        self,
-        mba_seed_dir: str = "data/seed/mba",
-        c2m_seed_dir: str = "data/seed/core_to_mba"
-    ):
-        self.mba_seed_dir = mba_seed_dir
-        self.c2m_seed_dir = c2m_seed_dir
+
+    def __init__(self, db_url: Optional[str] = None):
+        raw_url = db_url or settings.effective_db_url
+        if raw_url.startswith("postgresql+psycopg://"):
+            raw_url = raw_url.replace("postgresql+psycopg://", "postgresql://")
+        self.db_url = raw_url
 
         # MBA entities
         self.routes: Dict[str, MBARoute] = {}
@@ -71,204 +93,245 @@ class CoreToMBARepo:
 
         self._load()
 
-    def _load(self):
-        # 1. Routes
-        f = os.path.join(self.mba_seed_dir, "mba_routes.csv")
-        if os.path.exists(f):
-            with open(f, "r", encoding="utf-8") as fp:
-                for r in csv.DictReader(fp):
-                    self.routes[r["id"]] = MBARoute(**r)
+    def _clear(self) -> None:
+        self.routes.clear()
+        self.exams.clear()
+        self.exam_cycles.clear()
+        self.exam_sections.clear()
+        self.syllabus_topics.clear()
+        self.institutions.clear()
+        self.programmes.clear()
+        self.admission_stats.clear()
+        self.milestones.clear()
+        self.prep_templates.clear()
+        self.template_phases.clear()
+        self.practice_items.clear()
+        self.interview_questions.clear()
+        self.interview_rubrics.clear()
+        self.application_checklist_items.clear()
+        self.learning_methods.clear()
+        self.resources.clear()
+        self.career_paths.clear()
+        self.branch_pi_topics.clear()
+        self.branch_pi_questions.clear()
+        self.profile_audit_rubrics.clear()
+        self.profile_actions.clear()
 
-        # 2. Exams
-        f = os.path.join(self.mba_seed_dir, "mba_exams.csv")
-        if os.path.exists(f):
-            with open(f, "r", encoding="utf-8") as fp:
-                for r in csv.DictReader(fp):
-                    r_dict = dict(r)
-                    r_dict["verified"] = str(r_dict.get("verified", "FALSE")).lower() == "true"
-                    r_dict["total_minutes"] = int(r_dict["total_minutes"]) if r_dict.get("total_minutes") else None
-                    self.exams[r["id"]] = MBAExam(**r_dict)
+    def reload(self) -> None:
+        """Reload all MBA KB tables from PostgreSQL."""
+        raw_url = settings.effective_db_url
+        if raw_url.startswith("postgresql+psycopg://"):
+            raw_url = raw_url.replace("postgresql+psycopg://", "postgresql://")
+        self.db_url = raw_url
+        self._clear()
+        self._load()
 
-        # 3. Exam Cycles
-        f = os.path.join(self.mba_seed_dir, "mba_exam_cycles.csv")
-        if os.path.exists(f):
-            with open(f, "r", encoding="utf-8") as fp:
-                for r in csv.DictReader(fp):
-                    r_dict = dict(r)
-                    r_dict["verified"] = str(r_dict.get("verified", "FALSE")).lower() == "true"
-                    r_dict["fee"] = r_dict.get("fee") or None
-                    self.exam_cycles.append(MBAExamCycle(**r_dict))
+    def _load(self) -> None:
+        with psycopg.connect(self.db_url, row_factory=dict_row, connect_timeout=3) as conn:
+            with conn.cursor() as cur:
+                cur.execute("SELECT id, name, description, typical_timing FROM kb.mba_route ORDER BY id;")
+                for r in cur.fetchall():
+                    obj = MBARoute(**_norm_row(r))
+                    self.routes[obj.id] = obj
 
-        # 4. Exam Sections
-        f = os.path.join(self.mba_seed_dir, "mba_exam_sections.csv")
-        if os.path.exists(f):
-            with open(f, "r", encoding="utf-8") as fp:
-                for r in csv.DictReader(fp):
-                    r_dict = dict(r)
-                    r_dict["verified"] = str(r_dict.get("verified", "FALSE")).lower() == "true"
-                    r_dict["minutes"] = int(r_dict["minutes"]) if r_dict.get("minutes") else None
-                    self.exam_sections.append(MBAExamSection(**r_dict))
+                cur.execute(
+                    """
+                    SELECT id, name, conducting_body, route_ids, pattern, total_questions,
+                           total_minutes, marking_scheme, score_scale, attempts_rule, eligibility,
+                           official_url, source_url, source_type, retrieved_on, verified, verified_by
+                    FROM kb.mba_exam ORDER BY id;
+                    """
+                )
+                for r in cur.fetchall():
+                    obj = MBAExam(**_norm_row(r))
+                    self.exams[obj.id] = obj
 
-        # 5. Syllabus Topics
-        f = os.path.join(self.mba_seed_dir, "mba_syllabus_topics.csv")
-        if os.path.exists(f):
-            with open(f, "r", encoding="utf-8") as fp:
-                for r in csv.DictReader(fp):
-                    r_dict = dict(r)
-                    r_dict["verified"] = str(r_dict.get("verified", "FALSE")).lower() == "true"
-                    self.syllabus_topics[r["id"]] = MBASyllabusTopic(**r_dict)
+                cur.execute(
+                    """
+                    SELECT exam_id, cycle, organiser, reg_open, reg_close, exam_dates,
+                           admit_card_date, result_date, fee, notes, source_url,
+                           source_type, retrieved_on, verified, verified_by
+                    FROM kb.mba_exam_cycle ORDER BY id;
+                    """
+                )
+                for r in cur.fetchall():
+                    self.exam_cycles.append(MBAExamCycle(**_norm_row(r)))
 
-        # 6. Institutions
-        f = os.path.join(self.mba_seed_dir, "mba_institutions.csv")
-        if os.path.exists(f):
-            with open(f, "r", encoding="utf-8") as fp:
-                for r in csv.DictReader(fp):
-                    r_dict = dict(r)
-                    r_dict["verified"] = str(r_dict.get("verified", "FALSE")).lower() == "true"
-                    self.institutions[r["id"]] = MBAInstitution(**r_dict)
+                cur.execute(
+                    """
+                    SELECT exam_id, section, questions, minutes, notes, source_url,
+                           source_type, retrieved_on, verified, verified_by
+                    FROM kb.mba_exam_section ORDER BY id;
+                    """
+                )
+                for r in cur.fetchall():
+                    self.exam_sections.append(MBAExamSection(**_norm_row(r)))
 
-        # 7. Programmes
-        f = os.path.join(self.mba_seed_dir, "mba_programmes.csv")
-        if os.path.exists(f):
-            with open(f, "r", encoding="utf-8") as fp:
-                for r in csv.DictReader(fp):
-                    r_dict = dict(r)
-                    r_dict["verified"] = str(r_dict.get("verified", "FALSE")).lower() == "true"
-                    r_dict["duration_months"] = int(r_dict["duration_months"]) if r_dict.get("duration_months") else None
-                    r_dict["fees"] = r_dict.get("fees") or None
-                    self.programmes[r["id"]] = MBAProgramme(**r_dict)
+                cur.execute(
+                    """
+                    SELECT id, exam_id, section, topic, subtopics, source_type, verified, verified_by
+                    FROM kb.mba_syllabus_topic ORDER BY id;
+                    """
+                )
+                for r in cur.fetchall():
+                    obj = MBASyllabusTopic(**_norm_row(r))
+                    self.syllabus_topics[obj.id] = obj
 
-        # 8. Admission Stats
-        f = os.path.join(self.mba_seed_dir, "mba_admission_stats.csv")
-        if os.path.exists(f):
-            with open(f, "r", encoding="utf-8") as fp:
-                for r in csv.DictReader(fp):
-                    r_dict = dict(r)
-                    r_dict["verified"] = str(r_dict.get("verified", "FALSE")).lower() == "true"
-                    r_dict["year"] = int(r_dict["year"]) if r_dict.get("year") else 2024
-                    r_dict["cutoff_value"] = float(r_dict["cutoff_value"]) if r_dict.get("cutoff_value") else 90.0
-                    self.admission_stats.append(MBAAdmissionStat(**r_dict))
+                cur.execute(
+                    """
+                    SELECT id, name, type, city, official_url, source_url, source_type,
+                           retrieved_on, verified, verified_by
+                    FROM kb.mba_institution ORDER BY id;
+                    """
+                )
+                for r in cur.fetchall():
+                    obj = MBAInstitution(**_norm_row(r))
+                    self.institutions[obj.id] = obj
 
-        # 9. Milestones
-        f = os.path.join(self.mba_seed_dir, "mba_milestones.csv")
-        if os.path.exists(f):
-            with open(f, "r", encoding="utf-8") as fp:
-                for r in csv.DictReader(fp):
-                    self.milestones[r["id"]] = MBAMilestone(**r)
+                cur.execute(
+                    """
+                    SELECT id, institution_id, programme_name, degree, duration_months,
+                           exams_accepted, work_ex_policy, selection_process, application_deadline,
+                           fees, official_url, source_url, source_type, retrieved_on, verified, verified_by
+                    FROM kb.mba_programme ORDER BY id;
+                    """
+                )
+                for r in cur.fetchall():
+                    obj = MBAProgramme(**_norm_row(r))
+                    self.programmes[obj.id] = obj
 
-        # 10. Prep Templates
-        f = os.path.join(self.mba_seed_dir, "mba_prep_templates.csv")
-        if os.path.exists(f):
-            with open(f, "r", encoding="utf-8") as fp:
-                for r in csv.DictReader(fp):
-                    r_dict = dict(r)
-                    r_dict["speed_months"] = int(r_dict["speed_months"])
-                    r_dict["weekly_hours"] = int(r_dict["weekly_hours"])
-                    self.prep_templates[r["id"]] = MBAPrepTemplate(**r_dict)
+                cur.execute(
+                    """
+                    SELECT programme_id, year, category, stage, cutoff_value, cutoff_type,
+                           source_url, source_type, retrieved_on, verified, verified_by
+                    FROM kb.mba_admission_stat ORDER BY id;
+                    """
+                )
+                for r in cur.fetchall():
+                    self.admission_stats.append(MBAAdmissionStat(**_norm_row(r)))
 
-        # 11. Template Phases
-        f = os.path.join(self.mba_seed_dir, "mba_template_phases.csv")
-        if os.path.exists(f):
-            with open(f, "r", encoding="utf-8") as fp:
-                for r in csv.DictReader(fp):
-                    r_dict = dict(r)
-                    r_dict["order"] = int(r_dict["order"])
-                    r_dict["share_of_weeks"] = float(r_dict["share_of_weeks"])
-                    self.template_phases.append(MBATemplatePhase(**r_dict))
+                cur.execute(
+                    "SELECT id, route_id, name, typical_timing, depends_on, exam_id FROM kb.mba_milestone ORDER BY id;"
+                )
+                for r in cur.fetchall():
+                    obj = MBAMilestone(**_norm_row(r))
+                    self.milestones[obj.id] = obj
 
-        # 12. Practice Items
-        f = os.path.join(self.mba_seed_dir, "mba_practice_items.csv")
-        if os.path.exists(f):
-            with open(f, "r", encoding="utf-8") as fp:
-                for r in csv.DictReader(fp):
-                    r_dict = dict(r)
-                    r_dict["difficulty"] = float(r_dict["difficulty"]) if r_dict.get("difficulty") else 1.0
-                    r_dict["reviewed"] = str(r_dict.get("reviewed", "FALSE")).lower() == "true"
-                    self.practice_items[r["id"]] = MBAPracticeItem(**r_dict)
+                cur.execute(
+                    """
+                    SELECT id, exam_id, speed_months, weekly_hours, phases_summary, readiness_rule
+                    FROM kb.mba_prep_template ORDER BY id;
+                    """
+                )
+                for r in cur.fetchall():
+                    obj = MBAPrepTemplate(**_norm_row(r))
+                    self.prep_templates[obj.id] = obj
 
-        # 13. Interview Questions
-        f = os.path.join(self.mba_seed_dir, "mba_interview_questions.csv")
-        if os.path.exists(f):
-            with open(f, "r", encoding="utf-8") as fp:
-                for r in csv.DictReader(fp):
-                    self.interview_questions[r["id"]] = MBAInterviewQuestion(**r)
+                cur.execute(
+                    """
+                    SELECT id, template_id, "order", name, share_of_weeks, sections, checkpoint
+                    FROM kb.mba_template_phase ORDER BY template_id, "order", id;
+                    """
+                )
+                for r in cur.fetchall():
+                    self.template_phases.append(MBATemplatePhase(**_norm_row(r)))
 
-        # 14. Interview Rubric
-        f = os.path.join(self.mba_seed_dir, "mba_interview_rubric.csv")
-        if os.path.exists(f):
-            with open(f, "r", encoding="utf-8") as fp:
-                for r in csv.DictReader(fp):
-                    self.interview_rubrics[r["criterion"]] = MBAInterviewRubric(**r)
+                cur.execute(
+                    """
+                    SELECT id, exam_id, section, topic, difficulty, type, stem,
+                           option_a, option_b, option_c, option_d, answer, explanation,
+                           source_type, reviewed, reviewed_by
+                    FROM kb.mba_practice_item ORDER BY id;
+                    """
+                )
+                for r in cur.fetchall():
+                    obj = MBAPracticeItem(**_norm_row(r))
+                    self.practice_items[obj.id] = obj
 
-        # 15. Application Checklist Items
-        f = os.path.join(self.mba_seed_dir, "mba_application_checklist_items.csv")
-        if os.path.exists(f):
-            with open(f, "r", encoding="utf-8") as fp:
-                for r in csv.DictReader(fp):
-                    self.application_checklist_items.append(MBAApplicationChecklistItem(**r))
+                cur.execute(
+                    """
+                    SELECT id, category, question, what_good_looks_like, source_type
+                    FROM kb.mba_interview_question ORDER BY id;
+                    """
+                )
+                for r in cur.fetchall():
+                    obj = MBAInterviewQuestion(**_norm_row(r))
+                    self.interview_questions[obj.id] = obj
 
-        # 16. Learning Methods
-        f = os.path.join(self.mba_seed_dir, "mba_learning_methods.csv")
-        if os.path.exists(f):
-            with open(f, "r", encoding="utf-8") as fp:
-                for r in csv.DictReader(fp):
-                    self.learning_methods[r["id"]] = MBALearningMethod(**r)
+                cur.execute(
+                    "SELECT criterion, score_1, score_2, score_3, score_4 FROM kb.mba_interview_rubric;"
+                )
+                for r in cur.fetchall():
+                    obj = MBAInterviewRubric(**_norm_row(r))
+                    self.interview_rubrics[obj.criterion] = obj
 
-        # 17. Resources
-        f = os.path.join(self.mba_seed_dir, "mba_resources.csv")
-        if os.path.exists(f):
-            with open(f, "r", encoding="utf-8") as fp:
-                for r in csv.DictReader(fp):
-                    r_dict = dict(r)
-                    r_dict["free"] = str(r_dict.get("free", "TRUE")).lower() == "true"
-                    self.resources[r["id"]] = MBAResource(**r_dict)
+                cur.execute(
+                    "SELECT id, item, applies_to FROM kb.mba_application_checklist_item ORDER BY id;"
+                )
+                for r in cur.fetchall():
+                    self.application_checklist_items.append(MBAApplicationChecklistItem(**_norm_row(r)))
 
-        # ----------------------------------------------------
-        # Core to MBA files
-        # ----------------------------------------------------
-        # 1. Career Paths
-        f = os.path.join(self.c2m_seed_dir, "career_paths.csv")
-        if os.path.exists(f):
-            with open(f, "r", encoding="utf-8") as fp:
-                for r in csv.DictReader(fp):
-                    r_dict = dict(r)
-                    r_dict["reviewed"] = str(r_dict.get("reviewed", "FALSE")).lower() == "true"
-                    self.career_paths[r["id"]] = CareerPath(**r_dict)
+                cur.execute("SELECT id, name, when_to_use, how FROM kb.mba_learning_method ORDER BY id;")
+                for r in cur.fetchall():
+                    obj = MBALearningMethod(**_norm_row(r))
+                    self.learning_methods[obj.id] = obj
 
-        # 2. Branch PI Topics
-        f = os.path.join(self.c2m_seed_dir, "branch_pi_topics.csv")
-        if os.path.exists(f):
-            with open(f, "r", encoding="utf-8") as fp:
-                for r in csv.DictReader(fp):
-                    r_dict = dict(r)
-                    r_dict["reviewed"] = str(r_dict.get("reviewed", "FALSE")).lower() == "true"
-                    self.branch_pi_topics[r["id"]] = BranchPITopic(**r_dict)
+                cur.execute(
+                    "SELECT id, title, url, provider, type, exam_ids, free FROM kb.mba_resource ORDER BY id;"
+                )
+                for r in cur.fetchall():
+                    obj = MBAResource(**_norm_row(r))
+                    self.resources[obj.id] = obj
 
-        # 3. Branch PI Questions
-        f = os.path.join(self.c2m_seed_dir, "branch_pi_questions.csv")
-        if os.path.exists(f):
-            with open(f, "r", encoding="utf-8") as fp:
-                for r in csv.DictReader(fp):
-                    r_dict = dict(r)
-                    r_dict["reviewed"] = str(r_dict.get("reviewed", "FALSE")).lower() == "true"
-                    self.branch_pi_questions[r["id"]] = BranchPIQuestion(**r_dict)
+                cur.execute(
+                    """
+                    SELECT id, branch, name, description, typical_roles, skills_valued,
+                           sectors, source_type, reviewed, reviewed_by
+                    FROM kb.career_path ORDER BY id;
+                    """
+                )
+                for r in cur.fetchall():
+                    obj = CareerPath(**_norm_row(r))
+                    self.career_paths[obj.id] = obj
 
-        # 4. Profile Audit Rubric
-        f = os.path.join(self.c2m_seed_dir, "profile_audit_rubric.csv")
-        if os.path.exists(f):
-            with open(f, "r", encoding="utf-8") as fp:
-                for r in csv.DictReader(fp):
-                    self.profile_audit_rubrics[r["criterion"]] = ProfileAuditRubric(**r)
+                cur.execute(
+                    """
+                    SELECT id, branch, topic, subtopics, interview_level_notes, reviewed, reviewed_by
+                    FROM kb.branch_pi_topic ORDER BY id;
+                    """
+                )
+                for r in cur.fetchall():
+                    obj = BranchPITopic(**_norm_row(r))
+                    self.branch_pi_topics[obj.id] = obj
 
-        # 5. Profile Actions
-        f = os.path.join(self.c2m_seed_dir, "profile_actions.csv")
-        if os.path.exists(f):
-            with open(f, "r", encoding="utf-8") as fp:
-                for r in csv.DictReader(fp):
-                    r_dict = dict(r)
-                    r_dict["effort_hours"] = int(r_dict["effort_hours"]) if r_dict.get("effort_hours") else 4
-                    r_dict["reviewed"] = str(r_dict.get("reviewed", "FALSE")).lower() == "true"
-                    self.profile_actions[r["id"]] = ProfileAction(**r_dict)
+                cur.execute(
+                    """
+                    SELECT id, branch, topic_id, question, what_good_looks_like,
+                           source_type, reviewed, reviewed_by
+                    FROM kb.branch_pi_question ORDER BY id;
+                    """
+                )
+                for r in cur.fetchall():
+                    obj = BranchPIQuestion(**_norm_row(r))
+                    self.branch_pi_questions[obj.id] = obj
+
+                cur.execute(
+                    "SELECT criterion, level_1, level_2, level_3, level_4 FROM kb.profile_audit_rubric;"
+                )
+                for r in cur.fetchall():
+                    obj = ProfileAuditRubric(**_norm_row(r))
+                    self.profile_audit_rubrics[obj.criterion] = obj
+
+                cur.execute(
+                    """
+                    SELECT id, branch, action, criterion_improved, effort_hours,
+                           timing, course_code, reviewed, reviewed_by
+                    FROM kb.profile_action ORDER BY id;
+                    """
+                )
+                for r in cur.fetchall():
+                    obj = ProfileAction(**_norm_row(r))
+                    self.profile_actions[obj.id] = obj
 
     def get_phases_for_template(self, template_id: str) -> List[MBATemplatePhase]:
         return [p for p in self.template_phases if p.template_id == template_id]
@@ -280,6 +343,7 @@ class CoreToMBARepo:
     def get_pi_questions_for_branch(self, branch: str) -> List[BranchPIQuestion]:
         norm_branch = "EE" if "EE" in branch.upper() else ("MM" if "MM" in branch.upper() else branch)
         return [q for q in self.branch_pi_questions.values() if q.branch.upper() == norm_branch.upper()]
+
 
 # Global Singleton Instance
 core_to_mba_repo = CoreToMBARepo()

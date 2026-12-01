@@ -4,7 +4,6 @@ from typing import Dict, Any, List, Optional
 
 from app.engine.mba_decision import mba_decision_engine
 from app.engine.mba_career_map import mba_career_map_engine
-from app.engine.mba_diagnostic import mba_diagnostic_engine
 from app.engine.mba_profile_audit import mba_profile_audit_engine
 from app.engine.mba_planner import mba_planner_engine
 from app.engine.mba_story import mba_story_engine
@@ -27,15 +26,6 @@ class DecisionRequest(BaseModel):
     student_cgpa: float = 8.0
     backlogs: int = 0
     chosen_option: Optional[str] = None
-
-class DiagnosticStartRequest(BaseModel):
-    student_id: str
-    exam_id: str = "MBA-EX-CAT"
-
-class DiagnosticAnswerRequest(BaseModel):
-    session_id: str
-    question_id: str
-    user_answer: str
 
 class ProfileAuditRequest(BaseModel):
     student_id: str
@@ -138,28 +128,7 @@ def get_career_map(branch: str = Query("EE"), include_general: bool = Query(True
         "paths": [p.model_dump() for p in paths]
     }
 
-# 3. Diagnostic & Profile Audit
-@router.post("/diagnostic/start")
-def start_diagnostic(req: DiagnosticStartRequest):
-    try:
-        return mba_diagnostic_engine.start_diagnostic(req.student_id, req.exam_id)
-    except Exception as e:
-        raise HTTPException(status_code=400, detail=str(e))
-
-@router.post("/diagnostic/answer")
-def submit_diagnostic_answer(req: DiagnosticAnswerRequest):
-    try:
-        return mba_diagnostic_engine.submit_answer(req.session_id, req.question_id, req.user_answer)
-    except Exception as e:
-        raise HTTPException(status_code=400, detail=str(e))
-
-@router.get("/diagnostic/report/{session_id}")
-def get_diagnostic_report(session_id: str):
-    try:
-        return mba_diagnostic_engine.get_report(session_id)
-    except Exception as e:
-        raise HTTPException(status_code=404, detail=str(e))
-
+# 3. Profile Audit
 @router.post("/profile-audit")
 def evaluate_profile(req: ProfileAuditRequest):
     return mba_profile_audit_engine.evaluate_profile(

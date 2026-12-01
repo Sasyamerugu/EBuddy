@@ -1244,5 +1244,225 @@ def test_mba_answer_texts_unchanged():
             assert str(ak["value"]).strip() == src["answer"].strip()
 
 
+def _create_h5_student(sid: str, goal_id: str = "GOAL_CORE_TO_MBA"):
+    srepo = PostgresStudentRepository(PG_CONN_STRING)
+    srepo.delete_student(sid)
+    srepo.create_student(
+        sid,
+        "MBA Dispatch Test Student",
+        "BTECH_EE",
+        5,
+        8.2,
+        completed_courses=["MA1L001", "EE1L001", "CS1L001"],
+        active_goal_id=goal_id,
+    )
+    return srepo
+
+
+def test_mba_goal_dispatches_to_mba_engine():
+    """H1/H5: GOAL_CORE_TO_MBA (track='mba') dispatches to MbaPlanBuilder and records engine='mba_planner'."""
+    from fastapi.testclient import TestClient
+    from app.main import app
+
+    client = TestClient(app)
+    sid = "TEST_H5_MBA_ENG"
+    srepo = _create_h5_student(sid, "GOAL_CORE_TO_MBA")
+    try:
+        r = client.post("/api/roadmap/generate", json={"student_id": sid, "goal_id": "GOAL_CORE_TO_MBA"})
+        assert r.status_code == 200
+        data = r.json()
+        assert data["engine"] == "mba_planner"
+        with psycopg.connect(PG_CONN_STRING) as conn:
+            with conn.cursor() as cur:
+                cur.execute("SELECT engine FROM plan.plan WHERE plan_id = %s;", (data["plan_id"],))
+                assert cur.fetchone()[0] == "mba_planner"
+    finally:
+        srepo.delete_student(sid)
+
+
+def test_core_goal_still_uses_generic_planner():
+    """H1/H5: Core engineering goal dispatches to generic_planner."""
+    from fastapi.testclient import TestClient
+    from app.main import app
+
+    client = TestClient(app)
+    sid = "TEST_H5_CORE_ENG"
+    srepo = _create_h5_student(sid, "GOAL_EE_CORE_POWER")
+    try:
+        r = client.post("/api/roadmap/generate", json={"student_id": sid, "goal_id": "GOAL_EE_CORE_POWER"})
+        assert r.status_code == 200
+        data = r.json()
+        assert data["engine"] == "generic_planner"
+        with psycopg.connect(PG_CONN_STRING) as conn:
+            with conn.cursor() as cur:
+                cur.execute("SELECT engine FROM plan.plan WHERE plan_id = %s;", (data["plan_id"],))
+                assert cur.fetchone()[0] == "generic_planner"
+    finally:
+        srepo.delete_student(sid)
+
+
+def test_mba_plan_items_cite_existing_kb_ids():
+    """H2c/H5: Every MBA plan item has >=1 kb_ref that exists in Postgres kb.* tables."""
+    from fastapi.testclient import TestClient
+    from app.main import app
+
+    client = TestClient(app)
+    sid = "TEST_H5_KB_REFS"
+    srepo = _create_h5_student(sid, "GOAL_CORE_TO_MBA")
+    try:
+        r = client.post("/api/roadmap/generate", json={"student_id": sid, "goal_id": "GOAL_CORE_TO_MBA"})
+        assert r.status_code == 200
+        items = [it for s in r.json()["semesters"] for it in s["items"]]
+        assert len(items) >= 4
+
+        with psycopg.connect(PG_CONN_STRING) as conn:
+            with conn.cursor() as cur:
+                cur.execute("SELECT id FROM kb.mba_template_phase;")
+                phase_ids = {f"mba_template_phase:{row[0]}" for row in cur.fetchall()}
+                cur.execute("SELECT id FROM kb.mba_syllabus_topic;")
+                topic_ids = {row[0] for row in cur.fetchall()}
+                cur.execute("SELECT id FROM kb.mba_resource;")
+                res_ids = {row[0] for row in cur.fetchall()}
+                cur.execute("SELECT id FROM kb.mba_milestone;")
+                ms_ids = {row[0] for row in cur.fetchall()}
+                cur.execute("SELECT exercise_id FROM kb.exercise WHERE exercise_id LIKE 'MBA_%';")
+                ex_ids = {row[0] for row in cur.fetchall()}
+
+        valid_kb_ids = phase_ids | topic_ids | res_ids | ms_ids | ex_ids
+        for it in items:
+            refs = it.get("kb_refs") or []
+            assert len(refs) >= 1, f"Item {it['item_id']} missing kb_refs"
+            for ref in refs:
+                assert ref in valid_kb_ids, f"kb_ref {ref!r} not found in DB"
+    finally:
+        srepo.delete_student(sid)
+
+
+def test_mba_plan_reads_db_not_csv():
+    """H2a/H5: Updating kb.mba_template_phase in Postgres is reflected after regenerating the MBA plan."""
+    from fastapi.testclient import TestClient
+    from app.main import app
+
+    client = TestClient(app)
+    sid = "TEST_H5_DB_NOT_CSV"
+    srepo = _create_h5_student(sid, "GOAL_CORE_TO_MBA")
+    orig_name = None
+    phase_id = None
+    try:
+        with psycopg.connect(PG_CONN_STRING) as conn:
+            with conn.cursor() as cur:
+                cur.execute(
+                    'SELECT id, name FROM kb.mba_template_phase WHERE template_id = %s ORDER BY "order" LIMIT 1;',
+                    ("MBA-T-CAT3",),
+                )
+                phase_id, orig_name = cur.fetchone()
+                cur.execute(
+                    "UPDATE kb.mba_template_phase SET name = %s WHERE id = %s;",
+                    ("DB-Live Phase Override", phase_id),
+                )
+            conn.commit()
+
+        r = client.post("/api/roadmap/generate", json={"student_id": sid, "goal_id": "GOAL_CORE_TO_MBA"})
+        assert r.status_code == 200
+        phases = [it.get("phase", "") for s in r.json()["semesters"] for it in s["items"]]
+        assert any("DB-Live Phase Override" in p for p in phases)
+    finally:
+        if phase_id is not None and orig_name is not None:
+            with psycopg.connect(PG_CONN_STRING) as conn:
+                with conn.cursor() as cur:
+                    cur.execute("UPDATE kb.mba_template_phase SET name = %s WHERE id = %s;", (orig_name, phase_id))
+                conn.commit()
+        srepo.delete_student(sid)
+
+
+def test_verbal_gap_from_mastery():
+    """H2b/H5: No VARC evidence -> 'Take the MBA diagnostic' first; low VARC evidence -> verbal-gap protocol active."""
+    from app.services.evidence_repository import PostgresEvidenceRepository
+    from app.services.plan_service import PlanService
+    from app.services.mastery_service import MasteryService
+    from app.services.plan_repository import PostgresPlanRepository
+
+    sid = "TEST_H5_VERBAL_GAP"
+    srepo = _create_h5_student(sid, "GOAL_CORE_TO_MBA")
+    erepo = PostgresEvidenceRepository(PG_CONN_STRING)
+    psvc = PlanService(
+        mastery_svc=MasteryService(evidence_repo=erepo, student_repo=srepo),
+        plan_repo=PostgresPlanRepository(PG_CONN_STRING),
+    )
+    try:
+        # 1. No VARC evidence -> first item is "Take the MBA diagnostic"
+        r1 = psvc.create_or_update_plan(sid, goal_id="GOAL_CORE_TO_MBA")
+        items1 = r1["plan"]["items"]
+        assert items1[0]["reason"]["intent"] == "Take the MBA diagnostic"
+
+        # 2. Record low VARC evidence (estimated_level=30 < 60, confidence >= 0.25) -> protocol active, diagnostic prompt removed
+        erepo.record_evidence(sid, "SKILL_MBA_VARC", "diagnostic", f"{sid}:VARC_1", 30.0, 1.0)
+        erepo.record_evidence(sid, "SKILL_MBA_VARC", "diagnostic", f"{sid}:VARC_2", 35.0, 1.0)
+        r2 = psvc.create_or_update_plan(sid, goal_id="GOAL_CORE_TO_MBA")
+        items2 = r2["plan"]["items"]
+        assert items2[0]["reason"]["intent"] != "Take the MBA diagnostic"
+        assert any("Verbal-gap protocol ACTIVE" in it["reason"]["why_this"] for it in items2)
+    finally:
+        srepo.delete_student(sid)
+
+
+def test_no_core_courses_recommended_in_mba_plan():
+    """H2c/H5: MBA plan recommends zero core-curriculum courses."""
+    from fastapi.testclient import TestClient
+    from app.main import app
+
+    client = TestClient(app)
+    sid = "TEST_H5_NO_COURSES"
+    srepo = _create_h5_student(sid, "GOAL_CORE_TO_MBA")
+    try:
+        r = client.post("/api/roadmap/generate", json={"student_id": sid, "goal_id": "GOAL_CORE_TO_MBA"})
+        assert r.status_code == 200
+        items = [it for s in r.json()["semesters"] for it in s["items"]]
+        assert len(items) >= 4
+        assert all(it.get("course_id") is None for it in items)
+        assert all(it.get("item_type") != "course" for it in items)
+    finally:
+        srepo.delete_student(sid)
+
+
+def test_switch_core_mba_core_preserves_evidence_and_plans():
+    """H5: Switching EE Power -> MBA -> EE Power preserves EE evidence and original POWER plan_id."""
+    from fastapi.testclient import TestClient
+    from app.main import app
+    from app.services.evidence_repository import PostgresEvidenceRepository
+
+    client = TestClient(app)
+    sid = "TEST_H5_ROUNDTRIP"
+    srepo = _create_h5_student(sid, "GOAL_EE_CORE_POWER")
+    erepo = PostgresEvidenceRepository(PG_CONN_STRING)
+    try:
+        erepo.record_evidence(sid, "SKILL_POWER_SYSTEMS", "diagnostic", f"{sid}:EE_1", 80.0, 1.0)
+
+        r_pow1 = client.get(f"/api/roadmap/{sid}")
+        assert r_pow1.status_code == 200
+        pow_plan_id = r_pow1.json()["plan_id"]
+        assert r_pow1.json()["engine"] == "generic_planner"
+
+        r_put_mba = client.put(f"/api/students/{sid}/active-goal", json={"goal_id": "GOAL_CORE_TO_MBA"})
+        assert r_put_mba.status_code == 200
+        r_mba = client.get(f"/api/roadmap/{sid}")
+        assert r_mba.status_code == 200
+        assert r_mba.json()["engine"] == "mba_planner"
+        assert r_mba.json()["plan_id"] != pow_plan_id
+
+        r_put_pow = client.put(f"/api/students/{sid}/active-goal", json={"goal_id": "GOAL_EE_CORE_POWER"})
+        assert r_put_pow.status_code == 200
+        r_pow2 = client.get(f"/api/roadmap/{sid}")
+        assert r_pow2.status_code == 200
+        assert r_pow2.json()["plan_id"] == pow_plan_id
+
+        r_mast = client.get(f"/api/student/{sid}/mastery")
+        assert r_mast.status_code == 200
+        skills = {s["skill_id"]: s for s in r_mast.json()["skills"]}
+        assert skills["SKILL_POWER_SYSTEMS"]["evidence_count"] >= 1
+    finally:
+        srepo.delete_student(sid)
+
+
 if __name__ == "__main__":
     unittest.main()

@@ -129,6 +129,7 @@ class MBAPrepTemplate(BaseModel):
     readiness_rule: Optional[str] = None
 
 class MBATemplatePhase(BaseModel):
+    id: Optional[int] = None
     template_id: str
     order: int
     name: str

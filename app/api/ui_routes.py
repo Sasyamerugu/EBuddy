@@ -71,6 +71,7 @@ def _decorate_plan(
     goal_id: Optional[str] = None,
     goal_name: Optional[str] = None,
     last_updated: Optional[str] = None,
+    engine: Optional[str] = None,
 ) -> Dict[str, Any]:
     """Adds course title, credits, verification status, goal metadata, and KB code badges to each item."""
     resolved_goal_id = goal_id or plan_dict.get("goal_id")
@@ -90,7 +91,8 @@ def _decorate_plan(
         
         status = "draft_for_review"
         credits = 0.0
-        title = "Self-Directed Activity"
+        reason_obj = it.get("reason") or {}
+        title = reason_obj.get("intent") or "Self-Directed Activity"
         
         if course:
             status = getattr(course, "status", "verified")
@@ -100,12 +102,13 @@ def _decorate_plan(
 
         ex_id = it.get("exercise_id")
         res_id = it.get("resource_id")
+        kb_refs = it.get("kb_refs") or []
 
         enriched = dict(it)
         enriched["title"] = title
         enriched["credits"] = credits
         enriched["status"] = status
-        enriched["kb_code"] = cid or ex_id or res_id or "N/A"
+        enriched["kb_code"] = cid or ex_id or res_id or (kb_refs[0] if kb_refs else "N/A")
         enriched_items.append(enriched)
 
     # Group by semester
@@ -126,6 +129,7 @@ def _decorate_plan(
         "student_id": student_id,
         "goal_id": resolved_goal_id,
         "goal_name": resolved_goal_name,
+        "engine": engine or plan_dict.get("engine"),
         "version": plan_dict.get("version", 1),
         "last_updated": last_updated or plan_dict.get("last_updated"),
         "committed_by": "Agent 1 (Roadmap Planner)",
@@ -209,6 +213,7 @@ def list_goals(programme_id: Optional[str] = Query(None)):
         "GOAL_UPSC_CSE",
         "GOAL_TECH_STARTUP",
         "GOAL_STARTUP_FOUNDER",
+        "GOAL_CORE_TO_MBA",
     }
 
     for g in all_goals:
@@ -235,6 +240,7 @@ def list_goals(programme_id: Optional[str] = Query(None)):
             "goal_id": g["goal_id"],
             "name": g["name"],
             "category": g.get("category"),
+            "track": g.get("track"),
             "description": g.get("description"),
             "status": g.get("status", "draft_for_review"),
             "source_id": g.get("source_id"),
@@ -269,6 +275,7 @@ def generate_roadmap(req: GenerateRoadmapRequest):
             goal_id=res.get("goal_id"),
             goal_name=res.get("goal_name"),
             last_updated=res.get("last_updated"),
+            engine=res.get("engine"),
         )
         decorated["unchanged"] = bool(res.get("unchanged", False))
         return decorated
@@ -296,6 +303,7 @@ def get_current_roadmap(student_id: str, goal_id: Optional[str] = None):
             goal_id=res.get("goal_id"),
             goal_name=res.get("goal_name"),
             last_updated=res.get("last_updated"),
+            engine=res.get("engine"),
         )
     except StudentNotFoundError:
         raise HTTPException(status_code=404, detail="student_not_found")

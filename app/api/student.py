@@ -164,6 +164,7 @@ def get_plan(student_id: str, goal_id: Optional[str] = None):
     data["plan_id"] = res["plan_id"]
     data["goal_id"] = res["goal_id"]
     data["goal_name"] = res["goal_name"]
+    data["engine"] = res.get("engine")
     data["version"] = res["version"]
     data["last_updated"] = res.get("last_updated")
     data["plan_diff"] = res.get("plan_diff")

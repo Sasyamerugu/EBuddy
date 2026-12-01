@@ -126,29 +126,52 @@ const EBuddy = {
       const gRes = await fetch(`/api/goals?programme_id=${encodeURIComponent(prog)}`);
       const gData = await gRes.json();
 
-      container.innerHTML = (gData.goals || []).map((g) => {
-        const isSelected = activeGoalId !== null && g.goal_id === activeGoalId;
-        return `
-        <div class="card goal-option-card" style="margin-bottom: 16px; border: 2px solid ${isSelected ? 'var(--color-accent)' : 'var(--border-light)'};">
-          <label style="display: flex; gap: 16px; cursor: pointer; align-items: flex-start;">
-            <input type="radio" name="selected_goal" value="${g.goal_id}" ${isSelected ? 'checked' : ''} style="margin-top: 6px; width: 18px; height: 18px;">
-            <div style="flex: 1;">
-              <div style="display: flex; align-items: center; gap: 8px; margin-bottom: 6px;">
-                <span class="badge badge-code">${g.goal_id}</span>
-                <span class="badge badge-${g.status === 'verified' ? 'verified' : 'draft'}">${g.status}</span>
-                <span class="badge badge-info">${g.category}</span>
-                ${isSelected ? '<span class="badge badge-verified">Active Goal</span>' : ''}
-              </div>
-              <h3 style="font-size: 1.15rem; color: var(--color-primary); margin-bottom: 4px;">${g.name}</h3>
-              <p style="color: var(--text-secondary); font-size: 0.9rem; margin-bottom: 8px;">${g.description}</p>
-              <div style="font-size: 0.8rem; color: var(--text-muted);">
-                Target Skill Requirements: <strong>${g.skill_requirements_count}</strong> | Source: <code>${g.source_id}</code>
-              </div>
+      const trackLabels = {
+        core_course: "Core Engineering",
+        mba: "MBA (CAT Route)",
+        research: "Research & Higher Studies",
+        sde_data: "SDE & Data Science",
+        upsc: "UPSC Civil Services",
+        startup: "Entrepreneurship & Startups",
+        mtech: "M.Tech / GATE",
+      };
+      const grouped = {};
+      (gData.goals || []).forEach((g) => {
+        const t = g.track || "core_course";
+        if (!grouped[t]) grouped[t] = [];
+        grouped[t].push(g);
+      });
+
+      container.innerHTML = Object.entries(grouped).map(([trackKey, trackGoals]) => `
+        <div class="goal-track-group" data-track="${trackKey}" style="margin-bottom: 24px;">
+          <h3 style="font-size: 1.05rem; color: var(--color-primary); border-bottom: 1px solid var(--border-light); padding-bottom: 6px; margin-bottom: 12px;">
+            ${trackLabels[trackKey] || trackKey}
+          </h3>
+          ${trackGoals.map((g) => {
+            const isSelected = activeGoalId !== null && g.goal_id === activeGoalId;
+            return `
+            <div class="card goal-option-card" style="margin-bottom: 16px; border: 2px solid ${isSelected ? 'var(--color-accent)' : 'var(--border-light)'};">
+              <label style="display: flex; gap: 16px; cursor: pointer; align-items: flex-start;">
+                <input type="radio" name="selected_goal" value="${g.goal_id}" ${isSelected ? 'checked' : ''} style="margin-top: 6px; width: 18px; height: 18px;">
+                <div style="flex: 1;">
+                  <div style="display: flex; align-items: center; gap: 8px; margin-bottom: 6px;">
+                    <span class="badge badge-code">${g.goal_id}</span>
+                    <span class="badge badge-${g.status === 'verified' ? 'verified' : 'draft'}">${g.status}</span>
+                    <span class="badge badge-info">${g.track || g.category}</span>
+                    ${isSelected ? '<span class="badge badge-verified">Active Goal</span>' : ''}
+                  </div>
+                  <h3 style="font-size: 1.15rem; color: var(--color-primary); margin-bottom: 4px;">${g.name}</h3>
+                  <p style="color: var(--text-secondary); font-size: 0.9rem; margin-bottom: 8px;">${g.description}</p>
+                  <div style="font-size: 0.8rem; color: var(--text-muted);">
+                    Target Skill Requirements: <strong>${g.skill_requirements_count}</strong> | Source: <code>${g.source_id}</code>
+                  </div>
+                </div>
+              </label>
             </div>
-          </label>
+          `;
+          }).join("")}
         </div>
-      `;
-      }).join("");
+      `).join("");
 
       const saveGoal = async (goalId) => {
         const putRes = await fetch(`/api/students/${encodeURIComponent(studentId)}/active-goal`, {
@@ -317,20 +340,33 @@ const EBuddy = {
           </div>
 
           <div style="display: flex; flex-direction: column; gap: 12px;">
-            ${sem.items.map(it => `
+            ${sem.items.map(it => {
+              const hasWeeks = it.week_start !== null && it.week_start !== undefined && it.week_end !== null && it.week_end !== undefined;
+              const weekLabel = hasWeeks
+                ? (it.week_start === it.week_end ? `Week ${it.week_start}` : `Weeks ${it.week_start}–${it.week_end}`)
+                : `${it.credits} Credits`;
+              const kbRefs = it.kb_refs || [];
+              return `
               <div style="border: 1px solid var(--border-light); border-radius: var(--radius-md); padding: 14px; background: #fafafa;">
                 <div style="display: flex; justify-content: space-between; align-items: flex-start; flex-wrap: wrap; gap: 8px;">
                   <div>
                     <span class="badge badge-code" style="font-size: 0.85rem;">${it.kb_code}</span>
                     <span class="badge badge-${it.status === 'verified' ? 'verified' : 'draft'}">${it.status}</span>
+                    ${hasWeeks ? `<span class="badge badge-info">${weekLabel}</span>` : ''}
                     <strong style="font-size: 1.05rem; margin-left: 8px; color: var(--text-primary);">${it.title}</strong>
                   </div>
-                  <span style="font-size: 0.85rem; font-weight: 700; color: var(--text-secondary);">${it.credits} Credits</span>
+                  <span style="font-size: 0.85rem; font-weight: 700; color: var(--text-secondary);">${hasWeeks ? `${it.prep_hours_weekly || it.estimated_hours || 0} hrs/wk` : `${it.credits} Credits`}</span>
                 </div>
 
                 <div style="margin-top: 8px; font-size: 0.875rem; color: var(--text-secondary); line-height: 1.5;">
-                  <strong>Why this course:</strong> ${it.reason?.why_this || it.reason?.intent || 'Curriculum Requirement'}
+                  <strong>Why:</strong> ${it.reason?.why_this || it.reason?.intent || 'Curriculum Requirement'}
                 </div>
+
+                ${kbRefs.length ? `
+                  <div style="margin-top: 6px; font-size: 0.8rem; color: var(--text-muted);">
+                    KB Refs: ${kbRefs.map(r => `<code>${r}</code>`).join(", ")}
+                  </div>
+                ` : ''}
 
                 ${it.reason?.target_skills?.length ? `
                   <div style="margin-top: 6px; font-size: 0.8rem; color: var(--text-muted);">
@@ -338,7 +374,8 @@ const EBuddy = {
                   </div>
                 ` : ''}
               </div>
-            `).join("")}
+            `;
+            }).join("")}
           </div>
         </div>
       `).join("");
@@ -508,6 +545,7 @@ const EBuddy = {
       const qNum = (progress.answered || 0) + 1;
       const maxItems = progress.max_items || 8;
       const statusBadge = `<span class="badge" style="background: #fff3cd; color: #856404; border: 1px solid #ffeeba; font-size: 0.8rem; padding: 3px 8px; border-radius: 4px; font-weight: 600;">Draft – not yet reviewed</span>`;
+      const isNumeric = question.exercise_type === "numeric";
 
       container.innerHTML = `
         <div class="card" style="max-width: 760px; margin: 0 auto;">
@@ -526,17 +564,26 @@ const EBuddy = {
             ${question.question_text}
           </h3>
 
-          <div id="diag-options-group" style="display: flex; flex-direction: column; gap: 12px; margin-bottom: 24px;">
-            ${(question.options || []).map((opt) => {
-              const optKey = getOptionKey(opt);
-              return `
-                <label style="display: flex; gap: 12px; align-items: flex-start; padding: 12px 16px; border: 1px solid var(--border-light); border-radius: var(--radius-md); cursor: pointer; background: #fafafa; transition: border-color 0.15s ease;">
-                  <input type="radio" name="diag_opt" value="${optKey}" style="margin-top: 3px; width: 18px; height: 18px; cursor: pointer;">
-                  <span style="font-size: 0.95rem; line-height: 1.5; color: var(--text-primary);">${opt}</span>
-                </label>
-              `;
-            }).join("")}
-          </div>
+          ${isNumeric ? `
+            <div id="diag-numeric-group" style="margin-bottom: 24px;">
+              <label for="diag-numeric-input" style="display: block; font-size: 0.9rem; font-weight: 600; color: var(--text-secondary); margin-bottom: 8px;">
+                Type your numeric answer (TITA / exact value):
+              </label>
+              <input id="diag-numeric-input" type="text" inputmode="decimal" autocomplete="off" placeholder="Enter numeric value (e.g. 24 or -4)" style="width: 100%; max-width: 320px; padding: 12px 14px; font-size: 1rem; border: 1px solid var(--border-light); border-radius: var(--radius-md); background: #fafafa;">
+            </div>
+          ` : `
+            <div id="diag-options-group" style="display: flex; flex-direction: column; gap: 12px; margin-bottom: 24px;">
+              ${(question.options || []).map((opt) => {
+                const optKey = getOptionKey(opt);
+                return `
+                  <label style="display: flex; gap: 12px; align-items: flex-start; padding: 12px 16px; border: 1px solid var(--border-light); border-radius: var(--radius-md); cursor: pointer; background: #fafafa; transition: border-color 0.15s ease;">
+                    <input type="radio" name="diag_opt" value="${optKey}" style="margin-top: 3px; width: 18px; height: 18px; cursor: pointer;">
+                    <span style="font-size: 0.95rem; line-height: 1.5; color: var(--text-primary);">${opt}</span>
+                  </label>
+                `;
+              }).join("")}
+            </div>
+          `}
 
           <div id="diag-error-box"></div>
           <div id="diag-feedback-box" style="margin-bottom: 16px;"></div>
@@ -552,25 +599,53 @@ const EBuddy = {
 
       const submitBtn = document.getElementById("btn-submit-answer");
       const radioInputs = container.querySelectorAll('input[name="diag_opt"]');
+      const numericInput = document.getElementById("diag-numeric-input");
       const errorBox = document.getElementById("diag-error-box");
       const feedbackBox = document.getElementById("diag-feedback-box");
 
-      // Enable submit button once an option is chosen
-      radioInputs.forEach(radio => {
-        radio.addEventListener("change", () => {
-          submitBtn.disabled = false;
+      if (isNumeric && numericInput) {
+        numericInput.addEventListener("input", () => {
+          const val = numericInput.value.trim();
+          submitBtn.disabled = val.length === 0;
           errorBox.innerHTML = "";
         });
-      });
+        numericInput.addEventListener("keydown", (e) => {
+          if (e.key === "Enter") {
+            e.preventDefault();
+            if (numericInput.value.trim().length > 0 && !submitBtn.disabled) {
+              submitBtn.click();
+            } else if (numericInput.value.trim().length === 0) {
+              errorBox.innerHTML = `<div class="alert alert-danger" style="margin-bottom: 16px;">Please enter a numeric answer before submitting.</div>`;
+            }
+          }
+        });
+      } else {
+        // Enable submit button once an option is chosen
+        radioInputs.forEach(radio => {
+          radio.addEventListener("change", () => {
+            submitBtn.disabled = false;
+            errorBox.innerHTML = "";
+          });
+        });
+      }
 
       submitBtn.onclick = async () => {
-        const checked = container.querySelector('input[name="diag_opt"]:checked');
-        if (!checked) {
-          errorBox.innerHTML = `<div class="alert alert-danger" style="margin-bottom: 16px;">Please choose an answer before submitting.</div>`;
-          return;
+        let chosenKey = "";
+        if (isNumeric && numericInput) {
+          chosenKey = numericInput.value.trim();
+          if (!chosenKey) {
+            errorBox.innerHTML = `<div class="alert alert-danger" style="margin-bottom: 16px;">Please enter a numeric answer before submitting.</div>`;
+            return;
+          }
+        } else {
+          const checked = container.querySelector('input[name="diag_opt"]:checked');
+          if (!checked) {
+            errorBox.innerHTML = `<div class="alert alert-danger" style="margin-bottom: 16px;">Please choose an answer before submitting.</div>`;
+            return;
+          }
+          chosenKey = checked.value;
         }
 
-        const chosenKey = checked.value;
         submitBtn.disabled = true;
         submitBtn.textContent = "Submitting...";
         errorBox.innerHTML = "";

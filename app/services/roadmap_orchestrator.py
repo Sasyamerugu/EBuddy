@@ -160,6 +160,7 @@ class RoadmapOrchestrator:
             "plan_id": res["plan_id"],
             "goal_id": res["goal_id"],
             "goal_name": res["goal_name"],
+            "engine": res.get("engine"),
             "plan": res["plan"],
             "weekly_roadmap": weekly.model_dump(),
             "version": res["version"],

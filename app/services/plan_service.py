@@ -10,8 +10,10 @@ from app.contracts.goal import Goal, GoalRequirement
 from app.contracts.plan import Plan, PlanItem, PlanDiff
 from app.contracts.roadmap import RoadmapVersionRecord
 from app.engine.planner import Planner
+from app.engine.mba_plan_builder import MbaPlanBuilder
 from app.engine.validator import PlanValidator
 from app.engine.gaps import GapAnalyzer
+from app.kb.core_to_mba_repo import core_to_mba_repo
 from app.services.onboarding_service import onboarding_service
 from app.services.student_repository import StudentNotFoundError, GoalNotFoundError, NoActiveGoalError
 from app.services.mastery_service import MasteryService, mastery_service
@@ -121,6 +123,12 @@ class PlanService:
             ),
             "seed_version": self._get_seed_version(),
         }
+        if getattr(goal, "track", "core_course") == "mba":
+            core_to_mba_repo.reload()
+            payload["mba_phases"] = [
+                (p.id, p.template_id, p.order, p.name, p.share_of_weeks, p.sections, p.checkpoint)
+                for p in sorted(core_to_mba_repo.template_phases, key=lambda x: (x.template_id, x.order, x.id or 0))
+            ]
         raw = json.dumps(payload, sort_keys=True, separators=(",", ":"))
         return hashlib.sha256(raw.encode("utf-8")).hexdigest()
 
@@ -169,18 +177,34 @@ class PlanService:
         reqs = self.goal_requirements.get(goal.goal_id, [])
         gaps = self.gap_analyzer.analyze_gaps(goal, reqs, states)
 
-        agent_1 = self._get_agent_1()
-        candidate_plan = agent_1.create_initial_roadmap(
-            student=student,
-            goal=goal,
-            gaps=gaps,
-            constraints=constraints,
-            preferences=preferences,
-            completed_course_ids=completed,
-            skill_states=states,
-            aims_text=getattr(student, "aims_and_aspirations", None),
-            version=next_version,
-        )
+        track = getattr(goal, "track", "core_course") or "core_course"
+        builder_registry = {
+            "core_course": ("generic_planner", "generic"),
+            "mba": ("mba_planner", "mba"),
+        }
+        engine_name, builder_kind = builder_registry.get(track, ("generic_planner", "generic"))
+
+        if builder_kind == "mba":
+            mba_builder = MbaPlanBuilder(repo=core_to_mba_repo)
+            candidate_plan = mba_builder.build_plan(
+                student=student,
+                goal=goal,
+                skill_states=states,
+                version=next_version,
+            )
+        else:
+            agent_1 = self._get_agent_1()
+            candidate_plan = agent_1.create_initial_roadmap(
+                student=student,
+                goal=goal,
+                gaps=gaps,
+                constraints=constraints,
+                preferences=preferences,
+                completed_course_ids=completed,
+                skill_states=states,
+                aims_text=getattr(student, "aims_and_aspirations", None),
+                version=next_version,
+            )
 
         raw_diff = compute_items_diff(old_plan, candidate_plan)
         diff = PlanDiff(
@@ -203,7 +227,7 @@ class PlanService:
         saved = self.plan_repo.save_new_version(
             final_plan,
             trigger=trigger,
-            engine="agent_1",
+            engine=engine_name,
             inputs_fingerprint=fp,
         )
         persisted_plan: Plan = saved["plan"]
@@ -235,6 +259,7 @@ class PlanService:
             "student_id": student.student_id,
             "goal_id": goal.goal_id,
             "goal_name": goal.name,
+            "engine": engine_name,
             "plan": persisted_plan.model_dump(),
             "plan_obj": persisted_plan,
             "version": persisted_plan.version,
@@ -276,6 +301,7 @@ class PlanService:
                 "student_id": student_id,
                 "goal_id": goal.goal_id,
                 "goal_name": goal.name,
+                "engine": existing.get("engine"),
                 "plan": stored_plan.model_dump(),
                 "plan_obj": stored_plan,
                 "version": stored_plan.version,
@@ -325,6 +351,7 @@ class PlanService:
                 "student_id": student_id,
                 "goal_id": goal.goal_id,
                 "goal_name": goal.name,
+                "engine": old_rec.get("engine"),
                 "plan": stored_plan.model_dump(),
                 "plan_obj": stored_plan,
                 "version": stored_plan.version,

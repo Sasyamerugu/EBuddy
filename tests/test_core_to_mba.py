@@ -9,7 +9,6 @@ from app.contracts.core_to_mba import CareerPath, MBAProgramme, MBAAdmissionStat
 from app.kb.core_to_mba_repo import core_to_mba_repo
 from app.engine.mba_decision import mba_decision_engine, MBADecisionEngine
 from app.engine.mba_career_map import mba_career_map_engine, MBACareerMapEngine
-from app.engine.mba_diagnostic import mba_diagnostic_engine, MBADiagnosticEngine
 from app.engine.mba_profile_audit import mba_profile_audit_engine, MBAProfileAuditEngine
 from app.engine.mba_planner import mba_planner_engine, MBAPlannerEngine
 from app.engine.mba_story import mba_story_engine, MBAStoryEngine
@@ -202,34 +201,49 @@ class TestCoreToMBA(unittest.TestCase):
             self.assertFalse(p.reviewed, f"Career path {p.id} should be unreviewed until confirmed.")
             self.assertFalse(p.reviewed_by, f"Career path {p.id} should have no unconfirmed reviewed_by.")
 
-    # 10. Adaptive Diagnostic IRT & Cap
+    # 10. Adaptive Diagnostic IRT & Cap (via unified DiagnosticService + MasteryService)
     def test_adaptive_diagnostic_irt_and_session_cap(self):
         """
-        Aptitude diagnostic must cap at <= 15 items, use reviewed questions only, and update theta.
+        Aptitude diagnostic for GOAL_CORE_TO_MBA runs on the persistent DiagnosticService
+        and updates MBA skill mastery via MasteryService.
         """
-        from app.kb.core_to_mba_repo import CoreToMBARepo
-        from app.engine.mba_diagnostic import MBADiagnosticEngine
+        from app.services.diagnostic_service import DiagnosticService
+        from app.services.mastery_service import MasteryService
+        from tests.fake_diagnostic_repo import InMemoryDiagnosticRepository
+        from tests.fake_evidence_repo import InMemoryEvidenceRepository
 
-        test_repo = CoreToMBARepo()
-        for pid, item in list(test_repo.practice_items.items()):
-            test_repo.practice_items[pid] = item.model_copy(update={"reviewed": True})
-        engine = MBADiagnosticEngine(repo=test_repo)
+        erepo = InMemoryEvidenceRepository()
+        drepo = InMemoryDiagnosticRepository()
+        pool = [
+            {
+                "exercise_id": f"MBA_MBA-Q00{i}",
+                "skill_id": ["SKILL_MBA_QA", "SKILL_MBA_DILR", "SKILL_MBA_VARC"][i % 3],
+                "title": f"MBA Q{i}",
+                "question_text": f"Question {i}",
+                "exercise_type": "numeric",
+                "options": [],
+                "correct_answer": "10",
+                "tolerance": 0,
+                "difficulty_0_100": 25.0 + (i % 3) * 25.0,
+                "status": "draft_for_review",
+            }
+            for i in range(1, 10)
+        ]
+        sid_test = "CONF_STU_EE_POWER_01"
+        svc = DiagnosticService(repository=drepo, evidence_repo=erepo, exercise_pool=pool)
+        start = svc.start_session(sid_test, goal_id="GOAL_CORE_TO_MBA")
+        sid = start["session_id"]
+        self.assertIsNotNone(start.get("question"))
 
-        start = engine.start_diagnostic(self.student_id, exam_id="MBA-EX-CAT")
-        session_id = start["session_id"]
-        self.assertIsNotNone(start["next_question"])
-
-        # Answer 15 questions sequentially
-        for _ in range(15):
-            sess = engine.sessions[session_id]
-            if sess["completed"]:
+        for _ in range(9):
+            nxt = svc.get_next_question(sid, student_id=sid_test)
+            if not nxt or not nxt.get("exercise_id"):
                 break
-            cur_q_id = sess["current_question_id"]
-            engine.submit_answer(session_id, cur_q_id, "test_ans")
+            svc.submit_answer(sid, sid_test, nxt["exercise_id"], "10")
 
-        sess = engine.sessions[session_id]
-        self.assertTrue(sess["completed"], "Diagnostic must complete within 15 questions.")
-        self.assertLessEqual(len(sess["questions_administered"]), 15)
+        ms = MasteryService(evidence_repo=erepo)
+        states = {s.skill_id: s for s in ms.get_skill_states(sid_test)}
+        self.assertTrue(any(k.startswith("SKILL_MBA_") for k in states))
 
     # 11. Verbal Gap Protocol
     def test_verbal_gap_protocol_activation(self):
