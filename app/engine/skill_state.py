@@ -23,9 +23,8 @@ class SkillStateUpdater(ISkillStateUpdater):
                 grouped.setdefault(ev.skill_id, []).append(ev)
 
         states: List[SkillState] = []
-        now = datetime.now(timezone.utc)
 
-        for skill_id, items in grouped.items():
+        for skill_id, items in sorted(grouped.items()):
             total_weight = 0.0
             weighted_score_sum = 0.0
             only_self_declared = all(it.source_type == 'self_declaration' for it in items)
@@ -51,12 +50,17 @@ class SkillStateUpdater(ISkillStateUpdater):
                 est_level = 0.0
                 confidence = 0.1
 
+            latest_observed = max(
+                (it.recorded_at.replace(tzinfo=timezone.utc) if it.recorded_at.tzinfo is None else it.recorded_at)
+                for it in items
+            )
+
             states.append(SkillState(
                 student_id=student_id,
                 skill_id=skill_id,
                 estimated_level=round(est_level, 2),
                 confidence=round(confidence, 2),
-                last_updated=now
+                last_updated=latest_observed
             ))
 
         return states

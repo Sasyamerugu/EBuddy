@@ -19,6 +19,7 @@ from app.agents.agent_4_query import QueryAdaptationAgent
 
 from app.services.onboarding_service import onboarding_service
 from app.services.diagnostic_service import diagnostic_service
+from app.services.mastery_service import mastery_service
 from app.services.plan_service import plan_service
 
 logger = logging.getLogger("ebuddy.orchestrator")
@@ -157,7 +158,7 @@ class RoadmapOrchestrator:
         completed = onboarding_service.completed_courses.get(student_id, [])
         constraints = onboarding_service.constraints.get(student_id, [])
         preferences = onboarding_service.preferences.get(student_id, [])
-        states = diagnostic_service.skill_states.get(student_id, [])
+        states = mastery_service.get_skill_states(student_id)
 
         # Calculate gaps
         reqs = plan_service.goal_requirements.get(goal.goal_id, [])
@@ -233,7 +234,7 @@ class RoadmapOrchestrator:
         if not current_plan:
             raise ValueError(f"No active plan found for student {student_id}")
 
-        states = {s.skill_id: s for s in diagnostic_service.skill_states.get(student_id, [])}
+        states = {s.skill_id: s for s in mastery_service.get_skill_states(student_id)}
         prefs = onboarding_service.preferences.get(student_id, [])
         return self.agent_2.get_daily_recommendations(current_plan, current_week=1, student_skill_states=states, preferences=prefs)
 
@@ -243,20 +244,19 @@ class RoadmapOrchestrator:
         Strict Single-Writer Rule: If performance is poor, Agent 3 emits an AdaptationProposal.
         The roadmap is NOT changed until the student reviews and approves it.
         """
-        existing_ev = diagnostic_service.get_evidence(student_id)
+        existing_ev = mastery_service.evidence_repo.list_evidence_items(student_id)
         eval_result = self.agent_3.evaluate_submission(student_id, exercise, student_answer, existing_ev)
 
-        # Update evidence and states via repository
+        # Update evidence via repository (skill states are derived dynamically on read)
         new_ev = eval_result["new_evidence_item"]
-        diagnostic_service.evidence_repo.record_evidence(
+        mastery_service.evidence_repo.record_evidence(
             student_id=student_id,
             skill_id=new_ev.skill_id,
-            source_type="exercise",
+            source_type=new_ev.source_type,
             source_ref=f"submission_{uuid.uuid4().hex[:12]}",
             score=new_ev.score,
             weight=new_ev.reliability
         )
-        diagnostic_service.skill_states[student_id] = eval_result["updated_states"]
 
         proposal: Optional[ChangeProposal] = None
         # Insufficient mastery trigger -> Propose remediation
@@ -290,7 +290,7 @@ class RoadmapOrchestrator:
         student = onboarding_service.students.get(student_id)
         goal = onboarding_service.goals.get(student_id)
         plan = plan_service.get_plan(student_id)
-        states = diagnostic_service.skill_states.get(student_id, [])
+        states = mastery_service.get_skill_states(student_id)
 
         plan_items = [it.model_dump() for it in plan.items] if plan else []
         skill_gaps = [{"skill_id": s.skill_id, "estimated_level": s.estimated_level} for s in states]

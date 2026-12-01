@@ -166,3 +166,76 @@ def test_mastery_is_deterministic():
         assert skills1[k]["estimated_level"] == skills2[k]["estimated_level"]
         assert skills1[k]["confidence"] == skills2[k]["confidence"]
         assert skills1[k]["evidence_count"] == skills2[k]["evidence_count"]
+
+
+def test_planner_sees_mastery_after_restart():
+    """X1: Record evidence, build new service instances on same repo, generate plan -> reflects evidence."""
+    import uuid
+    from app.services.onboarding_service import onboarding_service
+    from app.services.plan_service import PlanService
+
+    # Student 1: Low mastery (20.0) in SKILL_CIRCUIT_ANALYSIS -> plan remediates it
+    repo_low = InMemoryEvidenceRepository()
+    sid_low = f"STU_PLAN_LOW_{uuid.uuid4().hex[:6]}"
+    onboarding_service.onboard_student(
+        student_id=sid_low,
+        name="Low Mastery Student",
+        programme_id="BTECH_EE",
+        current_semester=5,
+        cgpa=8.5,
+        goal_id="GOAL_EE_CORE_POWER"
+    )
+    repo_low.record_evidence(sid_low, "SKILL_CIRCUIT_ANALYSIS", "diagnostic", f"{sid_low}:EX_1", 20.0, 1.0)
+    plan_svc_low = PlanService(mastery_svc=MasteryService(evidence_repo=repo_low))
+    res_low = plan_svc_low.create_or_update_plan(sid_low)
+    rem_items_low = [it for it in res_low["plan"]["items"] if it["item_type"] == "remediation"]
+    assert len(rem_items_low) >= 1
+    assert any("SKILL_CIRCUIT_ANALYSIS" in it["reason"]["target_skills"] for it in rem_items_low)
+
+    # Student 2: Record high mastery (100.0) in SKILL_CIRCUIT_ANALYSIS, tear down, build fresh instances -> no remediation
+    repo_high = InMemoryEvidenceRepository()
+    sid_high = f"STU_PLAN_HIGH_{uuid.uuid4().hex[:6]}"
+    onboarding_service.onboard_student(
+        student_id=sid_high,
+        name="High Mastery Student",
+        programme_id="BTECH_EE",
+        current_semester=5,
+        cgpa=8.5,
+        goal_id="GOAL_EE_CORE_POWER"
+    )
+    repo_high.record_evidence(sid_high, "SKILL_CIRCUIT_ANALYSIS", "diagnostic", f"{sid_high}:EX_1", 100.0, 1.0)
+    repo_high.record_evidence(sid_high, "SKILL_POWER_SYSTEMS", "diagnostic", f"{sid_high}:EX_2", 100.0, 1.0)
+
+    # Simulate restart by creating fresh MasteryService + PlanService on the same EvidenceRepository
+    fresh_mastery = MasteryService(evidence_repo=repo_high)
+    fresh_plan_svc = PlanService(mastery_svc=fresh_mastery)
+    res_high = fresh_plan_svc.create_or_update_plan(sid_high)
+
+    rem_items_high = [it for it in res_high["plan"]["items"] if it["item_type"] == "remediation"]
+    assert not any("SKILL_CIRCUIT_ANALYSIS" in it["reason"]["target_skills"] for it in rem_items_high)
+    assert res_high["mismatch_warning"] is None
+
+
+def test_two_reads_byte_identical_json():
+    """X4: last_updated = latest observed_at of skill evidence; two reads -> byte-identical JSON."""
+    import json
+    import time
+    from datetime import datetime, timezone
+
+    evidence_repo = InMemoryEvidenceRepository()
+    student_id = "STU_BYTE_IDENTICAL"
+    t1 = datetime(2026, 11, 15, 10, 0, 0, tzinfo=timezone.utc)
+    t2 = datetime(2026, 11, 20, 14, 30, 0, tzinfo=timezone.utc)
+
+    evidence_repo.record_evidence(student_id, "SKILL_POWER_SYSTEMS", "diagnostic", "REF_1", 80.0, observed_at=t1)
+    evidence_repo.record_evidence(student_id, "SKILL_POWER_SYSTEMS", "diagnostic", "REF_2", 90.0, observed_at=t2)
+
+    svc = MasteryService(evidence_repo=evidence_repo)
+    raw1 = json.dumps(svc.check_mastery(student_id), sort_keys=True)
+    time.sleep(0.05)
+    raw2 = json.dumps(svc.check_mastery(student_id), sort_keys=True)
+
+    assert raw1 == raw2
+    parsed = json.loads(raw1)
+    assert len(parsed["skills"]) == 1
+    assert parsed["skills"][0]["last_updated"] == t2.isoformat()

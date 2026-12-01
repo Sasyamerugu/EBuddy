@@ -5,7 +5,7 @@ from app.contracts.student import EvidenceItem
 from app.contracts.plan import PlanDiff, Plan
 from app.engine.skill_state import SkillStateUpdater
 from app.services.onboarding_service import onboarding_service
-from app.services.diagnostic_service import diagnostic_service
+from app.services.mastery_service import mastery_service
 from app.services.plan_service import plan_service
 from app.llm.tasks.explainer import Explainer
 
@@ -28,7 +28,7 @@ class AdaptService:
         old_items = old_plan.items if old_plan else []
 
         # 1. Record quiz score evidence via EvidenceRepository
-        diagnostic_service.evidence_repo.record_evidence(
+        mastery_service.evidence_repo.record_evidence(
             student_id=student_id,
             skill_id=skill_id,
             source_type="quiz",
@@ -38,7 +38,7 @@ class AdaptService:
         )
 
         # 2. Update SkillStates dynamically
-        updated_states = diagnostic_service.get_skill_states(student_id)
+        updated_states = mastery_service.get_skill_states(student_id)
 
         # 3. Regenerate Plan
         new_plan_data = plan_service.create_or_update_plan(student_id)

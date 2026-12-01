@@ -295,7 +295,7 @@ def get_weekly_focus(student_id: str, week_number: int = 1):
     if not student:
         raise HTTPException(status_code=404, detail="Student not found.")
 
-    states = diagnostic_service.skill_states.get(student_id, [])
+    states = mastery_service.get_skill_states(student_id)
     enrolled = ["EE2L001", "EE3L001"] if "EE" in student.programme_id else ["ML2L002", "ML2L005"]
     goal = onboarding_service.goals.get(student_id)
     gtype = "core_industry" if (goal and "industry" in goal.name.lower()) else "core_research"
@@ -333,8 +333,8 @@ def check_readiness_gate(student_id: str, area_id: Optional[str] = None):
         raise HTTPException(status_code=404, detail="Student not found.")
 
     target_area = area_id or ("AREA_EE_POWER_SYS" if "EE" in student.programme_id else "AREA_MM_ALLOYS")
-    states = diagnostic_service.get_skill_states(student_id)
-    ev_list = diagnostic_service.get_evidence(student_id)
+    states = mastery_service.get_skill_states(student_id)
+    ev_list = mastery_service.evidence_repo.list_evidence_items(student_id)
 
     res = readiness_gate_engine.evaluate_gate(
         student_id=student_id,
@@ -379,7 +379,7 @@ def get_faculty_matches(student_id: str, area_ids: Optional[str] = None):
         raise HTTPException(status_code=404, detail="Student not found.")
 
     dept = student.programme_id
-    states = diagnostic_service.skill_states.get(student_id, [])
+    states = mastery_service.get_skill_states(student_id)
     target_areas = [a.strip() for a in area_ids.split(",")] if area_ids else (["AREA_EE_POWER_SYS", "AREA_EE_POWER_ELEC"] if "EE" in dept else ["AREA_MM_ALLOYS", "AREA_MM_CORROSION"])
 
     matches = faculty_matcher_engine.rank_faculty(
@@ -396,7 +396,7 @@ def create_approach_package(student_id: str, req: ApproachCreateRequest):
     if not student:
         raise HTTPException(status_code=404, detail="Student not found.")
 
-    states = diagnostic_service.skill_states.get(student_id, [])
+    states = mastery_service.get_skill_states(student_id)
     draft = approach_service.generate_approach_package(
         student=student,
         faculty_id=req.faculty_id,

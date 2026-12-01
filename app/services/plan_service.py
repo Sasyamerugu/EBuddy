@@ -10,14 +10,15 @@ from app.engine.planner import Planner
 from app.engine.validator import PlanValidator
 from app.engine.gaps import GapAnalyzer
 from app.services.onboarding_service import onboarding_service
-from app.services.diagnostic_service import diagnostic_service
+from app.services.mastery_service import MasteryService, mastery_service
 
 class PlanService:
-    def __init__(self, seed_dir: str = "data/seed/kb"):
+    def __init__(self, seed_dir: str = "data/seed/kb", mastery_svc: Optional[MasteryService] = None):
         self.seed_dir = seed_dir
         self.planner = Planner(seed_dir)
         self.validator = PlanValidator(seed_dir)
         self.gap_analyzer = GapAnalyzer()
+        self.mastery_service = mastery_svc or mastery_service
         self.plans: Dict[str, Plan] = {}
         self.plan_history: Dict[str, List[Plan]] = {}
         self.goal_requirements: Dict[str, List[GoalRequirement]] = {}
@@ -123,7 +124,7 @@ class PlanService:
         completed = onboarding_service.completed_courses.get(student_id, [])
         constraints = onboarding_service.constraints.get(student_id, [])
         preferences = onboarding_service.preferences.get(student_id, [])
-        states = diagnostic_service.skill_states.get(student_id, [])
+        states = self.mastery_service.get_skill_states(student_id)
 
         old_plan = self.plans.get(student_id)
         new_version = (old_plan.version + 1) if old_plan else 1

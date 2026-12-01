@@ -1,13 +1,13 @@
-from typing import Dict, Any, Optional
+from typing import Dict, Any, Optional, List
 import psycopg
 from psycopg.rows import dict_row
 
 from app.contracts.goal import MasteryCriteria, Goal
+from app.contracts.student import SkillState
 from app.engine.mastery import MasteryEvaluator
 from app.engine.skill_state import SkillStateUpdater
 from app.services.onboarding_service import onboarding_service
 from app.services.evidence_repository import EvidenceRepository, PostgresEvidenceRepository
-from app.kb.repositories import SkillRepo
 
 
 class MasteryService:
@@ -15,40 +15,31 @@ class MasteryService:
         self.evaluator = MasteryEvaluator()
         self.state_updater = SkillStateUpdater()
         self.evidence_repo = evidence_repo or PostgresEvidenceRepository()
-        self._skill_repo = SkillRepo()
 
-    def _resolve_skill_name(self, skill_id: str) -> str:
-        # Try database first if Postgres repo is used
+    def get_skill_states(
+        self,
+        student_id: str,
+        evidence_repo: Optional[EvidenceRepository] = None
+    ) -> List[SkillState]:
+        """Single source of truth for deriving skill states on read from EvidenceRepository."""
+        repo = evidence_repo or self.evidence_repo
+        evidence = repo.list_evidence_items(student_id)
+        return self.state_updater.update_states(student_id, evidence)
+
+    def _resolve_skill_names(self, skill_ids: List[str]) -> Dict[str, str]:
+        if not skill_ids:
+            return {}
         if isinstance(self.evidence_repo, PostgresEvidenceRepository):
-            try:
-                with psycopg.connect(self.evidence_repo.db_url, row_factory=dict_row) as conn:
-                    with conn.cursor() as cur:
-                        cur.execute("SELECT name FROM kb.skill WHERE skill_id = %s;", (skill_id,))
-                        row = cur.fetchone()
-                        if row and row.get("name"):
-                            return str(row["name"])
-            except Exception:
-                pass
-
-        # Fallback to file-based SkillRepo
-        sk = self._skill_repo.get_by_id(skill_id)
-        if sk and getattr(sk, "name", None):
-            return str(sk.name)
-        return skill_id
+            with psycopg.connect(self.evidence_repo.db_url, row_factory=dict_row) as conn:
+                with conn.cursor() as cur:
+                    cur.execute(
+                        "SELECT skill_id, name FROM kb.skill WHERE skill_id = ANY(%s);",
+                        (skill_ids,)
+                    )
+                    return {str(r["skill_id"]): str(r["name"]) for r in cur.fetchall() if r.get("name")}
+        return {sid: sid for sid in skill_ids}
 
     def check_mastery(self, student_id: str) -> Dict[str, Any]:
-        student = onboarding_service.students.get(student_id)
-        if not student:
-            from app.contracts.student import StudentProfile
-            student = StudentProfile(
-                student_id=student_id,
-                name=student_id,
-                programme_id="BTECH_EE",
-                current_semester=5,
-                cgpa=8.5,
-                is_synthetic=True
-            )
-
         goal = onboarding_service.goals.get(student_id)
         if not goal:
             goal = Goal(
@@ -80,12 +71,13 @@ class MasteryService:
         for ev in evidence:
             skill_counts[ev.skill_id] = skill_counts.get(ev.skill_id, 0) + 1
 
+        name_map = self._resolve_skill_names([s.skill_id for s in derived_states])
+
         skills_list = []
         for s in derived_states:
-            skill_name = self._resolve_skill_name(s.skill_id)
             skills_list.append({
                 "skill_id": s.skill_id,
-                "skill_name": skill_name,
+                "skill_name": name_map.get(s.skill_id, s.skill_id),
                 "estimated_level": float(s.estimated_level),
                 "confidence": float(s.confidence),
                 "evidence_count": skill_counts.get(s.skill_id, 0),

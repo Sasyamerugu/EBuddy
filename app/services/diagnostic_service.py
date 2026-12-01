@@ -29,6 +29,7 @@ from app.services.evidence_repository import (
     EvidenceRepository,
     PostgresEvidenceRepository
 )
+from app.services.mastery_service import mastery_service
 
 logger = logging.getLogger("ebuddy.diagnostic_service")
 
@@ -107,22 +108,6 @@ def _normalize_exercise_dict(ex: Any) -> Dict[str, Any]:
     return dict(ex)
 
 
-class DynamicSkillStates(dict):
-    """Dynamically derives skill states on read from evidence repository (Mastery Persistence)."""
-    def __init__(self, service: 'DiagnosticService'):
-        super().__init__()
-        self._service = service
-
-    def get(self, student_id: str, default=None):
-        states = self._service.get_skill_states(student_id)
-        if states:
-            return states
-        return default if default is not None else []
-
-    def __getitem__(self, student_id: str):
-        return self._service.get_skill_states(student_id)
-
-
 class DiagnosticService:
     def __init__(
         self,
@@ -159,16 +144,6 @@ class DiagnosticService:
         self.diagnostic_engine = AdaptiveDiagnostic()
         self.state_updater = SkillStateUpdater()
         self.grader = Grader()
-        self.skill_states = DynamicSkillStates(self)
-
-    def get_skill_states(self, student_id: str) -> List[SkillState]:
-        """Derives skill states on read dynamically from persisted evidence."""
-        if dict.__contains__(self.skill_states, student_id):
-            cached = dict.__getitem__(self.skill_states, student_id)
-            if cached:
-                return cached
-        items = self.evidence_repo.list_evidence_items(student_id)
-        return self.state_updater.update_states(student_id, items)
 
     def get_evidence(self, student_id: str) -> List[EvidenceItem]:
         """Returns typed evidence items for student from evidence repository."""
@@ -399,7 +374,7 @@ class DiagnosticService:
             current_ability = 50.0
 
         # Confidence map per skill
-        student_states = self.skill_states.get(student_id, []) if student_id else []
+        student_states = mastery_service.get_skill_states(student_id, evidence_repo=self.evidence_repo) if student_id else []
         conf_map = {s.skill_id: s.confidence for s in student_states}
 
         # Candidate skills restricted to skills that have >= 1 unasked item
@@ -674,7 +649,7 @@ class DiagnosticService:
                 weight=1.0
             )
 
-        updated_states = self.get_skill_states(student_id)
+        updated_states = mastery_service.get_skill_states(student_id, evidence_repo=self.evidence_repo)
 
         # 9. Select next question
         next_item, comp_reason, skills_without_items = self._select_next_question(session_id, session.get("goal_id"))
@@ -838,7 +813,6 @@ class DiagnosticService:
         if active:
             self.repository.abandon_session(active["session_id"])
         self.evidence_repo.clear_for_student(student_id)
-        dict.pop(self.skill_states, student_id, None)
 
 
 diagnostic_service = DiagnosticService()

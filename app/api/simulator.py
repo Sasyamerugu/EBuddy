@@ -7,7 +7,7 @@ from app.services.approach_service import approach_service
 from app.services.project_kickoff_service import project_kickoff_service
 from app.engine.weekly_guidance import weekly_guidance_engine
 from app.engine.faculty_matcher import faculty_matcher_engine
-from app.services.diagnostic_service import diagnostic_service
+from app.services.mastery_service import mastery_service
 
 router = APIRouter(prefix="/api/sim", tags=["Simulator"])
 
@@ -55,7 +55,7 @@ def simulate_midsem_stress(student_id: str, req: MidsemStressSimulationRequest):
     if not student:
         raise HTTPException(status_code=404, detail="Student not found.")
 
-    states = diagnostic_service.skill_states.get(student_id, [])
+    states = mastery_service.get_skill_states(student_id)
 
     # Generate adapted midsem weekly focus with CGPA protection
     plan = weekly_guidance_engine.generate_weekly_focus(
@@ -93,7 +93,7 @@ def simulate_professor_no_reply(student_id: str, req: ProfessorNoReplySimulation
     if not student:
         raise HTTPException(status_code=404, detail="Student not found.")
 
-    states = diagnostic_service.skill_states.get(student_id, [])
+    states = mastery_service.get_skill_states(student_id)
     dept = student.programme_id
 
     # Rank faculty to find next alternative
@@ -166,7 +166,7 @@ def simulate_goal_pivot(student_id: str, req: GoalPivotSimulationRequest):
     if not student:
         raise HTTPException(status_code=404, detail="Student not found.")
 
-    states = diagnostic_service.skill_states.get(student_id, [])
+    states = mastery_service.get_skill_states(student_id)
     dept = student.programme_id
 
     # Update goal in onboarding
@@ -483,7 +483,7 @@ def simulate_result_below_target(student_id: str, actual_score: float = 490.0):
 @router.post("/{student_id}/scenario/mtech/route-switch-psu")
 def simulate_route_switch_psu(student_id: str):
     from app.engine.gate_interview_and_replan import gate_interview_and_replan_engine
-    states = diagnostic_service.skill_states.get(student_id, [])
+    states = mastery_service.get_skill_states(student_id)
     ev_count = len(states) if states else 8
 
     switch_data = gate_interview_and_replan_engine.switch_route(

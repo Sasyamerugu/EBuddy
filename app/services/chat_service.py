@@ -6,7 +6,7 @@ from app.contracts.chat import Intent, ContextCard, ChatTurn
 from app.llm.tasks.intent_router import IntentRouter
 from app.llm.tasks.explainer import Explainer
 from app.services.onboarding_service import onboarding_service
-from app.services.diagnostic_service import diagnostic_service
+from app.services.mastery_service import mastery_service
 from app.services.plan_service import plan_service
 from app.kb.core_to_core_repo import core_kb_repo
 from app.kb.repositories import CourseRepo, RuleRepo
@@ -34,7 +34,7 @@ class ChatService:
         student = onboarding_service.students.get(student_id)
         goal = onboarding_service.goals.get(student_id)
         plan = plan_service.get_plan(student_id)
-        states = diagnostic_service.skill_states.get(student_id, [])
+        states = mastery_service.get_skill_states(student_id)
 
         weak_skills = [
             {"skill_id": s.skill_id, "score": s.estimated_level} 
@@ -86,7 +86,7 @@ class ChatService:
         student = onboarding_service.students.get(student_id)
         goal = onboarding_service.goals.get(student_id)
         plan = plan_service.get_plan(student_id)
-        states = diagnostic_service.skill_states.get(student_id, [])
+        states = mastery_service.get_skill_states(student_id)
 
         plan_items = [it.model_dump() for it in plan.items] if plan else []
         skill_gaps = [

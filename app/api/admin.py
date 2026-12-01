@@ -6,7 +6,7 @@ from app.personas.registry import persona_registry
 from app.kb.repositories import CourseRepo, SkillRepo, GoalRepo
 from app.kb.core_to_core_repo import core_kb_repo
 from app.services.onboarding_service import onboarding_service
-from app.services.diagnostic_service import diagnostic_service
+from app.services.mastery_service import mastery_service
 from app.services.plan_service import plan_service
 from app.engine.readiness_gate import readiness_gate_engine
 from app.engine.faculty_matcher import faculty_matcher_engine
@@ -135,8 +135,8 @@ def trigger_reprocessing(student_id: str, req: ReprocessRequest):
         raise HTTPException(status_code=404, detail="Student not found.")
 
     # 1. Recompute skill states from evidence repository
-    ev_list = diagnostic_service.get_evidence(student_id)
-    states = diagnostic_service.get_skill_states(student_id)
+    ev_list = mastery_service.evidence_repo.list_evidence_items(student_id)
+    states = mastery_service.get_skill_states(student_id)
 
     # 2. Recompute readiness gate
     target_area = "AREA_EE_POWER_SYS" if "EE" in student.programme_id else "AREA_MM_ALLOYS"
