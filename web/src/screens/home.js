@@ -1,92 +1,53 @@
 import { api } from '../api/client.js';
-import { esc, badge, tagBadges, TAG_LABELS, errorBox, STAGES } from '../ui.js';
+import { esc, badge, TAG_LABELS, errorBox, ring, pageHeader, section } from '../ui.js';
 
-const branchName = (p) => (p === 'BTECH_EE' ? 'Electrical Engineering' : 'Metallurgical & Materials Engg.');
+const branchName = (p) => (p === 'BTECH_EE' ? 'Electrical Engineering' : 'Metallurgical & Materials Engineering');
 const first = (name) => String(name || '').split(/\s+/)[0] || 'there';
 
 const PRINCIPLES = [
-  ['⚖', 'A deterministic planner decides', 'Every course, credit load and verdict comes from rules you can audit. The LLM only explains and converses.'],
-  ['◎', 'Evidence over claims', 'Assessed results outweigh self-ratings. A self-declaration alone is capped at level 40 and never skips content.'],
-  ['✓', 'Completed is not mastered', 'Passing a course and demonstrating a skill are kept in two separate ledgers.'],
-  ['ⓘ', 'Honest data labels', 'Unreviewed or sample data is labelled on screen. Nothing is shown as verified without a confirmed source.']
+  ['⚖', 'Rules decide, AI explains', 'Every course and every "ready / not ready" verdict comes from clear rules you can check. The AI chat only explains them.'],
+  ['◎', 'Tests count more than claims', 'A test result counts far more than saying "I am good at it". A self-rating alone can never skip a topic.'],
+  ['✓', 'Passed is not the same as mastered', 'Passing a course and proving a skill in a test are tracked separately.'],
+  ['ⓘ', 'Honest labels', 'Sample or unreviewed data is marked as such on screen.']
 ];
 
 const DEMO = [
-  ['Pick an edge-case profile', 'Use the switcher (Ctrl+K): try one with an active backlog or an interest-vs-evidence clash.', '#onboard', 'Profiles'],
-  ['Assess', 'Adaptive diagnostic: difficulty starts from assessed evidence; self-ratings carry no weight.', '#diagnostic', 'Diagnostic'],
-  ['Personalise', 'Semester-by-semester roadmap. Open any course to see why it is there and which rule it satisfies.', '#plan', 'Roadmap'],
-  ['Adapt', 'Run "Weak quiz" in the simulator: a remedial block appears, with a diff and a reason per change.', '#adapt', 'Simulator'],
-  ['Demonstrate mastery', 'Two ledgers: course completion vs demonstrated proficiency, skill by skill.', '#progress', 'Mastery'],
-  ['Ask the buddy', 'Ask "Why is this course on my roadmap?" Answers are grounded in the plan; injections are refused.', '#chat', 'Chat']
+  ['Pick a student with a twist', 'Use the student switcher (Ctrl+K). Try one with a backlog, or whose interests do not match their results.', '#onboard', 'Switch student'],
+  ['Check their level', 'A short adaptive test. It starts from their past results and gets harder or easier with each answer.', '#diagnostic', 'Check my level'],
+  ['See the plan', 'Semester by semester. Open any course to see why it is there.', '#plan', 'My plan'],
+  ['Change something', 'Try "Weak quiz": the plan adds a catch-up block and explains every change.', '#adapt', 'What if…?'],
+  ['See real progress', 'Courses passed and skills proven in tests are shown separately.', '#progress', 'My progress'],
+  ['Ask the buddy', 'Ask "Why is this course in my plan?". Attempts to trick it are refused.', '#chat', 'Ask the buddy']
 ];
 
-function principlesCard() {
-  return `<div class="card"><h3>How Ebuddy decides</h3><div class="principles" style="margin-top:10px;">
-    ${PRINCIPLES.map(([ico, t, d]) => `<div class="principle"><span class="ico" aria-hidden="true">${ico}</span><div><strong>${esc(t)}</strong><div class="small muted">${esc(d)}</div></div></div>`).join('')}
-  </div></div>`;
-}
-
-function demoCard() {
-  return `<div class="card"><div class="flex-between"><h3>Six-minute walkthrough</h3><span class="badge badge-info">for reviewers</span></div>
-    <ol class="demo-steps" style="margin-top:6px;">
-      ${DEMO.map(([t, d, href, cta]) => `<li><div><div class="title">${esc(t)}</div><div class="desc">${esc(d)}</div></div><a class="btn btn-outline btn-sm" href="${href}">${esc(cta)} →</a></li>`).join('')}
-    </ol></div>`;
-}
-
-// One profile per interesting situation, so a reviewer can jump straight to an edge case.
+// One student per interesting situation, so anyone can jump straight to an edge case.
 function featuredProfiles(students) {
-  const picks = [];
-  const used = new Set();
-  const want = ['ACTIVE_BACKLOG', 'INTEREST_EVIDENCE_CLASH', 'MID_DEGREE_GOAL_SWITCH', 'TIGHT_WEEKLY_HOURS', 'CGPA_ON_MINOR_CUTOFF', 'TIGHT_CREDIT_CAP'];
-  for (const tag of want) {
+  const picks = []; const used = new Set();
+  for (const tag of ['ACTIVE_BACKLOG', 'INTEREST_EVIDENCE_CLASH', 'MID_DEGREE_GOAL_SWITCH', 'TIGHT_WEEKLY_HOURS']) {
     const s = students.find((x) => (x.edge_case_tags || []).includes(tag) && !used.has(x.student_id));
     if (s) { picks.push([s, TAG_LABELS[tag] || tag]); used.add(s.student_id); }
   }
   for (const fam of [...new Set(students.map((s) => s.goal_family))]) {
-    if (picks.length >= 9) break;
+    if (picks.length >= 8) break;
     const s = students.find((x) => x.goal_family === fam && !used.has(x.student_id));
     if (s) { picks.push([s, fam]); used.add(s.student_id); }
   }
   return picks;
 }
 
-function nextAction(ov, prog, plan, proposals) {
-  const diag = (prog.evidence || []).filter((e) => ['diagnostic', 'timed_quiz', 'quiz', 'topic_test', 'full_mock'].includes(e.source_type)).length;
+function nextStep(prog, plan, proposals) {
+  const tested = (prog.evidence || []).filter((e) => ['diagnostic', 'timed_quiz', 'quiz', 'topic_test', 'full_mock'].includes(e.source_type)).length;
   const pf = prog.proficiency || {};
-  if (proposals.length) return { stage: 'personalise', title: `Review ${proposals.length} pending change proposal${proposals.length > 1 ? 's' : ''}`, why: 'Other agents can only propose changes; the roadmap changes when you approve.', href: '#plan', cta: 'Review proposals' };
-  if (diag === 0) return { stage: 'assess', title: 'Take the adaptive diagnostic', why: 'There is no assessed result on record yet, so the roadmap relies on course grades alone.', href: '#diagnostic', cta: 'Start diagnostic' };
-  if (plan && plan.validation && !plan.validation.passed) return { stage: 'personalise', title: 'Check the roadmap', why: 'This version did not pass a hard validation check.', href: '#plan', cta: 'Open roadmap' };
-  if ((pf.completed_but_not_demonstrated || []).length) return { stage: 'mastery', title: 'Turn completed courses into demonstrated skills', why: `${pf.completed_but_not_demonstrated.length} skill(s) have a passed course but no timed assessment at the threshold.`, href: '#progress', cta: 'See the gaps' };
-  if ((pf.skills_demonstrated || 0) < (pf.skills_total || 0)) return { stage: 'learn', title: 'Continue this semester\'s learning and practice', why: `${(pf.skills_total || 0) - (pf.skills_demonstrated || 0)} goal skill(s) are not demonstrated yet.`, href: '#learn', cta: 'Learn & practise' };
-  return { stage: 'adapt', title: 'See how the plan adapts', why: 'All goal skills are demonstrated. Try a scenario to see the re-planning logic.', href: '#adapt', cta: 'Open simulator' };
+  if (proposals.length) return { title: 'Review a suggested change to your plan', why: 'The buddy suggested a change. Nothing changes until you say yes.', href: '#plan', cta: 'Review it' };
+  if (tested === 0) return { title: 'Take a 5-minute level check', why: 'We only know your course grades so far. A short test makes your plan fit you better.', href: '#diagnostic', cta: 'Start the check' };
+  if (plan && plan.validation && !plan.validation.passed) return { title: 'Look at your plan', why: 'Something in the latest version needs attention.', href: '#plan', cta: 'Open my plan' };
+  if ((pf.completed_but_not_demonstrated || []).length) return { title: 'Prove a skill you have studied', why: `You passed the course for ${pf.completed_but_not_demonstrated.length} skill(s) but have not shown it in a test yet.`, href: '#learn', cta: 'Practise now' };
+  if ((pf.skills_demonstrated || 0) < (pf.skills_total || 0)) return { title: "Continue this semester's learning", why: `${(pf.skills_total || 0) - (pf.skills_demonstrated || 0)} skill(s) for your goal still to prove.`, href: '#learn', cta: 'Learn & practise' };
+  return { title: 'You are on track', why: 'Every skill for your goal is proven. See how the plan would react to a change.', href: '#adapt', cta: 'Try "What if…?"' };
 }
 
-function loopCards(ov, prog, plan, next) {
-  const pf = prog.proficiency || {};
-  const tiers = ov.evidence_by_tier || {};
-  const wb = (plan && plan.horizon && plan.horizon.weekly_budget) || {};
-  const assessed = (prog.evidence || []).filter((e) => e.reliability_tier === 'strong' && e.source_type !== 'course_grade').length;
-  const cur = plan ? (plan.semesters || []).find((s) => s.is_current) : null;
-  const info = {
-    assess: [assessed ? `${assessed}` : '—', assessed ? 'assessed results' : 'no assessment yet', assessed > 0],
-    personalise: [plan ? `v${plan.version}` : '—', plan && plan.validation && plan.validation.passed ? 'validated roadmap' : 'roadmap', !!plan],
-    learn: [cur ? `${cur.courses.length}` : '—', 'courses this semester', !!cur],
-    practise: [wb.allocated_hours != null ? `${wb.allocated_hours} h` : '—', `per week${wb.cap_hours ? ` of ${wb.cap_hours} h cap` : ''}`, !!wb.allocated_hours],
-    adapt: [plan ? `${(plan.versions || []).length}` : '—', 'plan versions so far', plan && (plan.versions || []).length > 1],
-    mastery: [`${pf.skills_demonstrated ?? 0}/${pf.skills_total ?? 0}`, 'goal skills demonstrated', (pf.skills_demonstrated || 0) > 0]
-  };
-  return `<div class="loop">${STAGES.map((s, i) => {
-    const [val, hint, done] = info[s.id];
-    const isNext = next.stage === s.id;
-    return `<a class="loop-card${done ? ' done' : ''}${isNext ? ' next' : ''}" href="${s.href}">
-      <span class="stage"><span class="n">${i + 1}</span>${esc(s.label)}</span>
-      <span class="val">${esc(val)}</span><span class="hint">${esc(hint)}</span></a>`;
-  }).join('')}</div>
-  <p class="small muted" style="margin-top:8px;">Evidence ledger: ${badge(`${tiers.strong || 0} strong`, 'success')} ${badge(`${tiers.medium || 0} medium`, 'info')} ${badge(`${tiers.weak || 0} weak (self-declared)`, 'warning')}</p>`;
-}
-
-export function renderHome(container, state, navigate) {
-  container.innerHTML = '<div class="screen-card"><div class="loading-state">Preparing your dashboard…</div></div>';
+export function renderHome(container, state) {
+  container.innerHTML = '<div class="screen-card"><div class="loading-state">Loading…</div></div>';
   if (!state.studentId) return renderWelcome(container, state);
   renderStudent(container, state);
 }
@@ -94,32 +55,19 @@ export function renderHome(container, state, navigate) {
 async function renderWelcome(container, state) {
   let students = [];
   try { students = (await api.listStudents()).students; } catch (err) { container.innerHTML = errorBox(err); return; }
-  const picks = featuredProfiles(students);
-  const ee = students.filter((s) => s.programme_id === 'BTECH_EE').length;
   container.innerHTML = `
-    <section class="hero">
+    <section class="hero simple-hero">
       <div style="position:relative;z-index:1;">
-        <div class="eyebrow">Personalised Learning Buddy · IIT Bhubaneswar</div>
-        <h2>An academic buddy that plans from evidence, not guesses.</h2>
-        <p class="lead">Ebuddy runs the full loop for B.Tech EE and MME students: <strong>Assess → Personalise → Learn → Practise → Adapt → Demonstrate mastery</strong>, for core, career-track, higher-studies, MBA, UPSC and startup goals.</p>
-        <div class="hero-actions"><a class="btn btn-primary btn-lg" href="#onboard">Choose a student profile</a><button class="btn btn-outline btn-lg" id="hm-open-switch">Quick switch (Ctrl+K)</button></div>
-      </div>
-      <div class="profile-card">
-        <div class="eyebrow" style="margin-bottom:6px;">Demo data</div>
-        <div class="row"><span>Synthetic profiles</span><strong>${students.length}</strong></div>
-        <div class="row"><span>EE / MME</span><strong>${ee} / ${students.length - ee}</strong></div>
-        <div class="row"><span>Goal families</span><strong>${new Set(students.map((s) => s.goal_family)).size}</strong></div>
-        <div class="row"><span>Edge-case profiles</span><strong>${students.filter((s) => (s.edge_case_tags || []).length).length}</strong></div>
-        <p class="small muted" style="margin-top:8px;">No real students. Every profile is generated deterministically.</p>
+        <div class="eyebrow">Ebuddy · IIT Bhubaneswar</div>
+        <h2>Your study buddy for the whole degree.</h2>
+        <p class="lead">It checks your level, builds a semester-by-semester plan for your goal, and adjusts it as you learn. Pick a sample student to see it work.</p>
+        <div class="hero-actions"><a class="btn btn-primary btn-lg" href="#onboard">Choose a student</a><a class="btn btn-outline btn-lg" href="#reviewers">How it works</a></div>
       </div>
     </section>
-    <div class="card" style="margin-top:20px;"><div class="flex-between"><h3>Start from an interesting situation</h3><span class="small muted">one click loads the profile and builds a validated roadmap</span></div>
-      <div class="featured">${picks.map(([s, why]) => `<button data-id="${esc(s.student_id)}"><div class="pill-row" style="margin-bottom:6px;">${badge(why, 'warning')}</div>
-        <strong>${esc(s.name)}</strong><div class="small muted">${s.programme_id === 'BTECH_EE' ? 'EE' : 'MME'} · Sem ${s.current_semester} · CGPA ${Number(s.cgpa).toFixed(2)}</div>
-        <div class="small">${esc(s.goal_name)}</div></button>`).join('')}</div></div>
-    <div class="home-grid">${demoCard()}${principlesCard()}</div>`;
+    ${section('Or start with one of these', `<div class="featured">${featuredProfiles(students).map(([s, why]) => `<button data-id="${esc(s.student_id)}">
+        <div class="pill-row" style="margin-bottom:6px;">${badge(why, 'info')}</div><strong>${esc(s.name)}</strong>
+        <div class="small muted">${s.programme_id === 'BTECH_EE' ? 'EE' : 'MME'} · Semester ${s.current_semester}</div><div class="small">${esc(s.goal_name)}</div></button>`).join('')}</div>`)}`;
   container.querySelectorAll('.featured button').forEach((b) => b.addEventListener('click', () => state.selectProfile(b.dataset.id)));
-  document.getElementById('hm-open-switch').addEventListener('click', (e) => { e.stopPropagation(); document.getElementById('switcher-btn').click(); });
 }
 
 async function renderStudent(container, state) {
@@ -128,44 +76,62 @@ async function renderStudent(container, state) {
       api.getOverview(state.studentId), api.getProgress(state.studentId), api.getPlanV2(state.studentId),
       api.getProposals(state.studentId).catch(() => ({ proposals: [] }))
     ]);
-    const next = nextAction(ov, prog, plan, props.proposals || []);
+    const next = nextStep(prog, plan, props.proposals || []);
     const wb = (plan.horizon && plan.horizon.weekly_budget) || {};
     const cur = (plan.semesters || []).find((s) => s.is_current);
+    const pf = prog.proficiency || {};
     container.innerHTML = `
-      <section class="hero">
-        <div style="position:relative;z-index:1;">
-          <div class="eyebrow">Semester ${ov.current_semester} · ${esc(ov.goal_family)}</div>
-          <h2>Hi ${esc(first(ov.name))}, here is where you stand.</h2>
-          <p class="lead">Goal: <strong>${esc(ov.goal_name)}</strong>. Roadmap version ${plan.version} ${plan.validation && plan.validation.passed ? 'passed every hard check' : 'needs attention'}, built by the deterministic planner from your transcript and assessed evidence.</p>
-          <div class="hero-actions"><a class="btn btn-primary btn-lg" href="${next.href}">${esc(next.cta)} →</a><a class="btn btn-outline btn-lg" href="#plan">Open roadmap</a></div>
-        </div>
-        <div class="profile-card">
-          <div class="flex-between" style="margin-bottom:6px;"><strong>${esc(ov.name)}</strong><span class="small muted">${esc(ov.student_id)}</span></div>
-          <div class="row"><span>Programme</span><span>${esc(branchName(ov.programme_id))}</span></div>
-          <div class="row"><span>Year · Semester</span><span>${ov.year} · ${ov.current_semester}</span></div>
-          <div class="row"><span>CGPA</span><span>${ov.cgpa != null ? Number(ov.cgpa).toFixed(2) : '—'}${ov.backlogs ? ` · ${badge(`${ov.backlogs} backlog`, 'error')}` : ''}</span></div>
-          <div class="row"><span>Weekly self-study cap</span><span>${ov.weekly_hours_cap ?? 'not set'}${ov.weekly_hours_cap ? ' h' : ''}</span></div>
-          <div class="row"><span>Credit cap</span><span>${ov.credit_cap ?? 'none'}</span></div>
-          ${(ov.edge_case_tags || []).length ? `<div class="pill-row" style="margin-top:8px;">${tagBadges(ov.edge_case_tags)}</div>` : ''}
-        </div>
-      </section>
-
-      <div class="next-action">
-        <div><div class="eyebrow">Next best step</div><h3>${esc(next.title)}</h3><div class="small muted">${esc(next.why)}</div></div>
-        <a class="btn btn-primary" href="${next.href}">${esc(next.cta)}</a>
+      <div class="home-greeting">
+        <h2>Hi ${esc(first(ov.name))}</h2>
+        <p class="subtitle">Semester ${ov.current_semester}, ${esc(branchName(ov.programme_id))} · Goal: <strong>${esc(ov.goal_name)}</strong></p>
       </div>
 
-      ${loopCards(ov, prog, plan, next)}
+      <a class="next-card" href="${next.href}">
+        <div><div class="eyebrow">Your next step</div><h3>${esc(next.title)}</h3><p class="small muted">${esc(next.why)}</p></div>
+        <span class="btn btn-primary">${esc(next.cta)} →</span>
+      </a>
 
-      <div class="stat-row">
-        <div class="stat"><div class="label">This semester</div><div class="value">${cur ? cur.credits : '—'} cr</div><div class="sub">${cur ? cur.courses.length : 0} courses${cur && cur.remediation.length ? ` · ${cur.remediation.length} remedial` : ''}</div></div>
-        <div class="stat"><div class="label">Weekly hours</div><div class="value">${wb.allocated_hours ?? '—'}</div><div class="sub">${wb.cap_hours ? `cap ${wb.cap_hours} h${wb.compressed ? ' · compressed to fit' : ''}` : 'no cap set'}</div></div>
-        <div class="stat"><div class="label">Semesters planned</div><div class="value">${(plan.semesters || []).length}</div><div class="sub">to Semester 8</div></div>
-        <div class="stat"><div class="label">Goal mastery</div><div class="value">${prog.proficiency && prog.proficiency.goal_demonstrated ? 'Yes' : 'Not yet'}</div><div class="sub">${prog.proficiency ? prog.proficiency.percentage : 0}% of goal skills</div></div>
+      <div class="home-cards">
+        <a class="home-card" href="#plan">
+          <div class="label">This semester</div>
+          <div class="value">${cur ? cur.courses.length : 0} courses</div>
+          <div class="sub">${cur ? `${cur.credits} credits` : ''}${cur && cur.remediation.length ? ` · ${cur.remediation.length} catch-up block(s)` : ''}</div>
+          <span class="go">See my plan →</span>
+        </a>
+        <a class="home-card" href="#learn">
+          <div class="label">Study time per week</div>
+          <div class="value">${wb.allocated_hours != null ? `${wb.allocated_hours} h` : '—'}</div>
+          <div class="sub">${wb.cap_hours ? `You said you have ${wb.cap_hours} h${wb.compressed ? ' (plan squeezed to fit)' : ''}` : 'No weekly limit set'}</div>
+          <span class="go">Learn & practise →</span>
+        </a>
+        <a class="home-card ring-card" href="#progress">
+          ${ring(pf.percentage || 0, 'proven', 86)}
+          <div><div class="label">Skills proven</div><div class="value">${pf.skills_demonstrated ?? 0} of ${pf.skills_total ?? 0}</div><span class="go">My progress →</span></div>
+        </a>
       </div>
 
-      ${plan.mismatch_warning ? `<div class="alert alert-warning"><strong>Interest vs evidence:</strong> ${esc(plan.mismatch_warning.explanation)}</div>` : ''}
+      ${plan.mismatch_warning ? `<div class="alert alert-warning"><strong>Heads-up:</strong> your interests and your results so far point in different directions, so your plan starts with the basics first. <a href="#plan">See why</a></div>` : ''}
 
-      <div class="home-grid">${demoCard()}${principlesCard()}</div>`;
+      <details class="card how-card"><summary><strong>How does Ebuddy decide?</strong></summary>
+        <div class="principles" style="margin-top:10px;">${PRINCIPLES.map(([ico, t, d]) => `<div class="principle"><span class="ico" aria-hidden="true">${ico}</span><div><strong>${esc(t)}</strong><div class="small muted">${esc(d)}</div></div></div>`).join('')}</div>
+      </details>`;
   } catch (err) { container.innerHTML = errorBox(err); }
+}
+
+export function renderReviewers(container) {
+  container.innerHTML = `
+    ${pageHeader({ eyebrow: 'For reviewers', title: 'How to see Ebuddy work in six minutes',
+      subtitle: 'Follow these steps with any sample student. Every number on screen comes from rules and data you can inspect in Admin.' })}
+    <div class="home-grid" style="margin-top:0;">
+      <div class="card"><ol class="demo-steps">
+        ${DEMO.map(([t, d, href, cta]) => `<li><div><div class="title">${esc(t)}</div><div class="desc">${esc(d)}</div></div><a class="btn btn-outline btn-sm" href="${href}">${esc(cta)} →</a></li>`).join('')}
+      </ol></div>
+      <div class="card"><h3>How Ebuddy decides</h3><div class="principles" style="margin-top:10px;">
+        ${PRINCIPLES.map(([ico, t, d]) => `<div class="principle"><span class="ico" aria-hidden="true">${ico}</span><div><strong>${esc(t)}</strong><div class="small muted">${esc(d)}</div></div></div>`).join('')}</div></div>
+    </div>
+    ${section('Data you should know about', `<ul style="margin-left:18px;display:grid;gap:4px;">
+      <li class="small">All 75 students are generated samples; no real student data is used.</li>
+      <li class="small">M.Tech programmes and cut-offs are sample data; MBA data is unverified (no reviewer could be confirmed).</li>
+      <li class="small">Research-route written work counts only after a named mentor scores it.</li>
+      <li class="small">Full details: <code>docs/MERGE_NOTES.md</code> and <code>docs/KNOWN_LIMITATIONS.md</code> in the repository.</li></ul>`)}`;
 }

@@ -13,10 +13,10 @@ const courseTile = (c) => `<article class="course-tile">
 </article>`;
 
 const questionCard = (q) => `<div class="q-card" id="q-${esc(q.question_id)}">
-  <div class="pill-row"><span class="chip">${esc(q.skill)}</span><span class="chip">difficulty ${q.difficulty_num}/3</span>${badge('counts as assessed evidence', 'info')}</div>
+  <div class="pill-row"><span class="chip">${esc(q.skill)}</span><span class="chip">difficulty ${q.difficulty_num}/3</span>${badge('counts as a test', 'info')}</div>
   <p class="stem">${esc(q.stem)}</p>
   ${q.options.map((o) => `<label class="option"><input type="radio" name="${esc(q.question_id)}" value="${esc(o)}"> <span>${esc(o)}</span></label>`).join('')}
-  <div class="filters"><button class="btn btn-primary btn-sm" data-q="${esc(q.question_id)}">Check answer</button></div><div class="fb small"></div></div>`;
+  <div class="filters"><button class="btn btn-primary btn-sm" data-q="${esc(q.question_id)}">Check my answer</button></div><div class="fb small"></div></div>`;
 
 function trackSection(t) {
   const ph = t.current_phase;
@@ -73,14 +73,15 @@ export function renderLearn(container, state) {
         ${pageHeader({
           eyebrow: 'Learn & practise',
           title: esc(d.goal_name),
-          subtitle: esc(d.disclaimer),
-          actions: '<a class="btn btn-outline" href="#plan">Back to roadmap</a><a class="btn btn-primary" href="#progress">See mastery →</a>'
+          subtitle: 'What to study this semester, and quick checks that prove what you know.',
+          actions: '<a class="btn btn-outline" href="#progress">My progress →</a>'
         })}
         ${d.remediation.length ? `<div>${d.remediation.map((r) => `<div class="priority"><span class="ico" aria-hidden="true">!</span>
           <div><div class="eyebrow" style="color:var(--color-error);">Do this first</div><strong>${esc(r.title)}</strong><div class="small" style="margin-top:4px;">${esc(r.reason.why_this)}</div>
           ${r.url ? `<div style="margin-top:6px;">${link(r.url, 'Open the course lectures')}</div>` : ''}</div></div>`).join('')}</div>` : ''}
 
         ${section("This semester's courses", d.courses.length ? `<div class="course-grid">${d.courses.map(courseTile).join('')}</div>` : empty('No courses this semester.'), `${d.courses.length} course(s)`)}
+        <p class="small muted" style="margin-top:8px;">${esc(d.disclaimer)}</p>
         ${d.track ? trackSection(d.track) : ''}
         ${d.persona ? personaSection(d.persona) : ''}`;
 
@@ -93,7 +94,7 @@ export function renderLearn(container, state) {
         try {
           const r = await api.submitPractice(state.studentId, qid, sel.value);
           fb.innerHTML = `<div class="alert ${r.is_correct ? 'alert-success' : 'alert-error'}"><strong>${r.is_correct ? 'Correct.' : `Not quite. Answer: ${esc(r.correct_answer)}.`}</strong> ${esc(r.explanation || '')}
-            <div style="margin-top:6px;">Roadmap v${r.old_version} → v${r.new_version}.</div>${r.what_changed_and_why ? `<div class="small" style="margin-top:4px;">${md(r.what_changed_and_why)}</div>` : ''}</div>`;
+            <div style="margin-top:6px;" class="small">Your plan was updated.</div>${r.what_changed_and_why ? `<div class="small" style="margin-top:4px;">${md(r.what_changed_and_why)}</div>` : ''}</div>`;
         } catch (err) { fb.innerHTML = errorBox(err); b.disabled = false; }
       }));
     } catch (err) { body.className = ''; body.innerHTML = errorBox(err); }

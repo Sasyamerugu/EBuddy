@@ -6,16 +6,16 @@ const pct = (x) => Math.round((Number(x) || 0) * 100);
 function gateCard(g, areaName) {
   const fs = Object.entries(g.foundation_skills_details || {});
   const crit = [
-    { name: 'Foundation skills ≥ 75 with assessed evidence', met: g.foundation_skills_met, detail: `${fs.filter(([, d]) => d.passed).length} of ${fs.length} skills` },
-    { name: 'Taster tasks scored ≥ 60 by a mentor', met: g.taster_tasks_met, detail: `${g.taster_tasks_completed} of 2` },
-    { name: 'Paper summary scored ≥ 60 by a mentor', met: g.paper_summary_met, detail: g.paper_summary_met ? `best ${g.paper_summary_score}` : '0 of 1' }
+    { name: 'Basic skills tested at level 75 or more', met: g.foundation_skills_met, detail: `${fs.filter(([, d]) => d.passed).length} of ${fs.length}` },
+    { name: 'Two small research tasks scored 60+ by a mentor', met: g.taster_tasks_met, detail: `${g.taster_tasks_completed} of 2` },
+    { name: 'One paper summary scored 60+ by a mentor', met: g.paper_summary_met, detail: g.paper_summary_met ? 'done' : '0 of 1' }
   ];
   const done = crit.filter((c) => c.met).length;
   return `<div class="card gate">
     <div class="ledger">${ring(100 * done / 3, 'criteria met', 104)}
       <div><div class="eyebrow">Readiness gate · ${esc(areaName)}</div>
-        <h3>${g.passed ? 'Ready to approach a faculty mentor' : 'Not ready to approach a mentor yet'}</h3>
-        <p class="small muted">${esc(g.rule || '')}</p></div></div>
+        <h3>${g.passed ? 'Ready to approach a professor' : 'Not ready to approach a professor yet'}</h3>
+        <p class="small muted">Three things are needed. Written work counts once a mentor has scored it.</p></div></div>
     <div class="criteria" style="margin-top:12px;">${crit.map((c) => `<div class="criterion"><span>${c.met ? '✓' : '○'} ${esc(c.name)}</span><span>${esc(c.detail)} ${c.met ? badge('met', 'success') : badge('open', 'warning')}</span></div>`).join('')}</div>
     ${fs.length ? `<div style="margin-top:12px;">${fs.map(([sid, d]) => `<div class="skill-row">
         <div class="name">${skill(sid)}</div>
@@ -120,13 +120,13 @@ export function renderCore(container, state) {
         ${pageHeader({
           eyebrow: 'Pathway · Core to Core',
           title: 'Stay core: research or industry',
-          subtitle: 'Two routes within your own discipline. The research route ends at a readiness gate before you approach a faculty mentor; the industry route lines up GATE, design tools and core internships.',
+          subtitle: 'Two ways to stay in your field: research (get ready to work with a professor) or industry (GATE, tools and core internships).',
           actions: '<a class="btn btn-outline" href="#pathways">All pathways</a>'
         })}
         ${flash}
         ${tabs('core', [
-          { id: 'research', label: 'Research route', html: research },
-          { id: 'industry', label: 'Industry route', html: industry },
+          { id: 'research', label: 'Research', html: research },
+          { id: 'industry', label: 'Industry', html: industry },
           { id: 'week', label: 'This week', html: week }
         ])}`;
       wireTabs(container);

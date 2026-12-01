@@ -22,33 +22,17 @@
     </div>
     <ul class="nav-menu">
       <li class="nav-item"><a href="#home"><span class="nav-ico" aria-hidden="true">⌂</span> Home</a></li>
-
-      <li class="nav-group">Your learning loop</li>
-      <li class="nav-item"><a href="#diagnostic"><span class="nav-num">1</span> Assess</a></li>
-      <li class="nav-item"><a href="#plan"><span class="nav-num">2</span> Personalise · Roadmap</a></li>
-      <li class="nav-item"><a href="#learn"><span class="nav-num">3</span> Learn &amp; Practise</a></li>
-      <li class="nav-item"><a href="#adapt"><span class="nav-num">4</span> Adapt</a></li>
-      <li class="nav-item"><a href="#progress"><span class="nav-num">5</span> Demonstrate Mastery</a></li>
-
-      <li class="nav-group">Ask</li>
-      <li class="nav-item"><a href="#chat"><span class="nav-ico" aria-hidden="true">✉</span> Buddy Chat</a></li>
-
-      <li class="nav-group">Pathways</li>
-      <li class="nav-item"><a href="#pathways"><span class="nav-ico" aria-hidden="true">⊞</span> All pathways</a></li>
-      <li class="nav-item"><a href="#core"><span class="nav-ico" aria-hidden="true">◎</span> Core to Core</a></li>
-      <li class="nav-item"><a href="#pw-noncore"><span class="nav-ico" aria-hidden="true">⌘</span> Core to Non-core</a></li>
-      <li class="nav-item"><a href="#mtech"><span class="nav-ico" aria-hidden="true">◇</span> Higher Studies / M.Tech</a></li>
-      <li class="nav-item"><a href="#mba"><span class="nav-ico" aria-hidden="true">◆</span> Core to MBA</a></li>
-      <li class="nav-item"><a href="#pw-upsc"><span class="nav-ico" aria-hidden="true">§</span> UPSC</a></li>
-      <li class="nav-item"><a href="#pw-startup"><span class="nav-ico" aria-hidden="true">✦</span> Student Startup</a></li>
-
-      <li class="nav-group">Setup</li>
-      <li class="nav-item"><a href="#onboard"><span class="nav-ico" aria-hidden="true">☰</span> Profiles &amp; Goals</a></li>
-      <li class="nav-item"><a href="#admin"><span class="nav-ico" aria-hidden="true">⚙</span> Admin &amp; Data</a></li>
+      <li class="nav-item"><a href="#diagnostic"><span class="nav-num">1</span> Check my level</a></li>
+      <li class="nav-item"><a href="#plan"><span class="nav-num">2</span> My plan</a></li>
+      <li class="nav-item"><a href="#learn"><span class="nav-num">3</span> Learn &amp; practise</a></li>
+      <li class="nav-item"><a href="#progress"><span class="nav-num">4</span> My progress</a></li>
+      <li class="nav-item"><a href="#adapt"><span class="nav-ico" aria-hidden="true">↻</span> What if…?</a></li>
+      <li class="nav-item"><a href="#chat"><span class="nav-ico" aria-hidden="true">✉</span> Ask the buddy</a></li>
+      <li class="nav-item"><a href="#pathways"><span class="nav-ico" aria-hidden="true">⊞</span> Career pathways</a></li>
     </ul>
     <div class="sidebar-footer">
-      <div><span class="dot" aria-hidden="true"></span>Deterministic planner · LLM only explains</div>
-      <div style="margin-top: 4px;">B.Tech EE &amp; MME · synthetic profiles</div>
+      <a href="#onboard">Switch student</a> · <a href="#admin">Admin</a> · <a href="#reviewers">For reviewers</a>
+      <div style="margin-top: 6px;">IIT Bhubaneswar · B.Tech EE &amp; MME · sample students</div>
     </div>
   </aside>
   <div class="scrim" id="scrim"></div>
@@ -60,17 +44,17 @@
         <h1 id="screen-title">Home</h1>
       </div>
       <div class="top-right">
-        <span class="badge badge-warning" title="All 75 profiles are synthetic; no real students">Synthetic data</span>
+        <span class="badge badge-warning" title="All 75 students are made-up sample profiles; no real students">Sample students</span>
         <div class="switcher" id="switcher">
           <button class="switcher-btn" id="switcher-btn" aria-haspopup="listbox" aria-expanded="false" title="Switch student profile (Ctrl+K)">
             <span class="avatar" id="sw-avatar">?</span>
-            <span class="switcher-text"><span class="switcher-name" id="sw-name">Choose a profile</span><span class="switcher-meta" id="sw-meta">75 synthetic students</span></span>
+            <span class="switcher-text"><span class="switcher-name" id="sw-name">Choose a profile</span><span class="switcher-meta" id="sw-meta">75 sample students</span></span>
             <span aria-hidden="true" class="muted">▾</span>
           </button>
           <div class="switcher-panel" id="switcher-panel" hidden>
-            <input id="sw-search" placeholder="Search name, id, goal or edge case…" aria-label="Search profiles" autocomplete="off">
+            <input id="sw-search" placeholder="Search by name or goal…" aria-label="Search profiles" autocomplete="off">
             <div class="switcher-list" id="sw-list" role="listbox"></div>
-            <div class="switcher-foot"><span id="sw-count"></span><a href="#onboard">All filters &amp; new student →</a></div>
+            <div class="switcher-foot"><span id="sw-count"></span><a href="#onboard">More options →</a></div>
           </div>
         </div>
         <button class="icon-btn" id="theme-btn" aria-label="Toggle dark mode" title="Toggle light / dark">◐</button>

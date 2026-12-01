@@ -41,8 +41,8 @@ export function renderPathways(container, state, navigate, focus = null) {
       container.innerHTML = `
         ${pageHeader({
           eyebrow: 'Pathways',
-          title: 'Every route a B.Tech EE or MME student can take',
-          subtitle: 'Each pathway runs through the same learning loop (assess, personalise, learn, practise, adapt, demonstrate). Switching pathway keeps every course and piece of evidence; only the goal and the plan built on it change.'
+          title: 'Where do you want to go after B.Tech?',
+          subtitle: 'Pick a pathway to see what the buddy does for it. Switching keeps all your courses and results; only your goal and plan change.'
         })}
         <div class="pathway-grid">${PATHWAYS.map((p) => {
           const pg = goals.filter((g) => p.families.includes(g.family || 'Core'));

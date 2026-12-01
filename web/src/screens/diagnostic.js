@@ -5,9 +5,9 @@ export function renderDiagnostic(container, state) {
   if (!state.studentId) return needStudent(container);
   container.innerHTML = `
     <div class="screen-card">
-      <div class="screen-header"><h2>Adaptive diagnostic</h2>
-        <p class="subtitle">5 to 8 questions, one at a time. Difficulty starts from your assessed evidence (grades, earlier tests) - self-ratings carry no weight here - and moves up or down with each answer.</p></div>
-      <div class="filters"><button class="btn btn-primary" id="dg-start">Start a new diagnostic</button></div>
+      <div class="screen-header"><h2>Check my level</h2>
+        <p class="subtitle">5 to 8 short questions, one at a time. Get one right and the next is a bit harder; get one wrong and it is a bit easier. Your past results set the starting point.</p></div>
+      <div class="filters"><button class="btn btn-primary btn-lg" id="dg-start">Start</button></div>
       <div id="dg-body"></div>
     </div>`;
   const body = document.getElementById('dg-body');
@@ -20,22 +20,21 @@ export function renderDiagnostic(container, state) {
     try {
       const d = await api.nextDiagnostic(state.studentId);
       const st = d.state; const pr = d.prior || {};
-      const priorBox = `<div class="alert alert-info small"><strong>Starting point: difficulty ${pr.start_difficulty} (${esc(pr.basis || '')}).</strong>
-        ${(pr.used || []).length ? ` Used: ${pr.used.map((u) => `${skill(u.skill_id)} ${u.level} (${u.basis}, weight ${u.weight})`).join('; ')}.` : ''}
-        ${(pr.ignored_self_declared || []).length ? ` Ignored (self-declared, weight 0): ${pr.ignored_self_declared.map((u) => `${skill(u.skill_id)} ${u.level}`).join('; ')}.` : ''}
-        ${(d.uncovered_skills || []).length ? `<br/>No question bank yet for: ${d.uncovered_skills.map(skill).join(', ')} - these are not tested here and nothing is generated.` : ''}</div>`;
+      const priorBox = `<details class="small muted" style="margin:8px 0;"><summary>Where does it start, and why?</summary>
+        <div style="margin-top:4px;">Starting difficulty ${pr.start_difficulty} out of 100, ${(pr.used || []).length ? `based on your past results in ${pr.used.map((u) => skill(u.skill_id)).join(', ')}` : 'because there are no past test results yet'}. Self-ratings are not used.
+        ${(d.uncovered_skills || []).length ? `<br/>No questions exist yet for: ${d.uncovered_skills.map(skill).join(', ')}, so they are not tested here.` : ''}</div></details>`;
       if (d.complete) {
-        body.innerHTML = `${lastFeedback}${priorBox}<div class="alert alert-success"><strong>${esc(d.message)}</strong><br/>Answered ${st.answers_count} • ability estimate ${st.ability_estimate} • confidence ${st.confidence}</div>
-          <div class="filters"><a class="btn btn-primary" href="#plan">See the roadmap</a><a class="btn btn-outline" href="#progress">See mastery</a></div>`;
+        body.innerHTML = `${lastFeedback}${priorBox}<div class="alert alert-success"><strong>All done.</strong> You answered ${st.answers_count} questions. Your plan has been updated with these results.</div>
+          <div class="filters"><a class="btn btn-primary" href="#plan">See my plan</a><a class="btn btn-outline" href="#progress">My progress</a></div>`;
         return;
       }
       const ex = d.exercise;
       body.innerHTML = `${lastFeedback}${priorBox}
         <div class="card"><div class="progress" style="margin-bottom:10px;" aria-label="Diagnostic progress"><span style="width:${Math.round(100 * st.answers_count / st.max_items)}%"></span></div>
-          <div class="pill-row">${badge(`Question ${st.answers_count + 1} of ${st.min_items}-${st.max_items}`, 'info')} ${badge(skill(ex.skill_id))} ${badge(`difficulty ${ex.difficulty_0_100}`)} ${badge(ex.status.replace(/_/g, ' '), 'warning')}</div>
+          <div class="pill-row">${badge(`Question ${st.answers_count + 1}`, 'info')} <span class="chip">${skill(ex.skill_id)}</span></div>
           <p style="margin:12px 0;font-size:1.02rem;">${esc(ex.question_text)}</p>
           ${ex.options.map((o) => `<label class="option"><input type="radio" name="dg-opt" value="${esc(o)}"> <span>${esc(o)}</span></label>`).join('')}
-          <div class="filters"><button class="btn btn-primary" id="dg-submit">Submit answer</button><span class="small muted">Ability estimate so far: ${st.ability_estimate} (confidence ${st.confidence})</span></div></div>`;
+          <div class="filters"><button class="btn btn-primary" id="dg-submit">Submit answer</button></div></div>`;
       document.getElementById('dg-submit').addEventListener('click', async () => {
         const sel = body.querySelector('input[name="dg-opt"]:checked');
         if (!sel) return;

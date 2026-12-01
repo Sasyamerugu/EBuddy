@@ -72,7 +72,7 @@ A local PostgreSQL 16 with the user and database from `.env.example` is needed f
 
 | Screen | What it does |
 |---|---|
-| Home | Dashboard for the selected student: the learning loop (Assess → Personalise → Learn → Practise → Adapt → Mastery) with live status per stage, the next best step, key numbers, and a six-minute walkthrough for reviewers. Without a profile it offers one-click edge-case profiles |
+| Home | For the selected student: one clear next step and three cards (this semester, study time per week, skills proven). Without a student it offers one-click sample students. The six-minute walkthrough for reviewers is under **For reviewers** |
 | Profiles & Goals | Pick one of 75 synthetic profiles (filters for branch, year, goal, edge case), switch goal, or onboard a new student |
 | Diagnostic | Adaptive test, one question at a time; starting difficulty comes from assessed evidence, self-ratings carry no weight |
 | Roadmap | Every remaining semester: courses with the reason for each, validator checks, career-track phases, evidence the plan relies on, version history |
@@ -86,7 +86,7 @@ A local PostgreSQL 16 with the user and database from `.env.example` is needed f
 | Core to MBA | Five routes compared, career map, aptitude self-check and profile audit, weekly guidance, story builder, mocks and shortlist, interview and WAT practice, re-plan and pivot. MBA data is unverified and labelled |
 | Admin & Data | Edit profiles, scores, course data and rules with immediate re-processing; reset; re-processing log; link to Adminer |
 
-The shell has a journey stepper on the loop screens, a profile quick-switcher in the top bar (Ctrl+K), light and dark themes (follows the system, toggle in the top bar) and a mobile navigation drawer. The UI uses no CDN, web font or external script.
+Navigation is a short sidebar in learning order (Home, Check my level, My plan, Learn & practise, My progress, What if…?, Ask the buddy, Career pathways) with Switch student, Admin and For reviewers in its footer. Screens use plain language and keep technical detail (rule checks, evidence weights, past versions) behind "Show details". There is a student quick-switcher in the top bar (Ctrl+K), light and dark themes (follows the system, toggle in the top bar) and a mobile navigation drawer. The UI uses no CDN, web font or external script.
 
 ---
 

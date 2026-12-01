@@ -143,18 +143,18 @@ export function renderMTechScreen(container, state) {
         ${pageHeader({
           eyebrow: `Pathway · Higher Studies · GATE ${esc(d.paper_code)}`,
           title: 'Core to M.Tech, MS(R) and PhD',
-          subtitle: 'GATE preparation that fits around your degree: eligibility and routes, a phased plan for the weeks left, mocks with a score band, a tiered shortlist and what to do after the result.',
+          subtitle: 'GATE preparation that fits around your degree: when you can take it, what to study each week, how your mocks are going, and which programmes fit your score.',
           actions: '<a class="btn btn-outline" href="#pathways">All pathways</a>'
         })}
         <div class="alert alert-warning small"><strong>Sample data.</strong> ${esc(d.data_note)}</div>
         ${flash}
         ${tabs('mtech', [
           { id: 'week', label: 'This week', html: overview(d) },
-          { id: 'elig', label: 'Eligibility & routes', html: eligibility(d) },
+          { id: 'elig', label: 'Can I take it?', html: eligibility(d) },
           { id: 'plan', label: 'Study plan', html: studyPlan(d) },
-          { id: 'mocks', label: `Mocks & readiness (${d.mocks.length})`, html: mocks(d) },
-          { id: 'short', label: 'Shortlist', html: shortlist(d) },
-          { id: 'time', label: 'Milestones', html: timeline(d) },
+          { id: 'mocks', label: `My mocks (${d.mocks.length})`, html: mocks(d) },
+          { id: 'short', label: 'Programmes', html: shortlist(d) },
+          { id: 'time', label: 'Key dates', html: timeline(d) },
           { id: 'iv', label: 'Interview practice', html: interview(d) },
           { id: 'result', label: 'After the result', html: afterResult() }
         ])}`;

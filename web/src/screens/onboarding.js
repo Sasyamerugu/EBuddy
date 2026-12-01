@@ -6,8 +6,8 @@ const initials = (n) => String(n || '?').split(/\s+/).filter(Boolean).slice(0, 2
 export function renderOnboarding(container, state, navigate) {
   container.innerHTML = `
     <div class="screen-card">
-      ${pageHeader({ eyebrow: 'Setup', title: 'Choose a student profile and a goal',
-        subtitle: '75 synthetic, anonymised IIT Bhubaneswar B.Tech EE and MME profiles (Years 1-4). Career tracks (SDE, Data Analyst, AI/ML), core, higher studies, MBA, UPSC and startup are all first-class goals.' })}
+      ${pageHeader({ eyebrow: 'Students', title: 'Choose a student',
+        subtitle: '75 made-up sample students from B.Tech EE and MME, Years 1 to 4, with different goals. Click a row to load their plan.' })}
       <div id="ob-body" class="loading-state">Loading profiles...</div>
     </div>`;
   load();

@@ -16,8 +16,8 @@ export const TAG_LABELS = {
 };
 export const tagBadges = (tags) => (tags || []).map((t) => badge(TAG_LABELS[t] || t, 'warning')).join(' ');
 export const needStudent = (container) => {
-  container.innerHTML = `<div class="screen-card"><p>Choose a student profile first.</p>
-    <p style="margin-top:12px;"><a class="btn btn-primary" href="#onboard">Go to Profiles</a></p></div>`;
+  container.innerHTML = `<div class="screen-card"><h3>Pick a student first</h3><p class="muted" style="margin-top:4px;">Choose one of the sample students to see their plan.</p>
+    <p style="margin-top:12px;"><a class="btn btn-primary" href="#onboard">Choose a student</a></p></div>`;
 };
 export const link = (url, label) => url ? `<a href="${esc(url)}" target="_blank" rel="noopener noreferrer">${esc(label)} ↗</a>` : `<span class="text-muted">${esc(label)} (no link in knowledge base)</span>`;
 export const errorBox = (err) => `<div class="alert alert-error"><p>${esc(err.message || err)}</p></div>`;
@@ -28,7 +28,8 @@ export const codeWarning = (notes) => (notes || []).filter((n) => n.type === 'co
   .map((n) => `<div class="alert alert-warning small" style="margin:4px 0;">⚠ ${esc(n.text)}</div>`).join('');
 export const courseNotes = (notes) => (notes || []).filter((n) => n.type !== 'code_conflict')
   .map((n) => `<div class="alert alert-info small" style="margin:4px 0;"><strong>Note from the official curriculum:</strong> ${esc(n.text)}</div>`).join('');
-export const tierBadge = (tier) => badge(`${tier} evidence`, tier === 'strong' ? 'success' : (tier === 'weak' ? 'warning' : 'info'));
+const TIER_WORD = { strong: 'tested', medium: 'practice', weak: 'self-rated', mixed: 'tested' };
+export const tierBadge = (tier) => badge(TIER_WORD[tier] || tier, tier === 'strong' || tier === 'mixed' ? 'success' : (tier === 'weak' ? 'warning' : 'info'));
 
 // The learning loop of the problem statement. Learn and Practise share one screen.
 export const STAGES = [

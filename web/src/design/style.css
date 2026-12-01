@@ -589,3 +589,43 @@ textarea { resize: vertical; line-height: 1.5; }
   .mba-content [style*="grid-template-columns"] { grid-template-columns: 1fr !important; }
   .mba-content [style*="display: flex"][style*="justify-content: space-between"] { flex-wrap: wrap; gap: 6px; }
 }
+
+/* simplified sidebar footer links */
+.sidebar-footer a { color: var(--text-muted); text-decoration: none; }
+.sidebar-footer a:hover { color: var(--color-primary); text-decoration: underline; }
+
+/* =============================================================== simplified home */
+.simple-hero { grid-template-columns: 1fr; }
+.home-greeting h2 { font-size: 1.75rem; }
+.home-greeting .subtitle { margin-top: 4px; }
+.next-card {
+  display: flex; justify-content: space-between; align-items: center; gap: 16px; flex-wrap: wrap;
+  margin-top: 18px; padding: 22px 24px; border-radius: var(--radius-lg); text-decoration: none; color: var(--text-main);
+  background: var(--color-primary-light); border: 1px solid color-mix(in srgb, var(--color-primary) 30%, transparent);
+  transition: box-shadow 0.15s ease, transform 0.15s ease;
+}
+.next-card:hover { box-shadow: var(--shadow-md); transform: translateY(-1px); color: var(--text-main); }
+.next-card h3 { font-size: 1.3rem; margin: 4px 0; }
+.home-cards { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 12px; margin-top: 14px; }
+.home-card {
+  display: flex; flex-direction: column; gap: 2px; padding: 18px; text-decoration: none; color: var(--text-main);
+  background: var(--bg-surface); border: 1px solid var(--border-color); border-radius: var(--radius-lg);
+  transition: border-color 0.15s ease, box-shadow 0.15s ease;
+}
+.home-card:hover { border-color: var(--color-primary); box-shadow: var(--shadow-sm); color: var(--text-main); }
+.home-card .label { font-size: 0.8rem; color: var(--text-muted); }
+.home-card .value { font-family: var(--font-serif); font-size: 1.6rem; font-weight: 600; }
+.home-card .sub { font-size: 0.82rem; color: var(--text-muted); }
+.home-card .go { margin-top: auto; padding-top: 10px; font-size: 0.85rem; font-weight: 600; color: var(--color-primary); }
+.ring-card { flex-direction: row; align-items: center; gap: 14px; }
+.how-card { margin-top: 18px; }
+@media (max-width: 860px) { .home-cards { grid-template-columns: 1fr; } }
+
+/* collapsible semesters and details */
+details.sem-block > summary { list-style: none; cursor: pointer; margin-bottom: 0; }
+details.sem-block > summary::-webkit-details-marker { display: none; }
+details.sem-block[open] > summary { margin-bottom: 8px; }
+details.sem-block > summary .chev { display: inline-block; transition: transform 0.15s ease; }
+details.sem-block[open] > summary .chev { transform: rotate(180deg); }
+.details-card { margin-top: 24px; }
+.details-card > summary { cursor: pointer; }

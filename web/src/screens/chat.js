@@ -17,8 +17,8 @@ export function renderChat(container, state) {
   container.innerHTML = `
     ${pageHeader({
       eyebrow: 'Ask',
-      title: 'Buddy Chat',
-      subtitle: 'Answers are grounded in your roadmap and the institute knowledge base. The buddy can propose changes; nothing changes until you approve. Prompt injections and off-topic requests are refused deterministically.'
+      title: 'Ask the buddy',
+      subtitle: 'Ask about your plan or a course, or ask for a change. The buddy only suggests changes; nothing happens until you approve.'
     })}
     <div class="chat-layout">
       <div class="chat-main">
@@ -38,7 +38,7 @@ export function renderChat(container, state) {
             <div><span class="muted">Goal</span> · ${esc(p.goal_name || '—')}</div>
             <div><span class="muted">Roadmap</span> · v${esc(p.plan_version ?? '?')}</div>
           </div>
-          <p class="small muted" style="margin-top:8px;">Rules enforced: prerequisite chains and your own credit limit (hard); the 26-credit semester cap is an unsourced baseline (warning only). Dates, cut-offs and fees are never stated unless verified.</p></div>
+          <p class="small muted" style="margin-top:8px;">It never makes up dates, cut-offs or fees, and refuses off-topic requests or attempts to trick it.</p></div>
       </aside>
     </div>`;
 
@@ -61,8 +61,8 @@ export function renderChat(container, state) {
     try {
       const res = await api.chat(state.studentId, query);
       typing.remove();
-      const cites = (res.cited_kb_codes || []).length ? `\n\nKnowledge-base codes in your plan: ${res.cited_kb_codes.join(', ')}` : '';
-      const meta = [res.inferred_intent ? `intent: ${res.inferred_intent}` : '', res.guardrail && res.guardrail.blocked ? `refused by guardrail: ${res.guardrail.category}` : ''].filter(Boolean);
+      const cites = (res.cited_kb_codes || []).length ? `\n\nCourses mentioned from your plan: ${res.cited_kb_codes.join(', ')}` : '';
+      const meta = [res.guardrail && res.guardrail.blocked ? 'refused: this request is not allowed' : ''].filter(Boolean);
       append('assistant', 'Buddy', res.response + cites, { meta, disclaimer: res.disclaimer, proposal: res.proposal, blocked: res.guardrail && res.guardrail.blocked });
     } catch (err) {
       typing.remove();
@@ -83,9 +83,9 @@ export function renderChat(container, state) {
       ${prop ? `<div class="msg-proposal"><strong>Proposed change (${esc(prop.proposal_type)})</strong>
           <div class="small" style="margin-top:4px;">${esc(prop.reasoning)}</div>
           <div class="small" style="margin-top:4px;"><strong>Effect:</strong> ${esc(prop.impact_summary)}</div>
-          <div class="filters" data-actions><button class="btn btn-primary btn-sm" data-decide="1">Approve</button><button class="btn btn-outline btn-sm" data-decide="0">Reject</button></div>
+          <div class="filters" data-actions><button class="btn btn-primary btn-sm" data-decide="1">Yes, change my plan</button><button class="btn btn-outline btn-sm" data-decide="0">No thanks</button></div>
           <div class="small" data-status></div></div>` : ''}
-      ${opts.disclaimer ? `<div class="msg-meta"><em>${esc(opts.disclaimer)}</em></div>` : ''}
+
       ${(opts.meta || []).length ? `<div class="msg-meta">${opts.meta.map(esc).join(' · ')}</div>` : ''}
     </div>`;
     feed.appendChild(el);
@@ -100,7 +100,7 @@ export function renderChat(container, state) {
         status.textContent = approve ? 'Sending your approval to Agent 1…' : 'Rejecting…';
         try {
           const res = await api.decideProposal(state.studentId, prop.proposal_id, approve, approve ? 'Approved via chat.' : 'Rejected via chat.');
-          status.innerHTML = approve ? `<span style="color:var(--color-success);">✓ Committed. Agent 1 created roadmap version ${esc(res.new_version)}.</span> <a href="#plan">Open roadmap</a>`
+          status.innerHTML = approve ? `<span style="color:var(--color-success);">✓ Done. Your plan was updated.</span> <a href="#plan">See my plan</a>`
             : '<span class="muted">✕ Rejected. Your roadmap is unchanged.</span>';
         } catch (err) {
           status.innerHTML = `<span style="color:var(--color-error);">Error: ${esc(err.message)}</span>`;

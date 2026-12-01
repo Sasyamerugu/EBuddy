@@ -1,4 +1,4 @@
-import { renderHome } from './screens/home.js';
+import { renderHome, renderReviewers } from './screens/home.js';
 import { renderOnboarding } from './screens/onboarding.js';
 import { renderDiagnostic } from './screens/diagnostic.js';
 import { renderPlan } from './screens/plan.js';
@@ -18,21 +18,22 @@ const state = { studentId: store.get('ebuddy_student_id') || null, profile: null
 
 const routes = {
   '#home': { title: 'Home', render: renderHome },
-  '#onboard': { title: 'Profiles & Goals', render: renderOnboarding },
-  '#diagnostic': { title: 'Assess · Adaptive diagnostic', render: renderDiagnostic, stage: 'assess' },
-  '#plan': { title: 'Personalise · Roadmap', render: renderPlan, stage: 'personalise' },
-  '#learn': { title: 'Learn & Practise', render: renderLearn, stage: 'learn' },
-  '#adapt': { title: 'Adapt · Simulator', render: renderAdapt, stage: 'adapt' },
-  '#progress': { title: 'Demonstrate Mastery', render: renderProgress, stage: 'mastery' },
-  '#chat': { title: 'Buddy Chat', render: renderChat },
-  '#pathways': { title: 'Pathways', render: renderPathways },
-  '#core': { title: 'Core to Core', render: renderCore },
-  '#pw-noncore': { title: 'Pathways · Core to Non-core', render: (c, s, n) => renderPathways(c, s, n, 'noncore') },
-  '#pw-upsc': { title: 'Pathways · UPSC', render: (c, s, n) => renderPathways(c, s, n, 'upsc') },
-  '#pw-startup': { title: 'Pathways · Student Startup', render: (c, s, n) => renderPathways(c, s, n, 'startup') },
-  '#mba': { title: 'Core to MBA', render: renderMBA },
-  '#mtech': { title: 'Core to M.Tech', render: renderMTechScreen },
-  '#admin': { title: 'Admin & Data', render: renderAdmin }
+  '#onboard': { title: 'Switch student', render: renderOnboarding },
+  '#diagnostic': { title: 'Check my level', render: renderDiagnostic },
+  '#plan': { title: 'My plan', render: renderPlan },
+  '#learn': { title: 'Learn & practise', render: renderLearn },
+  '#adapt': { title: 'What if…?', render: renderAdapt },
+  '#progress': { title: 'My progress', render: renderProgress },
+  '#chat': { title: 'Ask the buddy', render: renderChat },
+  '#pathways': { title: 'Career pathways', render: renderPathways },
+  '#core': { title: 'Core to Core', render: renderCore, nav: '#pathways' },
+  '#pw-noncore': { title: 'Career pathways', render: (c, s, n) => renderPathways(c, s, n, 'noncore'), nav: '#pathways' },
+  '#pw-upsc': { title: 'Career pathways', render: (c, s, n) => renderPathways(c, s, n, 'upsc'), nav: '#pathways' },
+  '#pw-startup': { title: 'Career pathways', render: (c, s, n) => renderPathways(c, s, n, 'startup'), nav: '#pathways' },
+  '#mba': { title: 'Core to MBA', render: renderMBA, nav: '#pathways' },
+  '#mtech': { title: 'Higher studies (M.Tech)', render: renderMTechScreen, nav: '#pathways' },
+  '#reviewers': { title: 'For reviewers', render: renderReviewers },
+  '#admin': { title: 'Admin', render: renderAdmin }
 };
 
 function navigate(hash) { window.location.hash = hash; }
@@ -60,7 +61,7 @@ export function refreshPill() {
   document.getElementById('sw-name').textContent = p ? p.name : (state.studentId || 'Choose a profile');
   document.getElementById('sw-meta').textContent = p
     ? `${branch(p.programme_id)} · Sem ${p.current_semester} · ${p.goal_family}`
-    : '75 synthetic students';
+    : '75 sample students';
 }
 state.refreshPill = refreshPill;
 
@@ -144,14 +145,15 @@ async function handleRoute() {
   const hash = routes[window.location.hash] ? window.location.hash : '#home';
   const route = routes[hash];
   state.activeRoute = hash;
+  const navHash = route.nav || hash;
   document.querySelectorAll('.nav-item a').forEach((a) => {
-    const on = a.getAttribute('href') === hash;
+    const on = a.getAttribute('href') === navHash;
     a.classList.toggle('active', on);
     if (on) a.setAttribute('aria-current', 'page'); else a.removeAttribute('aria-current');
   });
   document.getElementById('screen-title').textContent = route.title;
   document.title = `${route.title} · Ebuddy`;
-  renderJourney(state.studentId ? route.stage : null);
+  renderJourney(null);
   if (state.studentId && !state.profile) {
     try { state.profile = await api.selectStudent(state.studentId); }
     catch (e) { state.studentId = null; store.remove('ebuddy_student_id'); }
