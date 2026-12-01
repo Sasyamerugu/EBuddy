@@ -319,10 +319,27 @@ def check_all_foreign_keys(base_dir: str = BASE_DIR) -> List[Dict[str, Any]]:
                                 "referenced_column": ref_col
                             })
 
-    # 2. Persona student seeds: data/seed/personas/*/students.csv
+    # 2. Persona student seeds: data/seed/personas/*/students.csv & app/personas/*/persona.yaml
     persona_pattern = os.path.join(base_dir, "data", "seed", "personas", "*", "students.csv")
+    known_goals = {str(r.get("goal_id", "")).strip() for r in table_data.get("kb.goal", [])}
     for persona_file in sorted(glob.glob(persona_pattern)):
         rel_persona_path = os.path.relpath(persona_file, base_dir).replace("\\", "/")
+        persona_id = os.path.basename(os.path.dirname(persona_file))
+        persona_yaml_path = os.path.join(base_dir, "app", "personas", persona_id, "persona.yaml")
+        if os.path.exists(persona_yaml_path):
+            with open(persona_yaml_path, "r", encoding="utf-8") as pyf:
+                m_gid = re.search(r'^goal_id:\s*["\']?([^"\'\s#]+)', pyf.read(), re.MULTILINE)
+                if m_gid:
+                    pgid = m_gid.group(1).strip()
+                    if pgid not in known_goals:
+                        orphans.append({
+                            "file": os.path.relpath(persona_yaml_path, base_dir).replace("\\", "/"),
+                            "row": 2,
+                            "column": "goal_id",
+                            "value": pgid,
+                            "referenced_table": "kb.goal",
+                            "referenced_column": "goal_id"
+                        })
         with open(persona_file, "r", encoding="utf-8") as f:
             reader = csv.DictReader(f)
             for row_idx, row in enumerate(reader, start=2):

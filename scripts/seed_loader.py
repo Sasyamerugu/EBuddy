@@ -7,7 +7,9 @@ Idempotent, fails loudly on schema/FK mismatch, and logs row counts per table.
 import os
 import sys
 import csv
+import glob
 import json
+import re
 import argparse
 from typing import Dict, Any, List
 try:
@@ -209,6 +211,125 @@ def load_json(conn, file_path: str, table_name: str, cols: List[str]) -> int:
         cur.executemany(query, rows)
     return len(rows)
 
+def _read_persona_goal_id(persona_yaml_path: str) -> str:
+    """Extracts goal_id from app/personas/<persona>/persona.yaml."""
+    if not os.path.exists(persona_yaml_path):
+        raise FileNotFoundError(f"Persona spec missing: {persona_yaml_path}")
+    with open(persona_yaml_path, "r", encoding="utf-8") as f:
+        text = f.read()
+    try:
+        import yaml
+        data = yaml.safe_load(text) or {}
+        if data.get("goal_id"):
+            return str(data["goal_id"]).strip()
+    except ImportError:
+        pass
+    m = re.search(r'^goal_id:\s*["\']?([^"\'\s#]+)', text, re.MULTILINE)
+    if m:
+        return m.group(1).strip()
+    raise ValueError(f"Missing goal_id in {persona_yaml_path}")
+
+
+def load_persona_students(conn, base_dir: str) -> Dict[str, int]:
+    """
+    Loads every persona student directly from data/seed/personas/*/students.csv
+    and app/personas/*/persona.yaml into student.student, student.completed_course,
+    and student.goal (with is_active=TRUE).
+    """
+    prog_req_path = os.path.join(base_dir, "data", "seed", "kb", "programme_requirement.csv")
+    course_sem_map: Dict[tuple, int] = {}
+    if os.path.exists(prog_req_path):
+        with open(prog_req_path, "r", encoding="utf-8") as f:
+            for r in csv.DictReader(f):
+                pid = (r.get("programme_id") or "").strip()
+                cid = (r.get("course_id") or "").strip()
+                sem_raw = (r.get("semester_number") or "").strip()
+                if pid and cid and sem_raw:
+                    try:
+                        course_sem_map[(pid, cid)] = int(float(sem_raw))
+                    except ValueError:
+                        pass
+
+    persona_files = sorted(glob.glob(os.path.join(base_dir, "data", "seed", "personas", "*", "students.csv")))
+    student_rows = []
+    completed_rows = []
+    goal_rows = []
+
+    for csv_path in persona_files:
+        persona_id = os.path.basename(os.path.dirname(csv_path))
+        goal_id = _read_persona_goal_id(os.path.join(base_dir, "app", "personas", persona_id, "persona.yaml"))
+
+        with open(csv_path, "r", encoding="utf-8") as f:
+            for r in csv.DictReader(f):
+                sid = r["student_id"].strip()
+                display_name = (r.get("name") or "").strip() or sid
+                prog_id = r["programme_id"].strip()
+                curr_sem = int(r["current_semester"])
+                year = max(1, (curr_sem + 1) // 2)
+                cgpa = float(r["cgpa"]) if r.get("cgpa") else 8.0
+                backlogs = int(r.get("backlogs") or 0)
+                is_syn = str(r.get("is_synthetic", "True")).strip().lower() in ("true", "t", "1", "yes")
+
+                student_rows.append((sid, display_name, prog_id, year, curr_sem, cgpa, backlogs, is_syn, persona_id))
+                goal_rows.append((sid, goal_id, 1, True))
+
+                completed_raw = r.get("completed_courses") or ""
+                seen_courses = set()
+                for c in completed_raw.split(";"):
+                    cid = c.strip()
+                    if not cid or cid in seen_courses:
+                        continue
+                    seen_courses.add(cid)
+                    c_sem = course_sem_map.get((prog_id, cid), 1)
+                    # Synthetic persona CSV lists completed course IDs without grades -> documented 'PASS' placeholder flagged as placeholder
+                    completed_rows.append((sid, cid, "PASS", c_sem, False, True))
+
+    with conn.cursor() as cur:
+        if student_rows:
+            cur.executemany(
+                """
+                INSERT INTO student.student
+                (student_id, display_name, programme_id, year, current_semester, cgpa, backlogs, is_synthetic, persona_tag)
+                VALUES (%s, %s, %s, %s, %s, %s, %s, %s, %s)
+                ON CONFLICT (student_id) DO UPDATE SET
+                    display_name = EXCLUDED.display_name,
+                    programme_id = EXCLUDED.programme_id,
+                    year = EXCLUDED.year,
+                    current_semester = EXCLUDED.current_semester,
+                    cgpa = EXCLUDED.cgpa,
+                    backlogs = EXCLUDED.backlogs,
+                    is_synthetic = EXCLUDED.is_synthetic,
+                    persona_tag = EXCLUDED.persona_tag;
+                """,
+                student_rows,
+            )
+        if completed_rows:
+            cur.executemany(
+                """
+                INSERT INTO student.completed_course
+                (student_id, course_id, grade, semester, is_backlog, is_placeholder_grade)
+                VALUES (%s, %s, %s, %s, %s, %s)
+                ON CONFLICT (student_id, course_id) DO NOTHING;
+                """,
+                completed_rows,
+            )
+        if goal_rows:
+            cur.executemany(
+                """
+                INSERT INTO student.goal (student_id, goal_id, priority, is_active)
+                VALUES (%s, %s, %s, %s)
+                ON CONFLICT (student_id, goal_id) DO UPDATE SET is_active = EXCLUDED.is_active;
+                """,
+                goal_rows,
+            )
+
+    return {
+        "student.student": len(student_rows),
+        "student.completed_course": len(completed_rows),
+        "student.goal": len(goal_rows),
+    }
+
+
 def load_all_seeds(conn):
     print("Loading seed files from data/seed/ in topological FK order...")
     seed_kb = os.path.join(os.path.dirname(__file__), "..", "data", "seed", "kb")
@@ -332,6 +453,12 @@ def load_all_seeds(conn):
                     # Table seed file does not exist yet (e.g. Phase 3 student seeds)
                     pass
 
+            base_dir = os.path.abspath(os.path.join(os.path.dirname(__file__), ".."))
+            persona_counts = load_persona_students(conn, base_dir)
+            for tname, cnt in persona_counts.items():
+                print(f"  {tname:35s}: {cnt:5d} rows loaded from data/seed/personas/*/students.csv")
+                total_loaded += cnt
+
             # Clear ops.reprocess_queue so initial seed insertions don't leave spurious pending events
             with conn.cursor() as cur:
                 cur.execute("TRUNCATE TABLE ops.reprocess_queue;")
@@ -366,7 +493,8 @@ def load_all_seeds(conn):
         "kb.project_faculty", "kb.project_keyword", "kb.data_issue",
         "kb.academic_calendar", "kb.area_skill", "kb.faculty_area",
         "kb.paper", "kb.paper_author", "kb.paper_chunk", "kb.paper_skill",
-        "kb.taster_task", "kb.industry_milestone"
+        "kb.taster_task", "kb.industry_milestone",
+        "student.student", "student.completed_course", "student.goal"
     ]
     with conn.cursor() as cur:
         for t in verified_tables:

@@ -353,10 +353,12 @@ CREATE TABLE IF NOT EXISTS kb.data_issue (
 
 CREATE TABLE IF NOT EXISTS student.student (
     student_id VARCHAR(100) PRIMARY KEY,
+    display_name VARCHAR(255),
     programme_id VARCHAR(50) REFERENCES kb.programme(programme_id),
     year INT NOT NULL,
     current_semester INT NOT NULL,
     cgpa NUMERIC(4, 2) NOT NULL DEFAULT 8.00,
+    backlogs INT NOT NULL DEFAULT 0,
     is_synthetic BOOLEAN NOT NULL DEFAULT TRUE,
     persona_tag VARCHAR(100),
     created_at TIMESTAMP WITH TIME ZONE DEFAULT CURRENT_TIMESTAMP
@@ -368,16 +370,24 @@ CREATE TABLE IF NOT EXISTS student.completed_course (
     course_id VARCHAR(50) REFERENCES kb.course(course_id),
     grade VARCHAR(5) NOT NULL,
     semester INT NOT NULL,
-    is_backlog BOOLEAN DEFAULT FALSE
+    is_backlog BOOLEAN DEFAULT FALSE,
+    is_placeholder_grade BOOLEAN NOT NULL DEFAULT FALSE,
+    UNIQUE (student_id, course_id)
 );
 
 CREATE TABLE IF NOT EXISTS student.goal (
     id SERIAL PRIMARY KEY,
-    student_id VARCHAR(100) REFERENCES student.student(student_id) ON DELETE CASCADE,
-    goal_id VARCHAR(100) REFERENCES kb.goal(goal_id),
+    student_id VARCHAR(100) NOT NULL REFERENCES student.student(student_id) ON DELETE CASCADE,
+    goal_id VARCHAR(100) NOT NULL REFERENCES kb.goal(goal_id),
     priority INT NOT NULL DEFAULT 1,
-    target_date DATE
+    is_active BOOLEAN NOT NULL DEFAULT FALSE,
+    target_date DATE,
+    UNIQUE (student_id, goal_id)
 );
+
+CREATE UNIQUE INDEX IF NOT EXISTS uq_student_goal_active
+ON student.goal (student_id)
+WHERE is_active = TRUE;
 
 CREATE TABLE IF NOT EXISTS student.interest (
     id SERIAL PRIMARY KEY,
