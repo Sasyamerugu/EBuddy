@@ -9,6 +9,7 @@ import sys
 import csv
 import glob
 import json
+import hashlib
 import re
 import argparse
 from typing import Dict, Any, List
@@ -330,6 +331,129 @@ def load_persona_students(conn, base_dir: str) -> Dict[str, int]:
     }
 
 
+def load_mba_exercises_into_kb(conn, base_dir: str) -> int:
+    """
+    Maps data/seed/mba/mba_practice_items.csv (already loaded into kb.mba_practice_item)
+    into kb.exercise without duplicating the CSV.
+    - exercise_id = "MBA_" + item id
+    - skill_id mapped by section (QA -> SKILL_MBA_QA, DILR -> SKILL_MBA_DILR, VARC -> SKILL_MBA_VARC)
+    - difficulty 1/2/3 -> 25/50/75
+    - status = 'draft_for_review' (team-written items are not 'verified'; rubric preserves team-reviewed note)
+    - MCQs are deterministically rebalanced via cyclic rotation if any letter > 40%
+    - numeric (TITA) items have options=NULL and answer_key.tolerance=0
+    """
+    path = os.path.join(base_dir, "data", "seed", "mba", "mba_practice_items.csv")
+    if not os.path.exists(path):
+        return 0
+
+    with open(path, "r", encoding="utf-8") as f:
+        rows = list(csv.DictReader(f))
+    if not rows:
+        return 0
+
+    section_skill = {
+        "QA": "SKILL_MBA_QA",
+        "DILR": "SKILL_MBA_DILR",
+        "VARC": "SKILL_MBA_VARC",
+    }
+    diff_map = {1: 25, 2: 50, 3: 75}
+    letters = ["A", "B", "C", "D"]
+
+    mcqs = [r for r in rows if r["type"].strip().lower() == "mcq"]
+    letter_counts = {k: 0 for k in letters}
+    for r in mcqs:
+        ans_l = r["answer"].strip().upper()
+        if ans_l in letter_counts:
+            letter_counts[ans_l] += 1
+    needs_rebalance = bool(mcqs) and max(letter_counts.values()) / len(mcqs) > 0.40
+
+    rebalanced_targets: Dict[str, str] = {}
+    if needs_rebalance:
+        ordered_mcqs = sorted(
+            mcqs,
+            key=lambda r: hashlib.sha256(f"MBA_{r['id']}".encode("utf-8")).hexdigest(),
+        )
+        for idx, r in enumerate(ordered_mcqs):
+            rebalanced_targets[r["id"]] = letters[idx % 4]
+
+    insert_rows = []
+    for r in rows:
+        ex_id = f"MBA_{r['id'].strip()}"
+        sec = r["section"].strip().upper()
+        skill_id = section_skill[sec]
+        kind = "mcq" if r["type"].strip().lower() == "mcq" else "numeric"
+        difficulty = diff_map.get(int(float(r["difficulty"])), 50)
+        prompt = r["stem"].strip()
+        explanation = r.get("explanation", "").strip()
+
+        if kind == "mcq":
+            orig_opts = [
+                r["option_a"].strip(),
+                r["option_b"].strip(),
+                r["option_c"].strip(),
+                r["option_d"].strip(),
+            ]
+            orig_letter = r["answer"].strip().upper()
+            orig_idx = letters.index(orig_letter)
+            target_letter = rebalanced_targets.get(r["id"], orig_letter)
+            target_idx = letters.index(target_letter)
+            shift = (orig_idx - target_idx) % 4
+            new_opts = orig_opts[shift:] + orig_opts[:shift]
+            opts_json = json.dumps({letters[i]: new_opts[i] for i in range(4)})
+            ans_json = json.dumps({
+                "correct_option": target_letter,
+                "explanation": explanation,
+            })
+        else:
+            opts_json = None
+            ans_json = json.dumps({
+                "value": r["answer"].strip(),
+                "explanation": explanation,
+                "tolerance": 0,
+            })
+
+        reviewed_note = r.get("reviewed_by", "").strip()
+        rubric = f"Team-reviewed CAT {sec} ({r.get('topic', '').strip()}) item; reviewed_by={reviewed_note}"
+        insert_rows.append((
+            ex_id,
+            skill_id,
+            None,
+            kind,
+            difficulty,
+            prompt,
+            opts_json,
+            ans_json,
+            rubric,
+            2,
+            "draft_for_review",
+            "TEAM_MBA_DATASET",
+            "CC-BY-4.0",
+            "data/seed/mba/mba_practice_items.csv",
+        ))
+
+    with conn.cursor() as cur:
+        cur.executemany(
+            """
+            INSERT INTO kb.exercise
+            (exercise_id, skill_id, module_id, kind, difficulty, prompt, options, answer_key, rubric, est_minutes, status, source_id, licence, source_url)
+            VALUES (%s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s)
+            ON CONFLICT (exercise_id) DO UPDATE SET
+                skill_id = EXCLUDED.skill_id,
+                kind = EXCLUDED.kind,
+                difficulty = EXCLUDED.difficulty,
+                prompt = EXCLUDED.prompt,
+                options = EXCLUDED.options,
+                answer_key = EXCLUDED.answer_key,
+                rubric = EXCLUDED.rubric,
+                status = EXCLUDED.status,
+                source_id = EXCLUDED.source_id,
+                source_url = EXCLUDED.source_url;
+            """,
+            insert_rows,
+        )
+    return len(insert_rows)
+
+
 def load_all_seeds(conn):
     print("Loading seed files from data/seed/ in topological FK order...")
     seed_kb = os.path.join(os.path.dirname(__file__), "..", "data", "seed", "kb")
@@ -454,6 +578,10 @@ def load_all_seeds(conn):
                     pass
 
             base_dir = os.path.abspath(os.path.join(os.path.dirname(__file__), ".."))
+            mba_ex_count = load_mba_exercises_into_kb(conn, base_dir)
+            print(f"  {'kb.exercise (mba)':35s}: {mba_ex_count:5d} rows mapped from mba_practice_items.csv")
+            total_loaded += mba_ex_count
+
             persona_counts = load_persona_students(conn, base_dir)
             for tname, cnt in persona_counts.items():
                 print(f"  {tname:35s}: {cnt:5d} rows loaded from data/seed/personas/*/students.csv")

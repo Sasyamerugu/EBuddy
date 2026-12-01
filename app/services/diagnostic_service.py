@@ -81,7 +81,8 @@ def _normalize_exercise_dict(ex: Any) -> Dict[str, Any]:
     if isinstance(ex, dict):
         diff = ex.get("difficulty_0_100")
         if diff is None and "difficulty" in ex:
-            diff = float(ex["difficulty"]) * 20.0
+            d_raw = float(ex["difficulty"])
+            diff = d_raw if d_raw > 5 else d_raw * 20.0
         return {
             "exercise_id": ex["exercise_id"],
             "skill_id": ex.get("skill_id", ""),
@@ -90,6 +91,7 @@ def _normalize_exercise_dict(ex: Any) -> Dict[str, Any]:
             "exercise_type": ex.get("exercise_type", "mcq" if ex.get("kind") == "mcq" else "numeric"),
             "options": ex.get("options", []),
             "correct_answer": ex.get("correct_answer", ""),
+            "tolerance": ex.get("tolerance"),
             "difficulty_0_100": float(diff if diff is not None else 50.0),
             "status": ex.get("status", ex.get("item_status", "draft_for_review"))
         }
@@ -102,6 +104,7 @@ def _normalize_exercise_dict(ex: Any) -> Dict[str, Any]:
             "exercise_type": ex.exercise_type,
             "options": list(ex.options) if ex.options else [],
             "correct_answer": ex.correct_answer or "",
+            "tolerance": ex.tolerance,
             "difficulty_0_100": float(ex.difficulty_0_100),
             "status": ex.status
         }
@@ -180,14 +183,19 @@ class DiagnosticService:
 
                         ans = r.get("answer_key")
                         correct_ans = ""
+                        tolerance = None
                         if isinstance(ans, dict):
+                            tolerance = ans.get("tolerance")
                             opt_letter = ans.get("correct_option", "")
-                            for opt in options_list:
-                                if opt.startswith(f"{opt_letter}:"):
-                                    correct_ans = opt
-                                    break
-                            if not correct_ans:
-                                correct_ans = opt_letter
+                            if opt_letter:
+                                for opt in options_list:
+                                    if opt.startswith(f"{opt_letter}:"):
+                                        correct_ans = opt
+                                        break
+                                if not correct_ans:
+                                    correct_ans = opt_letter
+                            elif ans.get("value") is not None:
+                                correct_ans = str(ans["value"])
                         elif ans:
                             correct_ans = str(ans)
 
@@ -200,7 +208,8 @@ class DiagnosticService:
                             "exercise_type": "mcq" if r.get("kind") == "mcq" else "numeric",
                             "options": options_list,
                             "correct_answer": correct_ans,
-                            "difficulty_0_100": diff_num * 20.0,
+                            "tolerance": tolerance,
+                            "difficulty_0_100": diff_num if diff_num > 5 else diff_num * 20.0,
                             "status": r.get("status", "draft_for_review")
                         })
                     return items
@@ -234,7 +243,18 @@ class DiagnosticService:
                             opts = r.get("options")
                             options_list = [f"{k}: {v}" for k, v in opts.items()] if isinstance(opts, dict) else (opts or [])
                             ans = r.get("answer_key")
-                            correct_ans = ans.get("correct_option", "") if isinstance(ans, dict) else (str(ans) if ans else "")
+                            tolerance = None
+                            if isinstance(ans, dict):
+                                tolerance = ans.get("tolerance")
+                                opt_letter = ans.get("correct_option", "")
+                                if opt_letter:
+                                    correct_ans = next((o for o in options_list if o.startswith(f"{opt_letter}:")), opt_letter)
+                                elif ans.get("value") is not None:
+                                    correct_ans = str(ans["value"])
+                                else:
+                                    correct_ans = ""
+                            else:
+                                correct_ans = str(ans) if ans else ""
                             diff_num = float(r.get("difficulty", 2))
                             ex_dict = {
                                 "exercise_id": r["exercise_id"],
@@ -244,7 +264,8 @@ class DiagnosticService:
                                 "exercise_type": "mcq" if r.get("kind") == "mcq" else "numeric",
                                 "options": options_list,
                                 "correct_answer": correct_ans,
-                                "difficulty_0_100": diff_num * 20.0,
+                                "tolerance": tolerance,
+                                "difficulty_0_100": diff_num if diff_num > 5 else diff_num * 20.0,
                                 "status": r.get("status", "draft_for_review")
                             }
                             self.exercise_pool.append(ex_dict)
@@ -638,6 +659,7 @@ class DiagnosticService:
             exercise_type=exercise["exercise_type"],
             options=exercise.get("options", []),
             correct_answer=exercise.get("correct_answer", ""),
+            tolerance=exercise.get("tolerance"),
             difficulty_0_100=exercise["difficulty_0_100"]
         )
         grade_result = self.grader.grade_answer(temp_ex, answer)

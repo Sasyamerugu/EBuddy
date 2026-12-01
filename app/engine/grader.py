@@ -95,13 +95,17 @@ class Grader:
                 "feedback": "Correct" if is_correct else "Incorrect"
             }
 
-        # Deterministic evaluation for Numeric with tolerance
+        # Deterministic evaluation for Numeric with per-item or default tolerance
         if exercise.exercise_type == "numeric":
             try:
                 val_given = float(given)
                 val_correct = float(correct)
-                # Numerical tolerance logic: within 0.20 absolute or 1% relative
-                is_correct = (abs(val_given - val_correct) <= max(0.20, 0.01 * abs(val_correct))) or (given == correct)
+                if exercise.tolerance is not None:
+                    tol = float(exercise.tolerance)
+                    is_correct = (abs(val_given - val_correct) <= tol) or (given == correct)
+                else:
+                    # Default numerical tolerance logic: within 0.20 absolute or 1% relative
+                    is_correct = (abs(val_given - val_correct) <= max(0.20, 0.01 * abs(val_correct))) or (given == correct)
             except (ValueError, TypeError):
                 is_correct = (given == correct)
             score = 100.0 if is_correct else 0.0

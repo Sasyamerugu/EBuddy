@@ -1168,5 +1168,81 @@ def test_last_updated_is_db_created_at():
         srepo.delete_student(sid)
 
 
+def test_mba_items_loaded_as_exercises():
+    """G3: 42 MBA practice items are mapped into kb.exercise with MBA_ prefix, correct skills, TITA tolerance=0, and balanced MCQ letters."""
+    from collections import Counter
+
+    with psycopg.connect(PG_CONN_STRING) as conn:
+        with conn.cursor() as cur:
+            cur.execute(
+                """
+                SELECT exercise_id, skill_id, kind, difficulty, options, answer_key, status, rubric
+                FROM kb.exercise
+                WHERE exercise_id LIKE 'MBA_%'
+                ORDER BY exercise_id;
+                """
+            )
+            rows = cur.fetchall()
+
+    assert len(rows) == 42
+    skill_counts = Counter(r[1] for r in rows)
+    assert skill_counts == {"SKILL_MBA_QA": 26, "SKILL_MBA_DILR": 8, "SKILL_MBA_VARC": 8}
+
+    mcq_letters = Counter()
+    for ex_id, skill_id, kind, diff, opts, ak, status, rubric in rows:
+        assert status == "draft_for_review"
+        assert "Team-reviewed" in (rubric or "")
+        assert diff in (25, 50, 75)
+        if isinstance(ak, str):
+            ak = json.loads(ak)
+        if kind == "mcq":
+            if isinstance(opts, str):
+                opts = json.loads(opts)
+            assert set(opts.keys()) == {"A", "B", "C", "D"}
+            corr = ak["correct_option"]
+            assert corr in {"A", "B", "C", "D"}
+            mcq_letters[corr] += 1
+        else:
+            assert kind == "numeric"
+            assert opts is None
+            assert ak.get("tolerance") == 0
+            assert "value" in ak
+
+    assert sum(mcq_letters.values()) == 12
+    assert max(mcq_letters.values()) / 12.0 <= 0.40
+
+
+def test_mba_answer_texts_unchanged():
+    """G3: Rebalanced MBA MCQs and TITA items in kb.exercise preserve exact answer texts from mba_practice_items.csv."""
+    import csv
+    import os
+
+    csv_path = os.path.join(os.path.dirname(__file__), "..", "data", "seed", "mba", "mba_practice_items.csv")
+    with open(csv_path, encoding="utf-8") as f:
+        expected_rows = {f"MBA_{r['id'].strip()}": r for r in csv.DictReader(f)}
+
+    with psycopg.connect(PG_CONN_STRING) as conn:
+        with conn.cursor() as cur:
+            cur.execute(
+                "SELECT exercise_id, kind, options, answer_key FROM kb.exercise WHERE exercise_id LIKE 'MBA_%';"
+            )
+            db_rows = cur.fetchall()
+
+    assert len(db_rows) == len(expected_rows)
+    for ex_id, kind, opts, ak in db_rows:
+        src = expected_rows[ex_id]
+        if isinstance(ak, str):
+            ak = json.loads(ak)
+        if kind == "mcq":
+            if isinstance(opts, str):
+                opts = json.loads(opts)
+            orig_key = f"option_{src['answer'].strip().lower()}"
+            expected_text = src[orig_key].strip()
+            actual_text = opts[ak["correct_option"]]
+            assert actual_text == expected_text, f"{ex_id}: expected {expected_text!r}, got {actual_text!r}"
+        else:
+            assert str(ak["value"]).strip() == src["answer"].strip()
+
+
 if __name__ == "__main__":
     unittest.main()

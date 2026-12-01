@@ -88,3 +88,38 @@ def test_grader_numeric_tolerance():
     res_far = grader.grade_answer(ex, "10.5")
     assert res_far["is_correct"] is False
     assert res_far["score"] == 0.0
+
+
+def test_tita_exact_match():
+    """G3: Per-item tolerance=0 enforces exact match after numeric normalisation ('24' == '24.0', '24.2' is wrong)."""
+    grader = Grader()
+    ex_tita = Exercise(
+        exercise_id="MBA_MBA-Q001",
+        skill_id="SKILL_MBA_QA",
+        title="CAT TITA Question",
+        question_text="Sample TITA question",
+        exercise_type="numeric",
+        correct_answer="24",
+        tolerance=0.0,
+        difficulty_0_100=25.0,
+    )
+
+    assert grader.grade_answer(ex_tita, "24")["is_correct"] is True
+    assert grader.grade_answer(ex_tita, "24.0")["is_correct"] is True
+    assert grader.grade_answer(ex_tita, " 24.00 ")["is_correct"] is True
+    assert grader.grade_answer(ex_tita, "24.2")["is_correct"] is False
+    assert grader.grade_answer(ex_tita, "24.01")["is_correct"] is False
+
+    # Also verify non-zero per-item tolerance is honoured
+    ex_tol = Exercise(
+        exercise_id="EX_TOL_05",
+        skill_id="SKILL_01",
+        title="Custom Tol Q",
+        question_text="Custom tol",
+        exercise_type="numeric",
+        correct_answer="10",
+        tolerance=0.5,
+        difficulty_0_100=50.0,
+    )
+    assert grader.grade_answer(ex_tol, "10.4")["is_correct"] is True
+    assert grader.grade_answer(ex_tol, "10.6")["is_correct"] is False

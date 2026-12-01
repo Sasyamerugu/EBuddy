@@ -208,7 +208,7 @@ CREATE TABLE IF NOT EXISTS kb.exercise (
     skill_id VARCHAR(100) REFERENCES kb.skill(skill_id),
     module_id VARCHAR(100) REFERENCES kb.module(module_id) ON DELETE SET NULL,
     kind VARCHAR(50) NOT NULL, -- mcq, numeric, short, project, case_study, mock_test
-    difficulty INT NOT NULL CHECK (difficulty BETWEEN 1 AND 5),
+    difficulty INT NOT NULL CHECK (difficulty BETWEEN 1 AND 100),
     prompt TEXT NOT NULL,
     options JSONB,
     answer_key JSONB,
