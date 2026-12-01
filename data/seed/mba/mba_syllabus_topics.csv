@@ -1,15 +1,15 @@
 id,exam_id,section,topic,subtopics,source_type,verified,verified_by
-MBA-TP01,MBA-EX-CAT,QA,Arithmetic,"Percentages, profit and loss, ratio and proportion, averages, mixtures, simple and compound interest, time and work, time speed distance",official,TRUE,Prof. R. Sengupta
-MBA-TP02,MBA-EX-CAT,QA,Algebra,"Linear and quadratic equations, inequalities, functions, logarithms, progressions",official,TRUE,Prof. R. Sengupta
-MBA-TP03,MBA-EX-CAT,QA,Number systems,"Divisibility, HCF and LCM, remainders, factors",official,TRUE,Prof. R. Sengupta
-MBA-TP04,MBA-EX-CAT,QA,Geometry and mensuration,"Triangles, circles, polygons, coordinate geometry, areas and volumes",official,TRUE,Prof. R. Sengupta
-MBA-TP05,MBA-EX-CAT,QA,Modern maths,"Permutations and combinations, probability, set theory",official,TRUE,Prof. R. Sengupta
-MBA-TP06,MBA-EX-CAT,DILR,Data interpretation,"Tables, bar and line charts, pie charts, caselets",official,TRUE,Prof. R. Sengupta
-MBA-TP07,MBA-EX-CAT,DILR,Logical reasoning,"Arrangements, scheduling, games and tournaments, Venn diagrams, selection and distribution puzzles",official,TRUE,Prof. R. Sengupta
-MBA-TP08,MBA-EX-CAT,VARC,Reading comprehension,"Main idea, inference, tone, specific detail",official,TRUE,Prof. R. Sengupta
-MBA-TP09,MBA-EX-CAT,VARC,Verbal ability,"Para summary, para jumbles, odd sentence out",official,TRUE,Prof. R. Sengupta
-MBA-TP10,MBA-EX-XAT,Decision Making,Decision making,Case-based choices in business and ethical situations,official,TRUE,Prof. R. Sengupta
-MBA-TP11,MBA-EX-XAT,General Knowledge,General knowledge,Static GK and current affairs,official,TRUE,Prof. R. Sengupta
-MBA-TP12,MBA-EX-SNAP,"Ethics, Morality and Values",Ethics,Values-based situational questions,official,TRUE,Prof. R. Sengupta
-MBA-TP13,MBA-EX-GMAT,Data Insights,Data insights,"Data sufficiency, multi-source reasoning, table analysis, graphics interpretation, two-part analysis",official,TRUE,Prof. R. Sengupta
-MBA-TP14,MBA-EX-GMAT,Verbal Reasoning,Verbal reasoning,"Reading comprehension, critical reasoning",official,TRUE,Prof. R. Sengupta
+MBA-TP01,MBA-EX-CAT,QA,Arithmetic,"Percentages, profit and loss, ratio and proportion, averages, mixtures, simple and compound interest, time and work, time speed distance",official,FALSE,
+MBA-TP02,MBA-EX-CAT,QA,Algebra,"Linear and quadratic equations, inequalities, functions, logarithms, progressions",official,FALSE,
+MBA-TP03,MBA-EX-CAT,QA,Number systems,"Divisibility, HCF and LCM, remainders, factors",official,FALSE,
+MBA-TP04,MBA-EX-CAT,QA,Geometry and mensuration,"Triangles, circles, polygons, coordinate geometry, areas and volumes",official,FALSE,
+MBA-TP05,MBA-EX-CAT,QA,Modern maths,"Permutations and combinations, probability, set theory",official,FALSE,
+MBA-TP06,MBA-EX-CAT,DILR,Data interpretation,"Tables, bar and line charts, pie charts, caselets",official,FALSE,
+MBA-TP07,MBA-EX-CAT,DILR,Logical reasoning,"Arrangements, scheduling, games and tournaments, Venn diagrams, selection and distribution puzzles",official,FALSE,
+MBA-TP08,MBA-EX-CAT,VARC,Reading comprehension,"Main idea, inference, tone, specific detail",official,FALSE,
+MBA-TP09,MBA-EX-CAT,VARC,Verbal ability,"Para summary, para jumbles, odd sentence out",official,FALSE,
+MBA-TP10,MBA-EX-XAT,Decision Making,Decision making,Case-based choices in business and ethical situations,official,FALSE,
+MBA-TP11,MBA-EX-XAT,General Knowledge,General knowledge,Static GK and current affairs,official,FALSE,
+MBA-TP12,MBA-EX-SNAP,"Ethics, Morality and Values",Ethics,Values-based situational questions,official,FALSE,
+MBA-TP13,MBA-EX-GMAT,Data Insights,Data insights,"Data sufficiency, multi-source reasoning, table analysis, graphics interpretation, two-part analysis",official,FALSE,
+MBA-TP14,MBA-EX-GMAT,Verbal Reasoning,Verbal reasoning,"Reading comprehension, critical reasoning",official,FALSE,

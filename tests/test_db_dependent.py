@@ -74,7 +74,7 @@ class TestDBDependent(unittest.TestCase):
             "kb.consultancy_engagement": 17,
             "kb.publication": 102,
             "kb.faculty": 51,
-            "kb.data_issue": 41
+            "kb.data_issue": 43
         }
         with self.conn.cursor() as cur:
             for table_name, expected in expected_counts.items():
@@ -1191,7 +1191,7 @@ def test_mba_items_loaded_as_exercises():
     mcq_letters = Counter()
     for ex_id, skill_id, kind, diff, opts, ak, status, rubric in rows:
         assert status == "draft_for_review"
-        assert "Team-reviewed" in (rubric or "")
+        assert "team-written, not yet reviewed" in (rubric or "")
         assert diff in (25, 50, 75)
         if isinstance(ak, str):
             ak = json.loads(ak)

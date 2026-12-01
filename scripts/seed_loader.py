@@ -412,8 +412,7 @@ def load_mba_exercises_into_kb(conn, base_dir: str) -> int:
                 "tolerance": 0,
             })
 
-        reviewed_note = r.get("reviewed_by", "").strip()
-        rubric = f"Team-reviewed CAT {sec} ({r.get('topic', '').strip()}) item; reviewed_by={reviewed_note}"
+        rubric = f"Team-written CAT {sec} ({r.get('topic', '').strip()}) item; team-written, not yet reviewed"
         insert_rows.append((
             ex_id,
             skill_id,

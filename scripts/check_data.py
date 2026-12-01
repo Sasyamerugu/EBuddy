@@ -318,6 +318,55 @@ def run_data_checks(release_mode: bool = False) -> bool:
         print("\n[RELEASE MODE FAILED]: Cannot release with unsourced baseline rows, drafts, or high-severity issues!")
         return False
 
+    # Enforce docs/REVIEWERS.md check: verified=TRUE (or reviewed=TRUE) with verified_by/reviewed_by
+    # requires a non-empty reviewer name listed in docs/REVIEWERS.md
+    reviewers_path = os.path.join(os.path.dirname(__file__), "..", "docs", "REVIEWERS.md")
+    confirmed_reviewers = set()
+    if os.path.exists(reviewers_path):
+        with open(reviewers_path, "r", encoding="utf-8") as rf:
+            for line in rf:
+                s = line.strip()
+                if s.startswith("- "):
+                    name = s[2:].strip()
+                    if name:
+                        confirmed_reviewers.add(name)
+
+    reviewer_violations = []
+    for root, _, files in os.walk(os.path.join(os.path.dirname(__file__), "..", "data", "seed")):
+        for fn in sorted(files):
+            if not fn.endswith(".csv"):
+                continue
+            fpath = os.path.join(root, fn)
+            with open(fpath, "r", encoding="utf-8") as cf:
+                reader = csv.DictReader(cf)
+                cols = reader.fieldnames or []
+                check_pairs = []
+                if "verified" in cols and "verified_by" in cols:
+                    check_pairs.append(("verified", "verified_by"))
+                if "reviewed" in cols and "reviewed_by" in cols:
+                    check_pairs.append(("reviewed", "reviewed_by"))
+                if not check_pairs:
+                    continue
+                for line_no, r in enumerate(reader, start=2):
+                    for flag_col, by_col in check_pairs:
+                        flag_val = (r.get(flag_col) or "").strip().lower()
+                        if flag_val in ("true", "t", "1"):
+                            reviewer = (r.get(by_col) or "").strip()
+                            if not reviewer:
+                                reviewer_violations.append(
+                                    f"{os.path.relpath(fpath)}:{line_no} {flag_col}=TRUE with empty {by_col}"
+                                )
+                            elif reviewer not in confirmed_reviewers:
+                                reviewer_violations.append(
+                                    f"{os.path.relpath(fpath)}:{line_no} {flag_col}=TRUE by '{reviewer}' not in docs/REVIEWERS.md"
+                                )
+
+    if reviewer_violations:
+        print("\n[REVIEWER ATTRIBUTION CHECK FAILED]:")
+        for v in reviewer_violations[:20]:
+            print(f"  - {v}")
+        has_errors = True
+
     return not has_errors
 
 if __name__ == "__main__":

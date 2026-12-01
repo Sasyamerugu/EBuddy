@@ -185,38 +185,49 @@ class TestCoreToMBA(unittest.TestCase):
     # 9. Career Paths: Zero Unverified Salary Claims
     def test_career_paths_zero_unverified_salary_claims(self):
         """
-        Core-to-management career paths must contain zero unverified salary claims or placement promises.
+        Core-to-management career paths must contain zero unverified salary claims or placement promises,
+        and unreviewed rows must not be surfaced by get_career_paths().
         """
-        paths_ee = mba_career_map_engine.get_career_paths("EE")
-        paths_mm = mba_career_map_engine.get_career_paths("MM")
+        self.assertEqual(mba_career_map_engine.get_career_paths("EE"), [])
+        self.assertEqual(mba_career_map_engine.get_career_paths("MM"), [])
 
-        self.assertGreaterEqual(len(paths_ee), 3)
-        self.assertGreaterEqual(len(paths_mm), 3)
+        ee_paths = [p for p in core_to_mba_repo.career_paths.values() if p.branch.upper() in ("EE", "ANY")]
+        mm_paths = [p for p in core_to_mba_repo.career_paths.values() if p.branch.upper() in ("MM", "ANY")]
+        self.assertGreaterEqual(len(ee_paths), 3)
+        self.assertGreaterEqual(len(mm_paths), 3)
 
         salary_pattern = re.compile(r'(\b\d+\s*(lpa|lakh|crore|inr|usd|\$)\b|\baverage\s+package\b)', re.IGNORECASE)
-        for p in paths_ee + paths_mm:
+        for p in ee_paths + mm_paths:
             self.assertIsNone(salary_pattern.search(p.description), f"Salary claim in description: {p.description}")
-            self.assertTrue(p.reviewed, f"Career path {p.id} must be reviewed.")
-            self.assertIsNotNone(p.reviewed_by, f"Career path {p.id} missing reviewed_by.")
+            self.assertFalse(p.reviewed, f"Career path {p.id} should be unreviewed until confirmed.")
+            self.assertFalse(p.reviewed_by, f"Career path {p.id} should have no unconfirmed reviewed_by.")
 
     # 10. Adaptive Diagnostic IRT & Cap
     def test_adaptive_diagnostic_irt_and_session_cap(self):
         """
         Aptitude diagnostic must cap at <= 15 items, use reviewed questions only, and update theta.
         """
-        start = mba_diagnostic_engine.start_diagnostic(self.student_id, exam_id="MBA-EX-CAT")
+        from app.kb.core_to_mba_repo import CoreToMBARepo
+        from app.engine.mba_diagnostic import MBADiagnosticEngine
+
+        test_repo = CoreToMBARepo()
+        for pid, item in list(test_repo.practice_items.items()):
+            test_repo.practice_items[pid] = item.model_copy(update={"reviewed": True})
+        engine = MBADiagnosticEngine(repo=test_repo)
+
+        start = engine.start_diagnostic(self.student_id, exam_id="MBA-EX-CAT")
         session_id = start["session_id"]
         self.assertIsNotNone(start["next_question"])
 
         # Answer 15 questions sequentially
         for _ in range(15):
-            sess = mba_diagnostic_engine.sessions[session_id]
+            sess = engine.sessions[session_id]
             if sess["completed"]:
                 break
             cur_q_id = sess["current_question_id"]
-            res = mba_diagnostic_engine.submit_answer(session_id, cur_q_id, "test_ans")
+            engine.submit_answer(session_id, cur_q_id, "test_ans")
 
-        sess = mba_diagnostic_engine.sessions[session_id]
+        sess = engine.sessions[session_id]
         self.assertTrue(sess["completed"], "Diagnostic must complete within 15 questions.")
         self.assertLessEqual(len(sess["questions_administered"]), 15)
 
@@ -305,15 +316,19 @@ class TestCoreToMBA(unittest.TestCase):
         orig_prog = core_to_mba_repo.programmes.get("MBA-PG-FMS")
         self.assertIsNotNone(orig_prog)
 
-        # Update deadline in memory
-        updated_dict = orig_prog.model_dump()
-        updated_dict["application_deadline"] = "2027-01-10"
-        core_to_mba_repo.programmes["MBA-PG-FMS"] = MBAProgramme(**updated_dict)
+        # Update deadline & verified status in memory, then restore
+        try:
+            updated_dict = orig_prog.model_dump()
+            updated_dict["application_deadline"] = "2027-01-10"
+            updated_dict["verified"] = True
+            core_to_mba_repo.programmes["MBA-PG-FMS"] = MBAProgramme(**updated_dict)
 
-        deadlines = mba_conflict_tracker_engine.get_verified_deadlines()
-        fms_dl = next((d for d in deadlines if "Management Studies" in d["entity"] or "fms.edu" in d.get("source_url", "")), None)
-        self.assertIsNotNone(fms_dl)
-        self.assertEqual(fms_dl["date"], "2027-01-10")
+            deadlines = mba_conflict_tracker_engine.get_verified_deadlines()
+            fms_dl = next((d for d in deadlines if "Management Studies" in d["entity"] or "fms.edu" in d.get("source_url", "")), None)
+            self.assertIsNotNone(fms_dl)
+            self.assertEqual(fms_dl["date"], "2027-01-10")
+        finally:
+            core_to_mba_repo.programmes["MBA-PG-FMS"] = orig_prog
 
 if __name__ == "__main__":
     unittest.main()
