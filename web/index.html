@@ -3,43 +3,75 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Personalised Learning Buddy | IIT Bhubaneswar</title>
-  <link rel="stylesheet" href="./src/design/tokens.css">
+  <meta name="color-scheme" content="light dark">
+  <title>Ebuddy | Personalised Learning Buddy, IIT Bhubaneswar</title>
+  <script>
+    // apply the saved theme before first paint (no flash); storage may be blocked
+    try { var t = localStorage.getItem('ebuddy_theme'); if (t === 'light' || t === 'dark') document.documentElement.dataset.theme = t; } catch (e) {}
+  </script>
   <link rel="stylesheet" href="./src/design/style.css">
 </head>
 <body>
-  <aside class="sidebar">
+  <aside class="sidebar" id="sidebar" aria-label="Main navigation">
     <div class="brand-header">
-      <div class="brand-title">Ebuddy • IIT BBS</div>
-      <div class="brand-subtitle">Personalised Learning Buddy</div>
+      <div class="brand-mark" aria-hidden="true">E</div>
+      <div>
+        <div class="brand-title">Ebuddy</div>
+        <div class="brand-subtitle">Personalised Learning Buddy · IIT BBS</div>
+      </div>
     </div>
     <ul class="nav-menu">
-      <li class="nav-item"><a href="#onboard"><span>1.</span> Profiles &amp; Goals</a></li>
-      <li class="nav-item"><a href="#diagnostic"><span>2.</span> Diagnostic</a></li>
-      <li class="nav-item"><a href="#plan"><span>3.</span> Roadmap</a></li>
-      <li class="nav-item"><a href="#learn"><span>4.</span> Learn &amp; Practise</a></li>
-      <li class="nav-item"><a href="#adapt"><span>5.</span> Adapt Simulator</a></li>
-      <li class="nav-item"><a href="#progress"><span>6.</span> Mastery</a></li>
-      <li class="nav-item"><a href="#chat"><span>7.</span> Buddy Chat</a></li>
-      <li class="nav-item"><a href="#mba"><span>•</span> Core to MBA</a></li>
-      <li class="nav-item"><a href="#mtech"><span>•</span> Core to M.Tech</a></li>
-      <li class="nav-item" style="margin-top: auto;"><a href="#admin"><span>⚙</span> Admin &amp; Data</a></li>
+      <li class="nav-item"><a href="#home"><span class="nav-ico" aria-hidden="true">⌂</span> Home</a></li>
+
+      <li class="nav-group">Your learning loop</li>
+      <li class="nav-item"><a href="#diagnostic"><span class="nav-num">1</span> Assess</a></li>
+      <li class="nav-item"><a href="#plan"><span class="nav-num">2</span> Personalise · Roadmap</a></li>
+      <li class="nav-item"><a href="#learn"><span class="nav-num">3</span> Learn &amp; Practise</a></li>
+      <li class="nav-item"><a href="#adapt"><span class="nav-num">4</span> Adapt</a></li>
+      <li class="nav-item"><a href="#progress"><span class="nav-num">5</span> Demonstrate Mastery</a></li>
+
+      <li class="nav-group">Ask</li>
+      <li class="nav-item"><a href="#chat"><span class="nav-ico" aria-hidden="true">✉</span> Buddy Chat</a></li>
+
+      <li class="nav-group">Pathways</li>
+      <li class="nav-item"><a href="#mba"><span class="nav-ico" aria-hidden="true">◆</span> Core to MBA</a></li>
+      <li class="nav-item"><a href="#mtech"><span class="nav-ico" aria-hidden="true">◇</span> Core to M.Tech</a></li>
+
+      <li class="nav-group">Setup</li>
+      <li class="nav-item"><a href="#onboard"><span class="nav-ico" aria-hidden="true">☰</span> Profiles &amp; Goals</a></li>
+      <li class="nav-item"><a href="#admin"><span class="nav-ico" aria-hidden="true">⚙</span> Admin &amp; Data</a></li>
     </ul>
     <div class="sidebar-footer">
-      <div>Deterministic planner • LiteLLM explains</div>
-      <div style="font-size: 0.75rem; color: #94a3b8; margin-top: 4px;">B.Tech EE &amp; MME • SYNTHETIC PROFILE data</div>
+      <div><span class="dot" aria-hidden="true"></span>Deterministic planner · LLM only explains</div>
+      <div style="margin-top: 4px;">B.Tech EE &amp; MME · synthetic profiles</div>
     </div>
   </aside>
+  <div class="scrim" id="scrim"></div>
 
   <div class="main-wrapper">
     <header class="top-nav">
-      <h1 id="screen-title" style="font-size: 1.2rem; font-weight: 700; color: #1e3a8a;">Roadmap</h1>
-      <div style="display: flex; align-items: center; gap: 12px; flex-wrap: wrap;">
-        <span class="badge badge-warning" title="All profiles are synthetic">SYNTHETIC PROFILE</span>
-        <span id="active-student-pill" class="badge badge-neutral" style="text-transform: none; font-size: 0.85rem; padding: 6px 12px;">No student selected</span>
-        <a href="#onboard" class="btn btn-outline btn-sm">Switch profile</a>
+      <div class="top-left">
+        <button class="icon-btn menu-btn" id="menu-btn" aria-label="Open menu" aria-controls="sidebar">☰</button>
+        <h1 id="screen-title">Home</h1>
+      </div>
+      <div class="top-right">
+        <span class="badge badge-warning" title="All 75 profiles are synthetic; no real students">Synthetic data</span>
+        <div class="switcher" id="switcher">
+          <button class="switcher-btn" id="switcher-btn" aria-haspopup="listbox" aria-expanded="false" title="Switch student profile (Ctrl+K)">
+            <span class="avatar" id="sw-avatar">?</span>
+            <span class="switcher-text"><span class="switcher-name" id="sw-name">Choose a profile</span><span class="switcher-meta" id="sw-meta">75 synthetic students</span></span>
+            <span aria-hidden="true" class="muted">▾</span>
+          </button>
+          <div class="switcher-panel" id="switcher-panel" hidden>
+            <input id="sw-search" placeholder="Search name, id, goal or edge case…" aria-label="Search profiles" autocomplete="off">
+            <div class="switcher-list" id="sw-list" role="listbox"></div>
+            <div class="switcher-foot"><span id="sw-count"></span><a href="#onboard">All filters &amp; new student →</a></div>
+          </div>
+        </div>
+        <button class="icon-btn" id="theme-btn" aria-label="Toggle dark mode" title="Toggle light / dark">◐</button>
       </div>
     </header>
+    <nav class="journey" id="journey" aria-label="Learning loop progress" hidden></nav>
     <main class="content-container"><div id="app-screen"></div></main>
   </div>
   <script type="module" src="./src/app.js"></script>

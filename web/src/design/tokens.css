@@ -1,38 +1,112 @@
+/*
+ * Ebuddy design tokens - "calm academic".
+ * Paper-like neutrals, one scholarly blue accent, muted semantic colours. Light by default, dark via
+ * prefers-color-scheme or [data-theme="dark"] on <html>. No web fonts: system serif for headings, system sans for text.
+ */
 :root {
-  /* Brand Palette - IIT Bhubaneswar Indigo & Teal */
-  --color-primary: #1e3a8a;
-  --color-primary-hover: #172554;
-  --color-primary-light: #eff6ff;
-  --color-secondary: #0d9488;
-  --color-accent: #f59e0b;
-  
-  /* Semantic Status Colors */
-  --color-success: #16a34a;
-  --color-warning: #d97706;
-  --color-error: #dc2626;
-  --color-info: #2563eb;
+  color-scheme: light;
 
-  /* Surfaces & Typography */
-  --bg-page: #f8fafc;
+  /* Accent (the only brand colour) */
+  --color-primary: #2a5a8c;
+  --color-primary-hover: #214a74;
+  --color-primary-light: #e8eff6;
+  --on-accent: #ffffff;
+  --color-secondary: var(--color-primary);
+  --color-accent: var(--color-primary);
+  --focus-ring: 0 0 0 3px rgb(42 90 140 / 0.28);
+
+  /* Semantic (muted) */
+  --color-success: #2f7a4f;
+  --success-soft: #e8f2eb;
+  --color-warning: #9a6a12;
+  --warning-soft: #f8f0de;
+  --color-error: #a63d3d;
+  --error-soft: #f7e7e5;
+  --color-info: #2f6690;
+  --info-soft: #e8eff6;
+
+  /* Surfaces & type */
+  --bg-page: #f6f5f1;
   --bg-surface: #ffffff;
-  --bg-subtle: #f1f5f9;
-  --border-color: #e2e8f0;
-  --text-main: #0f172a;
-  --text-muted: #64748b;
+  --bg-subtle: #efede7;
+  --bg-sunken: #f1efe9;
+  --border-color: #e2ded4;
+  --border-strong: #cfc9bc;
+  --text-main: #1f2933;
+  --text-muted: #5f6b76;
+  --text-faint: #8a939b;
 
-  /* Spacing Scale */
+  --font-sans: -apple-system, BlinkMacSystemFont, "Segoe UI", "Helvetica Neue", Arial, sans-serif;
+  --font-serif: Charter, "Bitstream Charter", "Iowan Old Style", "Palatino Linotype", Palatino, Georgia, serif;
+  --font-mono: ui-monospace, "Cascadia Mono", Consolas, "Liberation Mono", monospace;
+
+  /* Spacing */
   --space-xs: 4px;
   --space-sm: 8px;
   --space-md: 16px;
   --space-lg: 24px;
   --space-xl: 32px;
 
-  /* Elevation */
-  --shadow-sm: 0 1px 2px 0 rgb(0 0 0 / 0.05);
-  --shadow-md: 0 4px 6px -1px rgb(0 0 0 / 0.1);
-  --shadow-lg: 0 10px 15px -3px rgb(0 0 0 / 0.1);
-  --radius-sm: 4px;
-  --radius-md: 8px;
-  --radius-lg: 12px;
+  /* Shape & elevation (kept quiet) */
+  --radius-sm: 6px;
+  --radius-md: 10px;
+  --radius-lg: 14px;
+  --shadow-sm: 0 1px 2px rgb(31 41 51 / 0.05);
+  --shadow-md: 0 4px 14px rgb(31 41 51 / 0.08);
+  --shadow-lg: 0 12px 32px rgb(31 41 51 / 0.12);
+
+  --sidebar-w: 264px;
+  --topbar-h: 64px;
 }
 
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    color-scheme: dark;
+    --color-primary: #8fb4dc;
+    --color-primary-hover: #a9c6e6;
+    --color-primary-light: #1f2c3a;
+    --on-accent: #0f1720;
+    --focus-ring: 0 0 0 3px rgb(143 180 220 / 0.32);
+    --color-success: #86c9a0; --success-soft: #1c2b22;
+    --color-warning: #e2b764; --warning-soft: #2d2617;
+    --color-error: #e8948f;   --error-soft: #331f1f;
+    --color-info: #8fb4dc;    --info-soft: #1e2a37;
+    --bg-page: #13161b;
+    --bg-surface: #1a1e25;
+    --bg-subtle: #222731;
+    --bg-sunken: #171a20;
+    --border-color: #2d333e;
+    --border-strong: #3c4350;
+    --text-main: #e7e4dd;
+    --text-muted: #a2abb4;
+    --text-faint: #7c858f;
+    --shadow-sm: 0 1px 2px rgb(0 0 0 / 0.3);
+    --shadow-md: 0 4px 14px rgb(0 0 0 / 0.35);
+    --shadow-lg: 0 12px 32px rgb(0 0 0 / 0.45);
+  }
+}
+
+:root[data-theme="dark"] {
+  color-scheme: dark;
+  --color-primary: #8fb4dc;
+  --color-primary-hover: #a9c6e6;
+  --color-primary-light: #1f2c3a;
+  --on-accent: #0f1720;
+  --focus-ring: 0 0 0 3px rgb(143 180 220 / 0.32);
+  --color-success: #86c9a0; --success-soft: #1c2b22;
+  --color-warning: #e2b764; --warning-soft: #2d2617;
+  --color-error: #e8948f;   --error-soft: #331f1f;
+  --color-info: #8fb4dc;    --info-soft: #1e2a37;
+  --bg-page: #13161b;
+  --bg-surface: #1a1e25;
+  --bg-subtle: #222731;
+  --bg-sunken: #171a20;
+  --border-color: #2d333e;
+  --border-strong: #3c4350;
+  --text-main: #e7e4dd;
+  --text-muted: #a2abb4;
+  --text-faint: #7c858f;
+  --shadow-sm: 0 1px 2px rgb(0 0 0 / 0.3);
+  --shadow-md: 0 4px 14px rgb(0 0 0 / 0.35);
+  --shadow-lg: 0 12px 32px rgb(0 0 0 / 0.45);
+}

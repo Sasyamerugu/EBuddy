@@ -54,6 +54,7 @@ A local PostgreSQL 16 with the user and database from `.env.example` is needed f
 
 | Screen | What it does |
 |---|---|
+| Home | Dashboard for the selected student: the learning loop (Assess → Personalise → Learn → Practise → Adapt → Mastery) with live status per stage, the next best step, key numbers, and a six-minute walkthrough for reviewers. Without a profile it offers one-click edge-case profiles |
 | Profiles & Goals | Pick one of 75 synthetic profiles (filters for branch, year, goal, edge case), switch goal, or onboard a new student |
 | Diagnostic | Adaptive test, one question at a time; starting difficulty comes from assessed evidence, self-ratings carry no weight |
 | Roadmap | Every remaining semester: courses with the reason for each, validator checks, career-track phases, evidence the plan relies on, version history |
@@ -64,7 +65,7 @@ A local PostgreSQL 16 with the user and database from `.env.example` is needed f
 | Core to MBA, Core to M.Tech | Dedicated modules from earlier work (section 9) |
 | Admin & Data | Edit profiles, scores, course data and rules with immediate re-processing; reset; re-processing log; link to Adminer |
 
-The UI uses no CDN, web font or external script.
+The shell has a journey stepper on the loop screens, a profile quick-switcher in the top bar (Ctrl+K), light and dark themes (follows the system, toggle in the top bar) and a mobile navigation drawer. The UI uses no CDN, web font or external script.
 
 ---
 

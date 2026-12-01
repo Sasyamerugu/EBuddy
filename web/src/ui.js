@@ -29,3 +29,13 @@ export const codeWarning = (notes) => (notes || []).filter((n) => n.type === 'co
 export const courseNotes = (notes) => (notes || []).filter((n) => n.type !== 'code_conflict')
   .map((n) => `<div class="alert alert-info small" style="margin:4px 0;"><strong>Note from the official curriculum:</strong> ${esc(n.text)}</div>`).join('');
 export const tierBadge = (tier) => badge(`${tier} evidence`, tier === 'strong' ? 'success' : (tier === 'weak' ? 'warning' : 'info'));
+
+// The learning loop of the problem statement. Learn and Practise share one screen.
+export const STAGES = [
+  { id: 'assess', label: 'Assess', hint: 'adaptive diagnostic', href: '#diagnostic' },
+  { id: 'personalise', label: 'Personalise', hint: 'validated roadmap', href: '#plan' },
+  { id: 'learn', label: 'Learn', hint: 'resources', href: '#learn' },
+  { id: 'practise', label: 'Practise', hint: 'graded checks', href: '#learn', same: 'learn' },
+  { id: 'adapt', label: 'Adapt', hint: 're-plan with diff', href: '#adapt' },
+  { id: 'mastery', label: 'Mastery', hint: 'demonstrated', href: '#progress' }
+];

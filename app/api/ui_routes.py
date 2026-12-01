@@ -286,7 +286,7 @@ def get_next_diagnostic(student_id: str):
     if not item:
         return {
             "complete": True,
-            "message": "Assessment complete (no further verified items for these skills).",
+            "message": "Assessment complete (no further question-bank items for these skills).",
             "state": state, "prior": prior, "uncovered_skills": uncovered
         }
 

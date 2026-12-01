@@ -343,7 +343,7 @@ class Planner(IPlanner):
                     "skill_evidence": "strong (assessed)",
                     "explanation": (
                         f"Interest vs. Evidence Mismatch Detected: You expressed strong ambition in Power Electronics & Energy Systems, "
-                        f"but verified diagnostic evidence indicates your proficiency in Circuit Analysis is {circ_level:.1f}% (required: 75.0%). "
+                        f"but your assessed evidence (course grades and tests) puts your Circuit Analysis level at {circ_level:.1f} (required: 75.0). "
                         f"Circuit analysis theorems (KVL/KCL, Thevenin equivalent, AC steady-state and transient response) are strictly required "
                         f"before designing converter topologies. To safeguard your GPA and ensure genuine competence, your study roadmap has "
                         f"automatically prioritized Circuit Analysis foundations in Phase 1 before advancing to converter design."
