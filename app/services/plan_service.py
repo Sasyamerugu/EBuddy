@@ -234,6 +234,7 @@ class PlanService:
             "plan": persisted_plan.model_dump(),
             "plan_obj": persisted_plan,
             "version": persisted_plan.version,
+            "unchanged": False,
             "plan_diff": persisted_plan.plan_diff.model_dump() if persisted_plan.plan_diff else None,
             "what_changed_and_why": persisted_plan.what_changed_and_why,
             "mismatch_warning": persisted_plan.mismatch_warning,
@@ -294,13 +295,41 @@ class PlanService:
         goal_id: Optional[str] = None,
         trigger: str = "manual_regen",
     ) -> Dict[str, Any]:
-        """Explicit regeneration: builds and saves a new version, archiving any prior active plan."""
+        """Explicit regeneration: builds a new version ONLY when inputs_fingerprint changed (else returns existing plan with unchanged=True)."""
         student = onboarding_service.get_student(student_id)
         if not student:
             raise StudentNotFoundError(f"student_not_found: {student_id}")
         goal = self.resolve_goal(student_id, goal_id)
 
+        completed = onboarding_service.get_completed_courses(student_id)
+        states = self.mastery_service.get_skill_states(student_id)
+        fp = self.compute_inputs_fingerprint(student, completed, goal, states)
+
         old_rec = self.plan_repo.get_active(student_id, goal.goal_id)
+        if old_rec is not None and old_rec.get("inputs_fingerprint") == fp:
+            stored_plan: Plan = old_rec["plan"]
+            report_dump = (
+                stored_plan.validation_report.model_dump()
+                if stored_plan.validation_report
+                else {"passed": True, "checks": []}
+            )
+            return {
+                "plan_id": stored_plan.plan_id,
+                "student_id": student_id,
+                "goal_id": goal.goal_id,
+                "goal_name": goal.name,
+                "plan": stored_plan.model_dump(),
+                "plan_obj": stored_plan,
+                "version": stored_plan.version,
+                "unchanged": True,
+                "plan_diff": stored_plan.plan_diff.model_dump() if stored_plan.plan_diff else None,
+                "what_changed_and_why": stored_plan.what_changed_and_why,
+                "mismatch_warning": stored_plan.mismatch_warning,
+                "gaps": [],
+                "validation": report_dump,
+                "restored": False,
+            }
+
         old_plan = old_rec["plan"] if old_rec else None
         versions = self.plan_repo.list_versions(student_id, goal.goal_id)
         next_version = max((v["version"] for v in versions), default=0) + 1

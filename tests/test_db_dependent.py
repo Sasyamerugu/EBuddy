@@ -882,14 +882,16 @@ def test_switch_goal_restores_previous_plan():
 
 
 def test_regenerate_creates_new_version_and_archives_old():
-    """C9: Explicit POST regenerate creates v2, archives v1, and writes a plan.plan_diff row."""
+    """C9/F1: Explicit POST regenerate creates v2 when inputs change, archives v1, and writes a plan.plan_diff row."""
     from fastapi.testclient import TestClient
     from app.main import app
+    from app.services.evidence_repository import PostgresEvidenceRepository
 
     client = TestClient(app)
     sid = "TEST_C9_REGEN"
     srepo = PostgresStudentRepository(PG_CONN_STRING)
     prepo = PostgresPlanRepository(PG_CONN_STRING)
+    erepo = PostgresEvidenceRepository(PG_CONN_STRING)
     srepo.delete_student(sid)
     srepo.create_student(sid, "Regen Student", "BTECH_EE", 5, 8.2, active_goal_id="GOAL_EE_CORE_POWER")
     try:
@@ -898,8 +900,12 @@ def test_regenerate_creates_new_version_and_archives_old():
         p1_id = r_v1.json()["plan_id"]
         assert r_v1.json()["version"] == 1
 
+        # Mutate student evidence so inputs_fingerprint changes before regenerating
+        erepo.record_evidence(sid, "SKILL_CIRCUIT_ANALYSIS", "quiz", f"{sid}_Q_CHG", 90.0, 1.0)
+
         r_v2 = client.post("/api/roadmap/generate", json={"student_id": sid})
         assert r_v2.status_code == 200
+        assert r_v2.json().get("unchanged") is False
         p2_id = r_v2.json()["plan_id"]
         assert r_v2.json()["version"] == 2
         assert p2_id != p1_id
@@ -1000,6 +1006,88 @@ def test_route_without_active_goal_409():
         r_bad_q = client.get(f"/api/roadmap/{sid}?goal_id=GOAL_EE_CORE_VLSI")
         assert r_bad_q.status_code == 404
         assert "goal_not_found" in r_bad_q.text
+    finally:
+        srepo.delete_student(sid)
+
+
+def test_regenerate_identical_inputs_no_new_version():
+    """F1: Regenerate with identical inputs returns current active plan with unchanged=True and creates no new version."""
+    from fastapi.testclient import TestClient
+    from app.main import app
+
+    client = TestClient(app)
+    sid = "TEST_F1_UNCHANGED"
+    srepo = PostgresStudentRepository(PG_CONN_STRING)
+    prepo = PostgresPlanRepository(PG_CONN_STRING)
+    srepo.delete_student(sid)
+    srepo.create_student(sid, "Unchanged Student", "BTECH_EE", 5, 8.2, active_goal_id="GOAL_EE_CORE_POWER")
+    try:
+        r1 = client.post("/api/roadmap/generate", json={"student_id": sid})
+        assert r1.status_code == 200
+        d1 = r1.json()
+        assert d1["version"] == 1
+        assert d1["unchanged"] is False
+
+        r2 = client.post("/api/roadmap/generate", json={"student_id": sid})
+        assert r2.status_code == 200
+        d2 = r2.json()
+        assert d2["unchanged"] is True
+        assert d2["plan_id"] == d1["plan_id"]
+        assert d2["version"] == 1
+
+        versions = prepo.list_versions(sid, "GOAL_EE_CORE_POWER")
+        assert len(versions) == 1
+        assert versions[0]["status"] == "active"
+    finally:
+        srepo.delete_student(sid)
+
+
+def test_plan_json_byte_identical_for_same_inputs():
+    """F1: Building a plan twice in fresh PlanService instances with identical inputs produces byte-identical plan JSON."""
+    import json
+    from datetime import datetime, timezone
+    from app.services.plan_service import PlanService
+    from app.services.mastery_service import MasteryService
+    from tests.fake_evidence_repo import InMemoryEvidenceRepository
+    from tests.fake_student_repo import InMemoryStudentRepository
+
+    sid = "TEST_F1_BYTE_IDENTICAL"
+    srepo = PostgresStudentRepository(PG_CONN_STRING)
+    srepo.delete_student(sid)
+    srepo.create_student(
+        sid,
+        "Byte Identical Student",
+        "BTECH_EE",
+        5,
+        8.2,
+        completed_courses=["MA1L001", "EE1L001", "CS1L001"],
+        active_goal_id="GOAL_EE_CORE_POWER",
+    )
+    try:
+        t0 = datetime(2026, 11, 20, 12, 0, 0, tzinfo=timezone.utc)
+        erepo1 = InMemoryEvidenceRepository()
+        erepo1.record_evidence(sid, "SKILL_CIRCUIT_ANALYSIS", "diagnostic", f"{sid}_D1", 40.0, 1.0, observed_at=t0)
+        erepo2 = InMemoryEvidenceRepository()
+        erepo2.record_evidence(sid, "SKILL_CIRCUIT_ANALYSIS", "diagnostic", f"{sid}_D1", 40.0, 1.0, observed_at=t0)
+
+        fake_stu_repo = InMemoryStudentRepository()
+        fake_stu_repo.create_student(sid, "Byte Identical Student", "BTECH_EE", 5, 8.2, active_goal_id="GOAL_EE_CORE_POWER")
+
+        svc1 = PlanService(
+            mastery_svc=MasteryService(evidence_repo=erepo1, student_repo=fake_stu_repo),
+            plan_repo=InMemoryPlanRepository(),
+        )
+        svc2 = PlanService(
+            mastery_svc=MasteryService(evidence_repo=erepo2, student_repo=fake_stu_repo),
+            plan_repo=InMemoryPlanRepository(),
+        )
+
+        res1 = svc1.create_or_update_plan(sid)
+        res2 = svc2.create_or_update_plan(sid)
+
+        raw1 = json.dumps(res1["plan"], sort_keys=True, default=str)
+        raw2 = json.dumps(res2["plan"], sort_keys=True, default=str)
+        assert raw1 == raw2
     finally:
         srepo.delete_student(sid)
 

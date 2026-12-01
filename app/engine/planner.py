@@ -1,6 +1,6 @@
 import os
 import csv
-import uuid
+import hashlib
 import logging
 from typing import List, Dict, Any, Optional, Set, Tuple
 from datetime import datetime, timezone
@@ -13,6 +13,11 @@ from app.engine.relevance import CourseRelevanceEngine
 from app.kb.repositories import ResourceRepo
 
 logger = logging.getLogger(__name__)
+
+
+def _det_hex(seed: str, length: int = 6) -> str:
+    """Deterministic hex suffix derived from stable plan inputs."""
+    return hashlib.sha256(seed.encode("utf-8")).hexdigest()[:length]
 
 class Planner(IPlanner):
     """
@@ -111,7 +116,7 @@ class Planner(IPlanner):
             if c in visited:
                 return
             visited.add(c)
-            for p in self.rule_engine.prereqs.get(c, set()):
+            for p in sorted(self.rule_engine.prereqs.get(c, set())):
                 if p in c_set:
                     visit(p)
             ordered.append(c)
@@ -315,7 +320,7 @@ class Planner(IPlanner):
             missing_skill = mismatch["missing_prerequisite"]
             remedial_cid = "EE2L001" if "CIRCUIT" in missing_skill else "ML2L002"
             items.append(PlanItem(
-                item_id=f"ITEM_REM_PREREQ_{missing_skill}_{uuid.uuid4().hex[:4]}",
+                item_id=f"ITEM_REM_PREREQ_{missing_skill}_{_det_hex(f'{student.student_id}:{goal.goal_id}:rem_prereq:{missing_skill}:{remedial_cid}', 4)}",
                 item_type="remediation",
                 course_id=remedial_cid,
                 semester_number=current_sem,
@@ -348,7 +353,7 @@ class Planner(IPlanner):
                 assigned_courses.add(pid)
                 current_sem_credits += p_meta.get("credits", 4.0)
                 items.append(PlanItem(
-                    item_id=f"ITEM_PREREQ_{pid}_{uuid.uuid4().hex[:6]}",
+                    item_id=f"ITEM_PREREQ_{pid}_{_det_hex(f'{student.student_id}:{goal.goal_id}:prereq:{dependent_cid}:{pid}')}",
                     item_type="course",
                     course_id=pid,
                     semester_number=current_sem,
@@ -384,7 +389,7 @@ class Planner(IPlanner):
                             assigned_courses.add(c)
                             current_sem_credits += c_meta.get("credits", 4.0)
                             items.append(PlanItem(
-                                item_id=f"ITEM_BACKLOG_{c}_{uuid.uuid4().hex[:6]}",
+                                item_id=f"ITEM_BACKLOG_{c}_{_det_hex(f'{student.student_id}:{goal.goal_id}:backlog:{c}')}",
                                 item_type="course",
                                 course_id=c,
                                 semester_number=current_sem,
@@ -440,7 +445,7 @@ class Planner(IPlanner):
                 assigned_courses.add(cid)
                 current_sem_credits += c_meta.get("credits", 4.0)
                 items.append(PlanItem(
-                    item_id=f"ITEM_CORE_{cid}_{uuid.uuid4().hex[:6]}",
+                    item_id=f"ITEM_CORE_{cid}_{_det_hex(f'{student.student_id}:{goal.goal_id}:core:{cid}')}",
                     item_type="course",
                     course_id=cid,
                     semester_number=current_sem,
@@ -457,7 +462,7 @@ class Planner(IPlanner):
                 ))
                 # Add core practice exercise
                 items.append(PlanItem(
-                    item_id=f"ITEM_EX_{cid}_{uuid.uuid4().hex[:6]}",
+                    item_id=f"ITEM_EX_{cid}_{_det_hex(f'{student.student_id}:{goal.goal_id}:ex_core:{cid}')}",
                     item_type="exercise",
                     course_id=cid,
                     semester_number=current_sem,
@@ -497,7 +502,7 @@ class Planner(IPlanner):
                     for c in candidate_options:
                         if c in avoid_courses:
                             optional_overload_proposals.append({
-                                "proposal_id": f"PROP_AVOID_{c}_{uuid.uuid4().hex[:6]}",
+                                "proposal_id": f"PROP_AVOID_{c}_{_det_hex(f'{student.student_id}:{goal.goal_id}:avoid:{slot_id}:{c}')}",
                                 "course_id": c,
                                 "title": self.course_info.get(c, {}).get("title", c),
                                 "credits": self.course_info.get(c, {}).get("credits", 3.0),
@@ -509,7 +514,7 @@ class Planner(IPlanner):
                         conflicts = any(c in pair and any(x in assigned_courses for x in (pair - {c})) for pair in not_together_pairs)
                         if conflicts:
                             optional_overload_proposals.append({
-                                "proposal_id": f"PROP_NOT_TOGETHER_{c}_{uuid.uuid4().hex[:6]}",
+                                "proposal_id": f"PROP_NOT_TOGETHER_{c}_{_det_hex(f'{student.student_id}:{goal.goal_id}:nottog:{slot_id}:{c}')}",
                                 "course_id": c,
                                 "title": self.course_info.get(c, {}).get("title", c),
                                 "credits": self.course_info.get(c, {}).get("credits", 3.0),
@@ -537,7 +542,7 @@ class Planner(IPlanner):
                         # Student constraint check (HARD limit)
                         if effective_student_credit_cap is not None and (current_sem_credits + elec_credits > effective_student_credit_cap):
                             optional_overload_proposals.append({
-                                "proposal_id": f"PROP_OVERLOAD_{elec_cid}_{uuid.uuid4().hex[:6]}",
+                                "proposal_id": f"PROP_OVERLOAD_{elec_cid}_{_det_hex(f'{student.student_id}:{goal.goal_id}:overload:{slot_id}:{elec_cid}')}",
                                 "course_id": elec_cid,
                                 "title": self.course_info.get(elec_cid, {}).get("title", elec_cid),
                                 "credits": elec_credits,
@@ -557,7 +562,7 @@ class Planner(IPlanner):
                                 rule_comp.append("[WARNING: unsourced_baseline] Exceeds 26.0 baseline credit cap (RULE_SEM_CREDIT_CAP_REGULAR)")
 
                             items.append(PlanItem(
-                                item_id=f"ITEM_ELEC_{elec_cid}_{uuid.uuid4().hex[:6]}",
+                                item_id=f"ITEM_ELEC_{elec_cid}_{_det_hex(f'{student.student_id}:{goal.goal_id}:elec:{slot_id}:{elec_cid}')}",
                                 item_type="course",
                                 course_id=elec_cid,
                                 semester_number=current_sem,
@@ -573,7 +578,7 @@ class Planner(IPlanner):
                                 )
                             ))
                             items.append(PlanItem(
-                                item_id=f"ITEM_EX_{elec_cid}_{uuid.uuid4().hex[:6]}",
+                                item_id=f"ITEM_EX_{elec_cid}_{_det_hex(f'{student.student_id}:{goal.goal_id}:ex_elec:{slot_id}:{elec_cid}')}",
                                 item_type="exercise",
                                 course_id=elec_cid,
                                 semester_number=current_sem,
@@ -611,7 +616,7 @@ class Planner(IPlanner):
 
                     if not_together_conflict:
                         optional_overload_proposals.append({
-                            "proposal_id": f"PROP_NOT_TOGETHER_{m_cid}_{uuid.uuid4().hex[:6]}",
+                            "proposal_id": f"PROP_NOT_TOGETHER_{m_cid}_{_det_hex(f'{student.student_id}:{goal.goal_id}:minor_nt:{m_cid}')}",
                             "course_id": m_cid,
                             "title": self.course_info.get(m_cid, {}).get("title", m_cid),
                             "credits": m_credits,
@@ -620,7 +625,7 @@ class Planner(IPlanner):
                         })
                     elif effective_student_credit_cap is not None and (current_sem_credits + m_credits > effective_student_credit_cap):
                         optional_overload_proposals.append({
-                            "proposal_id": f"PROP_OVERLOAD_{m_cid}_{uuid.uuid4().hex[:6]}",
+                            "proposal_id": f"PROP_OVERLOAD_{m_cid}_{_det_hex(f'{student.student_id}:{goal.goal_id}:minor_ol:{m_cid}')}",
                             "course_id": m_cid,
                             "title": self.course_info.get(m_cid, {}).get("title", m_cid),
                             "credits": m_credits,
@@ -639,7 +644,7 @@ class Planner(IPlanner):
                             m_comp.append("[WARNING: unsourced_baseline] Exceeds 26.0 baseline credit cap (RULE_SEM_CREDIT_CAP_REGULAR)")
 
                         items.append(PlanItem(
-                            item_id=f"ITEM_MIN_{m_cid}_{uuid.uuid4().hex[:6]}",
+                            item_id=f"ITEM_MIN_{m_cid}_{_det_hex(f'{student.student_id}:{goal.goal_id}:minor:{m_cid}')}",
                             item_type="course",
                             course_id=m_cid,
                             semester_number=current_sem,
@@ -656,7 +661,7 @@ class Planner(IPlanner):
                         ))
             elif minor_candidates and not self.rule_engine.check_minor_eligibility(student):
                 optional_overload_proposals.append({
-                    "proposal_id": f"PROP_MINOR_INELIGIBLE_{uuid.uuid4().hex[:6]}",
+                    "proposal_id": f"PROP_MINOR_INELIGIBLE_{_det_hex(f'{student.student_id}:{goal.goal_id}:minor_inelig')}",
                     "reason": f"Student CGPA ({f'{student.cgpa:.2f}' if student.cgpa is not None else 'not provided'}) is below the required 8.00 cutoff or has active backlogs ({student.backlogs}). Ineligible for Minor in Computer Science per academic regulations.",
                     "status": "ineligible_explanation"
                 })
@@ -675,7 +680,7 @@ class Planner(IPlanner):
                             if pid not in assigned_courses:
                                 assigned_courses.add(pid)
                                 items.append(PlanItem(
-                                    item_id=f"ITEM_C_{pid}_{uuid.uuid4().hex[:6]}",
+                                    item_id=f"ITEM_C_{pid}_{_det_hex(f'{student.student_id}:{goal.goal_id}:fb_pre:{cid}:{pid}')}",
                                     item_type="course",
                                     course_id=pid,
                                     semester_number=current_sem,
@@ -691,7 +696,7 @@ class Planner(IPlanner):
 
                         assigned_courses.add(cid)
                         items.append(PlanItem(
-                            item_id=f"ITEM_C_{cid}_{uuid.uuid4().hex[:6]}",
+                            item_id=f"ITEM_C_{cid}_{_det_hex(f'{student.student_id}:{goal.goal_id}:fb:{sid}:{cid}')}",
                             item_type="course",
                             course_id=cid,
                             semester_number=current_sem,
@@ -714,7 +719,7 @@ class Planner(IPlanner):
                 skill_res = self.resource_repo.get_resources_for_skill(sid)
                 for r_obj in skill_res:
                     items.append(PlanItem(
-                        item_id=f"ITEM_RES_{r_obj.resource_id}_{uuid.uuid4().hex[:6]}",
+                        item_id=f"ITEM_RES_{r_obj.resource_id}_{_det_hex(f'{student.student_id}:{goal.goal_id}:res:{sid}:{r_obj.resource_id}')}",
                         item_type="resource",
                         resource_id=r_obj.resource_id,
                         semester_number=current_sem,
@@ -733,7 +738,7 @@ class Planner(IPlanner):
         # UPSC Domain Roadmap & Disclaimers
         if goal.goal_id == "GOAL_UPSC_COMPETITIVE":
             items.append(PlanItem(
-                item_id=f"ITEM_MS_UPSC_GS_{uuid.uuid4().hex[:6]}",
+                item_id=f"ITEM_MS_UPSC_GS_{_det_hex(f'{student.student_id}:{goal.goal_id}:ms_upsc')}",
                 item_type="milestone",
                 semester_number=current_sem,
                 estimated_hours=8.0,
@@ -750,7 +755,7 @@ class Planner(IPlanner):
 
         # Milestone Checkpoint
         items.append(PlanItem(
-            item_id=f"ITEM_MS_{uuid.uuid4().hex[:6]}",
+            item_id=f"ITEM_MS_{_det_hex(f'{student.student_id}:{goal.goal_id}:milestone')}",
             item_type="milestone",
             semester_number=current_sem,
             estimated_hours=0.0,
@@ -784,8 +789,12 @@ class Planner(IPlanner):
             )
             # Fall back to unadjusted items
 
+        det_created_at = max(
+            (s.last_updated for s in (skill_states or []) if getattr(s, "last_updated", None) is not None),
+            default=datetime(2026, 1, 1, 0, 0, tzinfo=timezone.utc),
+        )
         plan = Plan(
-            plan_id=f"PLAN_{student.student_id}_{uuid.uuid4().hex[:8]}",
+            plan_id=f"PLAN_{student.student_id}_{_det_hex(f'{student.student_id}:{goal.goal_id}:v{version}', 8)}",
             student_id=student.student_id,
             goal_id=goal.goal_id,
             version=version,
@@ -794,7 +803,7 @@ class Planner(IPlanner):
             optional_overload_proposals=optional_overload_proposals,
             mismatch_warning=mismatch,
             is_active=True,
-            created_at=datetime.now(timezone.utc)
+            created_at=det_created_at,
         )
         return plan
 

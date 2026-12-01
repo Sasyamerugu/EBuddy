@@ -163,6 +163,7 @@ class RoadmapOrchestrator:
             "plan": res["plan"],
             "weekly_roadmap": weekly.model_dump(),
             "version": res["version"],
+            "unchanged": bool(res.get("unchanged", False)),
             "plan_diff": res.get("plan_diff"),
             "what_changed_and_why": res.get("what_changed_and_why"),
             "mismatch_warning": res.get("mismatch_warning"),

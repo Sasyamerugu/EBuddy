@@ -263,13 +263,15 @@ def generate_roadmap(req: GenerateRoadmapRequest):
             onboarding_service.set_active_goal(req.student_id, req.goal_id)
         res = roadmap_orchestrator.create_initial_roadmap(req.student_id, goal_id=req.goal_id)
         raw_plan = res.get("plan", {})
-        return _decorate_plan(
+        decorated = _decorate_plan(
             raw_plan,
             req.student_id,
             goal_id=res.get("goal_id"),
             goal_name=res.get("goal_name"),
             restored=False,
         )
+        decorated["unchanged"] = bool(res.get("unchanged", False))
+        return decorated
     except StudentNotFoundError:
         raise HTTPException(status_code=404, detail="student_not_found")
     except GoalNotFoundError:
