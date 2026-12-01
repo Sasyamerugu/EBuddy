@@ -39,3 +39,48 @@ export const STAGES = [
   { id: 'adapt', label: 'Adapt', hint: 're-plan with diff', href: '#adapt' },
   { id: 'mastery', label: 'Mastery', hint: 'demonstrated', href: '#progress' }
 ];
+
+// ------------------------------------------------------------------ layout helpers (design system)
+export const pageHeader = ({ eyebrow = '', title = '', subtitle = '', actions = '' }) => `
+  <header class="page-head">
+    <div class="page-head-text">${eyebrow ? `<div class="eyebrow">${eyebrow}</div>` : ''}<h2>${title}</h2>${subtitle ? `<p class="subtitle">${subtitle}</p>` : ''}</div>
+    ${actions ? `<div class="page-head-actions">${actions}</div>` : ''}
+  </header>`;
+
+export const section = (title, body, sub = '') => `
+  <section class="section"><div class="section-head"><h3>${title}</h3>${sub ? `<span class="small muted">${sub}</span>` : ''}</div>${body}</section>`;
+
+export const stat = (label, value, sub = '') => `<div class="stat"><div class="label">${label}</div><div class="value">${value}</div>${sub ? `<div class="sub">${sub}</div>` : ''}</div>`;
+
+export const empty = (text) => `<div class="empty">${esc(text)}</div>`;
+
+// Progress ring (SVG). pct 0-100; colours come from CSS variables through the style attribute.
+export const ring = (pct, label = '', size = 96) => {
+  const p = Math.max(0, Math.min(100, Number(pct) || 0));
+  const r = 42; const c = 2 * Math.PI * r;
+  return `<div class="ring" style="width:${size}px;height:${size}px;" role="img" aria-label="${esc(label)} ${Math.round(p)}%">
+    <svg viewBox="0 0 100 100" width="${size}" height="${size}">
+      <circle cx="50" cy="50" r="${r}" style="fill:none;stroke:var(--bg-subtle);stroke-width:9;"></circle>
+      <circle cx="50" cy="50" r="${r}" style="fill:none;stroke:var(--color-primary);stroke-width:9;stroke-linecap:round;"
+        stroke-dasharray="${(c * p / 100).toFixed(1)} ${c.toFixed(1)}" transform="rotate(-90 50 50)"></circle>
+    </svg><div class="ring-text"><strong>${Math.round(p)}%</strong>${label ? `<span>${esc(label)}</span>` : ''}</div></div>`;
+};
+
+// Horizontal stacked bar: parts = [{label, value, cls}]
+export const stackBar = (parts) => {
+  const total = parts.reduce((a, p) => a + (Number(p.value) || 0), 0) || 1;
+  return `<div class="stack" role="img" aria-label="${esc(parts.map((p) => `${p.label} ${p.value}`).join(', '))}">${parts.map((p) => (Number(p.value) || 0) > 0
+    ? `<span class="${p.cls}" style="width:${(100 * p.value / total).toFixed(1)}%" title="${esc(p.label)}: ${esc(p.value)}"></span>` : '').join('')}</div>
+    <div class="stack-legend">${parts.map((p) => `<span><i class="${p.cls}"></i>${esc(p.label)} <strong>${esc(p.value)}</strong></span>`).join('')}</div>`;
+};
+
+// Simple tabs: tabs = [{id, label, html}]; call wireTabs(root) after inserting.
+export const tabs = (id, list) => `<div class="tabs" data-tabs="${id}">
+  <div class="tab-list" role="tablist">${list.map((t, i) => `<button role="tab" class="tab${i === 0 ? ' active' : ''}" data-tab="${t.id}" aria-selected="${i === 0}">${t.label}</button>`).join('')}</div>
+  ${list.map((t, i) => `<div class="tab-panel" role="tabpanel" data-panel="${t.id}" ${i === 0 ? '' : 'hidden'}>${t.html}</div>`).join('')}</div>`;
+export const wireTabs = (root) => root.querySelectorAll('[data-tabs]').forEach((box) => {
+  box.querySelectorAll(':scope > .tab-list .tab').forEach((b) => b.addEventListener('click', () => {
+    box.querySelectorAll(':scope > .tab-list .tab').forEach((x) => { x.classList.toggle('active', x === b); x.setAttribute('aria-selected', x === b); });
+    box.querySelectorAll(':scope > .tab-panel').forEach((p) => { p.hidden = p.dataset.panel !== b.dataset.tab; });
+  }));
+});

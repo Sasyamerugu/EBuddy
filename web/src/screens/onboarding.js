@@ -1,13 +1,13 @@
 import { api } from '../api/client.js';
-import { esc, badge, tagBadges, TAG_LABELS, errorBox, store } from '../ui.js';
+import { esc, badge, tagBadges, TAG_LABELS, errorBox, store, pageHeader, stat } from '../ui.js';
+
+const initials = (n) => String(n || '?').split(/\s+/).filter(Boolean).slice(0, 2).map((w) => w[0].toUpperCase()).join('');
 
 export function renderOnboarding(container, state, navigate) {
   container.innerHTML = `
     <div class="screen-card">
-      <div class="screen-header">
-        <h2>Choose a student profile and a goal</h2>
-        <p class="subtitle">75 synthetic, anonymised IIT Bhubaneswar B.Tech EE and MME profiles (Years 1-4). Career tracks (SDE, Data Analyst, AI/ML), core, higher studies, MBA, UPSC and startup are all first-class goals.</p>
-      </div>
+      ${pageHeader({ eyebrow: 'Setup', title: 'Choose a student profile and a goal',
+        subtitle: '75 synthetic, anonymised IIT Bhubaneswar B.Tech EE and MME profiles (Years 1-4). Career tracks (SDE, Data Analyst, AI/ML), core, higher studies, MBA, UPSC and startup are all first-class goals.' })}
       <div id="ob-body" class="loading-state">Loading profiles...</div>
     </div>`;
   load();
@@ -20,21 +20,22 @@ export function renderOnboarding(container, state, navigate) {
       const families = [...new Set(students.map((s) => s.goal_family))].sort();
       body.className = '';
       body.innerHTML = `
-        <div class="grid-3">
-          <div class="card"><div class="muted small">Profiles</div><div class="kpi">${data.count}</div></div>
-          <div class="card"><div class="muted small">EE / MME</div><div class="kpi">${students.filter((s) => s.programme_id === 'BTECH_EE').length} / ${students.filter((s) => s.programme_id !== 'BTECH_EE').length}</div></div>
-          <div class="card"><div class="muted small">Edge-case profiles</div><div class="pill-row small">${Object.entries(data.edge_case_counts).map(([k, v]) => badge(`${TAG_LABELS[k] || k}: ${v}`, 'warning')).join(' ')}</div></div>
+        <div class="stat-row" style="margin-top:0;">
+          ${stat('Profiles', data.count, 'all synthetic')}
+          ${stat('EE / MME', `${students.filter((s) => s.programme_id === 'BTECH_EE').length} / ${students.filter((s) => s.programme_id !== 'BTECH_EE').length}`, 'B.Tech, Years 1-4')}
+          ${stat('Goal families', families.length, 'core, tracks, MBA, UPSC, startup…')}
         </div>
-        <div class="filters">
+        <div class="pill-row small" style="margin-top:10px;"><span class="muted">Edge cases:</span> ${Object.entries(data.edge_case_counts).map(([k, v]) => badge(`${TAG_LABELS[k] || k}: ${v}`, 'warning')).join(' ')}</div>
+        <div id="ob-picked" style="margin-top:16px;"></div>
+        <div class="toolbar">
           <select id="f-prog"><option value="">All branches</option><option value="BTECH_EE">EE</option><option value="BTECH_MM">MME</option></select>
           <select id="f-year"><option value="">All years</option>${[1, 2, 3, 4].map((y) => `<option value="${y}">Year ${y}</option>`).join('')}</select>
           <select id="f-family"><option value="">All goals</option>${families.map((f) => `<option>${esc(f)}</option>`).join('')}</select>
           <select id="f-tag"><option value="">All edge cases</option>${Object.keys(data.edge_case_counts).map((t) => `<option value="${t}">${esc(TAG_LABELS[t] || t)}</option>`).join('')}</select>
-          <input id="f-text" placeholder="Search name or id" />
+          <input id="f-text" placeholder="Search name or id" aria-label="Search profiles" />
         </div>
         <div style="overflow-x:auto;"><table class="table"><thead><tr><th>Student</th><th>Branch</th><th>Sem</th><th>CGPA</th><th>Goal</th><th>Caps</th><th>Edge cases</th><th></th></tr></thead><tbody id="ob-rows"></tbody></table></div>
-        <div id="ob-picked" style="margin-top:18px;"></div>
-        <details style="margin-top:18px;"><summary><strong>Or onboard a new student</strong></summary>
+        <details class="card" style="margin-top:18px;"><summary><strong>Or onboard a new student</strong></summary>
           <form id="new-form" class="form-grid" style="margin-top:12px;">
             <div class="form-group"><label>Student id *</label><input id="n-id" required value="NEW_STU_001" /></div>
             <div class="form-group"><label>Name *</label><input id="n-name" required value="New Student" /></div>
@@ -65,7 +66,7 @@ export function renderOnboarding(container, state, navigate) {
         const list = students.filter((s) => (!fp || s.programme_id === fp) && (!fy || String(s.year) === fy) && (!ff || s.goal_family === ff)
           && (!ft || s.edge_case_tags.includes(ft)) && (!fx || (s.name + s.student_id).toLowerCase().includes(fx)));
         rowsEl.innerHTML = list.map((s) => `<tr class="clickable" data-id="${esc(s.student_id)}">
-          <td><strong>${esc(s.name)}</strong><br/><span class="muted small">${esc(s.student_id)}</span></td>
+          <td><div class="who"><span class="avatar">${esc(initials(s.name))}</span><div><strong>${esc(s.name)}</strong><br/><span class="muted small">${esc(s.student_id)}</span></div></div></td>
           <td>${s.programme_id === 'BTECH_EE' ? 'EE' : 'MME'}</td><td>${s.current_semester}</td><td>${Number(s.cgpa).toFixed(2)}${s.backlogs ? ` ${badge(s.backlogs + ' backlog', 'error')}` : ''}</td>
           <td>${badge(s.goal_family, 'info')}<br/><span class="small">${esc(s.goal_name)}</span></td>
           <td class="small">${s.weekly_hours_cap ?? '-'} h/wk${s.credit_cap ? `<br/>${s.credit_cap} cr` : ''}</td>
@@ -83,14 +84,15 @@ export function renderOnboarding(container, state, navigate) {
         try {
           const p = await api.selectStudent(id, goalId);
           state.studentId = id; state.profile = p; store.set('ebuddy_student_id', id); state.refreshPill();
-          box.innerHTML = `<div class="card">
+          box.innerHTML = `<div class="card picked"><div class="eyebrow">Selected profile</div>
             <h3>${esc(p.name)} <span class="muted small">${esc(p.student_id)}</span></h3>
             <p>${esc(p.programme_id)} • Year ${p.year}, Semester ${p.current_semester} • CGPA ${Number(p.cgpa).toFixed(2)} • ${p.completed_count} courses completed${p.backlog_courses.length ? ` • backlog: ${esc(p.backlog_courses.join(', '))}` : ''}</p>
             <p>Goal: <strong>${esc(p.goal_name)}</strong> ${badge(p.goal_family, 'info')} ${p.previous_goal_ids.length ? `<span class="muted small">(previously ${esc(p.previous_goal_ids.join(', '))})</span>` : ''}</p>
             <p class="small">Evidence ledger: ${badge(p.evidence_by_tier.strong + ' strong', 'success')} ${badge(p.evidence_by_tier.medium + ' medium', 'info')} ${badge(p.evidence_by_tier.weak + ' weak (self-declared)', 'warning')} • Weekly cap ${p.weekly_hours_cap ?? 'not set'} h${p.credit_cap ? ` • Credit cap ${p.credit_cap}` : ''} • Roadmap v${p.plan_version}</p>
             <p class="pill-row" style="margin:6px 0;">${tagBadges(p.edge_case_tags)}</p>
             <div class="filters"><select id="sw-goal">${goalOpts(p.programme_id)}</select><button class="btn btn-outline" id="sw-btn">Switch goal (keeps evidence)</button>
-              <a class="btn btn-primary" href="#plan">Open roadmap →</a><a class="btn btn-outline" href="#diagnostic">Take diagnostic</a></div></div>`;
+              <a class="btn btn-primary" href="#home">Open dashboard →</a><a class="btn btn-outline" href="#plan">Roadmap</a><a class="btn btn-outline" href="#diagnostic">Take diagnostic</a></div></div>`;
+          box.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
           document.getElementById('sw-goal').value = p.goal_id;
           document.getElementById('sw-btn').addEventListener('click', () => pick(id, document.getElementById('sw-goal').value));
         } catch (err) { box.innerHTML = errorBox(err); }
