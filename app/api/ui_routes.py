@@ -54,6 +54,9 @@ class ProposalDecisionRequest(BaseModel):
     approve: bool
     feedback: Optional[str] = None
 
+class SetActiveGoalRequest(BaseModel):
+    goal_id: str
+
 def _is_llm_configured() -> bool:
     key = (settings.LLM_API_KEY or "").strip()
     return bool(
@@ -146,6 +149,22 @@ def get_student_details(student_id: str):
     except StudentNotFoundError:
         raise HTTPException(status_code=404, detail="student_not_found")
 
+@router.put("/students/{student_id}/active-goal")
+def set_student_active_goal(student_id: str, req: SetActiveGoalRequest):
+    """Sets the single active goal for a student in student.goal (is_active=TRUE)."""
+    try:
+        active_goal = onboarding_service.set_active_goal(student_id, req.goal_id)
+        return {
+            "student_id": student_id,
+            "active_goal": active_goal,
+            "goal_id": active_goal["goal_id"],
+            "goal_name": active_goal["name"],
+        }
+    except StudentNotFoundError:
+        raise HTTPException(status_code=404, detail="student_not_found")
+    except GoalNotFoundError:
+        raise HTTPException(status_code=404, detail="goal_not_found")
+
 @router.get("/skills")
 def list_skills(db: Session = Depends(get_db)):
     """Returns mapping of skill_id to human-readable name from kb.skill in PostgreSQL (no CSV fallback)."""
@@ -162,16 +181,22 @@ def list_skills(db: Session = Depends(get_db)):
 @router.get("/goals")
 def list_goals(programme_id: Optional[str] = Query(None)):
     """
-    Returns goals filtered by student's branch plus cross-branch goals.
-    Cross-branch goals: GOAL_CROSS_SDE_DATA, GOAL_UPSC_COMPETITIVE, GOAL_TECH_STARTUP.
+    Returns goals from PostgreSQL kb.goal filtered by student's branch plus cross-branch goals.
     """
-    all_goals = goal_repo.list_all()
+    all_goals = onboarding_service.repository.list_kb_goals()
     filtered = []
-    
+    cross_branch_ids = {
+        "GOAL_CROSS_SDE_DATA",
+        "GOAL_UPSC_COMPETITIVE",
+        "GOAL_UPSC_CSE",
+        "GOAL_TECH_STARTUP",
+        "GOAL_STARTUP_FOUNDER",
+    }
+
     for g in all_goals:
-        gid = g.goal_id
-        is_cross = gid in ["GOAL_CROSS_SDE_DATA", "GOAL_UPSC_COMPETITIVE", "GOAL_TECH_STARTUP"]
-        
+        gid = g["goal_id"]
+        is_cross = gid in cross_branch_ids
+
         if not programme_id:
             filtered.append(g)
         elif programme_id == "BTECH_EE":
@@ -187,14 +212,14 @@ def list_goals(programme_id: Optional[str] = Query(None)):
     # Enrich with skill requirements count
     result = []
     for g in filtered:
-        reqs = plan_service.goal_requirements.get(g.goal_id, [])
+        reqs = plan_service.goal_requirements.get(g["goal_id"], [])
         result.append({
-            "goal_id": g.goal_id,
-            "name": g.name,
-            "category": g.category,
-            "description": g.description,
-            "status": g.status,
-            "source_id": g.source_id,
+            "goal_id": g["goal_id"],
+            "name": g["name"],
+            "category": g.get("category"),
+            "description": g.get("description"),
+            "status": g.get("status", "draft_for_review"),
+            "source_id": g.get("source_id"),
             "skill_requirements_count": len(reqs)
         })
 
