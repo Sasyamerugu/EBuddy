@@ -183,6 +183,13 @@ from app.services.diagnostic_repository import PostgresDiagnosticRepository, Dup
 from tests.fake_diagnostic_repo import InMemoryDiagnosticRepository
 from app.services.evidence_repository import PostgresEvidenceRepository
 from tests.fake_evidence_repo import InMemoryEvidenceRepository
+from app.services.student_repository import (
+    PostgresStudentRepository,
+    StudentNotFoundError,
+    GoalNotFoundError,
+    InvalidProgrammeError,
+)
+from tests.fake_student_repo import InMemoryStudentRepository
 
 
 @pytest.fixture(params=["in_memory", "postgres"])
@@ -370,6 +377,123 @@ def test_evidence_repo_contract_clear_for_student(evidence_repo_context):
     assert len(repo.list_evidence(student_id)) == 0
     assert len(repo.list_evidence(other_student)) >= 1
     repo.clear_for_student(other_student)
+
+
+# Parametrized StudentRepository Contract Tests (InMemory & Postgres)
+@pytest.fixture(params=["in_memory", "postgres"])
+def student_repo_context(request):
+    """Fixture providing StudentRepository instance and cleanup."""
+    repo_type = request.param
+    sid = f"TEST_STU_CONTRACT_{repo_type.upper()}"
+    if repo_type == "in_memory":
+        repo = InMemoryStudentRepository()
+        yield repo, sid
+    else:
+        repo = PostgresStudentRepository(PG_CONN_STRING)
+        repo.delete_student(sid)
+        try:
+            yield repo, sid
+        finally:
+            repo.delete_student(sid)
+
+
+def test_student_repo_contract_crud_and_collections(student_repo_context):
+    """Contract: create, get, list, completed courses, constraints, preferences."""
+    repo, sid = student_repo_context
+
+    created = repo.create_student(
+        student_id=sid,
+        display_name="Contract Test Student",
+        programme_id="BTECH_EE",
+        current_semester=5,
+        cgpa=8.4,
+        backlogs=0,
+        completed_courses=["MA1L001", "EE1L001"],
+        constraints=[{"type": "MAX_CREDITS", "value": 24}],
+        preferences=[{"type": "learning_style", "value": "visual"}, {"type": "pace", "value": "accelerated"}],
+    )
+    assert created["student_id"] == sid
+    assert created["display_name"] == "Contract Test Student"
+    assert created["programme_id"] == "BTECH_EE"
+    assert created["current_semester"] == 5
+    assert created["active_goal_id"] is None
+
+    fetched = repo.get_student(sid)
+    assert fetched is not None
+    assert fetched["student_id"] == sid
+
+    all_students = repo.list_students()
+    assert any(s["student_id"] == sid for s in all_students)
+
+    assert repo.get_completed_courses(sid) == ["MA1L001", "EE1L001"]
+    repo.set_completed_courses(sid, ["MA1L001", "EE2L001"])
+    assert repo.get_completed_courses(sid) == ["MA1L001", "EE2L001"]
+
+    cons = repo.get_constraints(sid)
+    assert len(cons) == 1
+    assert cons[0]["constraint_type"] == "MAX_CREDITS"
+
+    prefs = repo.get_preferences(sid)
+    assert any(p["value"] == "visual" for p in prefs)
+    assert any(p["value"] == "accelerated" for p in prefs)
+
+
+def test_student_repo_contract_active_goal_and_errors(student_repo_context):
+    """Contract: set_active_goal enforces single active goal, deactivates previous, rejects unknown goal/student."""
+    repo, sid = student_repo_context
+    repo.create_student(sid, "Goal Tester", "BTECH_EE", 5)
+
+    assert repo.get_active_goal(sid) is None
+
+    # Set first active goal
+    g1 = repo.set_active_goal(sid, "GOAL_EE_CORE_POWER")
+    assert g1["goal_id"] == "GOAL_EE_CORE_POWER"
+    assert g1["is_active"] is True
+    assert repo.get_active_goal(sid)["goal_id"] == "GOAL_EE_CORE_POWER"
+
+    # Switch to second goal -> first is deactivated, second is active
+    g2 = repo.set_active_goal(sid, "GOAL_EE_CORE_VLSI")
+    assert g2["goal_id"] == "GOAL_EE_CORE_VLSI"
+    assert repo.get_active_goal(sid)["goal_id"] == "GOAL_EE_CORE_VLSI"
+
+    goals = repo.list_goals(sid)
+    active_goals = [g for g in goals if g["is_active"]]
+    assert len(active_goals) == 1
+    assert active_goals[0]["goal_id"] == "GOAL_EE_CORE_VLSI"
+    assert len(goals) == 2
+
+    # Unknown goal raises ValueError / GoalNotFoundError -> 404 goal_not_found
+    with pytest.raises(ValueError) as exc_g:
+        repo.set_active_goal(sid, "GOAL_NONEXISTENT_999")
+    assert "goal_not_found" in str(exc_g.value)
+
+    # Unknown student raises StudentNotFoundError
+    with pytest.raises(StudentNotFoundError):
+        repo.set_active_goal("UNKNOWN_STU_999", "GOAL_EE_CORE_POWER")
+
+    # Unknown programme raises InvalidProgrammeError / ValueError
+    with pytest.raises(ValueError):
+        repo.create_student(f"{sid}_BAD_PROG", "Bad", "UNKNOWN_PROG", 3)
+
+
+def test_persona_students_seeded_with_correct_programme_and_single_active_goal():
+    """B1/B8: MME persona student is BTECH_MM in DB, and seeded students have single active goal."""
+    repo = PostgresStudentRepository(PG_CONN_STRING)
+    mme_stu = repo.get_student("CONF_STU_MME_PROCESS_01")
+    assert mme_stu is not None
+    assert mme_stu["programme_id"] == "BTECH_MM"
+    assert mme_stu["persona_tag"] == "mme_materials_core"
+    assert mme_stu["active_goal_id"] == "GOAL_MM_ADVANCED_MATERIALS"
+
+    # Also verify DB partial unique index rejects inserting a 2nd active goal directly in Postgres
+    with psycopg.connect(PG_CONN_STRING) as conn:
+        with conn.cursor() as cur:
+            with pytest.raises((psycopg.errors.UniqueViolation, psycopg.IntegrityError)):
+                cur.execute(
+                    "INSERT INTO student.goal (student_id, goal_id, priority, is_active) VALUES (%s, %s, 2, TRUE);",
+                    ("CONF_STU_MME_PROCESS_01", "GOAL_EE_CORE_POWER"),
+                )
+            conn.rollback()
 
 
 if __name__ == "__main__":
