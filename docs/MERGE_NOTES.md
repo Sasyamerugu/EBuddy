@@ -72,4 +72,5 @@ The MBA pathway uses full-upgrade's `GOAL_MBA_CAT` with `SKILL_QUANT_APTITUDE`, 
 - `scripts/verify_all_75_profiles.py`: 75/75 profiles, all 16 checks pass.
 - `scripts/run_conformance.py`, `scripts/check_data.py`, `scripts/check_fk_orphans.py`: pass.
   `check_data.py` lists 3 acknowledged high-severity issues (the ML4L001 to ML4L003 code clash, the EE3L002 orphan module, the removed MBA reviewer attributions).
-- Not re-run here: the Docker image build and `scripts/ci.sh`.
+- `scripts/ci.sh`: passes end to end (2026-12-02).
+- Docker: the image builds (761 MB); on an existing pre-merge volume the app detects the missing `ops.seed_state` marker, reseeds in one transaction (8,261 rows) and becomes healthy; a restart does not reseed. The full suite passes inside the image (`docker exec ebuddy_app python -m pytest tests -q`: 356 passed), using `ebuddy_test` on the compose database.

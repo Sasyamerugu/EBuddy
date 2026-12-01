@@ -16,7 +16,15 @@ os.environ["ADMIN_TOKEN"] = ""
 # Scorecard tests write their reports here instead of overwriting the committed files in docs/
 os.environ.setdefault("EBUDDY_REPORTS_DIR", tempfile.mkdtemp(prefix="ebuddy_reports_"))
 
-_DEFAULT_TEST_DB_URL = "postgresql://ebuddy_user:ebuddy_password@127.0.0.1:5432/ebuddy_test"
+def _default_test_db_url() -> str:
+    """ebuddy_test on the same server as DATABASE_URL (host 'db' inside the compose network), else local 127.0.0.1."""
+    base = (os.getenv("DATABASE_URL") or "").replace("postgresql+psycopg://", "postgresql://")
+    if base.startswith("postgresql://") and "@" in base:
+        return urlunparse(urlparse(base)._replace(path="/ebuddy_test"))
+    return "postgresql://ebuddy_user:ebuddy_password@127.0.0.1:5432/ebuddy_test"
+
+
+_DEFAULT_TEST_DB_URL = _default_test_db_url()
 
 
 def _normalize_test_db_url(raw_url: str) -> str:

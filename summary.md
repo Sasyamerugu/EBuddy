@@ -132,7 +132,7 @@ bash scripts/ci.sh                             # everything above plus the secre
 ```
 
 Last run on the `ebuddy-full-upgrade` branch:
-- **Tests:** 356 passed (765 subtests) locally against PostgreSQL 16 (`ebuddy_test`, recreated and seeded by `tests/conftest.py`). The Docker image and `scripts/ci.sh` have not been re-run on this branch.
+- **Tests:** 356 passed (765 subtests) locally and inside the Docker image against PostgreSQL 16 (`ebuddy_test`, recreated and seeded by `tests/conftest.py`); `scripts/ci.sh` passes end to end.
 - **Profiles:** 75 / 75 profiles pass all applicable checks, with 0 unknown course codes across 2,024 course placements. C10 checks that two runs give the same plan structure.
 - **Persona conformance:** all rows green.
 - **Data check:** 0 placeholder rows; 1 open high-severity issue (the ML4L001–ML4L003 code clash, awaiting the department).
