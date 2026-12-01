@@ -442,7 +442,10 @@ def reprocess_mtech_student(student_id: str, reason: str = "Admin triggered Core
     )
 
     # 5. Bump plan version
-    current_plan = plan_service.get_plan(student_id)
+    try:
+        current_plan = plan_service.get_plan(student_id)
+    except Exception:
+        current_plan = None
     new_version = (current_plan.version + 1) if current_plan else 2
 
     return {

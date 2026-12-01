@@ -65,8 +65,21 @@ def _is_llm_configured() -> bool:
         and not key.startswith("your_api_key")
     )
 
-def _decorate_plan(plan_dict: Dict[str, Any], student_id: str) -> Dict[str, Any]:
-    """Adds course title, credits, verification status, and KB code badges to each item."""
+def _decorate_plan(
+    plan_dict: Dict[str, Any],
+    student_id: str,
+    goal_id: Optional[str] = None,
+    goal_name: Optional[str] = None,
+    restored: bool = False,
+) -> Dict[str, Any]:
+    """Adds course title, credits, verification status, goal metadata, and KB code badges to each item."""
+    resolved_goal_id = goal_id or plan_dict.get("goal_id")
+    resolved_goal_name = goal_name
+    if not resolved_goal_name and resolved_goal_id:
+        kb_g = onboarding_service.repository.get_kb_goal(resolved_goal_id)
+        if kb_g:
+            resolved_goal_name = kb_g.get("name")
+
     items = plan_dict.get("items", [])
     enriched_items = []
     total_credits = 0.0
@@ -111,7 +124,10 @@ def _decorate_plan(plan_dict: Dict[str, Any], student_id: str) -> Dict[str, Any]
     return {
         "plan_id": plan_dict.get("plan_id"),
         "student_id": student_id,
+        "goal_id": resolved_goal_id,
+        "goal_name": resolved_goal_name,
         "version": plan_dict.get("version", 1),
+        "restored": restored,
         "committed_by": "Agent 1 (Roadmap Planner)",
         "total_items": len(enriched_items),
         "total_credits": total_credits,
@@ -235,7 +251,7 @@ def list_goals(programme_id: Optional[str] = Query(None)):
 @router.post("/roadmap/generate")
 def generate_roadmap(req: GenerateRoadmapRequest):
     """
-    Generates deterministic academic roadmap using Agent 1.
+    Explicitly builds & persists a new roadmap plan version using Agent 1.
     Decorates all courses with title, credits, skill-gap reason, and draft/verified badges.
     """
     if not onboarding_service.get_student(req.student_id):
@@ -243,9 +259,15 @@ def generate_roadmap(req: GenerateRoadmapRequest):
     try:
         if req.goal_id:
             onboarding_service.set_active_goal(req.student_id, req.goal_id)
-        res = roadmap_orchestrator.create_initial_roadmap(req.student_id)
+        res = roadmap_orchestrator.create_initial_roadmap(req.student_id, goal_id=req.goal_id)
         raw_plan = res.get("plan", {})
-        return _decorate_plan(raw_plan, req.student_id)
+        return _decorate_plan(
+            raw_plan,
+            req.student_id,
+            goal_id=res.get("goal_id"),
+            goal_name=res.get("goal_name"),
+            restored=False,
+        )
     except StudentNotFoundError:
         raise HTTPException(status_code=404, detail="student_not_found")
     except GoalNotFoundError:
@@ -257,21 +279,26 @@ def generate_roadmap(req: GenerateRoadmapRequest):
         raise HTTPException(status_code=400, detail=str(e))
 
 @router.get("/roadmap/{student_id}")
-def get_current_roadmap(student_id: str):
-    """Returns the student's active roadmap plan."""
-    if not onboarding_service.get_student(student_id):
+def get_current_roadmap(student_id: str, goal_id: Optional[str] = None):
+    """
+    Returns the stored active roadmap plan for the student's active goal (or ?goal_id=).
+    Only if none exists in DB does Agent 1 build v1; never rebuilds an existing active plan on GET.
+    """
+    try:
+        res = plan_service.get_or_create_active_plan(student_id, goal_id=goal_id)
+        return _decorate_plan(
+            res["plan"],
+            student_id,
+            goal_id=res.get("goal_id"),
+            goal_name=res.get("goal_name"),
+            restored=bool(res.get("restored", False)),
+        )
+    except StudentNotFoundError:
         raise HTTPException(status_code=404, detail="student_not_found")
-    plan = plan_service.get_plan(student_id)
-    if not plan:
-        try:
-            res = roadmap_orchestrator.create_initial_roadmap(student_id)
-            plan_dict = res.get("plan", {})
-            return _decorate_plan(plan_dict, student_id)
-        except NoActiveGoalError:
-            raise HTTPException(status_code=409, detail="no_active_goal")
-        except Exception:
-            raise HTTPException(status_code=404, detail=f"No roadmap plan found for student {student_id}")
-    return _decorate_plan(plan.model_dump(), student_id)
+    except GoalNotFoundError:
+        raise HTTPException(status_code=404, detail="goal_not_found")
+    except NoActiveGoalError:
+        raise HTTPException(status_code=409, detail="no_active_goal")
 
 # -----------------------------------------------------------------------------
 # 4. Diagnostic Quiz Endpoints (Page 4)

@@ -8,7 +8,9 @@ from app.services.roadmap_orchestrator import roadmap_orchestrator
 from app.contracts.kb import Exercise
 
 def test_four_agents_system_and_single_writer_rule():
+    from app.services.onboarding_service import onboarding_service
     student_id = "STU_FOUR_AGENTS_TEST_01"
+    onboarding_service.repository.delete_student(student_id)
 
     # =========================================================================
     # STAGE 1: Onboard Student & Initial Plan Generation (Agent 1)

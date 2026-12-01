@@ -37,20 +37,26 @@ class RoadmapPlannerAgent:
         gaps: List[Dict[str, Any]],
         constraints: List[Constraint],
         preferences: List[Preference],
-        completed_course_ids: Optional[List[str]] = None
+        completed_course_ids: Optional[List[str]] = None,
+        skill_states: Optional[List[SkillState]] = None,
+        aims_text: Optional[str] = None,
+        version: int = 1,
     ) -> Plan:
-        """Generates Version 1 of the student's complete academic plan."""
+        """Generates Version 1 (or specified version) of the student's complete academic plan."""
         base_plan = self.planner_engine.generate_plan(
             student=student,
             goal=goal,
             gaps=gaps,
             constraints=constraints,
             preferences=preferences,
-            completed_course_ids=completed_course_ids
+            completed_course_ids=completed_course_ids,
+            skill_states=skill_states,
+            aims_text=aims_text,
+            version=version,
         )
         report = self.validator_engine.validate_plan(base_plan, student, completed_course_ids)
         validated_plan = base_plan.model_copy(update={
-            "version": 1,
+            "version": version,
             "validation_report": report
         })
         return validated_plan

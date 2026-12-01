@@ -135,61 +135,69 @@ def submit_micro_task(student_id: str, req: MicroTaskSubmission):
         "points_earned": 10 if is_correct else 2
     }
 
-@router.post("/{student_id}/plan")
-def generate_plan(student_id: str):
-    try:
-        return roadmap_orchestrator.create_initial_roadmap(student_id)
-    except StudentNotFoundError:
+def _raise_domain_http_error(e: Exception) -> None:
+    if isinstance(e, StudentNotFoundError):
         raise HTTPException(status_code=404, detail="student_not_found")
-    except NoActiveGoalError:
+    if isinstance(e, GoalNotFoundError):
+        raise HTTPException(status_code=404, detail="goal_not_found")
+    if isinstance(e, NoActiveGoalError):
         raise HTTPException(status_code=409, detail="no_active_goal")
+
+
+@router.post("/{student_id}/plan")
+def generate_plan(student_id: str, goal_id: Optional[str] = None):
+    try:
+        return roadmap_orchestrator.create_initial_roadmap(student_id, goal_id=goal_id)
+    except (StudentNotFoundError, GoalNotFoundError, NoActiveGoalError) as e:
+        _raise_domain_http_error(e)
     except Exception as e:
         raise HTTPException(status_code=400, detail=str(e))
 
 @router.get("/{student_id}/plan")
-def get_plan(student_id: str):
-    plan = plan_service.get_plan(student_id)
-    if not plan:
-        try:
-            return plan_service.create_or_update_plan(student_id)
-        except StudentNotFoundError:
-            raise HTTPException(status_code=404, detail="student_not_found")
-        except NoActiveGoalError:
-            raise HTTPException(status_code=409, detail="no_active_goal")
-        except Exception:
-            pass
-    if not plan:
-        raise HTTPException(status_code=404, detail="Plan not found")
-    data = plan.model_dump()
-    data["plan"] = plan.model_dump()
-    data["version"] = plan.version
-    data["plan_diff"] = plan.plan_diff.model_dump() if plan.plan_diff else None
-    data["what_changed_and_why"] = plan.what_changed_and_why
-    data["mismatch_warning"] = plan.mismatch_warning
-    data["validation"] = plan.validation_report.model_dump() if plan.validation_report else {"passed": True, "checks": []}
+def get_plan(student_id: str, goal_id: Optional[str] = None):
+    try:
+        res = plan_service.get_or_create_active_plan(student_id, goal_id=goal_id)
+    except (StudentNotFoundError, GoalNotFoundError, NoActiveGoalError) as e:
+        _raise_domain_http_error(e)
+    data = dict(res["plan"])
+    data["plan"] = res["plan"]
+    data["plan_id"] = res["plan_id"]
+    data["goal_id"] = res["goal_id"]
+    data["goal_name"] = res["goal_name"]
+    data["version"] = res["version"]
+    data["restored"] = bool(res.get("restored", False))
+    data["plan_diff"] = res.get("plan_diff")
+    data["what_changed_and_why"] = res.get("what_changed_and_why")
+    data["mismatch_warning"] = res.get("mismatch_warning")
+    data["validation"] = res.get("validation") or {"passed": True, "checks": []}
     return data
 
 @router.get("/{student_id}/mismatch")
-def get_interest_evidence_mismatch(student_id: str):
-    plan = plan_service.get_plan(student_id)
-    if not plan:
-        try:
-            plan_service.create_or_update_plan(student_id)
-            plan = plan_service.get_plan(student_id)
-        except Exception:
-            pass
-    return {
-        "student_id": student_id,
-        "mismatch_warning": plan.mismatch_warning if plan else None
-    }
+def get_interest_evidence_mismatch(student_id: str, goal_id: Optional[str] = None):
+    try:
+        res = plan_service.get_or_create_active_plan(student_id, goal_id=goal_id)
+        return {
+            "student_id": student_id,
+            "goal_id": res["goal_id"],
+            "goal_name": res["goal_name"],
+            "plan_id": res["plan_id"],
+            "version": res["version"],
+            "mismatch_warning": res.get("mismatch_warning"),
+        }
+    except (StudentNotFoundError, GoalNotFoundError, NoActiveGoalError) as e:
+        _raise_domain_http_error(e)
 
 @router.get("/{student_id}/learn")
-def get_learn_resources(student_id: str, skill_id: Optional[str] = None):
+def get_learn_resources(student_id: str, skill_id: Optional[str] = None, goal_id: Optional[str] = None):
     student = onboarding_service.get_student(student_id)
     if not student:
         raise HTTPException(status_code=404, detail="student_not_found")
+    try:
+        goal = plan_service.resolve_goal(student_id, goal_id=goal_id)
+    except (StudentNotFoundError, GoalNotFoundError, NoActiveGoalError) as e:
+        _raise_domain_http_error(e)
     prog = student.programme_id
-    plan = plan_service.get_plan(student_id)
+    plan = plan_service.get_plan(student_id, goal_id=goal.goal_id)
 
     course_ids = set()
     if plan:
@@ -227,28 +235,51 @@ def get_learn_resources(student_id: str, skill_id: Optional[str] = None):
 
     return {
         "student_id": student_id,
+        "goal_id": goal.goal_id,
+        "goal_name": goal.name,
+        "plan_id": plan.plan_id if plan else None,
+        "version": plan.version if plan else None,
         "active_courses": list(course_ids),
         "video_resources": resources,
         "practice_exercises": exercises
     }
 
 @router.get("/{student_id}/roadmap/weekly")
-def get_weekly_roadmap(student_id: str, week: int = Query(1, ge=1, le=16)):
+def get_weekly_roadmap(student_id: str, week: int = Query(1, ge=1, le=16), goal_id: Optional[str] = None):
     try:
-        weekly = roadmap_orchestrator.get_weekly_roadmap(student_id, week_number=week)
-        return weekly.model_dump()
+        active = plan_service.get_or_create_active_plan(student_id, goal_id=goal_id)
+        weekly = roadmap_orchestrator.get_weekly_roadmap(student_id, week_number=week, goal_id=goal_id)
+        out = weekly.model_dump()
+        out["goal_id"] = active["goal_id"]
+        out["goal_name"] = active["goal_name"]
+        out["plan_id"] = active["plan_id"]
+        out["version"] = active["version"]
+        return out
+    except (StudentNotFoundError, GoalNotFoundError, NoActiveGoalError) as e:
+        _raise_domain_http_error(e)
     except Exception as e:
         raise HTTPException(status_code=400, detail=str(e))
 
 @router.get("/{student_id}/roadmap/versions")
-def get_roadmap_versions(student_id: str):
-    versions = roadmap_orchestrator.get_version_history(student_id)
-    return {"student_id": student_id, "versions": [v.model_dump() for v in versions]}
+def get_roadmap_versions(student_id: str, goal_id: Optional[str] = None):
+    try:
+        goal = plan_service.resolve_goal(student_id, goal_id=goal_id)
+    except (StudentNotFoundError, GoalNotFoundError, NoActiveGoalError) as e:
+        _raise_domain_http_error(e)
+    versions = roadmap_orchestrator.get_version_history(student_id, goal_id=goal.goal_id)
+    return {
+        "student_id": student_id,
+        "goal_id": goal.goal_id,
+        "goal_name": goal.name,
+        "versions": [v.model_dump() for v in versions],
+    }
 
 @router.get("/{student_id}/learn/today")
-def get_learn_today(student_id: str):
+def get_learn_today(student_id: str, goal_id: Optional[str] = None):
     try:
-        return roadmap_orchestrator.get_today_learning(student_id)
+        return roadmap_orchestrator.get_today_learning(student_id, goal_id=goal_id)
+    except (StudentNotFoundError, GoalNotFoundError, NoActiveGoalError) as e:
+        _raise_domain_http_error(e)
     except Exception as e:
         raise HTTPException(status_code=400, detail=str(e))
 
@@ -281,20 +312,16 @@ def get_mastery(student_id: str):
         raise HTTPException(status_code=400, detail=str(e))
 
 @router.post("/{student_id}/chat")
-def chat(student_id: str, req: ChatRequest):
+def chat(student_id: str, req: ChatRequest, goal_id: Optional[str] = None):
     try:
-        return roadmap_orchestrator.chat_turn(student_id, req.message)
-    except StudentNotFoundError:
-        raise HTTPException(status_code=404, detail="student_not_found")
-    except NoActiveGoalError:
-        raise HTTPException(status_code=409, detail="no_active_goal")
+        return roadmap_orchestrator.chat_turn(student_id, req.message, goal_id=goal_id)
+    except (StudentNotFoundError, GoalNotFoundError, NoActiveGoalError) as e:
+        _raise_domain_http_error(e)
     except Exception:
         try:
             return chat_service.handle_message(student_id, req.message)
-        except StudentNotFoundError:
-            raise HTTPException(status_code=404, detail="student_not_found")
-        except NoActiveGoalError:
-            raise HTTPException(status_code=409, detail="no_active_goal")
+        except (StudentNotFoundError, GoalNotFoundError, NoActiveGoalError) as e:
+            _raise_domain_http_error(e)
 
 # =========================================================================
 # Core-to-Core Domain Endpoints (Adobe PS Learning Loop)
@@ -319,15 +346,18 @@ def get_student_budget(student_id: str, week_number: int = 1):
     return budget
 
 @router.get("/{student_id}/weekly-focus")
-def get_weekly_focus(student_id: str, week_number: int = 1):
-    student = onboarding_service.get_student(student_id)
-    if not student:
-        raise HTTPException(status_code=404, detail="student_not_found")
+def get_weekly_focus(student_id: str, week_number: int = 1, goal_id: Optional[str] = None):
+    try:
+        student = onboarding_service.get_student(student_id)
+        if not student:
+            raise HTTPException(status_code=404, detail="student_not_found")
+        goal = plan_service.resolve_goal(student_id, goal_id=goal_id)
+    except (StudentNotFoundError, GoalNotFoundError, NoActiveGoalError) as e:
+        _raise_domain_http_error(e)
 
     states = mastery_service.get_skill_states(student_id)
     enrolled = ["EE2L001", "EE3L001"] if "EE" in student.programme_id else ["ML2L002", "ML2L005"]
-    goal = onboarding_service.get_active_goal(student_id)
-    gtype = "core_industry" if (goal and "industry" in goal.name.lower()) else "core_research"
+    gtype = "core_industry" if "industry" in goal.name.lower() else "core_research"
 
     plan = weekly_guidance_engine.generate_weekly_focus(
         student_id=student_id,

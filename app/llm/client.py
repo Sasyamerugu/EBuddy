@@ -4,6 +4,7 @@ import json
 import logging
 from typing import Dict, Any, Optional, List
 from app.llm.fake import FakeLLM
+from app.db.session import get_psycopg_dsn
 
 logger = logging.getLogger("ebuddy.llm")
 
@@ -24,7 +25,7 @@ class LLMClient:
     def _log_call(self, model: str, purpose: str, prompt_tokens: int, completion_tokens: int, duration_ms: int, student_id: Optional[str] = None):
         try:
             import psycopg
-            conn = psycopg.connect("postgresql://ebuddy_user:ebuddy_password@127.0.0.1:5432/ebuddy", connect_timeout=2)
+            conn = psycopg.connect(get_psycopg_dsn(), connect_timeout=2)
             with conn.cursor() as cur:
                 cur.execute(
                     """

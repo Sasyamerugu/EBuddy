@@ -7,7 +7,9 @@ from app.api.simulator import simulate_quiz_score, QuizSimulationRequest
 from app.api.admin import list_personas, get_stats
 
 def test_walking_skeleton_end_to_end():
+    from app.services.onboarding_service import onboarding_service
     student_id = "STU_WALK_SKELETON_01"
+    onboarding_service.repository.delete_student(student_id)
 
     # Step 1: Onboard student
     onboard_payload = OnboardRequest(
