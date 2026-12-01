@@ -36,6 +36,8 @@ class ChatService:
         if not student:
             raise StudentNotFoundError(f"student_not_found: {student_id}")
         goal = onboarding_service.get_active_goal(student_id)
+        if not goal:
+            raise NoActiveGoalError(f"no_active_goal: {student_id}")
         plan = plan_service.get_plan(student_id)
         states = mastery_service.get_skill_states(student_id)
 
@@ -66,8 +68,8 @@ class ChatService:
             "current_semester": student.current_semester if student else 5,
             "cgpa": student.cgpa if student else 7.5,
             "backlogs": student.backlogs if student else 0,
-            "goal_id": goal.goal_id if goal else "GOAL_EE_CORE_POWER",
-            "goal_name": goal.name if goal else "Core Higher Studies & GATE Track",
+            "goal_id": goal.goal_id,
+            "goal_name": goal.name,
             "plan_version": plan.version if plan else 1,
             "active_weak_skills": weak_skills,
             "target_gate_paper": paper_code,
@@ -90,6 +92,8 @@ class ChatService:
         if not student:
             raise StudentNotFoundError(f"student_not_found: {student_id}")
         goal = onboarding_service.get_active_goal(student_id)
+        if not goal:
+            raise NoActiveGoalError(f"no_active_goal: {student_id}")
         plan = plan_service.get_plan(student_id)
         states = mastery_service.get_skill_states(student_id)
 
@@ -112,8 +116,8 @@ class ChatService:
             programme_id=student.programme_id if student else "BTECH_EE",
             current_semester=student.current_semester if student else 5,
             cgpa=student.cgpa if student else 7.5,
-            goal_id=goal.goal_id if goal else "GOAL_EE_CORE_POWER",
-            goal_name=goal.name if goal else "Power Systems & Smart Grid",
+            goal_id=goal.goal_id,
+            goal_name=goal.name,
             skill_gaps=skill_gaps,
             current_plan_items=plan_items,
             verified_facts=verified_facts,

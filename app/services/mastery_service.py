@@ -7,14 +7,20 @@ from app.contracts.student import SkillState
 from app.engine.mastery import MasteryEvaluator
 from app.engine.skill_state import SkillStateUpdater
 from app.services.onboarding_service import onboarding_service
+from app.services.student_repository import StudentRepository, StudentNotFoundError
 from app.services.evidence_repository import EvidenceRepository, PostgresEvidenceRepository
 
 
 class MasteryService:
-    def __init__(self, evidence_repo: Optional[EvidenceRepository] = None):
+    def __init__(
+        self,
+        evidence_repo: Optional[EvidenceRepository] = None,
+        student_repo: Optional[StudentRepository] = None,
+    ):
         self.evaluator = MasteryEvaluator()
         self.state_updater = SkillStateUpdater()
         self.evidence_repo = evidence_repo or PostgresEvidenceRepository()
+        self._student_repo = student_repo
 
     def get_skill_states(
         self,
@@ -40,32 +46,12 @@ class MasteryService:
         return {sid: sid for sid in skill_ids}
 
     def check_mastery(self, student_id: str) -> Dict[str, Any]:
-        goal = None
-        if onboarding_service.get_student(student_id):
-            goal = onboarding_service.get_active_goal(student_id)
-        if not goal:
-            goal = Goal(
-                goal_id="GOAL_EE_CORE_POWER",
-                name="Core Electrical Engineering",
-                category="career",
-                description="Core EE",
-                source_id="KB"
-            )
+        student_repo = self._student_repo if self._student_repo is not None else onboarding_service.repository
+        if not student_repo.get_student(student_id):
+            raise StudentNotFoundError(f"student_not_found: {student_id}")
 
+        active_goal = student_repo.get_active_goal(student_id)
         evidence = self.evidence_repo.list_evidence_items(student_id)
-
-        criteria = MasteryCriteria(
-            criteria_id=f"MASTERY_{goal.goal_id}",
-            goal_id=goal.goal_id,
-            criteria={
-                "min_skill_level": 75.0,
-                "required_project_milestones": 1,
-                "required_timed_assessments": 2
-            },
-            source_id="DESIGN_TEAM"
-        )
-
-        res = self.evaluator.evaluate_mastery(student_id, goal, criteria, evidence)
 
         # Derived dynamically on read: per-skill state breakdown
         derived_states = self.state_updater.update_states(student_id, evidence)
@@ -86,6 +72,39 @@ class MasteryService:
                 "last_updated": s.last_updated.isoformat()
             })
 
+        if not active_goal:
+            return {
+                "student_id": student_id,
+                "goal_id": None,
+                "status": None,
+                "is_completed": None,
+                "demonstrated_proficiency": None,
+                "evidence_count": len(evidence),
+                "metrics": None,
+                "skills": skills_list,
+            }
+
+        goal = Goal(
+            goal_id=active_goal["goal_id"],
+            name=active_goal["name"],
+            category=active_goal.get("category") or "career",
+            description=active_goal.get("description") or "",
+            status=active_goal.get("status") or "draft_for_review",
+            source_id=active_goal.get("source_id") or "KB",
+        )
+
+        criteria = MasteryCriteria(
+            criteria_id=f"MASTERY_{goal.goal_id}",
+            goal_id=goal.goal_id,
+            criteria={
+                "min_skill_level": 75.0,
+                "required_project_milestones": 1,
+                "required_timed_assessments": 2
+            },
+            source_id="DESIGN_TEAM"
+        )
+
+        res = self.evaluator.evaluate_mastery(student_id, goal, criteria, evidence)
         res["skills"] = skills_list
         return res
 

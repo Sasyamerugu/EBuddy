@@ -7,6 +7,20 @@ from app.services.diagnostic_service import DiagnosticService
 from app.services.mastery_service import MasteryService
 from tests.fake_diagnostic_repo import InMemoryDiagnosticRepository, DEFAULT_TEST_EXERCISES
 from tests.fake_evidence_repo import InMemoryEvidenceRepository
+from tests.fake_student_repo import InMemoryStudentRepository
+
+
+def _student_repo_with_goal(student_id: str, goal_id: str = "GOAL_EE_CORE_POWER") -> InMemoryStudentRepository:
+    srepo = InMemoryStudentRepository()
+    srepo.create_student(
+        student_id=student_id,
+        display_name=f"Student {student_id}",
+        programme_id="BTECH_EE",
+        current_semester=5,
+        cgpa=8.5,
+        active_goal_id=goal_id,
+    )
+    return srepo
 
 
 def test_answer_and_evidence_written_atomically():
@@ -78,7 +92,7 @@ def test_duplicate_evidence_not_double_counted():
     assert len(ev_list) == 1
 
     # Mastery service evaluates with evidence_count == 1
-    mastery_svc = MasteryService(evidence_repo=evidence_repo)
+    mastery_svc = MasteryService(evidence_repo=evidence_repo, student_repo=_student_repo_with_goal(student_id))
     m = mastery_svc.check_mastery(student_id)
     assert m["evidence_count"] == 1
     skill_entry = next((s for s in m["skills"] if s["skill_id"] == skill_id), None)
@@ -91,11 +105,11 @@ def test_mastery_survives_new_service_instance():
     evidence_repo = InMemoryEvidenceRepository()
     repo = InMemoryDiagnosticRepository(DEFAULT_TEST_EXERCISES, evidence_repo=evidence_repo)
 
+    student_id = "STU_PERSIST_INSTANCE_01"
+    srepo = _student_repo_with_goal(student_id)
     # 1. Service A lifecycle
     service_a = DiagnosticService(repository=repo, exercise_pool=DEFAULT_TEST_EXERCISES, evidence_repo=evidence_repo)
-    mastery_a = MasteryService(evidence_repo=evidence_repo)
-
-    student_id = "STU_PERSIST_INSTANCE_01"
+    mastery_a = MasteryService(evidence_repo=evidence_repo, student_repo=srepo)
     sess = service_a.start_session(student_id, goal_id="GOAL_EE_CORE_POWER")
     sid = sess["session_id"]
 
@@ -117,7 +131,7 @@ def test_mastery_survives_new_service_instance():
 
     # 3. Create fresh Service B instance backed by the same persistent repository
     service_b = DiagnosticService(repository=repo, exercise_pool=DEFAULT_TEST_EXERCISES, evidence_repo=evidence_repo)
-    mastery_b = MasteryService(evidence_repo=evidence_repo)
+    mastery_b = MasteryService(evidence_repo=evidence_repo, student_repo=srepo)
 
     mastery_state_b = mastery_b.check_mastery(student_id)
 
@@ -151,8 +165,8 @@ def test_mastery_is_deterministic():
         evidence_repo1.record_evidence(student_id, skill_id, "diagnostic", f"REF_{ex_id}", score, weight)
         evidence_repo2.record_evidence(student_id, skill_id, "diagnostic", f"REF_{ex_id}", score, weight)
 
-    mastery1 = MasteryService(evidence_repo=evidence_repo1).check_mastery(student_id)
-    mastery2 = MasteryService(evidence_repo=evidence_repo2).check_mastery(student_id)
+    mastery1 = MasteryService(evidence_repo=evidence_repo1, student_repo=_student_repo_with_goal(student_id)).check_mastery(student_id)
+    mastery2 = MasteryService(evidence_repo=evidence_repo2, student_repo=_student_repo_with_goal(student_id)).check_mastery(student_id)
 
     assert mastery1["metrics"]["average_score"] == mastery2["metrics"]["average_score"]
     assert mastery1["status"] == mastery2["status"]
@@ -230,7 +244,7 @@ def test_two_reads_byte_identical_json():
     evidence_repo.record_evidence(student_id, "SKILL_POWER_SYSTEMS", "diagnostic", "REF_1", 80.0, observed_at=t1)
     evidence_repo.record_evidence(student_id, "SKILL_POWER_SYSTEMS", "diagnostic", "REF_2", 90.0, observed_at=t2)
 
-    svc = MasteryService(evidence_repo=evidence_repo)
+    svc = MasteryService(evidence_repo=evidence_repo, student_repo=_student_repo_with_goal(student_id))
     raw1 = json.dumps(svc.check_mastery(student_id), sort_keys=True)
     time.sleep(0.05)
     raw2 = json.dumps(svc.check_mastery(student_id), sort_keys=True)
@@ -277,7 +291,7 @@ def test_self_declaration_only_caps_at_40():
         weight=1.0,
     )
 
-    svc = MasteryService(evidence_repo=evidence_repo)
+    svc = MasteryService(evidence_repo=evidence_repo, student_repo=_student_repo_with_goal(student_id))
     states = svc.get_skill_states(student_id)
     assert len(states) == 1
     assert states[0].estimated_level <= 40.0
@@ -296,9 +310,8 @@ def test_mastery_not_completed_after_wrong_answers():
     evidence_repo = InMemoryEvidenceRepository()
     repo = InMemoryDiagnosticRepository(DEFAULT_TEST_EXERCISES, evidence_repo=evidence_repo)
     diag_svc = DiagnosticService(repository=repo, exercise_pool=DEFAULT_TEST_EXERCISES, evidence_repo=evidence_repo)
-    mastery_svc = MasteryService(evidence_repo=evidence_repo)
-
     student_id = "STU_WRONG_3"
+    mastery_svc = MasteryService(evidence_repo=evidence_repo, student_repo=_student_repo_with_goal(student_id))
     sess = diag_svc.start_session(student_id, goal_id="GOAL_EE_CORE_POWER")
     sid = sess["session_id"]
     curr_q = sess["question"]
@@ -329,10 +342,36 @@ def test_mastery_completed_when_thresholds_met():
     evidence_repo.record_evidence(student_id, "SKILL_POWER_SYSTEMS", "quiz", "Q1", 85.0)
     evidence_repo.record_evidence(student_id, "SKILL_POWER_SYSTEMS", "exercise", "E1", 80.0)
 
-    mastery = MasteryService(evidence_repo=evidence_repo).check_mastery(student_id)
+    mastery = MasteryService(evidence_repo=evidence_repo, student_repo=_student_repo_with_goal(student_id)).check_mastery(student_id)
     assert mastery["is_completed"] is True
     assert mastery["status"] == "completed"
     assert mastery["demonstrated_proficiency"] is True
     assert mastery["metrics"]["completed_assessments"] == 2
     assert mastery["metrics"]["completed_projects"] == 1
     assert mastery["metrics"]["average_score"] == 85.0
+
+
+def test_mastery_without_active_goal_returns_skills_and_none_status():
+    """B5: Without an active goal, mastery still returns per-skill states with goal-level status=None."""
+    evidence_repo = InMemoryEvidenceRepository()
+    student_repo = InMemoryStudentRepository()
+    student_id = "STU_NO_GOAL_MASTERY"
+    student_repo.create_student(
+        student_id=student_id,
+        display_name="No Goal Student",
+        programme_id="BTECH_EE",
+        current_semester=3,
+        cgpa=8.0,
+        active_goal_id=None,
+    )
+    evidence_repo.record_evidence(student_id, "SKILL_POWER_SYSTEMS", "diagnostic", "NG_D1", 80.0, 1.0)
+
+    mastery = MasteryService(evidence_repo=evidence_repo, student_repo=student_repo).check_mastery(student_id)
+    assert mastery["goal_id"] is None
+    assert mastery["status"] is None
+    assert mastery["is_completed"] is None
+    assert mastery["demonstrated_proficiency"] is None
+    assert mastery["metrics"] is None
+    assert len(mastery["skills"]) == 1
+    assert mastery["skills"][0]["skill_id"] == "SKILL_POWER_SYSTEMS"
+    assert mastery["skills"][0]["estimated_level"] == 80.0

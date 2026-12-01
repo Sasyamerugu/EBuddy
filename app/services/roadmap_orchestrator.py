@@ -296,6 +296,8 @@ class RoadmapOrchestrator:
         if not student:
             raise StudentNotFoundError(f"student_not_found: {student_id}")
         goal = onboarding_service.get_active_goal(student_id)
+        if not goal:
+            raise NoActiveGoalError(f"no_active_goal: {student_id}")
         plan = plan_service.get_plan(student_id)
         states = mastery_service.get_skill_states(student_id)
 
@@ -309,8 +311,8 @@ class RoadmapOrchestrator:
             programme_id=student.programme_id if student else "BTECH_EE",
             current_semester=student.current_semester if student else 1,
             cgpa=student.cgpa if student else 8.0,
-            goal_id=goal.goal_id if goal else "GOAL_EE_CORE_POWER",
-            goal_name=goal.name if goal else "Electrical Engineering Core",
+            goal_id=goal.goal_id,
+            goal_name=goal.name,
             skill_gaps=skill_gaps,
             current_plan_items=plan_items,
             long_term_memory=memory,
