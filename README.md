@@ -20,9 +20,11 @@ All features of `ebuddy-full-upgrade` with the data and quiz accuracy work of `u
 | Mastery and plans | "Completed" means the threshold is met; deterministic plan ids; plan triggers and evidence types checked by the schema |
 | Dates | Official 2026-27 academic calendar (mid-semester exams in weeks 9-10), Asia/Kolkata clock, `GET /api/key-dates` |
 | Database | Seeding runs in one transaction and writes `ops.seed_state`; tests run only on an isolated `ebuddy_test` database |
-| Web app | Calm academic design with light and dark themes, Home dashboard, learning-loop stepper, profile quick-switcher, Pathways hub, redesigned screens, works on phones |
+| Core to M.Tech | Rebuilt on a student API (`GET /api/student/{id}/mtech`, mocks, post-result): eligibility, weeks to GATE from the published dates, weekly guidance, mock score band, honest readiness (missing data is "not assessed"), shortlist with excluded programmes explained |
+| Core to MBA | Aptitude check no longer hangs at the end and no longer shows an inverted range; unverified-data notice on every tab |
+| Web app | Student-first and plain-language: short sidebar, Home with one next step, technical detail behind "Show details", Career pathways hub, light and dark themes, works on phones; files are served with `Cache-Control: no-cache` so updates show without a hard refresh |
 
-Verified on this branch: 360 tests pass locally and inside the Docker image, `scripts/ci.sh` passes, and all 75 profiles pass the 16 planner checks.
+Verified on this branch: 367 tests pass locally, `scripts/ci.sh` passes, and all 75 profiles pass the 16 planner checks. The suite also passed inside the Docker image (356 tests at the time of that check).
 
 ---
 
@@ -73,18 +75,19 @@ A local PostgreSQL 16 with the user and database from `.env.example` is needed f
 | Screen | What it does |
 |---|---|
 | Home | For the selected student: one clear next step and three cards (this semester, study time per week, skills proven). Without a student it offers one-click sample students. The six-minute walkthrough for reviewers is under **For reviewers** |
-| Profiles & Goals | Pick one of 75 synthetic profiles (filters for branch, year, goal, edge case), switch goal, or onboard a new student |
-| Diagnostic | Adaptive test, one question at a time; starting difficulty comes from assessed evidence, self-ratings carry no weight |
-| Roadmap | Every remaining semester: courses with the reason for each, validator checks, career-track phases, evidence the plan relies on, version history |
-| Learn & Practise | Resource cards for this semester's courses and the current track phase, checkpoints, projects, graded quick checks, unlocked hackathons; milestones and institute pointers for UPSC and startup |
-| Adapt Simulator | One-click presets: strong quiz, weak quiz with remedial prerequisite, course rejection, goal switch. Shows the plan diff and why each change happened |
-| Mastery | Course completion and demonstrated proficiency in two separate ledgers |
-| Buddy Chat | Grounded answers ("why is EE3L004 on my roadmap"), change proposals, deterministic refusal of injection and off-topic prompts |
-| Pathways | All six pathways (Core to Core, Core to Non-core, Higher Studies / M.Tech, MBA, UPSC, Startup): who each is for, what the buddy does, its goals, and a one-click goal switch that keeps all evidence |
+| Switch student | Pick one of 75 sample students (filters for branch, year, goal, edge case), switch goal, or add a new student. Also in the top bar (Ctrl+K) |
+| Check my level | Adaptive test, one question at a time; the start comes from past results, self-ratings carry no weight |
+| My plan | Every remaining semester (current one open): courses with the reason for each, catch-up blocks, career-track steps; rule checks, evidence and past versions under "Show details" |
+| Learn & practise | Resource cards for this semester's courses and the current track phase, checkpoints, projects, graded quick checks, unlocked hackathons; milestones and institute pointers for UPSC and startup |
+| What if…? | One click: "I aced a quiz", "I struggled in a quiz", "I don't want this course", "I want a different goal". Shows what was added, removed or moved, and why |
+| My progress | Courses passed and skills proven in a test, shown separately; add a result; all results |
+| Ask the buddy | Answers grounded in the plan ("why is EE3L004 in my plan"), suggested changes you approve or decline, refusal of off-topic requests and attempts to trick it; suggested questions in a side panel |
+| Career pathways | All six pathways (Core to Core, Core to Non-core, Higher Studies / M.Tech, MBA, UPSC, Startup): who each is for, what the buddy does, its goals, and a one-click goal switch that keeps all evidence |
 | Core to Core | Research route: readiness gate per research area, deterministic faculty ranking, taster tasks and paper summaries scored by a named mentor (only reviewed scores count), guided paper reader with a self-check. Industry route: GATE phases, design tools, core internships and PSUs. This week: budget and focus from the official calendar, CGPA protection in exam weeks |
 | Core to M.Tech | Computed from the student's profile: GATE eligibility and five post-degree routes, weeks to the exam from the published dates, phased plan and topic priorities, this week's guidance with CGPA protection, mock logging with a score band (2+ mocks) and an honest readiness checklist, a tiered shortlist with excluded programmes explained, milestones, branch-specific interview practice and the after-result re-plan. All M.Tech seed data is SAMPLE and labelled |
 | Core to MBA | Five routes compared, career map, aptitude self-check and profile audit, weekly guidance, story builder, mocks and shortlist, interview and WAT practice, re-plan and pivot. MBA data is unverified and labelled |
-| Admin & Data | Edit profiles, scores, course data and rules with immediate re-processing; reset; re-processing log; link to Adminer |
+| Admin | Edit profiles, scores, course data and rules with immediate re-processing; reset; re-processing log; link to Adminer; mentor reviews of Core-to-Core work (API) |
+| For reviewers | Six-minute walkthrough, how the buddy decides, and the data caveats |
 
 Navigation is a short sidebar in learning order (Home, Check my level, My plan, Learn & practise, My progress, What if…?, Ask the buddy, Career pathways) with Switch student, Admin and For reviewers in its footer. Screens use plain language and keep technical detail (rule checks, evidence weights, past versions) behind "Show details". There is a student quick-switcher in the top bar (Ctrl+K), light and dark themes (follows the system, toggle in the top bar) and a mobile navigation drawer. The UI uses no CDN, web font or external script.
 
@@ -228,7 +231,7 @@ Run the suite inside the Docker image (it uses `ebuddy_test` on the compose data
 docker exec ebuddy_app python -m pytest tests -q
 ```
 
-Last results on this branch: 360 tests passed (765 subtests) locally and in the image; `scripts/ci.sh` passed; 75/75 profiles passed all 16 checks (`docs/evaluation/verify_75_profiles_report.md`); `scripts/check_data.py` reports 46 logged issues, 3 of them acknowledged high-severity (the ML4L001-ML4L003 code clash, the EE3L002 orphan module, the removed MBA reviewer attributions).
+Last results on this branch: 367 tests passed (765 subtests) locally (356 also passed inside the Docker image at an earlier commit); `scripts/ci.sh` passed; 75/75 profiles passed all 16 checks (`docs/evaluation/verify_75_profiles_report.md`); `scripts/check_data.py` reports 46 logged issues, 3 of them acknowledged high-severity (the ML4L001-ML4L003 code clash, the EE3L002 orphan module, the removed MBA reviewer attributions).
 
 ---
 
