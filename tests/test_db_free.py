@@ -101,8 +101,8 @@ class TestDBFree(unittest.TestCase):
             "kb.source", "kb.course", "kb.course_prerequisite", "kb.programme_requirement",
             "kb.slot_option", "kb.skill", "kb.resource", "kb.exercise", "kb.goal",
             "kb.research_project", "kb.faculty", "kb.data_issue",
-            "student.student", "student.completed_course", "student.skill_evidence",
-            "student.skill_state", "student.goal", "student.constraint",
+            "student.student", "student.completed_course", "student.evidence",
+            "student.goal", "student.constraint",
             "plan.plan", "plan.plan_item", "plan.validation_report", "plan.plan_diff",
             "ops.reprocess_queue", "ops.llm_call_log"
         ]

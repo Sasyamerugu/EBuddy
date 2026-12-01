@@ -7,6 +7,7 @@ from datetime import datetime, timezone
 import uuid
 
 from app.services.evidence_repository import EvidenceRepository
+from app.engine.skill_state import SOURCE_WEIGHTS
 
 
 class InMemoryEvidenceRepository(EvidenceRepository):
@@ -27,6 +28,8 @@ class InMemoryEvidenceRepository(EvidenceRepository):
         observed_at: Optional[datetime] = None,
         evidence_id: Optional[str] = None
     ) -> Dict[str, Any]:
+        if source_type not in SOURCE_WEIGHTS:
+            raise ValueError(f"Invalid source_type '{source_type}'; expected one of {tuple(SOURCE_WEIGHTS.keys())}")
         key = (source_type, source_ref)
         if key in self._by_source:
             # Idempotent: return existing record

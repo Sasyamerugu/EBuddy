@@ -269,8 +269,6 @@ def load_all_seeds(conn):
         (load_csv, os.path.join(seed_student, "completed_course.csv"), "student.completed_course"),
         (load_csv, os.path.join(seed_student, "student_goal.csv"), "student.goal"),
         (load_csv, os.path.join(seed_student, "interest.csv"), "student.interest"),
-        (load_csv, os.path.join(seed_student, "skill_evidence.csv"), "student.skill_evidence"),
-        (load_csv, os.path.join(seed_student, "skill_state.csv"), "student.skill_state"),
         (load_csv, os.path.join(seed_student, "constraint.csv"), "student.constraint"),
         (load_csv, os.path.join(seed_student, "preference.csv"), "student.preference"),
 

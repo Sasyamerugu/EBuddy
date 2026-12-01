@@ -239,3 +239,53 @@ def test_two_reads_byte_identical_json():
     parsed = json.loads(raw1)
     assert len(parsed["skills"]) == 1
     assert parsed["skills"][0]["last_updated"] == t2.isoformat()
+
+
+def test_evidence_source_types_match_source_weights():
+    """X2: student.evidence CHECK list and EvidenceItem Literal match SOURCE_WEIGHTS keys."""
+    import re
+    from pathlib import Path
+    from typing import get_args
+    from app.engine.skill_state import SOURCE_WEIGHTS
+    from app.contracts.student import EvidenceItem
+
+    sql = Path("docker/init.sql").read_text(encoding="utf-8")
+    m = re.search(
+        r"CREATE TABLE IF NOT EXISTS student\.evidence\s*\(.*?source_type\s+VARCHAR\(50\)\s+NOT NULL\s+CHECK\s*\(\s*source_type\s+IN\s*\((.*?)\)\s*\)",
+        sql,
+        re.DOTALL,
+    )
+    assert m is not None, "Could not locate student.evidence source_type CHECK constraint in docker/init.sql"
+    check_values = set(re.findall(r"'([^']+)'", m.group(1)))
+    assert check_values == set(SOURCE_WEIGHTS.keys())
+
+    # Also verify EvidenceItem contract Literal aligns with SOURCE_WEIGHTS
+    literal_values = set(get_args(EvidenceItem.model_fields["source_type"].annotation))
+    assert literal_values == set(SOURCE_WEIGHTS.keys())
+
+
+def test_self_declaration_only_caps_at_40():
+    """X2: Hard rule - self_declaration alone via EvidenceRepository caps estimated_level at 40 and confidence at 0.20."""
+    evidence_repo = InMemoryEvidenceRepository()
+    student_id = "STU_SELF_DECL_01"
+    evidence_repo.record_evidence(
+        student_id=student_id,
+        skill_id="SKILL_POWER_SYSTEMS",
+        source_type="self_declaration",
+        source_ref="SELF_01",
+        score=95.0,
+        weight=1.0,
+    )
+
+    svc = MasteryService(evidence_repo=evidence_repo)
+    states = svc.get_skill_states(student_id)
+    assert len(states) == 1
+    assert states[0].estimated_level <= 40.0
+    assert states[0].estimated_level == 40.0
+    assert states[0].confidence == 0.20
+
+    mastery = svc.check_mastery(student_id)
+    assert mastery["skills"][0]["estimated_level"] == 40.0
+    assert mastery["skills"][0]["confidence"] == 0.20
+    assert mastery["is_completed"] is False
+    assert mastery["status"] == "in_progress"

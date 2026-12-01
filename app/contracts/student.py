@@ -16,7 +16,16 @@ class EvidenceItem(BaseContract):
     evidence_id: str
     student_id: str
     skill_id: str
-    source_type: Literal['diagnostic', 'exercise', 'quiz', 'course_grade', 'self_declaration', 'self_report', 'seed']
+    source_type: Literal[
+        'official_gate',
+        'full_mock',
+        'topic_test',
+        'course_grade',
+        'quiz',
+        'diagnostic',
+        'exercise',
+        'self_declaration'
+    ]
     score: float # 0.0 to 100.0
     reliability: float = 1.0 # 0.0 to 1.0
     attempts: int = 1

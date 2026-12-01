@@ -11,6 +11,7 @@ from psycopg.rows import dict_row
 
 from app.config import settings
 from app.contracts.student import EvidenceItem
+from app.engine.skill_state import SOURCE_WEIGHTS
 
 
 class DuplicateEvidenceError(Exception):
@@ -60,7 +61,7 @@ class EvidenceRepository(ABC):
     ) -> List[EvidenceItem]:
         """Returns typed EvidenceItem models for the student's evidence."""
         rows = self.list_evidence(student_id, skill_id)
-        valid_sources = {'diagnostic', 'exercise', 'quiz', 'course_grade', 'self_declaration', 'self_report', 'seed'}
+        valid_sources = set(SOURCE_WEIGHTS.keys())
         items: List[EvidenceItem] = []
         for r in rows:
             st = r["source_type"] if r["source_type"] in valid_sources else "exercise"
@@ -103,6 +104,8 @@ class PostgresEvidenceRepository(EvidenceRepository):
         observed_at: Optional[datetime] = None,
         evidence_id: Optional[str] = None
     ) -> Dict[str, Any]:
+        if source_type not in SOURCE_WEIGHTS:
+            raise ValueError(f"Invalid source_type '{source_type}'; expected one of {tuple(SOURCE_WEIGHTS.keys())}")
         eid = evidence_id or f"EV_{uuid.uuid4().hex[:12]}"
         obs = observed_at or datetime.now(timezone.utc)
 
