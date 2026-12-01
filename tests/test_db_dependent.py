@@ -553,5 +553,153 @@ def test_unknown_student_404_no_row_created():
             assert cur.fetchone()[0] == 0
 
 
+def test_active_goal_persists_across_restart():
+    """B8: PUT /api/students/{id}/active-goal persists across fresh service/repo instances."""
+    from fastapi.testclient import TestClient
+    from app.main import app
+    from app.services.onboarding_service import OnboardingService
+
+    client = TestClient(app)
+    sid = "TEST_B8_PERSIST_GOAL"
+    repo = PostgresStudentRepository(PG_CONN_STRING)
+    repo.delete_student(sid)
+    repo.create_student(
+        student_id=sid,
+        display_name="Goal Persist Student",
+        programme_id="BTECH_EE",
+        current_semester=5,
+        cgpa=8.5,
+        active_goal_id="GOAL_EE_CORE_POWER",
+    )
+    try:
+        r_put = client.put(f"/api/students/{sid}/active-goal", json={"goal_id": "GOAL_EE_CORE_VLSI"})
+        assert r_put.status_code == 200
+        assert r_put.json()["goal_id"] == "GOAL_EE_CORE_VLSI"
+
+        # Simulate restart with fresh repository + service instances
+        fresh_repo = PostgresStudentRepository(PG_CONN_STRING)
+        fresh_onboarding = OnboardingService(repository=fresh_repo)
+        details = fresh_onboarding.get_student_details(sid)
+        assert details["active_goal_id"] == "GOAL_EE_CORE_VLSI"
+
+        r_get = client.get(f"/api/students/{sid}")
+        assert r_get.status_code == 200
+        assert r_get.json()["active_goal_id"] == "GOAL_EE_CORE_VLSI"
+    finally:
+        repo.delete_student(sid)
+
+
+def test_single_active_goal_enforced():
+    """B8: Setting goal A then goal B leaves only goal B with is_active=TRUE in student.goal."""
+    from fastapi.testclient import TestClient
+    from app.main import app
+
+    client = TestClient(app)
+    sid = "TEST_B8_SINGLE_ACTIVE"
+    repo = PostgresStudentRepository(PG_CONN_STRING)
+    repo.delete_student(sid)
+    repo.create_student(sid, "Single Active", "BTECH_EE", 5, 8.2, active_goal_id="GOAL_EE_CORE_POWER")
+    try:
+        r1 = client.put(f"/api/students/{sid}/active-goal", json={"goal_id": "GOAL_EE_CORE_POWER"})
+        assert r1.status_code == 200
+        r2 = client.put(f"/api/students/{sid}/active-goal", json={"goal_id": "GOAL_EE_CORE_VLSI"})
+        assert r2.status_code == 200
+
+        with psycopg.connect(PG_CONN_STRING) as conn:
+            with conn.cursor() as cur:
+                cur.execute(
+                    "SELECT goal_id, is_active FROM student.goal WHERE student_id = %s ORDER BY goal_id;",
+                    (sid,),
+                )
+                rows = cur.fetchall()
+        active_rows = [r for r in rows if r[1] is True]
+        assert len(active_rows) == 1
+        assert active_rows[0][0] == "GOAL_EE_CORE_VLSI"
+        assert len(rows) == 2
+    finally:
+        repo.delete_student(sid)
+
+
+def test_set_active_goal_unknown_goal_404():
+    """B8: PUT /api/students/{id}/active-goal with unknown goal returns 404 goal_not_found."""
+    from fastapi.testclient import TestClient
+    from app.main import app
+
+    client = TestClient(app)
+    r = client.put("/api/students/CONF_STU_EE_POWER_01/active-goal", json={"goal_id": "GOAL_DOES_NOT_EXIST_999"})
+    assert r.status_code == 404
+    assert "goal_not_found" in r.text
+
+
+def test_no_default_goal_returns_409():
+    """B8: Student without active goal receives 409 no_active_goal on diagnostic, plan, chat; mastery still returns skills."""
+    from fastapi.testclient import TestClient
+    from app.main import app
+
+    client = TestClient(app)
+    sid = "TEST_B8_NO_GOAL_409"
+    repo = PostgresStudentRepository(PG_CONN_STRING)
+    repo.delete_student(sid)
+    try:
+        r_onb = client.post("/api/student/onboard", json={
+            "student_id": sid,
+            "name": "No Active Goal Student",
+            "programme_id": "BTECH_EE",
+            "current_semester": 5,
+            "cgpa": 8.0,
+        })
+        assert r_onb.status_code == 200
+
+        r_diag = client.post("/api/diagnostic/start", json={"student_id": sid})
+        assert r_diag.status_code == 409
+        assert "no_active_goal" in r_diag.text
+
+        r_plan = client.post("/api/roadmap/generate", json={"student_id": sid})
+        assert r_plan.status_code == 409
+        assert "no_active_goal" in r_plan.text
+
+        r_chat = client.post("/api/chat", json={"student_id": sid, "message": "What should I study?"})
+        assert r_chat.status_code == 409
+        assert "no_active_goal" in r_chat.text
+
+        r_mast = client.get(f"/api/student/{sid}/mastery")
+        assert r_mast.status_code == 200
+        m_data = r_mast.json()
+        assert m_data["goal_id"] is None
+        assert m_data["status"] is None
+        assert isinstance(m_data["skills"], list)
+    finally:
+        repo.delete_student(sid)
+
+
+def test_persona_students_seeded_with_correct_programme():
+    """B8: All 16 persona students are seeded in student.student with exact programme_id and 1 active goal."""
+    repo = PostgresStudentRepository(PG_CONN_STRING)
+    students = repo.list_students()
+    assert len(students) >= 16
+
+    mme_students = [s for s in students if "MME" in s["student_id"]]
+    assert len(mme_students) >= 3
+    for s in mme_students:
+        assert s["programme_id"] == "BTECH_MM"
+        assert s["active_goal_id"] is not None
+
+    ee_students = [s for s in students if "_EE_" in s["student_id"]]
+    assert len(ee_students) >= 7
+    for s in ee_students:
+        assert s["programme_id"] == "BTECH_EE"
+        assert s["active_goal_id"] is not None
+
+    # Also verify /api/goals returns DB kb.goal rows with status field
+    from fastapi.testclient import TestClient
+    from app.main import app
+    client = TestClient(app)
+    r_goals = client.get("/api/goals")
+    assert r_goals.status_code == 200
+    g_data = r_goals.json()["goals"]
+    assert len(g_data) >= 10
+    assert all("status" in g and g["status"] for g in g_data)
+
+
 if __name__ == "__main__":
     unittest.main()

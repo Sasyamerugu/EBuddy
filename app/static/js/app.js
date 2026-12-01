@@ -80,6 +80,12 @@ const EBuddy = {
             <div style="font-size: 0.8rem; color: var(--text-muted); font-weight: 700;">ACTIVE BACKLOGS</div>
             <div style="font-size: 1.1rem; font-weight: 600;">${data.backlogs || 0}</div>
           </div>
+          <div>
+            <div style="font-size: 0.8rem; color: var(--text-muted); font-weight: 700;">ACTIVE GOAL</div>
+            <div style="font-size: 1.0rem; font-weight: 600;">
+              ${data.active_goal_name ? `<span class="badge badge-info">${data.active_goal_name}</span>` : `<a href="/goals">Choose a goal</a>`}
+            </div>
+          </div>
         </div>
       `;
 
@@ -108,22 +114,30 @@ const EBuddy = {
     if (!container) return;
 
     try {
-      const sRes = await fetch(`/api/students/${studentId}`);
+      const sRes = await fetch(`/api/students/${encodeURIComponent(studentId)}`);
+      if (!sRes.ok) {
+        container.innerHTML = `<div class="alert alert-danger">Student profile not found.</div>`;
+        return;
+      }
       const student = await sRes.json();
-      const prog = student.programme_id || "BTECH_EE";
+      const prog = student.programme_id;
+      const activeGoalId = student.active_goal_id || student.goal_id || null;
 
-      const gRes = await fetch(`/api/goals?programme_id=${prog}`);
+      const gRes = await fetch(`/api/goals?programme_id=${encodeURIComponent(prog)}`);
       const gData = await gRes.json();
 
-      container.innerHTML = (gData.goals || []).map((g, idx) => `
-        <div class="card" style="margin-bottom: 16px; border: 2px solid ${idx === 0 ? 'var(--color-accent)' : 'var(--border-light)'};">
+      container.innerHTML = (gData.goals || []).map((g) => {
+        const isSelected = activeGoalId !== null && g.goal_id === activeGoalId;
+        return `
+        <div class="card goal-option-card" style="margin-bottom: 16px; border: 2px solid ${isSelected ? 'var(--color-accent)' : 'var(--border-light)'};">
           <label style="display: flex; gap: 16px; cursor: pointer; align-items: flex-start;">
-            <input type="radio" name="selected_goal" value="${g.goal_id}" ${idx === 0 ? 'checked' : ''} style="margin-top: 6px; width: 18px; height: 18px;">
+            <input type="radio" name="selected_goal" value="${g.goal_id}" ${isSelected ? 'checked' : ''} style="margin-top: 6px; width: 18px; height: 18px;">
             <div style="flex: 1;">
               <div style="display: flex; align-items: center; gap: 8px; margin-bottom: 6px;">
                 <span class="badge badge-code">${g.goal_id}</span>
                 <span class="badge badge-${g.status === 'verified' ? 'verified' : 'draft'}">${g.status}</span>
                 <span class="badge badge-info">${g.category}</span>
+                ${isSelected ? '<span class="badge badge-verified">Active Goal</span>' : ''}
               </div>
               <h3 style="font-size: 1.15rem; color: var(--color-primary); margin-bottom: 4px;">${g.name}</h3>
               <p style="color: var(--text-secondary); font-size: 0.9rem; margin-bottom: 8px;">${g.description}</p>
@@ -133,7 +147,39 @@ const EBuddy = {
             </div>
           </label>
         </div>
-      `).join("");
+      `;
+      }).join("");
+
+      const saveGoal = async (goalId) => {
+        const putRes = await fetch(`/api/students/${encodeURIComponent(studentId)}/active-goal`, {
+          method: "PUT",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ goal_id: goalId })
+        });
+        if (!putRes.ok) {
+          const err = await putRes.json().catch(() => ({}));
+          throw new Error(err.detail || "Failed to save active goal");
+        }
+        return putRes.json();
+      };
+
+      const saveBtn = document.getElementById("btn-save-goal");
+      const statusEl = document.getElementById("goal-save-status");
+      if (saveBtn) {
+        saveBtn.onclick = async () => {
+          const checked = document.querySelector('input[name="selected_goal"]:checked');
+          if (!checked) return alert("Please select a target goal.");
+          saveBtn.disabled = true;
+          try {
+            const saved = await saveGoal(checked.value);
+            if (statusEl) statusEl.textContent = `Saved active goal: ${saved.goal_id}`;
+          } catch (e) {
+            alert("Error saving goal: " + e.message);
+          } finally {
+            saveBtn.disabled = false;
+          }
+        };
+      }
 
       const btn = document.getElementById("btn-build-roadmap");
       if (btn) {
@@ -143,20 +189,24 @@ const EBuddy = {
           const goalId = checked.value;
 
           btn.disabled = true;
-          btn.textContent = "Building Roadmap with Agent 1...";
+          btn.textContent = "Saving Goal & Building Roadmap...";
 
           try {
+            await saveGoal(goalId);
             const buildRes = await fetch("/api/roadmap/generate", {
               method: "POST",
               headers: { "Content-Type": "application/json" },
               body: JSON.stringify({ student_id: studentId, goal_id: goalId })
             });
-            if (!buildRes.ok) throw new Error("Failed to generate plan");
+            if (!buildRes.ok) {
+              const err = await buildRes.json().catch(() => ({}));
+              throw new Error(err.detail || "Failed to generate plan");
+            }
             window.location.href = "/roadmap";
           } catch (e) {
             alert("Error building roadmap: " + e.message);
             btn.disabled = false;
-            btn.textContent = "Build my roadmap";
+            btn.textContent = "🚀 Build My Roadmap";
           }
         };
       }
@@ -176,13 +226,30 @@ const EBuddy = {
     if (!container) return;
 
     try {
-      const res = await fetch(`/api/roadmap/${studentId}`);
+      const stuRes = await fetch(`/api/students/${encodeURIComponent(studentId)}`);
+      if (!stuRes.ok) {
+        container.innerHTML = `<div class="alert alert-danger">Student not found.</div>`;
+        return;
+      }
+      const stuData = await stuRes.json();
+      if (!(stuData.active_goal_id || stuData.goal_id)) {
+        container.innerHTML = `
+          <div class="card" style="text-align: center; padding: 40px;">
+            <h3>No Active Goal Selected</h3>
+            <p style="color: var(--text-muted); margin: 12px 0;">Choose a goal first before generating your roadmap.</p>
+            <a href="/goals" class="btn btn-primary">Choose a Goal</a>
+          </div>
+        `;
+        return;
+      }
+
+      const res = await fetch(`/api/roadmap/${encodeURIComponent(studentId)}`);
       if (!res.ok) {
         container.innerHTML = `
           <div class="card" style="text-align: center; padding: 40px;">
             <h3>No Roadmap Generated Yet</h3>
-            <p style="color: var(--text-muted); margin: 12px 0;">Build your personalized curriculum roadmap by selecting your target goal.</p>
-            <a href="/goals" class="btn btn-primary">Select Goal & Build Roadmap</a>
+            <p style="color: var(--text-muted); margin: 12px 0;">Choose a goal first or build your personalized curriculum roadmap.</p>
+            <a href="/goals" class="btn btn-primary">Choose a Goal</a>
           </div>
         `;
         return;
@@ -609,19 +676,25 @@ const EBuddy = {
     const startNewSession = async () => {
       container.innerHTML = `<div style="color: var(--text-muted); padding: 40px 0; text-align: center;">Starting diagnostic assessment...</div>`;
       try {
-        let goalId = localStorage.getItem("ebuddy_active_goal_id") || null;
+        const stuRes = await fetch(`/api/students/${encodeURIComponent(studentId)}`);
+        if (!stuRes.ok) {
+          container.innerHTML = `<div class="alert alert-danger">Student profile not found.</div>`;
+          return;
+        }
+        const stuData = await stuRes.json();
+        const goalId = stuData.active_goal_id || stuData.goal_id || null;
         if (!goalId) {
-          try {
-            const stuRes = await fetch(`/api/students/${encodeURIComponent(studentId)}`);
-            if (stuRes.ok) {
-              const stuData = await stuRes.json();
-              goalId = stuData.goal_id || null;
-            }
-          } catch (_) {}
+          container.innerHTML = `
+            <div class="card" style="text-align: center; padding: 40px;">
+              <h3>No Active Goal Selected</h3>
+              <p style="color: var(--text-muted); margin: 12px 0;">Choose a goal first before starting your diagnostic assessment.</p>
+              <a href="/goals" class="btn btn-primary">Choose a Goal</a>
+            </div>
+          `;
+          return;
         }
 
-        const startPayload = { student_id: studentId };
-        if (goalId) startPayload.goal_id = goalId;
+        const startPayload = { student_id: studentId, goal_id: goalId };
 
         const startRes = await fetch("/api/diagnostic/start", {
           method: "POST",
@@ -629,6 +702,16 @@ const EBuddy = {
           body: JSON.stringify(startPayload)
         });
 
+        if (startRes.status === 409) {
+          container.innerHTML = `
+            <div class="card" style="text-align: center; padding: 40px;">
+              <h3>No Active Goal Selected</h3>
+              <p style="color: var(--text-muted); margin: 12px 0;">Choose a goal first before starting your diagnostic assessment.</p>
+              <a href="/goals" class="btn btn-primary">Choose a Goal</a>
+            </div>
+          `;
+          return;
+        }
         if (!startRes.ok) {
           const errData = await startRes.json().catch(() => ({}));
           container.innerHTML = `<div class="alert alert-danger">Failed to start diagnostic: ${errData.detail || startRes.statusText}</div>`;
