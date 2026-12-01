@@ -477,7 +477,7 @@ CREATE TABLE IF NOT EXISTS plan.plan (
     goal_id VARCHAR(100) NOT NULL REFERENCES kb.goal(goal_id),
     version INT NOT NULL DEFAULT 1,
     status VARCHAR(20) NOT NULL DEFAULT 'draft', -- draft, active, archived
-    trigger VARCHAR(50) NOT NULL, -- initial_diagnostic, manual_regen, admin_edit, grade_import
+    trigger VARCHAR(50) NOT NULL CHECK (trigger IN ('initial','manual_regen','proposal_commit','admin_edit')),
     engine VARCHAR(50) NOT NULL DEFAULT 'agent_1',
     plan_json JSONB NOT NULL,
     inputs_fingerprint VARCHAR(64) NOT NULL,
@@ -513,7 +513,7 @@ CREATE TABLE IF NOT EXISTS plan.plan_diff (
     student_id VARCHAR(100) REFERENCES student.student(student_id) ON DELETE CASCADE,
     old_plan_id VARCHAR(100) REFERENCES plan.plan(plan_id),
     new_plan_id VARCHAR(100) REFERENCES plan.plan(plan_id),
-    trigger VARCHAR(50) NOT NULL,
+    trigger VARCHAR(50) NOT NULL CHECK (trigger IN ('initial','manual_regen','proposal_commit','admin_edit')),
     changes JSONB NOT NULL,
     created_at TIMESTAMP WITH TIME ZONE DEFAULT CURRENT_TIMESTAMP
 );

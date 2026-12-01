@@ -374,7 +374,7 @@ class RoadmapOrchestrator:
         fp = plan_service.compute_inputs_fingerprint(student, completed, goal, states)
         saved = plan_service.plan_repo.save_new_version(
             new_plan,
-            trigger="proposal_approved",
+            trigger="proposal_commit",
             engine="agent_1",
             inputs_fingerprint=fp,
         )

@@ -766,9 +766,13 @@ def test_plan_repo_contract_save_get_versions_and_diff(plan_repo_context):
 
     # Save v1 for GOAL_EE_CORE_POWER
     p1 = _sample_plan(f"PLAN_{sid}_P1", sid, "GOAL_EE_CORE_POWER", ["EE3L001"])
-    r1 = repo.save_new_version(p1, trigger="initial_diagnostic", engine="agent_1", inputs_fingerprint="fp1")
+    r1 = repo.save_new_version(p1, trigger="initial", engine="agent_1", inputs_fingerprint="fp1")
     assert r1["version"] == 1
     assert r1["status"] == "active"
+
+    # Invalid trigger rejected
+    with pytest.raises(ValueError):
+        repo.save_new_version(p1, trigger="invalid_trigger", engine="agent_1", inputs_fingerprint="fp_bad")
 
     active1 = repo.get_active(sid, "GOAL_EE_CORE_POWER")
     assert active1 is not None
@@ -798,7 +802,7 @@ def test_plan_repo_contract_save_get_versions_and_diff(plan_repo_context):
 
     # Independent goal starts at version 1
     p_vlsi = _sample_plan(f"PLAN_{sid}_VLSI1", sid, "GOAL_EE_CORE_VLSI", ["EC2L001"])
-    r_vlsi = repo.save_new_version(p_vlsi, trigger="initial_diagnostic", engine="agent_1", inputs_fingerprint="fp3")
+    r_vlsi = repo.save_new_version(p_vlsi, trigger="initial", engine="agent_1", inputs_fingerprint="fp3")
     assert r_vlsi["version"] == 1
     assert repo.get_active(sid, "GOAL_EE_CORE_POWER")["plan_id"] == p2.plan_id
     assert repo.get_active(sid, "GOAL_EE_CORE_VLSI")["plan_id"] == p_vlsi.plan_id
@@ -929,7 +933,7 @@ def test_one_active_plan_per_student_goal():
     srepo.create_student(sid, "Unique Plan", "BTECH_EE", 5, 8.0, active_goal_id="GOAL_EE_CORE_POWER")
     try:
         p1 = _sample_plan(f"PLAN_{sid}_1", sid, "GOAL_EE_CORE_POWER", ["EE3L001"])
-        prepo.save_new_version(p1, trigger="initial_diagnostic", engine="agent_1", inputs_fingerprint="fp_u1")
+        prepo.save_new_version(p1, trigger="initial", engine="agent_1", inputs_fingerprint="fp_u1")
 
         with psycopg.connect(PG_CONN_STRING) as conn:
             with conn.cursor() as cur:
@@ -941,6 +945,28 @@ def test_one_active_plan_per_student_goal():
                         VALUES (%s, %s, %s, 99, 'active', 'manual_regen', 'agent_1', %s, 'fp_dup');
                         """,
                         (f"PLAN_{sid}_DUP", sid, "GOAL_EE_CORE_POWER", json.dumps(p1.model_dump(mode="json"))),
+                    )
+                conn.rollback()
+
+                # F2: CHECK constraint rejects non-allowed trigger on plan.plan and plan.plan_diff
+                with pytest.raises((psycopg.errors.CheckViolation, psycopg.IntegrityError)):
+                    cur.execute(
+                        """
+                        INSERT INTO plan.plan
+                        (plan_id, student_id, goal_id, version, status, trigger, engine, plan_json, inputs_fingerprint)
+                        VALUES (%s, %s, %s, 99, 'archived', 'bogus_trigger', 'agent_1', %s, 'fp_bad_trig');
+                        """,
+                        (f"PLAN_{sid}_BADT", sid, "GOAL_EE_CORE_POWER", json.dumps(p1.model_dump(mode="json"))),
+                    )
+                conn.rollback()
+
+                with pytest.raises((psycopg.errors.CheckViolation, psycopg.IntegrityError)):
+                    cur.execute(
+                        """
+                        INSERT INTO plan.plan_diff (student_id, old_plan_id, new_plan_id, trigger, changes)
+                        VALUES (%s, NULL, %s, 'bogus_trigger', '{}'::jsonb);
+                        """,
+                        (sid, f"PLAN_{sid}_1"),
                     )
                 conn.rollback()
     finally:

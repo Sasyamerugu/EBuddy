@@ -153,7 +153,7 @@ def trigger_reprocessing(student_id: str, req: ReprocessRequest):
     # 4. Save new plan version
     new_plan_info = None
     try:
-        new_plan_info = plan_service.create_or_update_plan(student_id)
+        new_plan_info = plan_service.create_or_update_plan(student_id, trigger="admin_edit")
     except Exception as e:
         new_plan_info = {"status": "skipped", "error": str(e)}
 

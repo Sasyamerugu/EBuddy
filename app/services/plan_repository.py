@@ -15,6 +15,8 @@ from app.contracts.roadmap import RoadmapVersionRecord
 from app.db.session import get_psycopg_dsn
 from app.services.student_repository import StudentNotFoundError, GoalNotFoundError
 
+VALID_PLAN_TRIGGERS = ("initial", "manual_regen", "proposal_commit", "admin_edit")
+
 
 def compute_items_diff(old_plan: Optional[Plan], new_plan: Plan) -> Dict[str, Any]:
     """Computes a structured diff summary between two Plan versions."""
@@ -222,6 +224,8 @@ class PostgresPlanRepository(PlanRepository):
         engine: str,
         inputs_fingerprint: str,
     ) -> Dict[str, Any]:
+        if trigger not in VALID_PLAN_TRIGGERS:
+            raise ValueError(f"Invalid plan trigger '{trigger}'; expected one of {VALID_PLAN_TRIGGERS}")
         student_id = plan.student_id
         goal_id = plan.goal_id
 

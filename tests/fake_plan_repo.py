@@ -5,7 +5,7 @@ from datetime import datetime, timezone
 
 from app.contracts.plan import Plan, PlanItem, PlanDiff
 from app.contracts.roadmap import RoadmapVersionRecord
-from app.services.plan_repository import PlanRepository, compute_items_diff
+from app.services.plan_repository import PlanRepository, compute_items_diff, VALID_PLAN_TRIGGERS
 
 
 class InMemoryPlanRepository(PlanRepository):
@@ -52,6 +52,8 @@ class InMemoryPlanRepository(PlanRepository):
         engine: str,
         inputs_fingerprint: str,
     ) -> Dict[str, Any]:
+        if trigger not in VALID_PLAN_TRIGGERS:
+            raise ValueError(f"Invalid plan trigger '{trigger}'; expected one of {VALID_PLAN_TRIGGERS}")
         student_id = plan.student_id
         goal_id = plan.goal_id
 

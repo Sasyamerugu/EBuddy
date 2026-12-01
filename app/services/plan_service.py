@@ -284,7 +284,7 @@ class PlanService:
         return self._build_and_save_plan(
             student=student,
             goal=goal,
-            trigger="initial_diagnostic",
+            trigger="initial",
             old_plan=None,
             next_version=1,
         )
@@ -333,11 +333,12 @@ class PlanService:
         old_plan = old_rec["plan"] if old_rec else None
         versions = self.plan_repo.list_versions(student_id, goal.goal_id)
         next_version = max((v["version"] for v in versions), default=0) + 1
+        effective_trigger = "initial" if next_version == 1 else trigger
 
         return self._build_and_save_plan(
             student=student,
             goal=goal,
-            trigger=trigger,
+            trigger=effective_trigger,
             old_plan=old_plan,
             next_version=next_version,
         )
