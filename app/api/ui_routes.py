@@ -172,9 +172,11 @@ def set_student_active_goal(student_id: str, req: SetActiveGoalRequest):
         active_goal = onboarding_service.set_active_goal(student_id, req.goal_id)
         return {
             "student_id": student_id,
-            "active_goal": active_goal,
-            "goal_id": active_goal["goal_id"],
-            "goal_name": active_goal["name"],
+            "active_goal": {
+                "goal_id": active_goal["goal_id"],
+                "name": active_goal["name"],
+                "status": active_goal.get("status") or "draft_for_review",
+            },
         }
     except StudentNotFoundError:
         raise HTTPException(status_code=404, detail="student_not_found")

@@ -437,7 +437,7 @@ def test_student_repo_contract_crud_and_collections(student_repo_context):
     assert created["display_name"] == "Contract Test Student"
     assert created["programme_id"] == "BTECH_EE"
     assert created["current_semester"] == 5
-    assert created["active_goal_id"] is None
+    assert created["active_goal"] is None
 
     fetched = repo.get_student(sid)
     assert fetched is not None
@@ -504,7 +504,7 @@ def test_persona_students_seeded_with_correct_programme_and_single_active_goal()
     assert mme_stu is not None
     assert mme_stu["programme_id"] == "BTECH_MM"
     assert mme_stu["persona_tag"] == "mme_materials_core"
-    assert mme_stu["active_goal_id"] == "GOAL_MM_ADVANCED_MATERIALS"
+    assert mme_stu["active_goal"]["goal_id"] == "GOAL_MM_ADVANCED_MATERIALS"
 
     # Also verify DB partial unique index rejects inserting a 2nd active goal directly in Postgres
     with psycopg.connect(PG_CONN_STRING) as conn:
@@ -576,17 +576,24 @@ def test_active_goal_persists_across_restart():
     try:
         r_put = client.put(f"/api/students/{sid}/active-goal", json={"goal_id": "GOAL_EE_CORE_VLSI"})
         assert r_put.status_code == 200
-        assert r_put.json()["goal_id"] == "GOAL_EE_CORE_VLSI"
+        put_data = r_put.json()
+        assert put_data["active_goal"]["goal_id"] == "GOAL_EE_CORE_VLSI"
+        assert "goal_id" not in put_data
+        assert "goal_name" not in put_data
 
         # Simulate restart with fresh repository + service instances
         fresh_repo = PostgresStudentRepository(PG_CONN_STRING)
         fresh_onboarding = OnboardingService(repository=fresh_repo)
         details = fresh_onboarding.get_student_details(sid)
-        assert details["active_goal_id"] == "GOAL_EE_CORE_VLSI"
+        assert details["active_goal"]["goal_id"] == "GOAL_EE_CORE_VLSI"
 
         r_get = client.get(f"/api/students/{sid}")
         assert r_get.status_code == 200
-        assert r_get.json()["active_goal_id"] == "GOAL_EE_CORE_VLSI"
+        stu_json = r_get.json()
+        assert stu_json["display_name"] == "Goal Persist Student"
+        assert stu_json["active_goal"]["goal_id"] == "GOAL_EE_CORE_VLSI"
+        for legacy_key in ("name", "goal_id", "goal_name", "active_goal_id", "active_goal_name"):
+            assert legacy_key not in stu_json, f"Unexpected legacy key {legacy_key} in /api/students/{{id}}"
     finally:
         repo.delete_student(sid)
 
@@ -684,13 +691,17 @@ def test_persona_students_seeded_with_correct_programme():
     assert len(mme_students) >= 3
     for s in mme_students:
         assert s["programme_id"] == "BTECH_MM"
-        assert s["active_goal_id"] is not None
+        assert s["active_goal"] is not None
+        assert s["active_goal"]["goal_id"] is not None
+        for legacy_key in ("name", "goal_id", "goal_name", "active_goal_id", "active_goal_name"):
+            assert legacy_key not in s
 
     ee_students = [s for s in students if "_EE_" in s["student_id"]]
     assert len(ee_students) >= 7
     for s in ee_students:
         assert s["programme_id"] == "BTECH_EE"
-        assert s["active_goal_id"] is not None
+        assert s["active_goal"] is not None
+        assert s["active_goal"]["goal_id"] is not None
 
     # Also verify /api/goals returns DB kb.goal rows with status field
     from fastapi.testclient import TestClient
@@ -791,6 +802,206 @@ def test_plan_repo_contract_save_get_versions_and_diff(plan_repo_context):
     assert r_vlsi["version"] == 1
     assert repo.get_active(sid, "GOAL_EE_CORE_POWER")["plan_id"] == p2.plan_id
     assert repo.get_active(sid, "GOAL_EE_CORE_VLSI")["plan_id"] == p_vlsi.plan_id
+
+
+def test_get_plan_does_not_rebuild():
+    """C9: Two GETs, even with new evidence recorded in between, return the exact same plan_id and version."""
+    from fastapi.testclient import TestClient
+    from app.main import app
+    from app.services.evidence_repository import PostgresEvidenceRepository
+
+    client = TestClient(app)
+    sid = "TEST_C9_NO_REBUILD"
+    srepo = PostgresStudentRepository(PG_CONN_STRING)
+    erepo = PostgresEvidenceRepository(PG_CONN_STRING)
+    srepo.delete_student(sid)
+    srepo.create_student(sid, "No Rebuild", "BTECH_EE", 5, 8.3, active_goal_id="GOAL_EE_CORE_POWER")
+    try:
+        r1 = client.get(f"/api/roadmap/{sid}")
+        assert r1.status_code == 200
+        d1 = r1.json()
+        assert d1["goal_id"] == "GOAL_EE_CORE_POWER"
+        assert d1["version"] == 1
+
+        # Record new evidence after v1 exists
+        erepo.record_evidence(sid, "SKILL_POWER_SYSTEMS", "quiz", f"{sid}_Q1", 100.0, 1.0)
+
+        r2 = client.get(f"/api/roadmap/{sid}")
+        assert r2.status_code == 200
+        d2 = r2.json()
+        assert d2["plan_id"] == d1["plan_id"]
+        assert d2["version"] == d1["version"]
+
+        r3 = client.get(f"/api/student/{sid}/plan")
+        assert r3.status_code == 200
+        assert r3.json()["plan_id"] == d1["plan_id"]
+    finally:
+        srepo.delete_student(sid)
+
+
+def test_switch_goal_restores_previous_plan():
+    """C9: Switching goal A -> B -> A preserves A's active plan and restores the original plan_id and version."""
+    from fastapi.testclient import TestClient
+    from app.main import app
+
+    client = TestClient(app)
+    sid = "TEST_C9_GOAL_SWITCH"
+    srepo = PostgresStudentRepository(PG_CONN_STRING)
+    srepo.delete_student(sid)
+    srepo.create_student(sid, "Goal Switch", "BTECH_EE", 5, 8.5, active_goal_id="GOAL_EE_CORE_POWER")
+    try:
+        # 1. Build/fetch plan under Goal A
+        r_a1 = client.get(f"/api/roadmap/{sid}")
+        assert r_a1.status_code == 200
+        d_a1 = r_a1.json()
+        assert d_a1["goal_id"] == "GOAL_EE_CORE_POWER"
+        assert d_a1["version"] == 1
+
+        # 2. Switch to Goal B -> builds Goal B v1 cleanly without deleting Goal A
+        r_put_b = client.put(f"/api/students/{sid}/active-goal", json={"goal_id": "GOAL_EE_CORE_VLSI"})
+        assert r_put_b.status_code == 200
+        r_b = client.get(f"/api/roadmap/{sid}")
+        assert r_b.status_code == 200
+        d_b = r_b.json()
+        assert d_b["goal_id"] == "GOAL_EE_CORE_VLSI"
+        assert d_b["plan_id"] != d_a1["plan_id"]
+        assert d_b["version"] == 1
+
+        # 3. Switch back to Goal A -> original plan_id & version restored unchanged
+        r_put_a = client.put(f"/api/students/{sid}/active-goal", json={"goal_id": "GOAL_EE_CORE_POWER"})
+        assert r_put_a.status_code == 200
+        r_a2 = client.get(f"/api/roadmap/{sid}")
+        assert r_a2.status_code == 200
+        d_a2 = r_a2.json()
+        assert d_a2["goal_id"] == "GOAL_EE_CORE_POWER"
+        assert d_a2["plan_id"] == d_a1["plan_id"]
+        assert d_a2["version"] == d_a1["version"]
+        assert d_a2["restored"] is True
+    finally:
+        srepo.delete_student(sid)
+
+
+def test_regenerate_creates_new_version_and_archives_old():
+    """C9: Explicit POST regenerate creates v2, archives v1, and writes a plan.plan_diff row."""
+    from fastapi.testclient import TestClient
+    from app.main import app
+
+    client = TestClient(app)
+    sid = "TEST_C9_REGEN"
+    srepo = PostgresStudentRepository(PG_CONN_STRING)
+    prepo = PostgresPlanRepository(PG_CONN_STRING)
+    srepo.delete_student(sid)
+    srepo.create_student(sid, "Regen Student", "BTECH_EE", 5, 8.2, active_goal_id="GOAL_EE_CORE_POWER")
+    try:
+        r_v1 = client.get(f"/api/roadmap/{sid}")
+        assert r_v1.status_code == 200
+        p1_id = r_v1.json()["plan_id"]
+        assert r_v1.json()["version"] == 1
+
+        r_v2 = client.post("/api/roadmap/generate", json={"student_id": sid})
+        assert r_v2.status_code == 200
+        p2_id = r_v2.json()["plan_id"]
+        assert r_v2.json()["version"] == 2
+        assert p2_id != p1_id
+
+        versions = prepo.list_versions(sid, "GOAL_EE_CORE_POWER")
+        assert [(v["version"], v["status"]) for v in versions] == [(1, "archived"), (2, "active")]
+
+        diffs = prepo.list_diffs(sid)
+        assert any(d["old_plan_id"] == p1_id and d["new_plan_id"] == p2_id for d in diffs)
+    finally:
+        srepo.delete_student(sid)
+
+
+def test_one_active_plan_per_student_goal():
+    """C9: DB partial unique index enforces at most 1 status='active' plan per (student_id, goal_id)."""
+    import json
+    sid = "TEST_C9_UNIQUE_ACTIVE"
+    srepo = PostgresStudentRepository(PG_CONN_STRING)
+    prepo = PostgresPlanRepository(PG_CONN_STRING)
+    srepo.delete_student(sid)
+    srepo.create_student(sid, "Unique Plan", "BTECH_EE", 5, 8.0, active_goal_id="GOAL_EE_CORE_POWER")
+    try:
+        p1 = _sample_plan(f"PLAN_{sid}_1", sid, "GOAL_EE_CORE_POWER", ["EE3L001"])
+        prepo.save_new_version(p1, trigger="initial_diagnostic", engine="agent_1", inputs_fingerprint="fp_u1")
+
+        with psycopg.connect(PG_CONN_STRING) as conn:
+            with conn.cursor() as cur:
+                with pytest.raises((psycopg.errors.UniqueViolation, psycopg.IntegrityError)):
+                    cur.execute(
+                        """
+                        INSERT INTO plan.plan
+                        (plan_id, student_id, goal_id, version, status, trigger, engine, plan_json, inputs_fingerprint)
+                        VALUES (%s, %s, %s, 99, 'active', 'manual_regen', 'agent_1', %s, 'fp_dup');
+                        """,
+                        (f"PLAN_{sid}_DUP", sid, "GOAL_EE_CORE_POWER", json.dumps(p1.model_dump(mode="json"))),
+                    )
+                conn.rollback()
+    finally:
+        srepo.delete_student(sid)
+
+
+def test_plan_survives_restart():
+    """C9: Plan created via API survives fresh PlanService / PostgresPlanRepository instances (simulated restart)."""
+    from fastapi.testclient import TestClient
+    from app.main import app
+    from app.services.plan_service import PlanService
+
+    client = TestClient(app)
+    sid = "TEST_C9_RESTART"
+    srepo = PostgresStudentRepository(PG_CONN_STRING)
+    srepo.delete_student(sid)
+    srepo.create_student(sid, "Restart Student", "BTECH_EE", 5, 8.1, active_goal_id="GOAL_EE_CORE_POWER")
+    try:
+        r1 = client.get(f"/api/roadmap/{sid}")
+        assert r1.status_code == 200
+        d1 = r1.json()
+
+        fresh_plan_svc = PlanService(plan_repo=PostgresPlanRepository(PG_CONN_STRING))
+        loaded = fresh_plan_svc.get_or_create_active_plan(sid)
+        assert loaded["plan_id"] == d1["plan_id"]
+        assert loaded["version"] == d1["version"]
+        assert loaded["goal_id"] == "GOAL_EE_CORE_POWER"
+    finally:
+        srepo.delete_student(sid)
+
+
+def test_route_without_active_goal_409():
+    """C9: Every plan/goal-dependent route returns 409 no_active_goal when student lacks active goal, and 404 for unknown ?goal_id=."""
+    from fastapi.testclient import TestClient
+    from app.main import app
+
+    client = TestClient(app)
+    sid = "TEST_C9_NO_GOAL_ALL_ROUTES"
+    srepo = PostgresStudentRepository(PG_CONN_STRING)
+    srepo.delete_student(sid)
+    srepo.create_student(sid, "No Goal Routes", "BTECH_EE", 5, 8.0, active_goal_id=None)
+    try:
+        no_goal_calls = [
+            ("GET", f"/api/roadmap/{sid}", None),
+            ("POST", "/api/roadmap/generate", {"student_id": sid}),
+            ("GET", f"/api/student/{sid}/plan", None),
+            ("POST", f"/api/student/{sid}/plan", None),
+            ("GET", f"/api/student/{sid}/mismatch", None),
+            ("GET", f"/api/student/{sid}/weekly-focus", None),
+            ("GET", f"/api/student/{sid}/roadmap/weekly", None),
+            ("GET", f"/api/student/{sid}/roadmap/versions", None),
+            ("GET", f"/api/student/{sid}/learn", None),
+            ("GET", f"/api/student/{sid}/learn/today", None),
+            ("POST", "/api/chat", {"student_id": sid, "message": "What should I study?"}),
+            ("POST", f"/api/student/{sid}/chat", {"message": "What should I study?"}),
+        ]
+        for method, url, payload in no_goal_calls:
+            resp = client.request(method, url, json=payload)
+            assert resp.status_code == 409, f"{method} {url} gave {resp.status_code}: {resp.text}"
+            assert "no_active_goal" in resp.text, f"{method} {url} body: {resp.text}"
+
+        # ?goal_id= not belonging to student -> 404 goal_not_found
+        r_bad_q = client.get(f"/api/roadmap/{sid}?goal_id=GOAL_EE_CORE_VLSI")
+        assert r_bad_q.status_code == 404
+        assert "goal_not_found" in r_bad_q.text
+    finally:
+        srepo.delete_student(sid)
 
 
 if __name__ == "__main__":

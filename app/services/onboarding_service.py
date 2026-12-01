@@ -49,22 +49,27 @@ class OnboardingService:
         return self.repository.get_student(student_id)
 
     def get_student_details(self, student_id: str) -> Dict[str, Any]:
-        """Returns complete persisted student profile, goals, active_goal, and completed_courses."""
+        """Returns persisted student profile (display_name + active_goal object), goals, and completed_courses."""
         row = self.repository.get_student(student_id)
         if not row:
             raise StudentNotFoundError(f"student_not_found: {student_id}")
         completed = self.repository.get_completed_courses(student_id)
         goals = self.repository.list_goals(student_id)
         active_goal = self.repository.get_active_goal(student_id)
+        active_goal_obj = (
+            {
+                "goal_id": active_goal["goal_id"],
+                "name": active_goal["name"],
+                "status": active_goal.get("status") or "draft_for_review",
+            }
+            if active_goal
+            else None
+        )
         return {
             **row,
             "completed_courses": completed,
             "goals": goals,
-            "active_goal": active_goal,
-            "active_goal_id": active_goal["goal_id"] if active_goal else None,
-            "active_goal_name": active_goal["name"] if active_goal else None,
-            "goal_id": active_goal["goal_id"] if active_goal else None,
-            "goal_name": active_goal["name"] if active_goal else None,
+            "active_goal": active_goal_obj,
         }
 
     def get_active_goal(self, student_id: str) -> Optional[Goal]:

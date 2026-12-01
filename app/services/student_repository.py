@@ -157,10 +157,19 @@ class PostgresStudentRepository(StudentRepository):
     @staticmethod
     def _row_to_student_dict(r: Dict[str, Any]) -> Dict[str, Any]:
         dname = r.get("display_name") or r["student_id"]
+        ag_id = r.get("active_goal_id")
+        active_goal = (
+            {
+                "goal_id": ag_id,
+                "name": r.get("active_goal_name"),
+                "status": r.get("active_goal_status") or "draft_for_review",
+            }
+            if ag_id
+            else None
+        )
         return {
             "student_id": r["student_id"],
             "display_name": dname,
-            "name": dname,
             "programme_id": r["programme_id"],
             "year": int(r["year"]),
             "current_semester": int(r["current_semester"]),
@@ -168,8 +177,7 @@ class PostgresStudentRepository(StudentRepository):
             "backlogs": int(r.get("backlogs") or 0),
             "is_synthetic": bool(r.get("is_synthetic", True)),
             "persona_tag": r.get("persona_tag"),
-            "active_goal_id": r.get("active_goal_id"),
-            "active_goal_name": r.get("active_goal_name"),
+            "active_goal": active_goal,
             "created_at": r.get("created_at"),
         }
 
@@ -180,7 +188,8 @@ class PostgresStudentRepository(StudentRepository):
                 s.current_semester, s.cgpa, s.backlogs, s.is_synthetic,
                 s.persona_tag, s.created_at,
                 g.goal_id AS active_goal_id,
-                kg.name AS active_goal_name
+                kg.name AS active_goal_name,
+                kg.status AS active_goal_status
             FROM student.student s
             LEFT JOIN student.goal g
                 ON g.student_id = s.student_id AND g.is_active = TRUE
@@ -200,7 +209,8 @@ class PostgresStudentRepository(StudentRepository):
                 s.current_semester, s.cgpa, s.backlogs, s.is_synthetic,
                 s.persona_tag, s.created_at,
                 g.goal_id AS active_goal_id,
-                kg.name AS active_goal_name
+                kg.name AS active_goal_name,
+                kg.status AS active_goal_status
             FROM student.student s
             LEFT JOIN student.goal g
                 ON g.student_id = s.student_id AND g.is_active = TRUE

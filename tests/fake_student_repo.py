@@ -62,9 +62,15 @@ class InMemoryStudentRepository(StudentRepository):
     def _enrich_student(self, s: Dict[str, Any]) -> Dict[str, Any]:
         out = dict(s)
         active = self.get_active_goal(s["student_id"])
-        out["active_goal_id"] = active["goal_id"] if active else None
-        out["active_goal_name"] = active["name"] if active else None
-        out["name"] = out["display_name"]
+        out["active_goal"] = (
+            {
+                "goal_id": active["goal_id"],
+                "name": active["name"],
+                "status": active.get("status") or "draft_for_review",
+            }
+            if active
+            else None
+        )
         return out
 
     def list_students(self) -> List[Dict[str, Any]]:

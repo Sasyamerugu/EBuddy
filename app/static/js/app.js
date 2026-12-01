@@ -27,7 +27,7 @@ const EBuddy = {
       (data.students || []).forEach(stu => {
         const opt = document.createElement("option");
         opt.value = stu.student_id;
-        opt.textContent = `${stu.name} (${stu.programme_id}, Sem ${stu.current_semester})`;
+        opt.textContent = `${stu.display_name} (${stu.programme_id}, Sem ${stu.current_semester})`;
         if (stu.student_id === current) opt.selected = true;
         selector.appendChild(opt);
       });
@@ -62,7 +62,7 @@ const EBuddy = {
           </div>
           <div>
             <div style="font-size: 0.8rem; color: var(--text-muted); font-weight: 700;">NAME</div>
-            <div style="font-size: 1.1rem; font-weight: 600;">${data.name}</div>
+            <div style="font-size: 1.1rem; font-weight: 600;">${data.display_name}</div>
           </div>
           <div>
             <div style="font-size: 0.8rem; color: var(--text-muted); font-weight: 700;">PROGRAMME</div>
@@ -83,7 +83,7 @@ const EBuddy = {
           <div>
             <div style="font-size: 0.8rem; color: var(--text-muted); font-weight: 700;">ACTIVE GOAL</div>
             <div style="font-size: 1.0rem; font-weight: 600;">
-              ${data.active_goal_name ? `<span class="badge badge-info">${data.active_goal_name}</span>` : `<a href="/goals">Choose a goal</a>`}
+              ${data.active_goal && data.active_goal.name ? `<span class="badge badge-info">${data.active_goal.name}</span>` : `<a href="/goals">Choose a goal</a>`}
             </div>
           </div>
         </div>
@@ -121,7 +121,7 @@ const EBuddy = {
       }
       const student = await sRes.json();
       const prog = student.programme_id;
-      const activeGoalId = student.active_goal_id || student.goal_id || null;
+      const activeGoalId = student.active_goal ? student.active_goal.goal_id : null;
 
       const gRes = await fetch(`/api/goals?programme_id=${encodeURIComponent(prog)}`);
       const gData = await gRes.json();
@@ -172,10 +172,12 @@ const EBuddy = {
           saveBtn.disabled = true;
           try {
             const saved = await saveGoal(checked.value);
-            if (statusEl) statusEl.textContent = `Saved active goal: ${saved.goal_id}`;
+            if (statusEl && saved.active_goal) {
+              statusEl.textContent = `Saved active goal: ${saved.active_goal.goal_id}`;
+            }
+            window.location.href = "/roadmap";
           } catch (e) {
             alert("Error saving goal: " + e.message);
-          } finally {
             saveBtn.disabled = false;
           }
         };
@@ -232,7 +234,7 @@ const EBuddy = {
         return;
       }
       const stuData = await stuRes.json();
-      if (!(stuData.active_goal_id || stuData.goal_id)) {
+      if (!(stuData.active_goal && stuData.active_goal.goal_id)) {
         container.innerHTML = `
           <div class="card" style="text-align: center; padding: 40px;">
             <h3>No Active Goal Selected</h3>
@@ -275,8 +277,9 @@ const EBuddy = {
       if (verEl) {
         verEl.innerHTML = `
           <span class="badge badge-info" style="font-size: 0.9rem; padding: 6px 12px;">
-            Roadmap Version ${data.version} (${data.committed_by})
+            Plan for: ${data.goal_name || data.goal_id} · version ${data.version}
           </span>
+          ${data.restored ? `<span class="badge badge-verified" style="font-size: 0.8rem; margin-left: 8px;">Restored saved plan</span>` : ""}
           <span style="font-size: 0.85rem; color: var(--text-muted); margin-left: 12px;">
             Total Planned Credits: <strong>${data.total_credits}</strong> across ${data.total_items} items
           </span>
@@ -682,7 +685,7 @@ const EBuddy = {
           return;
         }
         const stuData = await stuRes.json();
-        const goalId = stuData.active_goal_id || stuData.goal_id || null;
+        const goalId = stuData.active_goal ? stuData.active_goal.goal_id : null;
         if (!goalId) {
           container.innerHTML = `
             <div class="card" style="text-align: center; padding: 40px;">
