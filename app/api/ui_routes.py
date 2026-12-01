@@ -127,7 +127,7 @@ def _decorate_plan(
         "goal_id": resolved_goal_id,
         "goal_name": resolved_goal_name,
         "version": plan_dict.get("version", 1),
-        "last_updated": last_updated or plan_dict.get("last_updated") or plan_dict.get("created_at"),
+        "last_updated": last_updated or plan_dict.get("last_updated"),
         "committed_by": "Agent 1 (Roadmap Planner)",
         "total_items": len(enriched_items),
         "total_credits": total_credits,

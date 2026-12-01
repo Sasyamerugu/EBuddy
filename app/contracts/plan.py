@@ -55,5 +55,5 @@ class Plan(BaseContract):
     what_changed_and_why: Optional[str] = None
     mismatch_warning: Optional[Dict[str, Any]] = None
     is_active: bool = True
-    created_at: datetime
+    created_at: Optional[datetime] = None
 

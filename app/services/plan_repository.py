@@ -289,8 +289,10 @@ class PostgresPlanRepository(PlanRepository):
                         "version": next_version,
                         "is_active": True,
                         "plan_diff": plan_diff_obj,
+                        "created_at": None,
                     })
-                    plan_json_str = json.dumps(stored_plan.model_dump(mode="json"))
+                    plan_json_dict = stored_plan.model_dump(mode="json", exclude={"created_at"})
+                    plan_json_str = json.dumps(plan_json_dict)
 
                     cur.execute(
                         """
@@ -338,7 +340,7 @@ class PostgresPlanRepository(PlanRepository):
                 "trigger": trigger,
                 "engine": engine,
                 "inputs_fingerprint": inputs_fingerprint,
-                "plan_json": stored_plan.model_dump(mode="json"),
+                "plan_json": plan_json_dict,
                 "plan": stored_plan,
                 "diff_id": diff_id,
                 "created_at": created_at,

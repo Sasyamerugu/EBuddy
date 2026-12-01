@@ -212,6 +212,7 @@ class PlanService:
             if next_version == 1
             else f"Regenerated roadmap v{persisted_plan.version} by Agent 1 ({trigger})"
         )
+        created_ts = saved.get("created_at")
         rv = RoadmapVersionRecord(
             version_id=f"VER_{student.student_id}_{persisted_plan.version}",
             plan_id=persisted_plan.plan_id,
@@ -222,12 +223,11 @@ class PlanService:
             total_items=len(persisted_plan.items),
             total_credits=0.0,
             diff_summary=diff.summary,
-            committed_at=persisted_plan.created_at,
+            committed_at=created_ts,
         )
         self.plan_repo.save_roadmap_version(rv, persisted_plan, diff_id=saved.get("diff_id"))
 
-        created_ts = saved.get("created_at") or persisted_plan.created_at
-        last_updated_str = created_ts.isoformat() if hasattr(created_ts, "isoformat") else str(created_ts)
+        last_updated_str = created_ts.isoformat() if hasattr(created_ts, "isoformat") else (str(created_ts) if created_ts else None)
 
         return {
             "plan_id": persisted_plan.plan_id,
@@ -268,8 +268,8 @@ class PlanService:
                 if stored_plan.validation_report
                 else {"passed": True, "checks": []}
             )
-            created_ts = existing.get("created_at") or stored_plan.created_at
-            last_updated_str = created_ts.isoformat() if hasattr(created_ts, "isoformat") else str(created_ts)
+            created_ts = existing.get("created_at")
+            last_updated_str = created_ts.isoformat() if hasattr(created_ts, "isoformat") else (str(created_ts) if created_ts else None)
             return {
                 "plan_id": stored_plan.plan_id,
                 "student_id": student_id,
@@ -317,8 +317,8 @@ class PlanService:
                 if stored_plan.validation_report
                 else {"passed": True, "checks": []}
             )
-            created_ts = old_rec.get("created_at") or stored_plan.created_at
-            last_updated_str = created_ts.isoformat() if hasattr(created_ts, "isoformat") else str(created_ts)
+            created_ts = old_rec.get("created_at")
+            last_updated_str = created_ts.isoformat() if hasattr(created_ts, "isoformat") else (str(created_ts) if created_ts else None)
             return {
                 "plan_id": stored_plan.plan_id,
                 "student_id": student_id,

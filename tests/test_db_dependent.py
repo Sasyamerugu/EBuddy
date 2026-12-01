@@ -1118,5 +1118,52 @@ def test_plan_json_byte_identical_for_same_inputs():
         srepo.delete_student(sid)
 
 
+def test_last_updated_is_db_created_at():
+    """G0a: last_updated in API responses equals plan.plan.created_at in DB, and plan_json has no created_at."""
+    from datetime import datetime
+    from fastapi.testclient import TestClient
+    from app.main import app
+
+    client = TestClient(app)
+    sid = "TEST_G0A_DB_TS"
+    srepo = PostgresStudentRepository(PG_CONN_STRING)
+    srepo.delete_student(sid)
+    srepo.create_student(
+        sid,
+        "DB Timestamp Student",
+        "BTECH_EE",
+        5,
+        8.2,
+        completed_courses=["MA1L001", "EE1L001"],
+        active_goal_id="GOAL_EE_CORE_POWER",
+    )
+    try:
+        r = client.post("/api/roadmap/generate", json={"student_id": sid, "goal_id": "GOAL_EE_CORE_POWER"})
+        assert r.status_code == 200
+        data = r.json()
+        assert data.get("last_updated") is not None
+        assert not str(data["last_updated"]).startswith("2026-01-01")
+
+        with psycopg.connect(PG_CONN_STRING) as conn:
+            with conn.cursor() as cur:
+                cur.execute(
+                    "SELECT created_at, plan_json FROM plan.plan WHERE plan_id = %s;",
+                    (data["plan_id"],),
+                )
+                row = cur.fetchone()
+        assert row is not None
+        db_created_at, plan_json = row
+        if isinstance(plan_json, str):
+            plan_json = json.loads(plan_json)
+        assert "created_at" not in plan_json
+        assert datetime.fromisoformat(data["last_updated"]) == db_created_at
+
+        r_get = client.get(f"/api/roadmap/{sid}")
+        assert r_get.status_code == 200
+        assert datetime.fromisoformat(r_get.json()["last_updated"]) == db_created_at
+    finally:
+        srepo.delete_student(sid)
+
+
 if __name__ == "__main__":
     unittest.main()

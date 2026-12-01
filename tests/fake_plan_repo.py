@@ -99,7 +99,7 @@ class InMemoryPlanRepository(PlanRepository):
             "trigger": trigger,
             "engine": engine,
             "inputs_fingerprint": inputs_fingerprint,
-            "plan_json": stored_plan.model_dump(mode="json"),
+            "plan_json": stored_plan.model_dump(mode="json", exclude={"created_at"}),
             "plan": stored_plan,
             "created_at": now,
         }

@@ -3,7 +3,6 @@ import csv
 import hashlib
 import logging
 from typing import List, Dict, Any, Optional, Set, Tuple
-from datetime import datetime, timezone
 from app.contracts.student import StudentProfile, Constraint, Preference, SkillState
 from app.contracts.goal import Goal
 from app.contracts.plan import Plan, PlanItem, StructuredReason
@@ -789,10 +788,6 @@ class Planner(IPlanner):
             )
             # Fall back to unadjusted items
 
-        det_created_at = max(
-            (s.last_updated for s in (skill_states or []) if getattr(s, "last_updated", None) is not None),
-            default=datetime(2026, 1, 1, 0, 0, tzinfo=timezone.utc),
-        )
         plan = Plan(
             plan_id=f"PLAN_{student.student_id}_{_det_hex(f'{student.student_id}:{goal.goal_id}:v{version}', 8)}",
             student_id=student.student_id,
@@ -803,7 +798,6 @@ class Planner(IPlanner):
             optional_overload_proposals=optional_overload_proposals,
             mismatch_warning=mismatch,
             is_active=True,
-            created_at=det_created_at,
         )
         return plan
 
