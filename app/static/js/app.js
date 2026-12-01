@@ -275,11 +275,14 @@ const EBuddy = {
       // Version badge
       const verEl = document.getElementById("roadmap-version-badge");
       if (verEl) {
+        const rawDate = data.last_updated || data.created_at;
+        const formattedDate = rawDate
+          ? new Date(rawDate).toLocaleDateString("en-IN", { year: "numeric", month: "short", day: "numeric" })
+          : "N/A";
         verEl.innerHTML = `
           <span class="badge badge-info" style="font-size: 0.9rem; padding: 6px 12px;">
-            Plan for: ${data.goal_name || data.goal_id} · version ${data.version}
+            Plan for: ${data.goal_name || data.goal_id} · version ${data.version} · last updated ${formattedDate}
           </span>
-          ${data.restored ? `<span class="badge badge-verified" style="font-size: 0.8rem; margin-left: 8px;">Restored saved plan</span>` : ""}
           <span style="font-size: 0.85rem; color: var(--text-muted); margin-left: 12px;">
             Total Planned Credits: <strong>${data.total_credits}</strong> across ${data.total_items} items
           </span>

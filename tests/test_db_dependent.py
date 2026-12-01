@@ -880,7 +880,7 @@ def test_switch_goal_restores_previous_plan():
         assert d_a2["goal_id"] == "GOAL_EE_CORE_POWER"
         assert d_a2["plan_id"] == d_a1["plan_id"]
         assert d_a2["version"] == d_a1["version"]
-        assert d_a2["restored"] is True
+        assert "restored" not in d_a2
     finally:
         srepo.delete_student(sid)
 

@@ -226,6 +226,9 @@ class PlanService:
         )
         self.plan_repo.save_roadmap_version(rv, persisted_plan, diff_id=saved.get("diff_id"))
 
+        created_ts = saved.get("created_at") or persisted_plan.created_at
+        last_updated_str = created_ts.isoformat() if hasattr(created_ts, "isoformat") else str(created_ts)
+
         return {
             "plan_id": persisted_plan.plan_id,
             "student_id": student.student_id,
@@ -234,13 +237,13 @@ class PlanService:
             "plan": persisted_plan.model_dump(),
             "plan_obj": persisted_plan,
             "version": persisted_plan.version,
+            "last_updated": last_updated_str,
             "unchanged": False,
             "plan_diff": persisted_plan.plan_diff.model_dump() if persisted_plan.plan_diff else None,
             "what_changed_and_why": persisted_plan.what_changed_and_why,
             "mismatch_warning": persisted_plan.mismatch_warning,
             "gaps": gaps,
             "validation": report.model_dump(),
-            "restored": False,
         }
 
     def get_or_create_active_plan(
@@ -265,7 +268,8 @@ class PlanService:
                 if stored_plan.validation_report
                 else {"passed": True, "checks": []}
             )
-            restored = self.plan_repo.count_plans_for_student(student_id) > 1
+            created_ts = existing.get("created_at") or stored_plan.created_at
+            last_updated_str = created_ts.isoformat() if hasattr(created_ts, "isoformat") else str(created_ts)
             return {
                 "plan_id": stored_plan.plan_id,
                 "student_id": student_id,
@@ -274,11 +278,11 @@ class PlanService:
                 "plan": stored_plan.model_dump(),
                 "plan_obj": stored_plan,
                 "version": stored_plan.version,
+                "last_updated": last_updated_str,
                 "plan_diff": stored_plan.plan_diff.model_dump() if stored_plan.plan_diff else None,
                 "what_changed_and_why": stored_plan.what_changed_and_why,
                 "mismatch_warning": stored_plan.mismatch_warning,
                 "validation": report_dump,
-                "restored": restored,
             }
 
         return self._build_and_save_plan(
@@ -313,6 +317,8 @@ class PlanService:
                 if stored_plan.validation_report
                 else {"passed": True, "checks": []}
             )
+            created_ts = old_rec.get("created_at") or stored_plan.created_at
+            last_updated_str = created_ts.isoformat() if hasattr(created_ts, "isoformat") else str(created_ts)
             return {
                 "plan_id": stored_plan.plan_id,
                 "student_id": student_id,
@@ -321,13 +327,13 @@ class PlanService:
                 "plan": stored_plan.model_dump(),
                 "plan_obj": stored_plan,
                 "version": stored_plan.version,
+                "last_updated": last_updated_str,
                 "unchanged": True,
                 "plan_diff": stored_plan.plan_diff.model_dump() if stored_plan.plan_diff else None,
                 "what_changed_and_why": stored_plan.what_changed_and_why,
                 "mismatch_warning": stored_plan.mismatch_warning,
                 "gaps": [],
                 "validation": report_dump,
-                "restored": False,
             }
 
         old_plan = old_rec["plan"] if old_rec else None

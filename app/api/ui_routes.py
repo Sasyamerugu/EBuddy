@@ -70,7 +70,7 @@ def _decorate_plan(
     student_id: str,
     goal_id: Optional[str] = None,
     goal_name: Optional[str] = None,
-    restored: bool = False,
+    last_updated: Optional[str] = None,
 ) -> Dict[str, Any]:
     """Adds course title, credits, verification status, goal metadata, and KB code badges to each item."""
     resolved_goal_id = goal_id or plan_dict.get("goal_id")
@@ -127,7 +127,7 @@ def _decorate_plan(
         "goal_id": resolved_goal_id,
         "goal_name": resolved_goal_name,
         "version": plan_dict.get("version", 1),
-        "restored": restored,
+        "last_updated": last_updated or plan_dict.get("last_updated") or plan_dict.get("created_at"),
         "committed_by": "Agent 1 (Roadmap Planner)",
         "total_items": len(enriched_items),
         "total_credits": total_credits,
@@ -268,7 +268,7 @@ def generate_roadmap(req: GenerateRoadmapRequest):
             req.student_id,
             goal_id=res.get("goal_id"),
             goal_name=res.get("goal_name"),
-            restored=False,
+            last_updated=res.get("last_updated"),
         )
         decorated["unchanged"] = bool(res.get("unchanged", False))
         return decorated
@@ -295,7 +295,7 @@ def get_current_roadmap(student_id: str, goal_id: Optional[str] = None):
             student_id,
             goal_id=res.get("goal_id"),
             goal_name=res.get("goal_name"),
-            restored=bool(res.get("restored", False)),
+            last_updated=res.get("last_updated"),
         )
     except StudentNotFoundError:
         raise HTTPException(status_code=404, detail="student_not_found")
