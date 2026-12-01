@@ -73,9 +73,8 @@ class SkillStateUpdater(ISkillStateUpdater):
                 grouped.setdefault(ev.skill_id, []).append(ev)
 
         states: List[SkillState] = []
-        now = datetime.now(timezone.utc)
 
-        for skill_id, items in grouped.items():
+        for skill_id, items in sorted(grouped.items()):
             tiers = [(it.reliability_tier or reliability_tier_for(it.source_type)) for it in items]
             only_self_declared = all(it.source_type == 'self_declaration' for it in items)
             strong_n = sum(1 for t in tiers if t == 'strong')
@@ -122,12 +121,18 @@ class SkillStateUpdater(ISkillStateUpdater):
             else:
                 basis = 'weak'
 
+            latest_observed = max(
+                (it.recorded_at.replace(tzinfo=timezone.utc) if it.recorded_at.tzinfo is None else it.recorded_at)
+                for it in items
+            )
+
             states.append(SkillState(
                 student_id=student_id,
                 skill_id=skill_id,
                 estimated_level=round(est_level, 2),
                 confidence=round(confidence, 2),
-                last_updated=now,
+                # deterministic: the newest observation, never wall-clock time
+                last_updated=latest_observed,
                 strong_evidence_count=strong_n,
                 weak_evidence_count=weak_n,
                 evidence_basis=basis,

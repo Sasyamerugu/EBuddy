@@ -42,7 +42,7 @@ def run_simulation_preset(student_id: str, preset: str, req: PresetRequest = Pre
         raise HTTPException(status_code=400, detail=str(e))
 
 class MidsemStressSimulationRequest(BaseModel):
-    week_number: int = 8
+    week_number: int = 9   # first mid-semester week of the official Autumn 2026 calendar
     simulated_quiz_score: float = 45.0
     weak_course_id: str = "EE2L001"
 
@@ -74,7 +74,7 @@ def simulate_quiz_score(student_id: str, req: QuizSimulationRequest):
 def simulate_midsem_stress(student_id: str, req: MidsemStressSimulationRequest):
     """
     Scenario A: Midsem stress adaptation.
-    Simulates low quiz performance in an exam week (e.g. week 8 midsem, calendar factor 0.4).
+    Simulates low quiz performance in an exam week (e.g. week 9 midsem, calendar factor 0.4).
     The buddy activates CGPA protection, reallocates up to 70-80% of budget to core-course support,
     and returns adapted weekly focus and explanation.
     """

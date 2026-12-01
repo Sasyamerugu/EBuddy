@@ -219,7 +219,7 @@ CREATE TABLE IF NOT EXISTS kb.exercise (
     skill_id VARCHAR(100) REFERENCES kb.skill(skill_id),
     module_id VARCHAR(100) REFERENCES kb.module(module_id) ON DELETE SET NULL,
     kind VARCHAR(50) NOT NULL, -- mcq, numeric, short, project, case_study, mock_test
-    difficulty INT NOT NULL CHECK (difficulty BETWEEN 1 AND 5),
+    difficulty INT NOT NULL CHECK (difficulty BETWEEN 1 AND 100),
     prompt TEXT NOT NULL,
     options JSONB,
     answer_key JSONB,
@@ -235,6 +235,7 @@ CREATE TABLE IF NOT EXISTS kb.goal (
     goal_id VARCHAR(100) PRIMARY KEY,
     name VARCHAR(255) NOT NULL,
     category VARCHAR(50) NOT NULL, -- career, higher_studies, competitive_exam, startup
+    track VARCHAR(50) NOT NULL CHECK (track IN ('core_course','mba','upsc','startup','mtech','sde_data','research')),
     description TEXT,
     status VARCHAR(50) DEFAULT 'draft_for_review',
     source_id VARCHAR(100) REFERENCES kb.source(source_id)
@@ -272,7 +273,9 @@ CREATE TABLE IF NOT EXISTS kb.research_area (
     name VARCHAR(255) NOT NULL,
     department VARCHAR(20),          -- Core-to-Core research areas (data/seed/core_to_core/research_areas.csv)
     description TEXT,
-    parent_area_id VARCHAR(50)
+    parent_area_id VARCHAR(50),
+    source_id VARCHAR(100) REFERENCES kb.source(source_id),
+    status VARCHAR(50) DEFAULT 'draft_for_review'
 );
 
 CREATE TABLE IF NOT EXISTS kb.faculty (
@@ -396,18 +399,25 @@ CREATE TABLE IF NOT EXISTS student.completed_course (
     course_id VARCHAR(50) REFERENCES kb.course(course_id),
     grade VARCHAR(5) NOT NULL,
     semester INT NOT NULL,
-    is_backlog BOOLEAN DEFAULT FALSE
+    is_backlog BOOLEAN DEFAULT FALSE,
+    UNIQUE (student_id, course_id)
 );
 
 CREATE TABLE IF NOT EXISTS student.goal (
     id SERIAL PRIMARY KEY,
-    student_id VARCHAR(100) REFERENCES student.student(student_id) ON DELETE CASCADE,
-    goal_id VARCHAR(100) REFERENCES kb.goal(goal_id),
+    student_id VARCHAR(100) NOT NULL REFERENCES student.student(student_id) ON DELETE CASCADE,
+    goal_id VARCHAR(100) NOT NULL REFERENCES kb.goal(goal_id),
     priority INT NOT NULL DEFAULT 1,
     target_date DATE,
     status VARCHAR(20) NOT NULL DEFAULT 'active',   -- active | previous (mid-degree goal switch history)
-    since_semester INT
+    since_semester INT,
+    UNIQUE (student_id, goal_id)
 );
+
+-- At most one active goal per student (goal switches mark the old one 'previous')
+CREATE UNIQUE INDEX IF NOT EXISTS uq_student_goal_active
+ON student.goal (student_id)
+WHERE status = 'active';
 
 CREATE TABLE IF NOT EXISTS student.interest (
     id SERIAL PRIMARY KEY,
@@ -422,20 +432,13 @@ CREATE TABLE IF NOT EXISTS student.skill_evidence (
     evidence_id SERIAL PRIMARY KEY,
     student_id VARCHAR(100) REFERENCES student.student(student_id) ON DELETE CASCADE,
     skill_id VARCHAR(100) REFERENCES kb.skill(skill_id),
-    source_type VARCHAR(50) NOT NULL, -- course_grade, diagnostic, quiz, timed_quiz, project_rubric, mock_interview, exercise, self_declaration
-    score NUMERIC(5, 2) NOT NULL,
+    source_type VARCHAR(50) NOT NULL CHECK (source_type IN (
+        'course_grade', 'diagnostic', 'quiz', 'timed_quiz', 'project_rubric', 'mock_interview',
+        'exercise', 'self_declaration', 'topic_test', 'full_mock', 'official_gate')),
+    score NUMERIC(5, 2) NOT NULL CHECK (score >= 0.0 AND score <= 100.0),
     recorded_at TIMESTAMP WITH TIME ZONE DEFAULT CURRENT_TIMESTAMP,
     notes TEXT,
     reliability_tier VARCHAR(10)      -- strong (assessed) | medium (untimed practice) | weak (self-declared); NULL = derive from source_type
-);
-
-CREATE TABLE IF NOT EXISTS student.skill_state (
-    student_id VARCHAR(100) REFERENCES student.student(student_id) ON DELETE CASCADE,
-    skill_id VARCHAR(100) REFERENCES kb.skill(skill_id) ON DELETE CASCADE,
-    estimated_level NUMERIC(5, 2) NOT NULL,
-    confidence NUMERIC(3, 2) NOT NULL,
-    last_updated TIMESTAMP WITH TIME ZONE DEFAULT CURRENT_TIMESTAMP,
-    PRIMARY KEY (student_id, skill_id)
 );
 
 CREATE TABLE IF NOT EXISTS student.constraint (
@@ -460,12 +463,19 @@ CREATE TABLE IF NOT EXISTS plan.plan (
     student_id VARCHAR(100) REFERENCES student.student(student_id) ON DELETE CASCADE,
     version INT NOT NULL DEFAULT 1,
     status VARCHAR(20) NOT NULL DEFAULT 'draft', -- draft, active, archived
-    trigger VARCHAR(50) NOT NULL, -- initial, simulator:<preset>, admin_edit, db_edit, proposal, goal_switch
+    trigger VARCHAR(50) NOT NULL CHECK (
+        trigger IN ('initial','manual_regen','admin_edit','course_edit','rule_edit','db_edit','goal_switch',
+                    'practice_answer','diagnostic_complete','proposal_commit')
+        OR trigger LIKE 'simulator:%' OR trigger LIKE 'evidence:%' OR trigger LIKE 'proposal:%'),
     created_at TIMESTAMP WITH TIME ZONE DEFAULT CURRENT_TIMESTAMP,
     goal_id VARCHAR(100),
     reason TEXT,                  -- what changed and why (deterministic text)
     plan_snapshot JSONB           -- full validated plan as served to the student
 );
+
+CREATE UNIQUE INDEX IF NOT EXISTS uq_plan_active_student_goal
+    ON plan.plan (student_id, goal_id)
+    WHERE status = 'active';
 
 CREATE TABLE IF NOT EXISTS plan.plan_item (
     item_id SERIAL PRIMARY KEY,
@@ -492,7 +502,10 @@ CREATE TABLE IF NOT EXISTS plan.plan_diff (
     student_id VARCHAR(100) REFERENCES student.student(student_id) ON DELETE CASCADE,
     old_plan_id VARCHAR(100) REFERENCES plan.plan(plan_id),
     new_plan_id VARCHAR(100) REFERENCES plan.plan(plan_id),
-    trigger VARCHAR(50) NOT NULL,
+    trigger VARCHAR(50) NOT NULL CHECK (
+        trigger IN ('initial','manual_regen','admin_edit','course_edit','rule_edit','db_edit','goal_switch',
+                    'practice_answer','diagnostic_complete','proposal_commit')
+        OR trigger LIKE 'simulator:%' OR trigger LIKE 'evidence:%' OR trigger LIKE 'proposal:%'),
     changes JSONB NOT NULL,
     created_at TIMESTAMP WITH TIME ZONE DEFAULT CURRENT_TIMESTAMP
 );
@@ -548,6 +561,14 @@ CREATE TABLE IF NOT EXISTS plan.roadmap_version (
 -- =============================================================================
 -- SCHEMA: ops (Operations, LLM Audit, Reprocessing Queue)
 -- =============================================================================
+
+CREATE TABLE IF NOT EXISTS ops.seed_state (
+    id INT PRIMARY KEY DEFAULT 1 CHECK (id = 1),  -- singleton row
+    status VARCHAR(20) NOT NULL DEFAULT 'pending', -- pending, completed, failed
+    total_rows INT NOT NULL DEFAULT 0,
+    completed_at TIMESTAMP WITH TIME ZONE,
+    seed_version VARCHAR(50)
+);
 
 CREATE TABLE IF NOT EXISTS ops.reprocess_queue (
     event_id SERIAL PRIMARY KEY,
@@ -1274,8 +1295,8 @@ CREATE TABLE IF NOT EXISTS kb.exam_cycle (
     exam_id VARCHAR(50) REFERENCES kb.exam(id) ON DELETE CASCADE,
     cycle VARCHAR(50) NOT NULL,
     organiser VARCHAR(255),
-    reg_open DATE,
-    reg_close DATE,
+    reg_open TEXT,                   -- free text as published (dates may be ranges or conflicting sources)
+    reg_close TEXT,
     exam_dates TEXT,
     admit_card_date DATE,
     result_date DATE,
@@ -1629,4 +1650,36 @@ CREATE TABLE IF NOT EXISTS kb.track_question (
     options JSONB,
     correct_option_text TEXT,
     explanation TEXT
+);
+
+-- =============================================================================
+-- Dates: institute calendar events and parsed key dates (scripts/seed_loader.py)
+-- =============================================================================
+CREATE TABLE IF NOT EXISTS kb.calendar_event (
+    id SERIAL PRIMARY KEY,
+    session VARCHAR(20) NOT NULL,
+    semester_label VARCHAR(50) NOT NULL,
+    event_key VARCHAR(100) NOT NULL,
+    event TEXT NOT NULL,
+    start_date DATE,
+    end_date DATE,
+    source_url TEXT,
+    retrieved_on DATE,
+    verified BOOLEAN DEFAULT FALSE
+);
+
+CREATE TABLE IF NOT EXISTS kb.key_date (
+    key_date_id VARCHAR(120) PRIMARY KEY,
+    context_type VARCHAR(30) NOT NULL CHECK (context_type IN ('exam_cycle', 'programme', 'calendar', 'upsc', 'gate')),
+    context_id VARCHAR(100) NOT NULL,
+    event_type VARCHAR(60) NOT NULL,
+    date_start DATE,
+    date_end DATE,
+    precision VARCHAR(20) NOT NULL CHECK (precision IN ('day', 'window', 'month', 'rolling')),
+    certainty VARCHAR(30) NOT NULL CHECK (certainty IN ('official_verified', 'official_unverified', 'aggregator_unverified', 'indicative')),
+    label TEXT NOT NULL,
+    basis TEXT,
+    source_url TEXT,
+    original_text TEXT NOT NULL,
+    CONSTRAINT chk_key_date_indicative_basis CHECK (certainty <> 'indicative' OR (basis IS NOT NULL AND btrim(basis) <> ''))
 );

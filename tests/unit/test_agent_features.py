@@ -195,12 +195,11 @@ def test_rolling_conversation_memory_ops_summary():
     # Rolling summary contains history from both interactions
     assert len(mem2) >= len(mem1)
 
-def test_exercise_option_shuffling_and_bias_elimination():
+def test_exercise_options_served_deterministically():
     """
-    Item 5: Shuffles MCQ option order at serve time while preserving
-    answer key accuracy, eliminating letter position bias.
+    Item 5: MCQ items are served in their stored option order, so the answer key a student is graded against is
+    exactly the stored one; letter-position bias is removed in the data instead of by serve-time shuffling.
     """
-    import random
     from app.contracts.kb import Exercise
     from app.engine.diagnostic import AdaptiveDiagnostic
     from app.llm.tasks.grader import Grader
@@ -221,30 +220,16 @@ def test_exercise_option_shuffling_and_bias_elimination():
 
     grader = Grader()
 
-    # 1. Shuffling with different RNG seeds produces different letter positions
-    letters_seen = set()
-    for seed in [1, 2, 3, 4, 42, 99]:
-        rng = random.Random(seed)
-        shuffled = AdaptiveDiagnostic.shuffle_exercise_options(orig, rng=rng)
-        assert len(shuffled.options) == 4
-        # Verify 20 Ohm is still the designated correct answer
-        assert "20 Ohm" in shuffled.correct_answer
-        correct_letter = shuffled.correct_answer.split(":")[0].strip()
-        letters_seen.add(correct_letter)
+    # Items are served exactly as stored (no serve-time shuffling): answer-letter balance is fixed in the data
+    # (scripts/rebalance_option_order.py, tests/unit/test_mcq_balance.py), so the served key is the stored key.
+    diag = AdaptiveDiagnostic(item_bank=[orig])
+    served = diag.select_next_item([orig.skill_id], [])
+    assert served.options == orig.options and served.correct_answer == orig.correct_answer
+    assert grader.grade_answer(served, "B")["is_correct"] is True
+    assert grader.grade_answer(served, "20 Ohm")["is_correct"] is True
+    wrong = grader.grade_answer(served, "A")
+    assert wrong["is_correct"] is False and wrong["score"] == 0.0
 
-        # 2. Grader verifies answer is correct regardless of new shuffled position
-        result = grader.grade_answer(shuffled, correct_letter)
-        assert result["is_correct"] is True
-        assert result["score"] == 100.0
-
-        # Wrong option graded as 0.0
-        wrong_letter = "A" if correct_letter != "A" else "B"
-        wrong_res = grader.grade_answer(shuffled, wrong_letter)
-        assert wrong_res["is_correct"] is False
-        assert wrong_res["score"] == 0.0
-
-    # Ensure option has rotated across multiple positions (no static 'B' bias)
-    assert len(letters_seen) > 1
 
 def test_diagnostic_convergence_consistent_vs_alternating():
     """

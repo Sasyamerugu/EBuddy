@@ -30,14 +30,16 @@
 - **Total Research Projects:** 12 areas, 196 projects
 
 ## 6. Open Data Issues Register
-- **Total Cataloged Issues:** 38
-- **High-Severity Blockers:** 1
+- **Total Cataloged Issues:** 45
+- **High-Severity Blockers:** 3
   - **ISSUE_MME_CURR_03** [ACKNOWLEDGED] `Duplicate codes ML4L001–ML4L003`: Sem VII core courses (Light metals and alloys, Elements of electroceramics, Polymers and nanocomposites) use the same codes as three Metallurgical electives (Joining of metals and alloys, Solidification of metals and alloys, Electrochemical methods in metallurgy).
+  - **ISSUE_MOD_EE3L002** [ACKNOWLEDGED] `EE3L002`: Course code EE3L002 referenced by modules MOD_EE3L002_01 and MOD_EE3L002_02 not found in IIT BBS curriculum or raw catalogs.
+  - **ISSUE_MBA_REVIEWER_ATTRIBUTION** [ACKNOWLEDGED] `data/seed/mba & core_to_mba`: Unconfirmed faculty reviewer attributions (Prof. R. Sengupta, Prof. S. R. Samantaray, Prof. P. Bhargava) were set on MBA and Core-to-MBA seed tables, and CAT/XAT aggregator cycle rows were marked verified=TRUE official.
 
 ## 7. Status & Placeholder Audit Across All Tables
 - **Flagged Placeholders (is_placeholder = true):** 0
 - **Unsourced Baselines (rules/credits/minors):** 7
-- **Draft for Review (skills/goals):** 2670
+- **Draft for Review (skills/goals):** 2686
   - `academic_rule`: {'unsourced_baseline': 4}
   - `course_skill`: {'draft_for_review': 91}
   - `exercise`: {'draft_for_review': 60}
@@ -48,5 +50,6 @@
   - `minor_course`: {'draft_for_review': 4}
   - `programme`: {'unsourced_baseline': 1}
   - `relevance_tags`: {'draft_for_review': 2312}
+  - `research_area`: {'draft_for_review': 16}
   - `skill`: {'draft_for_review': 66}
   - `track_phase_skill`: {'draft_for_review': 32}

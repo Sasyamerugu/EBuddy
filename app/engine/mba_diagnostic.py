@@ -2,22 +2,52 @@ import math
 import uuid
 from typing import List, Dict, Optional, Any
 from app.contracts.core_to_mba import MBAPracticeItem
+from app.contracts.kb import Exercise
+from app.engine.grader import Grader, EmptyAnswerError
 from app.kb.core_to_mba_repo import core_to_mba_repo
+from app.kb.mba_items import practice_items_as_exercises
+
+ITEM_STATUS_NOTE = ("Team-written practice items, not yet reviewed by a subject expert. Treat results as an "
+                    "indicative self-check, not a measured score.")
+NO_PERCENTILE_NOTE = ("No percentile is estimated from this short check: a calibrated percentile band needs at "
+                      "least 2 full-length mocks (Mocks tab).")
 
 class MBADiagnosticEngine:
     """
     Adaptive Aptitude Diagnostic Engine (§1.3, §7.3 & §11).
-    Evaluates aptitude across QA, DILR, and VARC using reviewed practice items.
-    
+    Evaluates aptitude across QA, DILR, and VARC using the team-written practice items.
+
     Principles:
     1. Short and adaptive: 9 to 15 questions maximum.
-    2. Zero hallucinated questions: only reviewed items from kb.mba_practice_item.
-    3. IRT / Bayesian adaptive item selection based on estimated ability theta.
-    4. Engineering advantage check: identifies strong quantitative intuition vs verbal gap.
+    2. Zero hallucinated questions: only items from data/seed/mba/mba_practice_items.csv. None are reviewed yet,
+       so every question and the report carry that status; nothing is presented as verified.
+    3. Simple IRT-style ability update per section (not a calibrated percentile).
+    4. Strict grading with the shared deterministic grader: MCQ by option key or exact option text, TITA
+       answers exact (tolerance 0), blank answers rejected (422) without consuming the question.
+    5. No answer or explanation is revealed while the session is active; they appear in the final report.
+    6. MCQ answer letters are balanced as in kb.exercise (app/kb/mba_items.py).
+    7. Engineering advantage check: identifies strong quantitative intuition vs verbal gap.
     """
     def __init__(self, repo=None):
         self.repo = repo or core_to_mba_repo
         self.sessions: Dict[str, Dict[str, Any]] = {}
+        self.grader = Grader()
+        # Option order as served (balanced answer letters), keyed by item id
+        self._served = {ex["exercise_id"][len("MBA_"):]: ex for ex in practice_items_as_exercises()}
+
+    def _items(self, exam_id: str) -> List[MBAPracticeItem]:
+        return [item for item in self.repo.practice_items.values()
+                if item.id in self._served and (item.exam_id == exam_id or exam_id == "ANY")]
+
+    def _as_exercise(self, item: MBAPracticeItem) -> Exercise:
+        ex = self._served[item.id]
+        opts = [f"{k}: {v}" for k, v in (ex["options"] or {}).items()]
+        key = ex["answer_key"]
+        correct = next((o for o in opts if o.startswith(f"{key.get('correct_option')}:")), None) \
+            if key.get("correct_option") else str(key.get("value"))
+        return Exercise(exercise_id=ex["exercise_id"], skill_id=ex["skill_id"], title=item.topic, question_text=item.stem,
+                        exercise_type=ex["kind"], options=opts, correct_answer=correct, tolerance=key.get("tolerance"),
+                        status=ex["status"], source_id=ex["source_id"], verified=False)
 
     def start_diagnostic(self, student_id: str, exam_id: str = "MBA-EX-CAT") -> Dict[str, Any]:
         """
@@ -25,13 +55,9 @@ class MBADiagnosticEngine:
         """
         session_id = f"diag_{uuid.uuid4().hex[:12]}"
         
-        # Verify reviewed items exist
-        available_items = [
-            item for item in self.repo.practice_items.values()
-            if item.reviewed and (item.exam_id == exam_id or exam_id == "ANY")
-        ]
+        available_items = self._items(exam_id)
         if not available_items:
-            raise ValueError(f"No reviewed practice items found for exam {exam_id}.")
+            raise ValueError(f"No practice items found for exam {exam_id}.")
 
         session = {
             "session_id": session_id,
@@ -60,13 +86,16 @@ class MBADiagnosticEngine:
             "session_id": session_id,
             "student_id": student_id,
             "next_question": self._sanitize_question(first_q) if first_q else None,
-            "progress": {"completed": 0, "total_target": session["max_items"]}
+            "progress": {"completed": 0, "total_target": session["max_items"]},
+            "item_status": "draft_for_review",
+            "item_status_note": ITEM_STATUS_NOTE,
         }
 
     def _sanitize_question(self, q: MBAPracticeItem) -> Dict[str, Any]:
         """
-        Returns question details without revealing answer or explanation.
+        Returns question details without revealing answer or explanation (options in served, balanced order).
         """
+        opts = self._served[q.id]["options"] or {}
         return {
             "id": q.id,
             "section": q.section,
@@ -74,10 +103,11 @@ class MBADiagnosticEngine:
             "difficulty": q.difficulty,
             "type": q.type,
             "stem": q.stem,
-            "option_a": q.option_a,
-            "option_b": q.option_b,
-            "option_c": q.option_c,
-            "option_d": q.option_d
+            "option_a": opts.get("A"),
+            "option_b": opts.get("B"),
+            "option_c": opts.get("C"),
+            "option_d": opts.get("D"),
+            "item_status": "draft_for_review",
         }
 
     def _select_next_question(self, session: Dict[str, Any]) -> Optional[MBAPracticeItem]:
@@ -106,9 +136,8 @@ class MBADiagnosticEngine:
 
         # Find eligible items in target section
         candidates = [
-            item for item in self.repo.practice_items.values()
-            if item.reviewed
-            and item.section == target_section
+            item for item in self._items(session["exam_id"])
+            if item.section == target_section
             and item.id not in administered
             and (item.exam_id == session["exam_id"] or session["exam_id"] == "ANY")
         ]
@@ -116,9 +145,8 @@ class MBADiagnosticEngine:
         if not candidates:
             # Fallback to any unadministered item from any section
             candidates = [
-                item for item in self.repo.practice_items.values()
-                if item.reviewed
-                and item.id not in administered
+                item for item in self._items(session["exam_id"])
+                if item.id not in administered
                 and (item.exam_id == session["exam_id"] or session["exam_id"] == "ANY")
             ]
 
@@ -140,13 +168,16 @@ class MBADiagnosticEngine:
             return self.get_report(session_id)
 
         item = self.repo.practice_items.get(question_id)
-        if not item:
+        if not item or item.id not in self._served:
             raise KeyError(f"Practice item '{question_id}' not found.")
+        if question_id != session.get("current_question_id"):
+            # only the question that was served can be answered, once
+            raise ValueError(f"Question '{question_id}' is not the current question of this session.")
+        if user_answer is None or not str(user_answer).strip():
+            raise EmptyAnswerError("empty_answer")
 
-        # Check correctness (clean string comparison)
-        norm_user = str(user_answer).strip().lower()
-        norm_correct = str(item.answer).strip().lower()
-        is_correct = (norm_user == norm_correct)
+        # Strict deterministic grading (option key or exact option text; TITA exact)
+        is_correct = bool(self.grader.grade_answer(self._as_exercise(item), str(user_answer))["is_correct"])
 
         # Update section statistics
         sec = item.section
@@ -159,7 +190,7 @@ class MBADiagnosticEngine:
         # P(correct | theta, b) = 1 / (1 + exp(-(theta - (difficulty - 2.5))))
         b = float(item.difficulty - 2.5)
         p = 1.0 / (1.0 + math.exp(-max(min(sec_stat["theta"] - b, 4.0), -4.0)))
-        step = 0.5 * (1.0 if is_correct else 0.0 - p)
+        step = 0.5 * ((1.0 if is_correct else 0.0) - p)
         sec_stat["theta"] = max(min(sec_stat["theta"] + step, 3.0), -3.0)
         # Update standard error (decreases with questions answered)
         sec_stat["se"] = max(0.25, 1.0 / math.sqrt(1 + sec_stat["count"]))
@@ -171,7 +202,7 @@ class MBADiagnosticEngine:
             "topic": item.topic,
             "difficulty": item.difficulty,
             "user_answer": user_answer,
-            "correct_answer": item.answer,
+            "correct_answer": self._as_exercise(item).correct_answer,
             "is_correct": is_correct,
             "explanation": item.explanation
         })
@@ -195,11 +226,8 @@ class MBADiagnosticEngine:
         return {
             "session_id": session_id,
             "completed": False,
-            "last_result": {
-                "question_id": question_id,
-                "is_correct": is_correct,
-                "explanation": item.explanation
-            },
+            # no answer key or explanation while the session is active (they are in the final report)
+            "last_result": {"question_id": question_id, "recorded": True},
             "next_question": self._sanitize_question(next_q),
             "progress": {
                 "completed": total_administered,
@@ -215,7 +243,7 @@ class MBADiagnosticEngine:
         if not session:
             raise KeyError(f"Diagnostic session '{session_id}' not found.")
 
-        # Estimate percentiles per section from theta
+        # Indicative 0-100 level per section from theta (NOT a percentile: nothing here is calibrated)
         def theta_to_percentile(theta: float) -> float:
             # Standard normal CDF approximation
             z = theta
@@ -230,7 +258,7 @@ class MBADiagnosticEngine:
                 "questions_taken": stat["count"],
                 "correct": stat["correct"],
                 "accuracy": round(stat["correct"] / max(1, stat["count"]) * 100, 1),
-                "estimated_percentile": est_p,
+                "indicative_level": est_p,
                 "status": "Strength" if est_p >= 75.0 else ("Competent" if est_p >= 50.0 else "Focus Area")
             }
 
@@ -243,9 +271,9 @@ class MBADiagnosticEngine:
         high_band = min(99.5, round(overall_p + 5.0, 1))
 
         # Engineering advantage check
-        qa_p = section_scores["QA"]["estimated_percentile"]
-        varc_p = section_scores["VARC"]["estimated_percentile"]
-        dilr_p = section_scores["DILR"]["estimated_percentile"]
+        qa_p = section_scores["QA"]["indicative_level"]
+        varc_p = section_scores["VARC"]["indicative_level"]
+        dilr_p = section_scores["DILR"]["indicative_level"]
 
         verbal_gap = (qa_p - varc_p >= 15.0) or (varc_p < 60.0)
         strengths = []
@@ -286,7 +314,11 @@ class MBADiagnosticEngine:
                 sum(s["correct"] for s in session["section_ability"].values()) /
                 max(1, len(session["questions_administered"])) * 100, 1
             ),
-            "estimated_percentile_band": f"{low_band}%ile - {high_band}%ile",
+            "estimated_percentile_band": None,
+            "indicative_level_range": f"{low_band} - {high_band} (0-100, not a percentile)",
+            "percentile_note": NO_PERCENTILE_NOTE,
+            "item_status": "draft_for_review",
+            "item_status_note": ITEM_STATUS_NOTE,
             "section_breakdown": section_scores,
             "verbal_gap_detected": verbal_gap,
             "strengths": strengths,

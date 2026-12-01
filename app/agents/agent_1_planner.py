@@ -12,6 +12,9 @@ from app.engine.validator import PlanValidator
 from app.engine.rules import RuleEngine
 from app.kb.repositories import ResourceRepo, CourseRepo
 
+from app.engine.planner import _det_hex
+
+
 class RoadmapPlannerAgent:
     """
     AGENT 1 — ROADMAP PLANNER (Sole Designated Writer)
@@ -224,7 +227,7 @@ class RoadmapPlannerAgent:
             c_meta = self.course_repo.get_by_id(cid)
             c_title = c_meta.title if c_meta else cid
             new_items.append(PlanItem(
-                item_id=f"ITEM_C_{cid}_{uuid.uuid4().hex[:6]}",
+                item_id=f"ITEM_C_{cid}_{_det_hex(f'{proposal.proposal_id}:add:{cid}')}",
                 item_type="course",
                 course_id=cid,
                 semester_number=proposal.target_semester or student.current_semester,
@@ -239,9 +242,9 @@ class RoadmapPlannerAgent:
             ))
 
         # Add remediation / practice items
-        for ex_info in add_exercises:
+        for n, ex_info in enumerate(add_exercises):
             new_items.append(PlanItem(
-                item_id=f"ITEM_REM_{uuid.uuid4().hex[:6]}",
+                item_id=f"ITEM_REM_{_det_hex(f'{proposal.proposal_id}:rem:{n}:{ex_info.get('exercise_id') or ex_info.get('skill_id')}')}",
                 item_type="remediation",
                 course_id=ex_info.get("course_id"),
                 exercise_id=ex_info.get("exercise_id"),
@@ -259,7 +262,8 @@ class RoadmapPlannerAgent:
 
         # Keep the plan's horizon, evidence ledger and advisories; only the items and version change.
         candidate_plan = current_plan.model_copy(update={
-            "plan_id": f"PLAN_{student.student_id}_{uuid.uuid4().hex[:8]}",
+            # deterministic, same scheme as the planner: student, goal and version
+            "plan_id": f"PLAN_{student.student_id}_{_det_hex(f'{student.student_id}:{current_plan.goal_id}:v{current_plan.version + 1}', 8)}",
             "version": current_plan.version + 1,
             "items": new_items,
             "validation_report": None,

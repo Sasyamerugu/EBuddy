@@ -4,6 +4,7 @@ from datetime import datetime, timezone
 
 from app.contracts.plan import Plan, PlanItem
 from app.contracts.student import StudentProfile, SkillState, Preference
+from app.core.clock import get_current_week_number
 from app.contracts.proposal import ChangeProposal
 from app.contracts.kb import Resource
 from app.kb.repositories import ResourceRepo, CourseRepo, SkillRepo
@@ -28,14 +29,15 @@ class LearningResourceAgent:
     def get_daily_recommendations(
         self,
         plan: Plan,
-        current_week: int,
-        student_skill_states: Dict[str, SkillState],
+        current_week: Optional[int] = None,
+        student_skill_states: Optional[Dict[str, SkillState]] = None,
         preferences: Optional[List[Preference]] = None
     ) -> Dict[str, Any]:
         """
         Retrieves today's primary learning materials and practice exercises
         grounded in the active roadmap and knowledge-base resources.
         """
+        resolved_week = current_week if current_week is not None else get_current_week_number()
         # Extract active courses for the student's current semester
         active_courses = [it for it in plan.items if it.item_type == "course"]
         target_course_ids = [it.course_id for it in active_courses if it.course_id]
@@ -71,7 +73,7 @@ class LearningResourceAgent:
                 })
 
         return {
-            "week_number": current_week,
+            "week_number": resolved_week,
             "total_recommended": len(recommended_resources),
             "resources": recommended_resources,
             "disclaimer": "All resource links are sourced directly from the verified institutional knowledge base."

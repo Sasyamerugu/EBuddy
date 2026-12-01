@@ -236,7 +236,7 @@ export function renderMBA(container, state, navigate) {
           <div style="font-size: 0.82rem; margin-bottom: 6px;"><strong>Typical Roles:</strong> ${esc(p.typical_roles)}</div>
           <div style="font-size: 0.82rem; margin-bottom: 6px;"><strong>Valued Skills:</strong> ${esc(p.skills_valued)}</div>
           <div style="font-size: 0.82rem; color: #475569;"><strong>Sectors:</strong> ${esc(p.sectors)}</div>
-          <div style="font-size: 0.75rem; color: #94a3b8; margin-top: 8px; border-top: 1px solid #f1f5f9; padding-top: 6px;">Reviewed by: ${esc(p.reviewed_by || 'Faculty Committee')}</div>
+          <div style="font-size: 0.75rem; color: #94a3b8; margin-top: 8px; border-top: 1px solid #f1f5f9; padding-top: 6px;">${p.reviewed && p.reviewed_by ? 'Reviewed by: ' + esc(p.reviewed_by) : 'Team-written guidance, not yet reviewed'}</div>
         </div>
       `;
     });
@@ -310,11 +310,12 @@ export function renderMBA(container, state, navigate) {
       if (data.completed) {
         area.innerHTML = `
           <div class="alert alert-success" style="padding: 12px; border-radius: 6px; font-size: 0.88rem;">
-            <strong>Diagnostic Completed!</strong><br>
-            Estimated Band: <strong>${esc(data.estimated_percentile_band)}</strong><br>
-            Accuracy: ${esc(data.overall_accuracy)}%<br>
+            <strong>Diagnostic completed</strong><br>
+            Accuracy: ${esc(data.overall_accuracy)}% over ${esc(data.total_questions_taken)} questions<br>
+            Indicative level: ${esc(data.indicative_level_range || '')}<br>
             Verbal Gap Flag: <strong>${data.verbal_gap_detected ? 'Active (Remediation Required)' : 'None'}</strong>
           </div>
+          <p class="small muted" style="margin-top:8px;">${esc(data.percentile_note || '')} ${esc(data.item_status_note || '')}</p>
         `;
         return;
       }
@@ -324,7 +325,7 @@ export function renderMBA(container, state, navigate) {
       area.innerHTML = `
         <div style="background: #f8fafc; padding: 12px; border-radius: 6px; font-size: 0.88rem;">
           <div style="display: flex; justify-content: space-between; margin-bottom: 6px;">
-            <span class="badge badge-info">${esc(q.section)} • ${esc(q.topic)}</span>
+            <span class="badge badge-info">${esc(q.section)} • ${esc(q.topic)} • draft, not yet reviewed</span>
             <span style="font-size: 0.75rem; color: #64748b;">Difficulty: ${esc(q.difficulty)}/3</span>
           </div>
           <p style="margin: 8px 0; font-weight: 500;">${esc(q.stem)}</p>

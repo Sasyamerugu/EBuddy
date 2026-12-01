@@ -1,6 +1,6 @@
 # Verification of all 75 student profiles
 
-**Run:** 2026-11-16 09:14:44 UTC - offline, deterministic engine, no LLM, no database  
+**Run:** 2026-12-01 16:47:08 UTC - offline, deterministic engine, no LLM, no database  
 **Result:** 75 / 75 profiles pass every applicable check; 0 failed check(s).  
 **Scope:** 75 multi-semester plans, 326 planned semesters, 2024 course placements (112 distinct course codes, all present in `kb.course`), 283 resource references.
 

@@ -15,6 +15,7 @@ from app.api.mba import router as mba_router
 from app.api.buddy import router as buddy_router
 from app.services.reprocess_service import reprocess_service
 from app.services.onboarding_service import StudentNotFoundError
+from app.engine.grader import EmptyAnswerError
 from app.api.limits import RequestSizeLimitMiddleware
 from fastapi.responses import JSONResponse
 
@@ -40,6 +41,12 @@ app = FastAPI(
 
 
 app.add_middleware(RequestSizeLimitMiddleware)
+
+
+@app.exception_handler(EmptyAnswerError)
+async def _empty_answer(_request: Request, exc: EmptyAnswerError):
+    """A blank answer is a client error (422), never a graded 'incorrect' and never a 500."""
+    return JSONResponse(status_code=422, content={"detail": "empty_answer"})
 
 
 @app.exception_handler(StudentNotFoundError)

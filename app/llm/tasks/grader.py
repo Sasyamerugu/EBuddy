@@ -5,33 +5,14 @@ from app.contracts.kb import Exercise
 from app.llm.client import llm_client
 from app.llm import guardrails
 
-def _split_option(text: str):
-    """'B: 2.0 A, 16 V' -> ('b', '2.0 a, 16 v'); 'B' / 'b)' / 'b.' -> ('b', ''); free text -> (None, text)."""
-    t = " ".join((text or "").strip().lower().split())
-    m = re.fullmatch(r"\(?([a-h])\)?[.):]?", t)
-    if m:
-        return m.group(1), ""
-    m = re.match(r"\(?([a-h])\)?\s*[:.)]\s*(.*)$", t)
-    if m:
-        return m.group(1), m.group(2).strip()
-    return None, t
+from app.engine.grader import Grader as DeterministicGrader, check_mcq_answer
 
 
-def mcq_is_correct(correct_answer: Optional[str], student_answer: Optional[str]) -> bool:
-    """
-    Exact MCQ matching: the full option, its letter alone, or exactly its text. The old rule also accepted any
-    suffix of the key ("v", "ohm", even an empty answer), so answers could be correct without choosing an option.
-    """
-    c_letter, c_text = _split_option(correct_answer or "")
-    g_letter, g_text = _split_option(student_answer or "")
+def mcq_is_correct(correct_answer: Optional[str], student_answer: Optional[str], options=None) -> bool:
+    """Exact MCQ matching (delegates to the deterministic engine grader): option key, or exactly its text."""
     if not (correct_answer or "").strip() or not (student_answer or "").strip():
         return False
-    if g_letter is not None and c_letter is not None:
-        # "b" alone, or "b: <text>" whose text (if given) must be the key's text
-        return g_letter == c_letter and (not g_text or not c_text or g_text == c_text)
-    if g_letter is None:
-        return g_text == (c_text or _split_option(correct_answer)[1]) and bool(g_text)
-    return False
+    return check_mcq_answer(correct_answer, student_answer, options)
 
 
 def numeric_is_correct(correct_answer: Optional[str], student_answer: Optional[str], rel_tol: float = 0.01) -> bool:
@@ -46,15 +27,9 @@ class Grader:
     def grade_answer(self, exercise: Exercise, student_answer: str) -> Dict[str, Any]:
         # Deterministic grading for MCQ and numeric
         if exercise.exercise_type in ["mcq", "numeric"]:
-            is_correct = mcq_is_correct(exercise.correct_answer, student_answer)
-            if not is_correct and exercise.exercise_type == "numeric":
-                is_correct = numeric_is_correct(exercise.correct_answer, student_answer)
-            score = 100.0 if is_correct else 0.0
-            return {
-                "score": score,
-                "is_correct": is_correct,
-                "feedback": "Correct answer!" if is_correct else f"Incorrect. The correct option is: {exercise.correct_answer}"
-            }
+            # Strict deterministic grading: option-aware MCQ matching, per-item numeric tolerance
+            # (TITA items carry tolerance=0), and EmptyAnswerError (422) for blank answers.
+            return DeterministicGrader().grade_answer(exercise, student_answer)
 
         # Subjective / Short-answer evaluation via LLM
         prompt = (

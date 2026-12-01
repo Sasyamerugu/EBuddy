@@ -311,8 +311,11 @@ def submit_diagnostic_answer_ui(student_id: str, req: DiagnosticAnswerRequest):
     """Submits answer, evaluates via CAT engine, updates theta ability and confidence."""
     onboarding_service.ensure_student_onboarded(student_id)
     
-    # Grade against the server-side key of the item that was actually served (options were shuffled). The item is
-    # consumed: each serve accepts one answer, and items that were never served are refused (no replay, no picking).
+    if not (req.student_answer or "").strip():
+        # rejected before the served item is consumed, so the student can still answer it
+        raise HTTPException(status_code=422, detail="empty_answer")
+    # Grade against the server-side key of the item that was actually served. The item is consumed: each serve
+    # accepts one answer, and items that were never served are refused (no replay, no picking).
     item_ex = diagnostic_service.take_served(student_id, req.exercise_id)
     if not item_ex:
         raise HTTPException(status_code=409, detail=(f"Exercise {req.exercise_id} was not served in your current diagnostic "
@@ -538,3 +541,76 @@ def reload_seed_data():
     if res["database"]["attempted"] and not res["database"]["ok"]:
         raise HTTPException(status_code=500, detail=f"Seed reset failed: {res['database']['detail']}")
     return {"status": "success", "message": "Seed data reloaded successfully.", "output_summary": res["database"]["detail"], **res}
+
+
+@router.get("/key-dates")
+def get_key_dates(
+    student_id: Optional[str] = Query(None),
+    goal_id: Optional[str] = Query(None),
+    db: Session = Depends(get_db),
+):
+    """
+    Upcoming key dates relevant to the goal's track (plus the academic calendar), sorted by date_start
+    ASC NULLS LAST. The goal is ?goal_id=, else the student's active goal. Dates are parsed and projected
+    by scripts/seed_loader.py into kb.key_date; every row carries its precision, certainty and basis.
+    """
+    from app.core.clock import today as clock_today
+
+    resolved_goal = None
+    if goal_id:
+        resolved_goal = goal_repo.get_by_id(goal_id)
+        if not resolved_goal:
+            raise HTTPException(status_code=404, detail=f"goal_not_found: {goal_id}")
+    elif student_id:
+        onboarding_service.ensure_student_onboarded(student_id)
+        resolved_goal = onboarding_service.goals.get(student_id)
+        if not resolved_goal:
+            raise HTTPException(status_code=422, detail=f"no_active_goal: {student_id}")
+
+    track = (getattr(resolved_goal, "track", "") or "").lower() if resolved_goal else ""
+    gid = (resolved_goal.goal_id or "").upper() if resolved_goal else ""
+    if track == "mba":
+        ctx_types = ("exam_cycle", "programme", "calendar")
+    elif track == "upsc" or "UPSC" in gid:
+        ctx_types = ("upsc", "calendar")
+    elif track in ("research", "mtech") or "GATE" in gid or "HIGHER_STUDIES" in gid:
+        ctx_types = ("gate", "calendar")
+    else:
+        ctx_types = ("calendar",)
+
+    as_of = clock_today()
+    try:
+        rows = db.execute(
+            text(
+                """
+                SELECT key_date_id, context_type, context_id, event_type,
+                       date_start, date_end, precision, certainty,
+                       label, basis, source_url, original_text
+                FROM kb.key_date
+                WHERE context_type = ANY(:ctx_types)
+                  AND (precision = 'rolling' OR COALESCE(date_end, date_start) >= :as_of)
+                ORDER BY date_start ASC NULLS LAST, key_date_id ASC
+                """
+            ),
+            {"ctx_types": list(ctx_types), "as_of": as_of},
+        ).mappings().all()
+    except Exception as e:
+        logger.error("kb.key_date query failed: %s", e)
+        raise HTTPException(status_code=503, detail="Database unavailable: key dates are served from kb.key_date.")
+
+    key_dates = [
+        {
+            "key_date_id": r["key_date_id"], "context_type": r["context_type"], "context_id": r["context_id"],
+            "event_type": r["event_type"],
+            "date_start": r["date_start"].isoformat() if r["date_start"] else None,
+            "date_end": r["date_end"].isoformat() if r["date_end"] else None,
+            "precision": r["precision"], "certainty": r["certainty"], "label": r["label"], "basis": r["basis"],
+            "source_url": r["source_url"], "original_text": r["original_text"],
+        }
+        for r in rows
+    ]
+    return {
+        "as_of": as_of.isoformat(), "student_id": student_id,
+        "goal_id": resolved_goal.goal_id if resolved_goal else None, "track": track or None,
+        "count": len(key_dates), "key_dates": key_dates,
+    }

@@ -31,7 +31,7 @@ COPY sde/output /app/sde/output
 COPY da/output /app/da/output
 COPY aiml/output /app/aiml/output
 
-RUN chmod +x /app/docker/entrypoint.sh
+RUN sed -i 's/\r$//' /app/docker/entrypoint.sh && chmod +x /app/docker/entrypoint.sh
 
 # Run as an unprivileged user. The code stays root-owned (read-only to the app); the only runtime write is the
 # seed loader's data-quality report, so /app/docs is the one directory the user owns.

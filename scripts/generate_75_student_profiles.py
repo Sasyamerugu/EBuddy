@@ -447,7 +447,8 @@ def main():
     if args.check:
         bad = []
         for path, text in files.items():
-            if not os.path.exists(path) or open(path, encoding="utf-8", newline="").read() != text:
+            # text mode normalises line endings: CRLF vs LF depends on the git checkout settings, not the data
+            if not os.path.exists(path) or open(path, encoding="utf-8").read() != text.replace("\r\n", "\n"):
                 bad.append(path)
         if bad:
             print("OUT OF DATE:\n  " + "\n  ".join(bad))

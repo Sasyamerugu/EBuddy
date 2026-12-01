@@ -243,6 +243,9 @@ class PlanService:
     def _commit(self, student_id: str, final_plan: Plan, trigger: str, gaps: Optional[List[Dict[str, Any]]],
                 snapshot: Optional[Dict[str, Any]]) -> Dict[str, Any]:
         old_plan = self.plans.get(student_id)
+        if final_plan.created_at is None:
+            # The planner output is deterministic (no wall-clock inside); the timestamp is the commit time.
+            final_plan = final_plan.model_copy(update={"created_at": datetime.now(timezone.utc)})
         if old_plan:
             self.plan_history.setdefault(student_id, []).append(old_plan)
         self.plans[student_id] = final_plan

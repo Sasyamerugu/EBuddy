@@ -11,7 +11,8 @@ class MBACareerMapEngine:
     Non-negotiable rule (§4):
     Zero salary figures, compensation promises, or placement claims unless directly sourced
     from verified institutional rows. All career paths are presented strictly as informational
-    guidance curated by faculty reviewers.
+    guidance. Team-written paths that no reviewer has confirmed are still shown, but always with
+    reviewed=False and no reviewer name, so the screen labels them "not yet reviewed".
     """
     def __init__(self, repo=None):
         self.repo = repo or core_to_mba_repo
@@ -26,14 +27,14 @@ class MBACareerMapEngine:
 
     def get_career_paths(self, branch: str, include_general: bool = True) -> List[CareerPath]:
         """
-        Retrieves curated and reviewed career paths for the given branch.
+        Retrieves the career paths for the given branch (reviewed first; unreviewed ones carry reviewed=False).
         """
         norm_branch = self._normalize_branch(branch)
         paths: List[CareerPath] = []
         for path in self.repo.career_paths.values():
-            # Only include reviewed paths
-            if not path.reviewed:
-                continue
+            if not path.reviewed and path.reviewed_by:
+                # a reviewer name without the reviewed flag is inconsistent data: never show a half-claimed review
+                path = path.model_copy(update={"reviewed_by": None})
             path_b = path.branch.upper().strip()
             if path_b == norm_branch:
                 paths.append(path)
@@ -41,17 +42,14 @@ class MBACareerMapEngine:
                 paths.append(path)
         
         # Sort branch-specific paths first, then general
-        paths.sort(key=lambda p: (0 if p.branch.upper() == norm_branch else 1, p.id))
+        paths.sort(key=lambda p: (0 if p.branch.upper() == norm_branch else 1, 0 if p.reviewed else 1, p.id))
         return paths
 
     def get_career_path(self, path_id: str) -> Optional[CareerPath]:
         """
-        Retrieves a single career path by ID, verifying reviewed status.
+        Retrieves a single career path by ID (its reviewed flag tells the caller how to label it).
         """
-        path = self.repo.career_paths.get(path_id)
-        if path and path.reviewed:
-            return path
-        return None
+        return self.repo.career_paths.get(path_id)
 
     def search_career_paths(self, query: str, branch: Optional[str] = None) -> List[CareerPath]:
         """
@@ -62,8 +60,6 @@ class MBACareerMapEngine:
         results: List[CareerPath] = []
 
         for path in self.repo.career_paths.values():
-            if not path.reviewed:
-                continue
             if norm_b and path.branch.upper() != norm_b and path.branch.upper() not in ["ANY", "ALL"]:
                 continue
             

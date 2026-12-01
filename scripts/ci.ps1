@@ -1,4 +1,4 @@
-# ==============================================================================
+﻿# ==============================================================================
 # CI Pipeline Script for Personalised Learning Buddy (PowerShell)
 # ==============================================================================
 $ErrorActionPreference = "Stop"
@@ -28,6 +28,13 @@ Write-Host "=== Step 4: Knowledge-Base Integrity and Provenance Check ===" -Fore
 python scripts/check_data.py
 if ($LASTEXITCODE -ne 0) {
     Write-Error "Data integrity verification failed!"
+    exit 1
+}
+
+Write-Host "=== Step 4B: Foreign Key Orphan & List-Column Integrity Check ===" -ForegroundColor Cyan
+python scripts/check_fk_orphans.py
+if ($LASTEXITCODE -ne 0) {
+    Write-Error "Foreign key orphan or list-column check failed!"
     exit 1
 }
 
@@ -82,6 +89,14 @@ if ($network_violators.Count -gt 0) {
     exit 1
 }
 Write-Host "Airgap scan passed cleanly. All network I/O strictly isolated to app/llm/client.py." -ForegroundColor Green
+
+Write-Host "=== Step 6B: Frontend External Asset & CDN Scan ===" -ForegroundColor Cyan
+$cdn_violators = git grep -nE "https?://" app/templates app/static
+if ($cdn_violators) {
+    Write-Error "External URL / CDN assets detected in app/templates or app/static: $cdn_violators"
+    exit 1
+}
+Write-Host "Frontend asset audit passed cleanly. Zero external CDN or network dependencies." -ForegroundColor Green
 
 Write-Host "`n✅ ALL CI PIPELINE CHECKS PASSED SUCCESSFULLY!" -ForegroundColor Green
 exit 0

@@ -20,7 +20,7 @@ Principles
 """
 import os
 import csv
-import uuid
+import hashlib
 import logging
 from typing import List, Dict, Any, Optional, Set, Tuple
 from datetime import datetime, timezone
@@ -63,6 +63,10 @@ def _norm_prog(raw: Optional[str]) -> str:
         return "BTECH_EE"
     return p
 
+
+def _det_hex(seed: str, length: int = 6) -> str:
+    """Deterministic hex suffix derived from stable plan inputs."""
+    return hashlib.sha256(seed.encode("utf-8")).hexdigest()[:length]
 
 class Planner(IPlanner):
     def __init__(self, seed_dir: str = "data/seed/kb"):
@@ -1064,7 +1068,8 @@ class Planner(IPlanner):
         }
 
         return Plan(
-            plan_id=f"PLAN_{student.student_id}_{uuid.uuid4().hex[:8]}",
+            # deterministic: same student, goal and version -> same plan id
+            plan_id=f"PLAN_{student.student_id}_{_det_hex(f'{student.student_id}:{goal.goal_id}:v{version}', 8)}",
             student_id=student.student_id,
             goal_id=goal.goal_id,
             version=version,
@@ -1076,7 +1081,6 @@ class Planner(IPlanner):
             horizon=horizon_info,
             advisories=list(dict.fromkeys(a for a in advisories if a)),
             is_active=True,
-            created_at=datetime.now(timezone.utc)
         )
 
     create_plan = generate_plan

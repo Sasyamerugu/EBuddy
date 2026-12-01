@@ -18,7 +18,11 @@ from app.contracts.goal import Goal, MasteryCriteria, GoalRequirement
 from app.contracts.student import EvidenceItem, SkillState
 from app.engine.interfaces import IMasteryEvaluator
 
-TIMED_SOURCES = ("timed_quiz", "quiz", "diagnostic")
+# Timed / objective assessments (count towards demonstrated proficiency and the timed-assessment total)
+TIMED_SOURCES = ("timed_quiz", "quiz", "diagnostic", "topic_test", "full_mock", "official_gate")
+ASSESSMENT_SOURCE_TYPES = TIMED_SOURCES
+# Sources whose scores enter the average; self_declaration and course_grade never do
+SCORE_SOURCE_TYPES = TIMED_SOURCES + ("exercise",)
 PROJECT_SOURCES = ("project_rubric",)
 INTERVIEW_SOURCES = ("mock_interview",)
 
@@ -48,18 +52,19 @@ class MasteryEvaluator(IMasteryEvaluator):
         req_assessments = int(p.get("required_timed_assessments", 2))
         req_interviews = int(p.get("required_mock_interviews", 0))
 
-        # ---------------- legacy goal-level metrics (kept for backwards compatibility)
-        quiz_scores = [e.score for e in student_ev if e.source_type in ("quiz", "diagnostic", "exercise", "timed_quiz")]
+        # ---------------- goal-level metrics
+        quiz_scores = [e.score for e in student_ev if e.source_type in SCORE_SOURCE_TYPES]
         avg_score = (sum(quiz_scores) / len(quiz_scores)) if quiz_scores else 0.0
         project_count = sum(1 for e in student_ev if (e.source_type in PROJECT_SOURCES and e.score >= project_thr)
                             or (e.source_type == "exercise" and e.score >= 70.0))
-        assessment_count = sum(1 for e in student_ev if e.source_type in ("quiz", "timed_quiz"))
+        assessment_count = sum(1 for e in student_ev if e.source_type in ASSESSMENT_SOURCE_TYPES)
         interview_count = sum(1 for e in student_ev if e.source_type in INTERVIEW_SOURCES and e.score >= interview_thr)
         passed_score = avg_score >= min_skill_level
         passed_projects = project_count >= req_projects
         passed_assessments = assessment_count >= req_assessments
         passed_interviews = interview_count >= req_interviews
-        is_completed = len(student_ev) >= 3
+        # "Completed" means the threshold is met (score, projects, assessments) - never a raw evidence count
+        is_completed = passed_score and passed_projects and passed_assessments
         demonstrated = passed_score and passed_projects and passed_assessments and passed_interviews
 
         # ---------------- ledger 1: course completion

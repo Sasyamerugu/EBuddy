@@ -92,6 +92,7 @@ class GoalRepo:
                     goal_id=gid,
                     name=r["name"],
                     category=r["category"],
+                    track=r.get("track", "core_course"),
                     description=r["description"],
                     status=r.get("status", "draft_for_review"),
                     source_id=r["source_id"],

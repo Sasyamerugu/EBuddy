@@ -7,13 +7,24 @@ Idempotent, fails loudly on schema/FK mismatch, and logs row counts per table.
 import os
 import sys
 import csv
+import glob
 import json
+import hashlib
+import re
 import argparse
 from typing import Dict, Any, List
 try:
     import psycopg
 except ImportError:
     psycopg = None
+
+try:
+    from scripts.check_fk_orphans import check_all_foreign_keys
+except ImportError:
+    try:
+        from check_fk_orphans import check_all_foreign_keys
+    except ImportError:
+        check_all_foreign_keys = None
 
 try:
     from dotenv import load_dotenv
@@ -116,16 +127,164 @@ def validate_integrity_rules(file_path: str, headers: List[str], rows: List[List
                 verified_by = str(row[vby_idx]).strip() if (vby_idx is not None and vby_idx < len(row)) else ""
                 source_type = str(row[stype_idx]).strip().lower() if (stype_idx is not None and stype_idx < len(row)) else ""
 
-                if not verified_by:
+                if vby_idx is not None and not verified_by:
                     raise ValueError(
                         f"[DATA INTEGRITY VIOLATION] File '{fname}' line {r_num} has verified=TRUE without verified_by! "
                         f"PS Rule: verified can be TRUE only when verified_by holds a person's name."
                     )
-                if source_type != "official":
+                if stype_idx is not None and source_type != "official":
                     raise ValueError(
                         f"[DATA INTEGRITY VIOLATION] File '{fname}' line {r_num} has verified=TRUE with non-official source_type='{source_type}'! "
                         f"PS Rule: verified can be TRUE only when source_type = official."
                     )
+
+def load_calendar_and_weeks(conn, base_dir: str) -> tuple[int, int]:
+    """Load 2026-27 events from raw institute_calendar.csv and regenerate kb.academic_calendar."""
+    from app.engine.calendar_gen import load_calendar_events_from_csv, generate_academic_calendar_weeks
+
+    raw_cal = os.path.join(base_dir, "data", "raw", "institute", "institute_calendar.csv")
+    events = load_calendar_events_from_csv(raw_cal)
+    weeks = generate_academic_calendar_weeks(events)
+
+    with conn.cursor() as cur:
+        cur.execute("TRUNCATE TABLE kb.calendar_event RESTART IDENTITY;")
+        for ev in events:
+            cur.execute(
+                """
+                INSERT INTO kb.calendar_event
+                (session, semester_label, event_key, event, start_date, end_date, source_url, retrieved_on, verified)
+                VALUES (%s, %s, %s, %s, %s, %s, %s, %s, %s);
+                """,
+                (
+                    ev["session"],
+                    ev["semester_label"],
+                    ev["event_key"],
+                    ev["event"],
+                    ev["start_date"],
+                    ev["end_date"],
+                    ev["source_url"],
+                    ev["retrieved_on"],
+                    ev["verified"],
+                ),
+            )
+
+        cur.execute("TRUNCATE TABLE kb.academic_calendar RESTART IDENTITY;")
+        for w in weeks:
+            cur.execute(
+                """
+                INSERT INTO kb.academic_calendar
+                (semester, week_number, week_start, week_type, calendar_factor, source_url, verified)
+                VALUES (%s, %s, %s, %s, %s, %s, %s);
+                """,
+                (
+                    w["semester"],
+                    w["week_number"],
+                    w["week_start"],
+                    w["week_type"],
+                    w["calendar_factor"],
+                    w["source_url"],
+                    w["verified"],
+                ),
+            )
+    return len(events), len(weeks)
+
+
+def load_key_dates(conn, base_dir: str) -> int:
+    """Populate kb.key_date from DB tables, UPSC raw facts, and indicative 1-year projections."""
+    from app.core.clock import today as clock_today
+    from app.engine.key_dates import build_all_key_dates
+
+    with conn.cursor() as cur:
+        cur.execute(
+            "SELECT exam_id, cycle, organiser, reg_open, reg_close, exam_dates, admit_card_date, result_date, source_url, source_type, verified, verified_by FROM kb.mba_exam_cycle;"
+        )
+        cols = [d[0] for d in cur.description]
+        mba_cycles = [dict(zip(cols, r)) for r in cur.fetchall()]
+
+        cur.execute(
+            "SELECT id, programme_name, application_deadline, official_url, source_url, source_type, verified, verified_by FROM kb.mba_programme;"
+        )
+        cols = [d[0] for d in cur.description]
+        mba_progs = [dict(zip(cols, r)) for r in cur.fetchall()]
+
+        cur.execute(
+            "SELECT id, exam_id, cycle, organiser, reg_open, reg_close, exam_dates, admit_card_date, result_date, source_url, source_type, verified, verified_by FROM kb.exam_cycle;"
+        )
+        cols = [d[0] for d in cur.description]
+        gate_cycles = [dict(zip(cols, r)) for r in cur.fetchall()]
+
+        cur.execute(
+            "SELECT session, semester_label, event_key, event, start_date, end_date, source_url, verified FROM kb.calendar_event;"
+        )
+        cols = [d[0] for d in cur.description]
+        cal_events = [dict(zip(cols, r)) for r in cur.fetchall()]
+
+    key_dates = build_all_key_dates(
+        as_of_date=clock_today(),
+        mba_cycles=mba_cycles,
+        mba_programmes=mba_progs,
+        gate_cycles=gate_cycles,
+        calendar_events=cal_events,
+        upsc_facts_csv=os.path.join(base_dir, "data", "raw", "higher_studies", "upsc", "facts.csv"),
+        reviewers_md_path=os.path.join(base_dir, "docs", "REVIEWERS.md"),
+    )
+
+    with conn.cursor() as cur:
+        cur.execute("TRUNCATE TABLE kb.key_date;")
+        for kd in key_dates:
+            cur.execute(
+                """
+                INSERT INTO kb.key_date
+                (key_date_id, context_type, context_id, event_type, date_start, date_end,
+                 precision, certainty, label, basis, source_url, original_text)
+                VALUES (%s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s);
+                """,
+                (
+                    kd["key_date_id"],
+                    kd["context_type"],
+                    kd["context_id"],
+                    kd["event_type"],
+                    kd["date_start"],
+                    kd["date_end"],
+                    kd["precision"],
+                    kd["certainty"],
+                    kd["label"],
+                    kd["basis"],
+                    kd["source_url"],
+                    kd["original_text"],
+                ),
+            )
+    return len(key_dates)
+
+
+def verify_no_mixed_sample_kb_tables(conn) -> None:
+    """Fail loudly if any kb.* table mixes SAMPLE- rows with non-SAMPLE rows."""
+    with conn.cursor() as cur:
+        cur.execute(
+            """
+            SELECT table_name, column_name
+            FROM information_schema.columns
+            WHERE table_schema = 'kb' AND data_type IN ('character varying', 'text')
+            ORDER BY table_name, ordinal_position;
+            """
+        )
+        by_tbl: Dict[str, List[str]] = {}
+        for t, c in cur.fetchall():
+            by_tbl.setdefault(t, []).append(c)
+
+        for t, cols in by_tbl.items():
+            cur.execute(f"SELECT COUNT(*) FROM kb.{t};")
+            total = cur.fetchone()[0]
+            if total == 0:
+                continue
+            conds = " OR ".join(f"{c} LIKE 'SAMPLE-%%'" for c in cols)
+            cur.execute(f"SELECT COUNT(*) FROM kb.{t} WHERE {conds};")
+            sample_cnt = cur.fetchone()[0]
+            if 0 < sample_cnt < total:
+                raise ValueError(
+                    f"[DATA INTEGRITY VIOLATION] Table 'kb.{t}' mixes SAMPLE- rows ({sample_cnt}) with non-SAMPLE rows ({total - sample_cnt})!"
+                )
+
 
 def load_csv(conn, file_path: str, table_name: str) -> int:
     if not os.path.exists(file_path):
@@ -202,7 +361,6 @@ def load_csv(conn, file_path: str, table_name: str) -> int:
 
                 cleaned_rows.append(row_vals)
             cur.executemany(query, cleaned_rows)
-            conn.commit()
             return len(rows)
 
 def load_json(conn, file_path: str, table_name: str, cols: List[str]) -> int:
@@ -216,7 +374,7 @@ def load_json(conn, file_path: str, table_name: str, cols: List[str]) -> int:
         return 0
 
     placeholders = ", ".join(["%s"] * len(cols))
-    col_str = ", ".join(cols)
+    col_str = ", ".join([f'"{c.strip()}"' for c in cols])
     query = f"INSERT INTO {table_name} ({col_str}) VALUES ({placeholders});"
 
     rows = []
@@ -232,7 +390,6 @@ def load_json(conn, file_path: str, table_name: str, cols: List[str]) -> int:
 
     with conn.cursor() as cur:
         cur.executemany(query, rows)
-        conn.commit()
     return len(rows)
 
 def load_core_faculty_profiles(conn, file_path: str, table_name: str) -> int:
@@ -261,7 +418,6 @@ def load_core_faculty_profiles(conn, file_path: str, table_name: str) -> int:
                     retrieved_on = EXCLUDED.retrieved_on, verified = EXCLUDED.verified
                 """, vals)
             n += 1
-        conn.commit()
     if any(str(r.get("verified", "")).lower() in ("true", "t", "1") for r in rows):
         INTEGRITY_WARNINGS[os.path.basename(file_path) + " (core_to_core)"] = (
             "rows are flagged verified=TRUE but carry no verified_by; lab names, e-mail addresses and profile URLs "
@@ -307,10 +463,44 @@ def load_career_tracks(conn) -> int:
                             "VALUES (%s,%s,%s,%s,%s,%s,%s,%s,%s,%s)",
                             (q["question_id"], t["track_id"], q.get("phase_id"), q.get("kb_skill_id"), q.get("difficulty_num"), q.get("question_type"), q["stem"], json.dumps(q.get("options", [])), q.get("correct_option_text"), q.get("explanation")))
                 n["kb.track_question"] += 1
-        conn.commit()
     for k, v in n.items():
         print(f"  {k:35s}: {v:5d} rows loaded from sde/ da/ aiml/ track outputs")
     return sum(n.values())
+
+def load_mba_exercises_into_kb(conn, base_dir: str) -> int:
+    """
+    Maps data/seed/mba/mba_practice_items.csv into kb.exercise (exercise_id MBA_<id>) with the shared
+    mapping in app/kb/mba_items.py: GOAL_MBA_CAT skills, 0-100 difficulty, draft_for_review status,
+    balanced MCQ answer letters and exact (tolerance 0) TITA keys.
+    """
+    if base_dir not in sys.path:
+        sys.path.insert(0, base_dir)
+    from app.kb.mba_items import practice_items_as_exercises, read_practice_items
+    rows = read_practice_items(os.path.join(base_dir, "data", "seed", "mba", "mba_practice_items.csv"))
+    exercises = practice_items_as_exercises(rows)
+    if not exercises:
+        return 0
+    insert_rows = [(
+        ex["exercise_id"], ex["skill_id"], None, ex["kind"], ex["difficulty"], ex["prompt"],
+        json.dumps(ex["options"]) if ex["options"] is not None else None, json.dumps(ex["answer_key"]),
+        ex["rubric"], 2, ex["status"], ex["source_id"], "CC-BY-4.0", "data/seed/mba/mba_practice_items.csv",
+    ) for ex in exercises]
+    with conn.cursor() as cur:
+        cur.executemany(
+            """
+            INSERT INTO kb.exercise
+            (exercise_id, skill_id, module_id, kind, difficulty, prompt, options, answer_key, rubric, est_minutes, status, source_id, licence, source_url)
+            VALUES (%s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s)
+            ON CONFLICT (exercise_id) DO UPDATE SET
+                skill_id = EXCLUDED.skill_id, kind = EXCLUDED.kind, difficulty = EXCLUDED.difficulty,
+                prompt = EXCLUDED.prompt, options = EXCLUDED.options, answer_key = EXCLUDED.answer_key,
+                rubric = EXCLUDED.rubric, status = EXCLUDED.status, source_id = EXCLUDED.source_id,
+                source_url = EXCLUDED.source_url;
+            """,
+            insert_rows,
+        )
+    return len(insert_rows)
+
 
 def load_all_seeds(conn):
     print("Loading seed files from data/seed/ in topological FK order...")
@@ -359,8 +549,7 @@ def load_all_seeds(conn):
         (load_csv, os.path.join(seed_kb, "track_phase_skill.csv"), "kb.track_phase_skill"),
 
         # Core to Core feature tables (Section 5 & 6)
-        (load_csv, os.path.join(os.path.dirname(__file__), "..", "data", "seed", "core_to_core", "academic_calendar.csv"), "kb.academic_calendar"),
-        (load_csv, os.path.join(os.path.dirname(__file__), "..", "data", "seed", "core_to_core", "research_areas.csv"), "kb.research_area"),
+        # Core-to-Core research areas are merged into kb/research_area.csv (department, description, parent, provenance)
         (load_core_faculty_profiles, os.path.join(os.path.dirname(__file__), "..", "data", "seed", "core_to_core", "faculty.csv"), "kb.faculty"),
         (load_csv, os.path.join(os.path.dirname(__file__), "..", "data", "seed", "core_to_core", "area_skills.csv"), "kb.area_skill"),
         (load_csv, os.path.join(os.path.dirname(__file__), "..", "data", "seed", "core_to_core", "faculty_areas.csv"), "kb.faculty_area"),
@@ -377,7 +566,6 @@ def load_all_seeds(conn):
         (load_csv, os.path.join(seed_student, "student_goal.csv"), "student.goal"),
         (load_csv, os.path.join(seed_student, "interest.csv"), "student.interest"),
         (load_csv, os.path.join(seed_student, "skill_evidence.csv"), "student.skill_evidence"),
-        (load_csv, os.path.join(seed_student, "skill_state.csv"), "student.skill_state"),
         (load_csv, os.path.join(seed_student, "constraint.csv"), "student.constraint"),
         (load_csv, os.path.join(seed_student, "preference.csv"), "student.preference"),
 
@@ -430,25 +618,60 @@ def load_all_seeds(conn):
 
     total_loaded = 0
     print("\n--- Seed Insertion Summary ---")
-    for loader_func, fpath, tname in table_load_order:
-        if os.path.exists(fpath):
-            count = loader_func(conn, fpath, tname)
-            print(f"  {tname:35s}: {count:5d} rows loaded from {os.path.basename(fpath)}")
-            total_loaded += count
-        else:
-            # Table seed file does not exist yet (e.g. Phase 3 student seeds)
-            pass
+    try:
+        with conn.transaction():
+            for loader_func, fpath, tname in table_load_order:
+                if os.path.exists(fpath):
+                    count = loader_func(conn, fpath, tname)
+                    print(f"  {tname:35s}: {count:5d} rows loaded from {os.path.basename(fpath)}")
+                    total_loaded += count
+                else:
+                    # Table seed file does not exist yet (e.g. Phase 3 student seeds)
+                    pass
 
-    total_loaded += load_career_tracks(conn)
+            base_dir = os.path.abspath(os.path.join(os.path.dirname(__file__), ".."))
+            if base_dir not in sys.path:
+                sys.path.insert(0, base_dir)
 
-    # Clear ops.reprocess_queue so initial seed insertions don't leave spurious pending events
-    with conn.cursor() as cur:
-        cur.execute("TRUNCATE TABLE ops.reprocess_queue;")
-        # Tell any running application instance to drop its in-memory state and reload the seeds
-        cur.execute("INSERT INTO ops.reprocess_queue (entity_type, entity_id, action, status) VALUES ('system.reset', 'ALL', 'RESET', 'pending');")
-        cur.execute("SELECT pg_notify('reprocess_channel', '{\"table\": \"system_reset\", \"action\": \"RESET\"}');")
-        conn.commit()
-    print("  ops.reprocess_queue: cleared; system.reset marker queued for running application instances")
+            cal_ev_cnt, cal_wk_cnt = load_calendar_and_weeks(conn, base_dir)
+            print(f"  {'kb.calendar_event':35s}: {cal_ev_cnt:5d} rows loaded from institute_calendar.csv")
+            print(f"  {'kb.academic_calendar':35s}: {cal_wk_cnt:5d} weekly rows regenerated from kb.calendar_event")
+            total_loaded += cal_ev_cnt + cal_wk_cnt
+
+            kd_cnt = load_key_dates(conn, base_dir)
+            print(f"  {'kb.key_date':35s}: {kd_cnt:5d} rows parsed & projected")
+            total_loaded += kd_cnt
+
+            verify_no_mixed_sample_kb_tables(conn)
+
+            mba_ex_count = load_mba_exercises_into_kb(conn, base_dir)
+            print(f"  {'kb.exercise (mba)':35s}: {mba_ex_count:5d} rows mapped from mba_practice_items.csv")
+            total_loaded += mba_ex_count
+
+            total_loaded += load_career_tracks(conn)
+
+            # Clear ops.reprocess_queue so initial seed insertions don't leave spurious pending events
+            with conn.cursor() as cur:
+                cur.execute("TRUNCATE TABLE ops.reprocess_queue;")
+                # Tell any running application instance to drop its in-memory state and reload the seeds
+                cur.execute("INSERT INTO ops.reprocess_queue (entity_type, entity_id, action, status) VALUES ('system.reset', 'ALL', 'RESET', 'pending');")
+                cur.execute("SELECT pg_notify('reprocess_channel', '{\"table\": \"system_reset\", \"action\": \"RESET\"}');")
+            print("  ops.reprocess_queue: cleared; system.reset marker queued for running application instances")
+
+            # Write seed completion marker inside the SAME transaction
+            with conn.cursor() as cur:
+                cur.execute("""
+                    INSERT INTO ops.seed_state (id, status, total_rows, completed_at, seed_version)
+                    VALUES (1, 'completed', %s, CURRENT_TIMESTAMP, 'v1')
+                    ON CONFLICT (id) DO UPDATE
+                    SET status = 'completed', total_rows = %s, completed_at = CURRENT_TIMESTAMP;
+                """, (total_loaded, total_loaded))
+            print(f"  ops.seed_state: Marked 'completed' with {total_loaded} total rows")
+        print("\n[OK] Entire seed dataset loaded and committed in single transaction.")
+    except Exception as e:
+        print(f"\n[FAILED] Error during seed load: {e}. Transaction rolled back.")
+        conn.rollback()
+        raise
 
     print(f"\nTotal rows loaded: {total_loaded}")
     if INTEGRITY_WARNINGS:
@@ -466,9 +689,11 @@ def load_all_seeds(conn):
         "kb.mastery_criteria", "kb.research_area", "kb.faculty",
         "kb.research_project", "kb.consultancy_engagement", "kb.publication",
         "kb.project_faculty", "kb.project_keyword", "kb.data_issue",
-        "kb.academic_calendar", "kb.area_skill", "kb.faculty_area",
+        "kb.academic_calendar", "kb.calendar_event", "kb.key_date",
+        "kb.area_skill", "kb.faculty_area",
         "kb.paper", "kb.paper_author", "kb.paper_chunk", "kb.paper_skill",
-        "kb.taster_task", "kb.industry_milestone"
+        "kb.taster_task", "kb.industry_milestone",
+        "student.student", "student.completed_course", "student.goal"
     ]
     with conn.cursor() as cur:
         for t in verified_tables:
@@ -737,12 +962,24 @@ def main():
     parser.add_argument("--reset", action="store_true", help="Drop and recreate schemas before loading seeds.")
     args = parser.parse_args()
 
+    # Pre-load foreign key orphan check
+    if check_all_foreign_keys:
+        print("Checking foreign key integrity across seed files...")
+        orphans = check_all_foreign_keys()
+        if orphans:
+            print(f"\n[FAILED] Pre-load check detected {len(orphans)} foreign key orphan violation(s):")
+            for o in orphans:
+                print(f"  {o['file']}:{o['row']} {o['column']}='{o['value']}' -> {o['referenced_table']}({o['referenced_column']})")
+            print("\nAborting database seed loader: database state left unchanged.")
+            sys.exit(1)
+        print("[OK] Foreign key pre-check passed with 0 orphans.")
+
     # Always generate data quality report on run
     generate_mba_data_quality_report()
 
     conn = get_connection()
     if not conn:
-        print("[FAIL] Database unavailable. Exiting.")
+        print("[FAILED] Database unavailable. Exiting.")
         sys.exit(1)
 
     try:
@@ -750,6 +987,9 @@ def main():
             reset_database(conn)
         load_all_seeds(conn)
         print("Database operation complete.")
+    except Exception as e:
+        print(f"\n[FAILED] Database seed loader failed: {e}")
+        sys.exit(1)
     finally:
         conn.close()
 

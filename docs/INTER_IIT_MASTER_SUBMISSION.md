@@ -204,7 +204,7 @@ Track CSVs: the eight pipelines were re-run after the folder clean-up and reprod
 - **EE first year** in the seed lists only two courses per semester; the rest is derived from `course_offering.csv` (track A or B).
 - **Breadth pool** is not in the source. The planner reserves the credits and leaves the slot open unless a clearly relevant course exists.
 - **Institute rules** (26-credit cap, probation cap, minor at CGPA 8.00, overload at 8.50) are unsourced baselines. There is no sourced honours rule.
-- **Rows marked verified without a confirmable verifier:** core-to-core academic calendar, faculty and papers (no `verified_by` column; faculty lab names, e-mails and profile URLs follow a generated pattern), and MBA rows carrying a verifier name and fee figures. These were left unchanged and should be treated as unverified. The seed loader prints warnings for the first group.
+- **Rows marked verified without a confirmable verifier:** core-to-core academic calendar, faculty and papers (no `verified_by` column; faculty lab names, e-mails and profile URLs follow a generated pattern), and (before the `mix-of-features` merge) MBA rows carrying a verifier name. The MBA reviewer names could not be confirmed and were removed; those rows are now `verified=FALSE`. The seed loader prints warnings for the first group.
 - `scripts/check_data.py` reports 2 high-severity blockers that pre-date the upgrade; their content was not reviewed (**unverified**).
 - Two course codes that are not in the catalogue (`EE3L001`, `EE3L002`) were found in a module seed, a sample map and API defaults, and replaced.
 

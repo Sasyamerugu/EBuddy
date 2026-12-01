@@ -4,7 +4,7 @@ An adaptive academic buddy for IIT Bhubaneswar undergraduates in **B.Tech Electr
 
 A deterministic engine (Python) decides every course, credit load, schedule and mastery verdict. The LLM, reached only through LiteLLM, explains and converses; it never chooses courses. With no API key the app runs fully in an offline deterministic mode.
 
-Submission overview: [`docs/INTER_IIT_MASTER_SUBMISSION.md`](docs/INTER_IIT_MASTER_SUBMISSION.md). Change history of the latest upgrade: [`docs/CHANGELOG_CLAUDE_RUN.md`](docs/CHANGELOG_CLAUDE_RUN.md).
+Submission overview: [`docs/INTER_IIT_MASTER_SUBMISSION.md`](docs/INTER_IIT_MASTER_SUBMISSION.md). Change history of the latest upgrade: [`docs/CHANGELOG_CLAUDE_RUN.md`](docs/CHANGELOG_CLAUDE_RUN.md). How this branch combines `ebuddy-full-upgrade` and `updating-model`: [`docs/MERGE_NOTES.md`](docs/MERGE_NOTES.md).
 
 ---
 
@@ -176,6 +176,7 @@ The 75 profiles (41 EE, 34 MME, years 1 to 4) are written by `scripts/generate_7
 ```bash
 python -m pytest tests -q
 ```
+The suite never touches the development database: `tests/conftest.py` drops, recreates and seeds `ebuddy_test` (and refuses any other database name). Without a running PostgreSQL the hermetic tests still run and only `tests/test_db_dependent.py` fails.
 ```bash
 python scripts/verify_all_75_profiles.py
 ```

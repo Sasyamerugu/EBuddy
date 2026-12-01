@@ -164,6 +164,9 @@ def submit_diagnostic_answer(student_id: str, req: AnswerRequest):
     Grades one answer against the server's copy of an item served to this student. It used to build the item from
     the request, answer key and skill included, so any client could record 100% "strong" evidence for any skill.
     """
+    if not (req.student_answer or "").strip():
+        # rejected before the served item is consumed, so the student can still answer it
+        raise HTTPException(status_code=422, detail="empty_answer")
     ex = diagnostic_service.take_served(student_id, req.exercise_id)
     if ex is None:
         raise HTTPException(status_code=409, detail=(f"Exercise {req.exercise_id} was not served to this student or was "
@@ -206,6 +209,10 @@ def submit_diagnostic(student_id: str, req: DiagnosticSubmissionRequest):
     results, rejected = [], []
     correct_count = 0
     for ex_id, ans in req.answers.items():
+        if not (ans or "").strip():
+            # blank = not answered: not graded, and the item stays served so it can still be answered
+            rejected.append({"exercise_id": ex_id, "reason": "empty_answer"})
+            continue
         ex = diagnostic_service.take_served(student_id, ex_id)
         if ex is None:
             rejected.append({"exercise_id": ex_id, "reason": "not served to this student or already answered"})

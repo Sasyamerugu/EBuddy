@@ -23,8 +23,10 @@ class EvidenceItem(BaseContract):
     skill_id: str
     source_type: Literal[
         'diagnostic', 'exercise', 'quiz', 'course_grade', 'self_declaration',
-        # v1.4.0: demonstrated-proficiency evidence kinds (PS 2.5)
-        'timed_quiz', 'project_rubric', 'mock_interview'
+        # demonstrated-proficiency evidence kinds (PS 2.5)
+        'timed_quiz', 'project_rubric', 'mock_interview',
+        # graded exam-preparation evidence (topic tests, full mocks, official GATE results)
+        'topic_test', 'full_mock', 'official_gate'
     ]
     score: float # 0.0 to 100.0
     reliability: float = 1.0 # 0.0 to 1.0

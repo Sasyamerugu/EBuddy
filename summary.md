@@ -5,7 +5,7 @@
 > **Target cohort:** Undergraduates at IIT Bhubaneswar (B.Tech Electrical Engineering and B.Tech Metallurgical and Materials Engineering)  
 > **Repository:** `SusheelSagar4/EBuddy`  
 > **Pathways:** `core_to_core`, `core_to_mba`, `core_to_mtech` (plus the career tracks and personas described in `README.md`)  
-> **Status (checked on the `ebuddy-full-upgrade` branch):** The full test suite passes (286 tests, including the 5 PostgreSQL tests). The deterministic planner passes all 16 checks for all 75 synthetic profiles (`scripts/verify_all_75_profiles.py`). Data limits are listed in section 6.
+> **Status (checked on the `mix-of-features` branch: ebuddy-full-upgrade features + updating-model data and quiz accuracy, see `docs/MERGE_NOTES.md`):** The full test suite passes (356 tests, including the PostgreSQL tests on an isolated `ebuddy_test` database). The deterministic planner passes all 16 checks for all 75 synthetic profiles (`scripts/verify_all_75_profiles.py`). Data limits are listed in section 6.
 
 Every statement below points to the code, test or data file that backs it. Where the data is sample or unconfirmed, this summary says so.
 
@@ -52,14 +52,14 @@ Five routes side by side: stay core (research), stay core (industry), core highe
 - No salary or placement figures: the career data has no salary or CTC fields.
 
 ### C. Diagnostic and profile audit
-- **Aptitude diagnostic** (`app/engine/mba_diagnostic.py`): adaptive QA / DILR / VARC test of 9 to 15 questions, drawn only from the 42 practice items marked reviewed.
+- **Aptitude diagnostic** (`app/engine/mba_diagnostic.py`): adaptive QA / DILR / VARC test of 9 to 15 questions over the 42 team-written practice items. None is reviewed yet, so every question and the report say so; answers are graded strictly (TITA exact), nothing is revealed mid-test, and no percentile is claimed from this short check (that needs at least 2 full mocks).
 - **Profile audit** (`app/engine/mba_profile_audit.py`): rubric scoring against descriptive level benchmarks. The projects and internships sent by the web screen are a fixed sample, labelled as such on screen, because the student profile does not store them yet.
 
 ### D. Weekly plan and mocks
 - **Exam weeks:** MBA preparation is capped at 2 hours per week in mid-sem and end-sem weeks (`app/engine/mba_planner.py`).
 - **Verbal gap:** when a verbal gap is flagged, 45% of MBA hours go to reading and RC practice.
 - **Mocks:** at least 2 full mocks are required before a calibrated percentile band, and programmes are then tiered Reach / Target / Safe (`app/engine/mba_mocks_shortlist.py`).
-- **Seed data:** 13 institutions, 7 programmes and 9 admission cut-offs (`data/seed/mba/`). 6 programmes and 8 cut-offs are flagged verified with a named verifier, which the seed loader enforces. The underlying sources have not been re-checked in this review.
+- **Seed data:** 13 institutions, 7 programmes and 9 admission cut-offs (`data/seed/mba/`). None is flagged verified: earlier reviewer attributions could not be confirmed and were removed (`ISSUE_MBA_REVIEWER_ATTRIBUTION`). Unverified deadlines are not shown as verified deadlines.
 
 ---
 
@@ -89,7 +89,7 @@ Five routes side by side: stay core (research), stay core (industry), core highe
 | **Schedule** | Weekly goals and hours budget, never times of day | Weekly goals and hours budget | Weekly priorities and hours budget |
 | **CGPA protection** | 70–80% of the budget to core courses on academic risk | ≤ 2 h/week MBA prep in exam weeks | GATE prep reduced in exam weeks |
 | **Readiness** | ≥ 75% tested, 2 tasters, 1 paper exercise | Profile rubric + ≥ 2 mocks for a band | ≥ 2 full mocks for a band |
-| **Data status** | Faculty and papers need human re-checking | Mostly flagged verified with a named verifier | All sample (`SAMPLE-`, unverified) |
+| **Data status** | Faculty and papers need human re-checking | Team-written, unverified (no confirmed reviewer) | All sample (`SAMPLE-`, unverified) |
 | **Follow-up / conflicts** | 10-day faculty follow-up rule | Exam weeks vs CAT preparation | Placement window vs mock phase |
 | **Web screen** | Roadmap and Learn screens | `#mba` | `#mtech` (sample tabs labelled) |
 | **Feature tests** | `tests/test_core_to_core.py` (15 tests) | `tests/test_core_to_mba.py` (15 tests) | `tests/test_core_to_mtech.py` (16 tests) |
@@ -132,7 +132,7 @@ bash scripts/ci.sh                             # everything above plus the secre
 ```
 
 Last run on the `ebuddy-full-upgrade` branch:
-- **Tests:** 286 passed (765 subtests), both locally and inside the Docker image against PostgreSQL; `scripts/ci.sh` passes end to end.
+- **Tests:** 356 passed (765 subtests) locally against PostgreSQL 16 (`ebuddy_test`, recreated and seeded by `tests/conftest.py`). The Docker image and `scripts/ci.sh` have not been re-run on this branch.
 - **Profiles:** 75 / 75 profiles pass all applicable checks, with 0 unknown course codes across 2,024 course placements. C10 checks that two runs give the same plan structure.
 - **Persona conformance:** all rows green.
 - **Data check:** 0 placeholder rows; 1 open high-severity issue (the ML4L001–ML4L003 code clash, awaiting the department).

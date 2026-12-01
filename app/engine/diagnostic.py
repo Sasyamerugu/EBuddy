@@ -1,10 +1,45 @@
 import os
 import csv
 import json
-import random
+import hashlib
 from typing import List, Dict, Any, Optional, Tuple
 from app.contracts.kb import Exercise
 from app.engine.interfaces import IAdaptiveDiagnostic
+
+def _answer_from_key(ans_raw: Optional[str], options_list: List[str]) -> Tuple[str, Optional[float]]:
+    """answer_key JSON -> (correct answer, numeric tolerance). MCQ: the full option text; numeric: the value."""
+    if not ans_raw:
+        return "", None
+    try:
+        parsed = json.loads(ans_raw) if isinstance(ans_raw, str) else ans_raw
+    except Exception:
+        return str(ans_raw), None
+    if not isinstance(parsed, dict):
+        return str(parsed), None
+    tol = parsed.get("tolerance")
+    tolerance = float(tol) if tol is not None else None
+    letter = parsed.get("correct_option") or ""
+    if letter:
+        return next((o for o in options_list if o.startswith(f"{letter}:")), letter), tolerance
+    if parsed.get("value") is not None:
+        return str(parsed["value"]), tolerance
+    return "", tolerance
+
+
+def _load_mba_bank_items() -> List[Exercise]:
+    """Team-written CAT items (QA/DILR/VARC) for GOAL_MBA_CAT, mapped exactly as in kb.exercise."""
+    from app.kb.mba_items import practice_items_as_exercises
+    out = []
+    for ex in practice_items_as_exercises():
+        opts = [f"{k}: {v}" for k, v in (ex["options"] or {}).items()]
+        correct, tolerance = _answer_from_key(ex["answer_key"], opts)
+        out.append(Exercise(
+            exercise_id=ex["exercise_id"], skill_id=ex["skill_id"], title=f"Question {ex['exercise_id']}",
+            question_text=ex["prompt"], exercise_type=ex["kind"], options=opts, correct_answer=correct,
+            tolerance=tolerance, difficulty_0_100=float(ex["difficulty"]), status=ex["status"],
+            source_id=ex["source_id"], verified=False))
+    return out
+
 
 def _load_default_item_bank(csv_path: Optional[str] = None) -> List[Exercise]:
     if not csv_path:
@@ -27,24 +62,9 @@ def _load_default_item_bank(csv_path: Optional[str] = None) -> List[Exercise]:
                 except Exception:
                     options_list = [opts_raw]
 
-            ans_raw = r.get("answer_key")
-            correct_ans = ""
-            if ans_raw:
-                try:
-                    parsed_ans = json.loads(ans_raw)
-                    opt_letter = parsed_ans.get("correct_option", "")
-                    # Match full option text if available
-                    for opt in options_list:
-                        if opt.startswith(f"{opt_letter}:"):
-                            correct_ans = opt
-                            break
-                    if not correct_ans:
-                        correct_ans = opt_letter
-                except Exception:
-                    correct_ans = ans_raw
-
+            correct_ans, tolerance = _answer_from_key(r.get("answer_key"), options_list)
             diff_num = float(r.get("difficulty", 2))
-            diff_score = diff_num * 20.0
+            diff_score = diff_num if diff_num > 5 else diff_num * 20.0   # 1-5 scale or already 0-100
 
             items.append(Exercise(
                 exercise_id=r["exercise_id"],
@@ -54,11 +74,13 @@ def _load_default_item_bank(csv_path: Optional[str] = None) -> List[Exercise]:
                 exercise_type="mcq" if r.get("kind") == "mcq" else "numeric",
                 options=options_list,
                 correct_answer=correct_ans,
+                tolerance=tolerance,
                 difficulty_0_100=diff_score,
                 status=r.get("status", "draft_for_review"),
                 source_id="AI_DRAFT",
                 verified=False
             ))
+    items.extend(_load_mba_bank_items())
     items.extend(_load_track_bank_items())
     return items
 
@@ -94,7 +116,10 @@ class AdaptiveDiagnostic(IAdaptiveDiagnostic):
     2. Raises difficulty (+15.0) after a correct answer; lowers difficulty (-15.0) after an incorrect answer.
     3. Requires a minimum of 5 items and terminates at a maximum of 8 items.
     4. Stops early between 5-8 items once ability estimation confidence reaches threshold (>= 0.85).
-    5. Shuffles option order at serve time to eliminate option position bias while preserving answer keys.
+    5. Serves items deterministically, without option shuffling: answer-letter balance is fixed in the data
+       (scripts/rebalance_option_order.py, app/kb/mba_items.py), so a served item matches its stored key.
+    6. Covers every candidate skill: the least-asked skill is chosen first, and an early stop requires
+       each candidate skill that has items to have been asked at least once.
     """
     def __init__(
         self,
@@ -102,7 +127,6 @@ class AdaptiveDiagnostic(IAdaptiveDiagnostic):
         min_items: int = 5,
         max_items: int = 8,
         confidence_threshold: float = 0.85,
-        rng: Optional[random.Random] = None,
         seed_dir: Optional[str] = None
     ):
         if item_bank is not None:
@@ -114,75 +138,7 @@ class AdaptiveDiagnostic(IAdaptiveDiagnostic):
         self.min_items = min_items
         self.max_items = max_items
         self.confidence_threshold = confidence_threshold
-        self.rng = rng
 
-    @staticmethod
-    def shuffle_exercise_options(exercise: Exercise, rng: Optional[random.Random] = None) -> Exercise:
-        """
-        Shuffles MCQ option order at serve time and remaps the correct_answer.
-        Prevents letter position bias while strictly preserving evaluation accuracy.
-        """
-        if exercise.exercise_type != "mcq" or not exercise.options:
-            return exercise
-
-        raw_opts = list(exercise.options)
-        parsed_opts = []
-        correct_text = None
-        raw_correct = (exercise.correct_answer or "").strip()
-
-        for opt in raw_opts:
-            if ":" in opt:
-                letter, text = opt.split(":", 1)
-                letter = letter.strip()
-                text = text.strip()
-            else:
-                letter = ""
-                text = opt.strip()
-            parsed_opts.append((letter, text))
-
-            # Identify which text belongs to the correct answer
-            if raw_correct:
-                if raw_correct == letter or raw_correct.lower() == letter.lower():
-                    correct_text = text
-                elif raw_correct == opt or raw_correct.lower() == text.lower() or raw_correct.endswith(text):
-                    correct_text = text
-
-        if not correct_text and parsed_opts:
-            correct_text = parsed_opts[0][1]
-
-        texts = [p[1] for p in parsed_opts]
-        shuffled_texts = list(texts)
-        if rng:
-            rng.shuffle(shuffled_texts)
-        else:
-            random.shuffle(shuffled_texts)
-
-        letters = ["A", "B", "C", "D", "E", "F"][:len(shuffled_texts)]
-        new_options = []
-        new_correct_letter = "A"
-        new_correct_answer = ""
-
-        for l, t in zip(letters, shuffled_texts):
-            new_opt_str = f"{l}: {t}"
-            new_options.append(new_opt_str)
-            if t == correct_text:
-                new_correct_letter = l
-                new_correct_answer = f"{l}: {t}"
-
-        return Exercise(
-            exercise_id=exercise.exercise_id,
-            skill_id=exercise.skill_id,
-            course_id=exercise.course_id,
-            title=exercise.title,
-            question_text=exercise.question_text,
-            exercise_type=exercise.exercise_type,
-            options=new_options,
-            correct_answer=new_correct_answer or new_correct_letter,
-            difficulty_0_100=exercise.difficulty_0_100,
-            status=exercise.status,
-            source_id=exercise.source_id,
-            verified=exercise.verified
-        )
 
     def compute_running_ability(self, answers: List[Dict[str, Any]]) -> float:
         """
@@ -258,7 +214,8 @@ class AdaptiveDiagnostic(IAdaptiveDiagnostic):
         previous_answers: List[Dict[str, Any]],
         prior_difficulty: Optional[float] = None
     ) -> Optional[Exercise]:
-        if self.is_complete(previous_answers):
+        skills_with_items = [sk for sk in candidate_skills if any(ex.skill_id == sk for ex in self.item_bank)]
+        if self.is_complete(previous_answers, required_skills=skills_with_items):
             return None
 
         asked_exercise_ids = {a["exercise_id"] for a in previous_answers}
@@ -273,15 +230,22 @@ class AdaptiveDiagnostic(IAdaptiveDiagnostic):
             else:
                 target_diff = max(15.0, last_diff - 15.0)
 
+        # Coverage first: the candidate skill with the fewest answered items (ties -> skill id), restricted to
+        # skills that still have an unasked item; then the item closest to the target difficulty
+        # (ties -> lowest sha256 of the exercise id). No randomness anywhere.
+        asked_per_skill: Dict[str, int] = {}
+        for a in previous_answers:
+            sk = a.get("skill_id")
+            if sk:
+                asked_per_skill[sk] = asked_per_skill.get(sk, 0) + 1
+        open_skills = [sk for sk in candidate_skills
+                       if any(ex.skill_id == sk and ex.exercise_id not in asked_exercise_ids for ex in self.item_bank)]
         best_item = None
-        best_diff_gap = 999.0
-
-        for ex in self.item_bank:
-            if ex.exercise_id not in asked_exercise_ids and ex.skill_id in candidate_skills:
-                gap = abs(ex.difficulty_0_100 - target_diff)
-                if gap < best_diff_gap:
-                    best_diff_gap = gap
-                    best_item = ex
+        if open_skills:
+            chosen = min(open_skills, key=lambda sk: (asked_per_skill.get(sk, 0), sk))
+            pool = [ex for ex in self.item_bank if ex.skill_id == chosen and ex.exercise_id not in asked_exercise_ids]
+            best_item = min(pool, key=lambda ex: (abs(ex.difficulty_0_100 - target_diff),
+                                                  hashlib.sha256(ex.exercise_id.encode("utf-8")).hexdigest()))
 
         if not best_item:
             if self.item_bank:
@@ -299,14 +263,19 @@ class AdaptiveDiagnostic(IAdaptiveDiagnostic):
                 correct_answer="A: Option Alpha", difficulty_0_100=target_diff,
                 status="draft_for_review", source_id="AI_DRAFT", verified=False)
 
-        return self.shuffle_exercise_options(best_item, self.rng)
+        return best_item
 
-    def is_complete(self, previous_answers: List[Dict[str, Any]]) -> bool:
+    def is_complete(self, previous_answers: List[Dict[str, Any]], required_skills: Optional[List[str]] = None) -> bool:
         n = len(previous_answers)
         if n < self.min_items:
             return False
         if n >= self.max_items:
             return True
+        # An early stop is allowed only once every required skill (candidate skills that have items) was asked.
+        if required_skills:
+            answered = {a.get("skill_id") for a in previous_answers}
+            if any(sk not in answered for sk in required_skills):
+                return False
 
         # Stop rule: stop when n >= 5 and the range (spread) of the last 3 theta values <= 4.0
         theta_n = self.compute_running_ability(previous_answers)

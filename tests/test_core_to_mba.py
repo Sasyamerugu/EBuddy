@@ -187,12 +187,14 @@ class TestCoreToMBA(unittest.TestCase):
 
         self.assertGreaterEqual(len(paths_ee), 3)
         self.assertGreaterEqual(len(paths_mm), 3)
+        # The team-written paths have no confirmed reviewer: they are shown, but never as reviewed
+        for p in paths_ee + paths_mm:
+            self.assertFalse(p.reviewed, f"Career path {p.id} must not claim a review")
+            self.assertFalse(p.reviewed_by, f"Career path {p.id} must not name an unconfirmed reviewer")
 
         salary_pattern = re.compile(r'(\b\d+\s*(lpa|lakh|crore|inr|usd|\$)\b|\baverage\s+package\b)', re.IGNORECASE)
         for p in paths_ee + paths_mm:
             self.assertIsNone(salary_pattern.search(p.description), f"Salary claim in description: {p.description}")
-            self.assertTrue(p.reviewed, f"Career path {p.id} must be reviewed.")
-            self.assertIsNotNone(p.reviewed_by, f"Career path {p.id} missing reviewed_by.")
 
     # 10. Adaptive Diagnostic IRT & Cap
     def test_adaptive_diagnostic_irt_and_session_cap(self):
@@ -300,15 +302,20 @@ class TestCoreToMBA(unittest.TestCase):
         orig_prog = core_to_mba_repo.programmes.get("MBA-PG-FMS")
         self.assertIsNotNone(orig_prog)
 
-        # Update deadline in memory
-        updated_dict = orig_prog.model_dump()
-        updated_dict["application_deadline"] = "2027-01-10"
-        core_to_mba_repo.programmes["MBA-PG-FMS"] = MBAProgramme(**updated_dict)
+        # Unverified deadlines are never listed as verified: an admin edit that also marks the row verified
+        # must show up immediately. Restored afterwards.
+        try:
+            updated_dict = orig_prog.model_dump()
+            updated_dict["application_deadline"] = "2027-01-10"
+            updated_dict["verified"] = True
+            core_to_mba_repo.programmes["MBA-PG-FMS"] = MBAProgramme(**updated_dict)
 
-        deadlines = mba_conflict_tracker_engine.get_verified_deadlines()
-        fms_dl = next((d for d in deadlines if "Management Studies" in d["entity"] or "fms.edu" in d.get("source_url", "")), None)
-        self.assertIsNotNone(fms_dl)
-        self.assertEqual(fms_dl["date"], "2027-01-10")
+            deadlines = mba_conflict_tracker_engine.get_verified_deadlines()
+            fms_dl = next((d for d in deadlines if "Management Studies" in d["entity"] or "fms.edu" in d.get("source_url", "")), None)
+            self.assertIsNotNone(fms_dl)
+            self.assertEqual(fms_dl["date"], "2027-01-10")
+        finally:
+            core_to_mba_repo.programmes["MBA-PG-FMS"] = orig_prog
 
 if __name__ == "__main__":
     unittest.main()

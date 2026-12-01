@@ -15,7 +15,9 @@ class DiagnosticService:
         self.evidence_ledger: Dict[str, List[EvidenceItem]] = {}
         self.skill_states: Dict[str, List[SkillState]] = {}
         self.active_sessions: Dict[str, List[Dict[str, Any]]] = {}
-        # Items served to a student and not answered yet, with their (possibly shuffled) answer key. An answer is
+        # Candidate skills (with bank items) of each student's current session: an early stop needs all of them asked
+        self.session_skills: Dict[str, List[str]] = {}
+        # Items served to a student and not answered yet, with their answer key. An answer is
         # accepted only for an item in here, and it is removed when answered: no replaying one correct answer to
         # pile up "strong" evidence, no answering items that were never served, no client-supplied answer keys.
         self.served_keys: Dict[tuple, Exercise] = {}
@@ -37,9 +39,11 @@ class DiagnosticService:
     def get_next_question(self, student_id: str, candidate_skills: List[str]) -> Optional[Exercise]:
         answers = self.active_sessions.get(student_id, [])
         prior = self.get_prior(student_id, candidate_skills)
+        bank_skills = {ex.skill_id for ex in self.diagnostic_engine.item_bank}
+        self.session_skills[student_id] = [sk for sk in candidate_skills if sk in bank_skills]
         item = self.diagnostic_engine.select_next_item(candidate_skills, answers, prior_difficulty=prior["start_difficulty"])
         if item is not None:
-            # remember the (shuffled) answer key server-side; it is never sent to the browser
+            # remember the answer key server-side; it is never sent to the browser
             self.serve(student_id, item)
         return item
 
@@ -81,7 +85,7 @@ class DiagnosticService:
         updated_states = self.state_updater.update_states(student_id, self.evidence_ledger[student_id])
         self.skill_states[student_id] = updated_states
 
-        is_finished = self.diagnostic_engine.is_complete(session)
+        is_finished = self.diagnostic_engine.is_complete(session, required_skills=self.session_skills.get(student_id))
         ability, conf = self.diagnostic_engine.estimate_ability_and_confidence(session)
 
         return {
@@ -99,7 +103,7 @@ class DiagnosticService:
     def get_diagnostic_state(self, student_id: str) -> Dict[str, Any]:
         session = self.active_sessions.get(student_id, [])
         ability, conf = self.diagnostic_engine.estimate_ability_and_confidence(session)
-        complete = self.diagnostic_engine.is_complete(session)
+        complete = self.diagnostic_engine.is_complete(session, required_skills=self.session_skills.get(student_id))
         return {
             "student_id": student_id,
             "answers_count": len(session),
@@ -134,7 +138,7 @@ class DiagnosticService:
         return ev
 
     def clear_all(self):
-        self.evidence_ledger.clear(); self.skill_states.clear(); self.active_sessions.clear(); self.served_keys.clear()
+        self.evidence_ledger.clear(); self.skill_states.clear(); self.active_sessions.clear(); self.served_keys.clear(); self.session_skills.clear()
 
     def record_answer(self, student_id: str, exercise_id: str, skill_id: str, is_correct: bool, difficulty: float = 0.5) -> EvidenceItem:
         """Records one objectively graded answer as diagnostic evidence (used by the fixed-form diagnostic)."""
