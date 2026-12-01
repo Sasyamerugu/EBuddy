@@ -139,6 +139,8 @@ class ReprocessService:
         with self._lock:
             onboarding_service.reset()
             diagnostic_service.clear_all()
+            from app.services.core_progress_service import core_progress_service
+            core_progress_service.clear_all()
             plan_service.reset()
             plan_service.planner._load_knowledge_base()
             plan_service.validator._load_knowledge_base()

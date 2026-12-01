@@ -1,5 +1,5 @@
 from fastapi import APIRouter, Depends, HTTPException
-from pydantic import BaseModel
+from pydantic import BaseModel, Field
 from typing import Dict, Any, List, Optional
 from datetime import datetime
 from app.personas.registry import persona_registry
@@ -660,3 +660,24 @@ def reprocess_mtech_student(student_id: str, reason: str = "Admin triggered Core
         "weekly_guidance": weekly,
         "timestamp": datetime.now().isoformat()
     }
+
+
+class CoreReviewRequest(BaseModel):
+    score: float = Field(ge=0, le=100)
+    reviewer: str = Field(min_length=2, max_length=120)
+    note: Optional[str] = Field(default=None, max_length=1000)
+
+
+@router.patch("/students/{student_id}/core-submissions/{submission_id}")
+def review_core_submission(student_id: str, submission_id: str, req: CoreReviewRequest):
+    """
+    A mentor / faculty reviewer scores a Core-to-Core taster task or paper summary. Only reviewed scores count towards
+    the readiness gate, and every review carries the reviewer's name.
+    """
+    from app.services.core_progress_service import core_progress_service
+    try:
+        return core_progress_service.review(student_id, submission_id, req.score, req.reviewer, req.note)
+    except KeyError as e:
+        raise HTTPException(status_code=404, detail=str(e))
+    except ValueError as e:
+        raise HTTPException(status_code=400, detail=str(e))

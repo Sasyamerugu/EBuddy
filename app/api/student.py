@@ -28,6 +28,7 @@ from app.services.paper_reader_service import paper_reader_service
 from app.services.project_kickoff_service import project_kickoff_service
 from app.contracts.core_to_core import ReflectionSubmission
 from app.kb.core_to_core_repo import core_kb_repo
+from app.services.core_progress_service import core_progress_service
 
 router = APIRouter(prefix="/api/student", tags=["Student"], dependencies=[Depends(require_existing_student)])
 
@@ -84,7 +85,10 @@ class ReflectionRequest(BaseModel):
 
 class TasterSubmission(BaseModel):
     task_id: str
-    submission_text: str
+    submission_text: str = Field(min_length=1, max_length=6000)
+
+class PaperSummaryRequest(BaseModel):
+    summary_text: str = Field(min_length=1, max_length=6000)
 
 class ApproachCreateRequest(BaseModel):
     faculty_id: str
@@ -410,7 +414,10 @@ def chat(student_id: str, req: ChatRequest):
 # =========================================================================
 
 @router.get("/{student_id}/budget")
-def get_student_budget(student_id: str, week_number: int = 1):
+def get_student_budget(student_id: str, week_number: Optional[int] = None):
+    if week_number is None:  # the current institute week (Asia/Kolkata clock, official calendar)
+        from app.core.clock import get_current_week_number
+        week_number = get_current_week_number()
     student = onboarding_service.students.get(student_id)
     if not student:
         raise HTTPException(status_code=404, detail="Student not found.")
@@ -433,20 +440,28 @@ def get_student_budget(student_id: str, week_number: int = 1):
     return budget
 
 @router.get("/{student_id}/weekly-focus")
-def get_weekly_focus(student_id: str, week_number: int = 1):
+def get_weekly_focus(student_id: str, week_number: Optional[int] = None):
+    if week_number is None:  # the current institute week (Asia/Kolkata clock, official calendar)
+        from app.core.clock import get_current_week_number
+        week_number = get_current_week_number()
     student = onboarding_service.students.get(student_id)
     if not student:
         raise HTTPException(status_code=404, detail="Student not found.")
 
     states = diagnostic_service.skill_states.get(student_id, [])
-    enrolled = ["EE2L001", "EE3L004"] if "EE" in student.programme_id else ["ML2L002", "ML2L005"]
+    # the student's own current-semester courses and weekly-hours limit (it used to assume two fixed courses and 15 h)
+    plan = plan_service.get_or_create(student_id)
+    enrolled = [it.course_id for it in plan.items
+                if it.item_type == "course" and it.course_id and (it.semester_number or 0) == student.current_semester]
+    limits = plan_service.planner.parse_constraints(onboarding_service.constraints.get(student_id, []))
+    declared = float(limits["weekly_hours"]) if limits.get("weekly_hours") else 15.0
     goal = onboarding_service.goals.get(student_id)
     gtype = "core_industry" if (goal and "industry" in goal.name.lower()) else "core_research"
 
     plan = weekly_guidance_engine.generate_weekly_focus(
         student_id=student_id,
         programme_id=student.programme_id,
-        declared_hours=15.0,
+        declared_hours=declared,
         enrolled_course_ids=enrolled,
         skill_states=states,
         week_number=week_number,
@@ -479,51 +494,94 @@ def evaluate_mtech_interview(student_id: str, req: MTechInterviewRequest):
     from app.engine.gate_interview_and_replan import gate_interview_and_replan_engine
     return gate_interview_and_replan_engine.evaluate_interview_response(req.topic_id, req.response)
 
+
+def _default_area(programme_id: str) -> str:
+    return "AREA_EE_POWER_SYS" if "EE" in programme_id else "AREA_MM_PHYSICAL_MET"
+
+
+def _dept_code(programme_id: str) -> str:
+    return "EE" if "EE" in programme_id else "MM"
+
+
+@router.get("/{student_id}/research-areas")
+def list_research_areas(student_id: str):
+    """Research areas of the student's department with their foundation skills (Core-to-Core research route)."""
+    student = onboarding_service.ensure_student_onboarded(student_id)
+    dept = _dept_code(student.programme_id)
+    names = plan_service.planner.skill_names
+    areas = []
+    for a in core_kb_repo.research_areas.values():
+        if a.department != dept:
+            continue
+        skills = [{"skill_id": x.skill_id, "skill_name": names.get(x.skill_id, x.skill_id), "required_level": x.required_level}
+                  for x in core_kb_repo.area_skills if x.area_id == a.area_id]
+        areas.append({"area_id": a.area_id, "name": a.name, "description": a.description, "parent_area_id": a.parent_area_id,
+                      "foundation_skills": skills, "taster_tasks": len(core_kb_repo.get_tasks_for_area(a.area_id))})
+    areas.sort(key=lambda x: (x["parent_area_id"] is not None, x["name"]))
+    return {"department": dept, "default_area_id": _default_area(student.programme_id), "areas": areas}
+
 @router.get("/{student_id}/readiness-gate")
 def check_readiness_gate(student_id: str, area_id: Optional[str] = None):
     student = onboarding_service.students.get(student_id)
     if not student:
         raise HTTPException(status_code=404, detail="Student not found.")
 
-    target_area = area_id or ("AREA_EE_POWER_SYS" if "EE" in student.programme_id else "AREA_MM_ALLOYS")
+    target_area = area_id or _default_area(student.programme_id)
     states = diagnostic_service.skill_states.get(student_id, [])
     ev_list = diagnostic_service.evidence_ledger.get(student_id, [])
+    # only scores given by a named reviewer count; taster tasks count for the area they belong to
+    tasters = [t for t in core_progress_service.reviewed(student_id, "taster_task")
+               if getattr(core_kb_repo.taster_tasks.get(t["ref_id"]), "area_id", None) == target_area]
+    papers = core_progress_service.reviewed(student_id, "paper_summary")
 
     res = readiness_gate_engine.evaluate_gate(
         student_id=student_id,
         target_area_id=target_area,
         skill_states=states,
-        evidence_ledger=ev_list
+        evidence_ledger=ev_list,
+        completed_taster_tasks=tasters,
+        completed_paper_summaries=papers,
     )
-    return res.model_dump()
+    out = res.model_dump()
+    out["area_id"] = target_area
+    out["rule"] = ("Foundation skills need >= 75 with assessed evidence; taster tasks and paper summaries count only "
+                   "after a mentor scores them (>= 60). Self-declarations and self-checks never count.")
+    return out
 
 @router.get("/{student_id}/taster-tasks")
 def get_taster_tasks(student_id: str, area_id: Optional[str] = None):
-    student = onboarding_service.students.get(student_id)
-    dept = "EE" if (student and "EE" in student.programme_id) else "MM"
-    target_area = area_id or ("AREA_EE_POWER_SYS" if dept == "EE" else "AREA_MM_ALLOYS")
+    student = onboarding_service.ensure_student_onboarded(student_id)
+    target_area = area_id or _default_area(student.programme_id)
     
     tasks = core_kb_repo.get_tasks_for_area(target_area)
-    if not tasks:
-        tasks = list(core_kb_repo.taster_tasks.values())[:3]
-    return {"area_id": target_area, "tasks": [t.model_dump() for t in tasks]}
+    # no silent fallback to another area's tasks: an area without tasks says so
+    return {"area_id": target_area, "tasks": [t.model_dump() for t in tasks],
+            "note": None if tasks else "No taster task is defined for this research area yet."}
 
 @router.post("/{student_id}/taster-tasks/submit")
 def submit_taster_task(student_id: str, req: TasterSubmission):
+    """
+    Stores a taster-task write-up for mentor review. It used to "grade" it by word count (>= 15 words = 85%), which
+    is not an assessment. A written answer is scored only by a named reviewer (admin API) before it counts.
+    """
+    onboarding_service.ensure_student_onboarded(student_id)
     task = core_kb_repo.taster_tasks.get(req.task_id)
     if not task:
         raise HTTPException(status_code=404, detail="Taster task not found.")
+    try:
+        entry = core_progress_service.submit(student_id, "taster_task", task.id, req.submission_text, title=task.prompt[:120])
+    except ValueError as e:
+        raise HTTPException(status_code=422, detail=str(e))
+    return {**entry, "rubric": task.rubric,
+            "message": "Submitted for mentor review. It counts towards the readiness gate once a mentor scores it 60 or more."}
 
-    passed = len(req.submission_text.strip().split()) >= 15
-    score = 85.0 if passed else 50.0
 
-    return {
-        "task_id": req.task_id,
-        "score": score,
-        "passed": passed,
-        "rubric_feedback": f"Evaluated against rubric: {task.rubric}",
-        "message": "Research taster submission successfully logged."
-    }
+@router.get("/{student_id}/core-progress")
+def get_core_progress(student_id: str):
+    """Taster-task and paper-summary submissions (with review status) and paper self-checks."""
+    onboarding_service.ensure_student_onboarded(student_id)
+    return core_progress_service.list_for(student_id)
+
 
 @router.get("/{student_id}/faculty-matches")
 def get_faculty_matches(student_id: str, area_ids: Optional[str] = None):
@@ -533,7 +591,7 @@ def get_faculty_matches(student_id: str, area_ids: Optional[str] = None):
 
     dept = student.programme_id
     states = diagnostic_service.skill_states.get(student_id, [])
-    target_areas = [a.strip() for a in area_ids.split(",")] if area_ids else (["AREA_EE_POWER_SYS", "AREA_EE_POWER_ELEC"] if "EE" in dept else ["AREA_MM_ALLOYS", "AREA_MM_CORROSION"])
+    target_areas = [a.strip() for a in area_ids.split(",")] if area_ids else (["AREA_EE_POWER_SYS", "AREA_EE_POWER_ELEC"] if "EE" in dept else ["AREA_MM_PHYSICAL_MET", "AREA_MM_CORROSION"])
 
     matches = faculty_matcher_engine.rank_faculty(
         student_department=dept,
@@ -572,6 +630,31 @@ def update_approach_status(student_id: str, req: ApproachStatusUpdateRequest):
     except (ValueError, KeyError) as e:  # expected errors only; anything else is a logged 500
         raise HTTPException(status_code=400, detail=str(e))
 
+@router.get("/{student_id}/papers")
+def list_papers(student_id: str, area_id: Optional[str] = None, limit: int = Query(30, ge=1, le=120)):
+    """Papers in the institute library for the student's department, open-access first, newest first."""
+    student = onboarding_service.ensure_student_onboarded(student_id)
+    prefix = f"PAPER_{_dept_code(student.programme_id)}_"
+    wanted_skills = {x.skill_id for x in core_kb_repo.area_skills if x.area_id == area_id} if area_id else set()
+    rows = []
+    for p in core_kb_repo.papers.values():
+        if not p.id.startswith(prefix):
+            continue
+        # only reviewed paper-to-skill mappings say anything about relevance (ISSUE_PAPER_SKILL_PLACEHOLDER)
+        skills = sorted({ps.skill_id for ps in core_kb_repo.paper_skills if ps.paper_id == p.id and ps.reviewed})
+        overlap = len(wanted_skills & set(skills))
+        rows.append({"paper_id": p.id, "title": p.title, "year": p.year, "venue": p.venue, "open_access": p.open_access,
+                     "skills": skills, "area_skill_overlap": overlap})
+    # most relevant to the area first (shared foundation skills), then open access, then newest
+    rows.sort(key=lambda r: (-r["area_skill_overlap"], not r["open_access"], -(r["year"] or 0), r["paper_id"]))
+    mapped = any(r["skills"] for r in rows)
+    note = "Library records cite the institute library page generally, not per paper; full text is served only for open-access papers."
+    if area_id and not mapped:
+        note = ("Papers are not mapped to research areas yet (the existing mapping is a department-wide placeholder), so this is "
+                "the whole department library, not a list chosen for this area. ") + note
+    return {"count": len(rows), "papers": rows[:limit], "area_relevance": mapped, "note": note}
+
+
 @router.get("/{student_id}/paper/{paper_id}")
 def get_paper_insights(student_id: str, paper_id: str):
     try:
@@ -582,17 +665,41 @@ def get_paper_insights(student_id: str, paper_id: str):
 
 @router.post("/{student_id}/paper/{paper_id}/quiz")
 def check_paper_quiz(student_id: str, paper_id: str, req: PaperQuizRequest):
-    total = len(req.answers)
-    correct = sum(1 for ans in req.answers.values() if ans.strip().upper() == "A")
-    score = (correct / total * 100.0) if total > 0 else 80.0
-    passed = score >= 60.0
+    """
+    Grades the comprehension self-check against each question's own key. It used to mark any answer "A" as correct
+    whatever the question. The questions are generic, so the result is a self-check only: the readiness gate's paper
+    criterion needs a mentor-reviewed summary (POST .../paper/{paper_id}/summary).
+    """
+    onboarding_service.ensure_student_onboarded(student_id)
+    try:
+        quiz = paper_reader_service.get_paper_insights(paper_id)["comprehension_quiz"]
+    except (ValueError, KeyError) as e:
+        raise HTTPException(status_code=404, detail=str(e))
+    keys = {q["question_id"]: q["correct_option"] for q in quiz}
+    unknown = [qid for qid in req.answers if qid not in keys]
+    if unknown or not req.answers:
+        raise HTTPException(status_code=422, detail=f"Answer the questions of this paper's check (unknown: {unknown}).")
+    results = {qid: (str(ans).strip().upper()[:1] == keys[qid]) for qid, ans in req.answers.items()}
+    correct, total = sum(results.values()), len(keys)
+    score = 100.0 * correct / total
+    core_progress_service.record_self_check(student_id, paper_id, score, correct, total)
+    return {"paper_id": paper_id, "score": round(score, 1), "correct": correct, "total": total, "results": results,
+            "counts_towards_gate": False,
+            "feedback": "Self-check recorded. Write a short summary of the paper for mentor review to meet the readiness gate."}
 
-    return {
-        "paper_id": paper_id,
-        "score": score,
-        "passed": passed,
-        "feedback": "Comprehension verified. You are well prepared to discuss this paper with faculty." if passed else "Please review the paper glossary and abstract again."
-    }
+
+@router.post("/{student_id}/paper/{paper_id}/summary")
+def submit_paper_summary(student_id: str, paper_id: str, req: PaperSummaryRequest):
+    """Stores a paper summary for mentor review (counts towards the readiness gate once scored >= 60)."""
+    onboarding_service.ensure_student_onboarded(student_id)
+    paper = core_kb_repo.papers.get(paper_id)
+    if not paper:
+        raise HTTPException(status_code=404, detail="Paper not found.")
+    try:
+        return core_progress_service.submit(student_id, "paper_summary", paper_id, req.summary_text, title=paper.title[:160])
+    except ValueError as e:
+        raise HTTPException(status_code=422, detail=str(e))
+
 
 @router.post("/{student_id}/project/kickoff")
 def kickoff_project(student_id: str, req: ProjectKickoffRequest):

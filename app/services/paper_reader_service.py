@@ -1,3 +1,4 @@
+import hashlib
 import os
 from typing import List, Dict, Optional, Any
 from app.contracts.core_to_core import Paper, PaperChunk, PaperSkill
@@ -77,7 +78,7 @@ class PaperReaderService:
                 "skill_name": ps.skill_id.replace("SKILL_", "").replace("_", " ").title(),
                 "required_level": ps.level
             }
-            for ps in skills
+            for ps in skills if ps.reviewed  # unreviewed department-default mappings are not shown (ISSUE_PAPER_SKILL_PLACEHOLDER)
         ]
 
         # Comprehension quiz questions
@@ -105,6 +106,17 @@ class PaperReaderService:
                 "correct_option": "A"
             }
         ]
+
+        # Deterministic option rotation per paper and question, so the key is not always "A"
+        letters = ["A", "B", "C", "D"]
+        for q in quiz:
+            texts = [o.split(") ", 1)[1] for o in q["options"]]
+            correct_text = texts[letters.index(q["correct_option"])]
+            shift = int(hashlib.sha256(f"{paper_id}:{q['question_id']}".encode("utf-8")).hexdigest(), 16) % 4
+            rotated = texts[shift:] + texts[:shift]
+            q["options"] = [f"{letters[i]}) {t}" for i, t in enumerate(rotated)]
+            q["correct_option"] = letters[rotated.index(correct_text)]
+            q["status"] = "generic self-check (team-written, not paper-specific)"
 
         return {
             "paper_id": paper.id,

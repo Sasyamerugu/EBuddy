@@ -61,8 +61,8 @@ export const ring = (pct, label = '', size = 96) => {
   return `<div class="ring" style="width:${size}px;height:${size}px;" role="img" aria-label="${esc(label)} ${Math.round(p)}%">
     <svg viewBox="0 0 100 100" width="${size}" height="${size}">
       <circle cx="50" cy="50" r="${r}" style="fill:none;stroke:var(--bg-subtle);stroke-width:9;"></circle>
-      <circle cx="50" cy="50" r="${r}" style="fill:none;stroke:var(--color-primary);stroke-width:9;stroke-linecap:round;"
-        stroke-dasharray="${(c * p / 100).toFixed(1)} ${c.toFixed(1)}" transform="rotate(-90 50 50)"></circle>
+      ${p > 0 ? `<circle cx="50" cy="50" r="${r}" style="fill:none;stroke:var(--color-primary);stroke-width:9;stroke-linecap:round;"
+        stroke-dasharray="${(c * p / 100).toFixed(1)} ${c.toFixed(1)}" transform="rotate(-90 50 50)"></circle>` : ''}
     </svg><div class="ring-text"><strong>${Math.round(p)}%</strong>${label ? `<span>${esc(label)}</span>` : ''}</div></div>`;
 };
 

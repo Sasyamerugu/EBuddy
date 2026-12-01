@@ -62,6 +62,8 @@ A local PostgreSQL 16 with the user and database from `.env.example` is needed f
 | Adapt Simulator | One-click presets: strong quiz, weak quiz with remedial prerequisite, course rejection, goal switch. Shows the plan diff and why each change happened |
 | Mastery | Course completion and demonstrated proficiency in two separate ledgers |
 | Buddy Chat | Grounded answers ("why is EE3L004 on my roadmap"), change proposals, deterministic refusal of injection and off-topic prompts |
+| Pathways | All six pathways (Core to Core, Core to Non-core, Higher Studies / M.Tech, MBA, UPSC, Startup): who each is for, what the buddy does, its goals, and a one-click goal switch that keeps all evidence |
+| Core to Core | Research route: readiness gate per research area, deterministic faculty ranking, taster tasks and paper summaries scored by a named mentor (only reviewed scores count), guided paper reader with a self-check. Industry route: GATE phases, design tools, core internships and PSUs. This week: budget and focus from the official calendar, CGPA protection in exam weeks |
 | Core to MBA, Core to M.Tech | Dedicated modules from earlier work (section 9) |
 | Admin & Data | Edit profiles, scores, course data and rules with immediate re-processing; reset; re-processing log; link to Adminer |
 

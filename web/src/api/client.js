@@ -65,6 +65,23 @@ class ApiClient {
     return this._send('POST', `/api/student/${encodeURIComponent(id)}/mtech/interview/evaluate`, { topic_id: topicId, response });
   }
 
+  // Core to Core (research + industry routes)
+  researchAreas(id) { return this._get(`/api/student/${encodeURIComponent(id)}/research-areas`); }
+  readinessGate(id, areaId) { return this._get(`/api/student/${encodeURIComponent(id)}/readiness-gate${areaId ? `?area_id=${encodeURIComponent(areaId)}` : ''}`); }
+  facultyMatches(id, areaIds) { return this._get(`/api/student/${encodeURIComponent(id)}/faculty-matches${areaIds ? `?area_ids=${encodeURIComponent(areaIds)}` : ''}`); }
+  tasterTasks(id, areaId) { return this._get(`/api/student/${encodeURIComponent(id)}/taster-tasks${areaId ? `?area_id=${encodeURIComponent(areaId)}` : ''}`); }
+  submitTaster(id, taskId, text) { return this._send('POST', `/api/student/${encodeURIComponent(id)}/taster-tasks/submit`, { task_id: taskId, submission_text: text }); }
+  coreProgress(id) { return this._get(`/api/student/${encodeURIComponent(id)}/core-progress`); }
+  papers(id, areaId) { return this._get(`/api/student/${encodeURIComponent(id)}/papers${areaId ? `?area_id=${encodeURIComponent(areaId)}` : ''}`); }
+  paper(id, paperId) { return this._get(`/api/student/${encodeURIComponent(id)}/paper/${encodeURIComponent(paperId)}`); }
+  paperQuiz(id, paperId, answers) { return this._send('POST', `/api/student/${encodeURIComponent(id)}/paper/${encodeURIComponent(paperId)}/quiz`, { answers }); }
+  paperSummary(id, paperId, text) { return this._send('POST', `/api/student/${encodeURIComponent(id)}/paper/${encodeURIComponent(paperId)}/summary`, { summary_text: text }); }
+  industryRoadmap(id) { return this._get(`/api/student/${encodeURIComponent(id)}/industry-roadmap`); }
+  weeklyFocus(id) { return this._get(`/api/student/${encodeURIComponent(id)}/weekly-focus`); }
+  reviewSubmission(id, subId, score, reviewer, note) {
+    return this._send('PATCH', `/api/admin/students/${encodeURIComponent(id)}/core-submissions/${encodeURIComponent(subId)}`, { score, reviewer, note });
+  }
+
   // Chat
   chat(id, message) { return this._send('POST', '/api/chat', { student_id: id, message }); }
 

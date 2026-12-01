@@ -9,6 +9,8 @@ import { renderAdapt } from './screens/adapt.js';
 import { renderAdmin } from './screens/admin.js';
 import { renderMBA } from './screens/mba.js';
 import { renderMTechScreen } from './screens/mtech.js';
+import { renderPathways } from './screens/pathways.js';
+import { renderCore } from './screens/core.js';
 import { api } from './api/client.js';
 import { store, esc, badge, TAG_LABELS, STAGES } from './ui.js';
 
@@ -23,6 +25,11 @@ const routes = {
   '#adapt': { title: 'Adapt · Simulator', render: renderAdapt, stage: 'adapt' },
   '#progress': { title: 'Demonstrate Mastery', render: renderProgress, stage: 'mastery' },
   '#chat': { title: 'Buddy Chat', render: renderChat },
+  '#pathways': { title: 'Pathways', render: renderPathways },
+  '#core': { title: 'Core to Core', render: renderCore },
+  '#pw-noncore': { title: 'Pathways · Core to Non-core', render: (c, s, n) => renderPathways(c, s, n, 'noncore') },
+  '#pw-upsc': { title: 'Pathways · UPSC', render: (c, s, n) => renderPathways(c, s, n, 'upsc') },
+  '#pw-startup': { title: 'Pathways · Student Startup', render: (c, s, n) => renderPathways(c, s, n, 'startup') },
   '#mba': { title: 'Core to MBA', render: renderMBA },
   '#mtech': { title: 'Core to M.Tech', render: renderMTechScreen },
   '#admin': { title: 'Admin & Data', render: renderAdmin }

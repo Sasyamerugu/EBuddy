@@ -557,3 +557,27 @@ input[type="radio"], input[type="checkbox"] { accent-color: var(--color-primary)
 select { max-width: 100%; min-width: 0; text-overflow: ellipsis; }
 .form-grid > *, .form-group > *, .grid-2 > *, .grid-3 > *, .two-ledgers > *, .home-grid > *, .chat-layout > * { min-width: 0; }
 .filters > select, .toolbar > select { flex: 0 1 auto; }
+
+/* =============================================================== pathways hub */
+.pathway-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(320px, 1fr)); gap: 14px; }
+.pathway { display: flex; flex-direction: column; gap: 10px; background: var(--bg-surface); border: 1px solid var(--border-color); border-radius: var(--radius-lg); padding: 18px; scroll-margin-top: 90px; }
+.pathway.current { border-color: var(--color-primary); box-shadow: inset 0 0 0 1px var(--color-primary); }
+.pathway.focus { animation: pulse 1.6s ease 1; }
+@keyframes pulse { 0% { box-shadow: 0 0 0 0 var(--color-primary-light); } 50% { box-shadow: 0 0 0 8px var(--color-primary-light); } 100% { box-shadow: 0 0 0 0 transparent; } }
+.pathway-title { display: flex; gap: 10px; align-items: center; }
+.pathway-title h3 { margin: 0; }
+.pw-ico { width: 36px; height: 36px; border-radius: 10px; display: grid; place-items: center; background: var(--color-primary-light); color: var(--color-primary); font-size: 1.05rem; flex-shrink: 0; }
+.pw-does { margin: 0 0 0 18px; font-size: 0.86rem; display: grid; gap: 3px; }
+.pw-goals { display: flex; flex-direction: column; gap: 4px; }
+.pw-actions { display: flex; gap: 8px; flex-wrap: wrap; margin-top: auto; padding-top: 6px; }
+
+/* =============================================================== core to core */
+.fac-score { font-family: var(--font-serif); font-size: 1.5rem; font-weight: 600; color: var(--color-primary); line-height: 1; }
+.fac-score span { font-size: 0.8rem; color: var(--text-muted); }
+.fac-break { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 6px 14px; font-size: 0.74rem; color: var(--text-muted); }
+.fac-break .progress { margin-top: 3px; }
+.quote { border-left: 3px solid var(--border-strong); padding: 8px 12px; margin: 8px 0; background: var(--bg-sunken); border-radius: 0 var(--radius-sm) var(--radius-sm) 0; white-space: pre-wrap; }
+.quote footer { margin-top: 6px; font-size: 0.75rem; }
+.gloss dt { font-weight: 600; margin-top: 8px; }
+.gloss dd { margin: 2px 0 0; color: var(--text-muted); }
+textarea { resize: vertical; line-height: 1.5; }
