@@ -65,3 +65,9 @@ Use `scripts/dev.ps1` (PowerShell on Windows) or `make` (Linux/macOS):
 .\scripts\dev.ps1 ci
 ```
 
+### Running Tests (Isolated `ebuddy_test` Database)
+- Ensure PostgreSQL is running (e.g. `docker compose up -d db`).
+- Run `python -m pytest -q` (or `.\scripts\ci.ps1` for the full CI pipeline).
+- Tests automatically target `ebuddy_test` (configurable via `TEST_DATABASE_URL`, must end in `/ebuddy_test`) and recreate/seed it once per pytest session, leaving the dev database `ebuddy` untouched.
+
+

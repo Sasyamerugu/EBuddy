@@ -16,6 +16,9 @@ if DATABASE_URL.startswith("postgresql+psycopg://"):
 else:
     PG_CONN_STRING = DATABASE_URL
 
+if not PG_CONN_STRING.rstrip("/").endswith("/ebuddy_test"):
+    raise RuntimeError(f"tests/test_db_dependent.py must target 'ebuddy_test', got: {PG_CONN_STRING}")
+
 class TestDBDependent(unittest.TestCase):
     """
     Database Integration Tests (Strict Verification):

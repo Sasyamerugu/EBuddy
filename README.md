@@ -64,8 +64,12 @@ On Windows environments without `make`, use the built-in PowerShell control scri
 # Run data quality & DAG audit report (generates docs/data_quality_report.md)
 .\scripts\dev.ps1 check-data
 
-# Run full test suite (58 passed tests + 49 subtests)
+# Run full test suite (runs against isolated ebuddy_test DB; leaves ebuddy untouched)
 .\scripts\dev.ps1 test
+# or directly:
+python -m pytest -q
+# Full CI check:
+.\scripts\ci.ps1
 
 # View service health and status
 .\scripts\dev.ps1 status

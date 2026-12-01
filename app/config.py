@@ -21,6 +21,7 @@ class Settings(BaseSettings):
     # Database Configuration (Hard Rule 4, 7)
     DATABASE_URL: str = "postgresql+psycopg://ebuddy_user:ebuddy_password@db:5432/ebuddy"
     LOCAL_DATABASE_URL: Optional[str] = "postgresql+psycopg://ebuddy_user:ebuddy_password@localhost:5432/ebuddy"
+    TEST_DATABASE_URL: Optional[str] = None
 
     # Application Settings
     APP_ENV: str = "production"
@@ -30,14 +31,13 @@ class Settings(BaseSettings):
 
     @property
     def effective_db_url(self) -> str:
-        # If running locally outside docker and DB host is 'db', fallback to local IPv4 loopback
-        # (avoids Windows IPv6 ::1 SYN timeout when Docker binds IPv4 only)
-        url = self.DATABASE_URL
+        # If TEST_DATABASE_URL is configured (e.g. during pytest), always prefer it.
+        url = self.TEST_DATABASE_URL or self.DATABASE_URL
         if os.path.exists("/.dockerenv"):
             return url
         local_host = str(IPv4Address(0x7F000001))
         if "@db:" in url:
-            base = self.LOCAL_DATABASE_URL or url.replace("@db:", f"@{local_host}:")
+            base = self.TEST_DATABASE_URL or self.LOCAL_DATABASE_URL or url.replace("@db:", f"@{local_host}:")
             return base.replace("@localhost:", f"@{local_host}:")
         return url.replace("@localhost:", f"@{local_host}:")
 
