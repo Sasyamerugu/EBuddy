@@ -9,6 +9,7 @@ from app.contracts.student import StudentProfile, EvidenceItem, SkillState, Cons
 from app.contracts.goal import Goal
 from app.contracts.plan import Plan, PlanDiff
 from app.contracts.proposal import ChangeProposal
+from app.core.clock import get_current_week_number
 from app.contracts.roadmap import WeeklyRoadmap, RoadmapVersionRecord
 from app.contracts.kb import Exercise
 from app.contracts.chat import ContextCard
@@ -151,7 +152,7 @@ class RoadmapOrchestrator:
         weekly = self.agent_1.generate_weekly_roadmap(
             plan=saved_plan,
             semester_number=student.current_semester,
-            week_number=1,
+            week_number=get_current_week_number(),
             daily_hours=2.0,
         )
         self.weekly_roadmaps[student_id] = weekly
@@ -175,7 +176,7 @@ class RoadmapOrchestrator:
     def get_weekly_roadmap(
         self,
         student_id: str,
-        week_number: int = 1,
+        week_number: Optional[int] = None,
         goal_id: Optional[str] = None,
     ) -> WeeklyRoadmap:
         """Retrieves stored active plan (building v1 once if absent) and produces weekly roadmap."""
@@ -185,6 +186,8 @@ class RoadmapOrchestrator:
 
         active = plan_service.get_or_create_active_plan(student_id, goal_id=goal_id)
         current_plan: Plan = active["plan_obj"]
+
+        resolved_week = week_number if week_number is not None else get_current_week_number()
 
         budget = None
         for c in onboarding_service.get_constraints(student_id):
@@ -196,22 +199,23 @@ class RoadmapOrchestrator:
         weekly = self.agent_1.generate_weekly_roadmap(
             current_plan,
             semester_number=student.current_semester,
-            week_number=week_number,
+            week_number=resolved_week,
             weekly_hours_budget=budget,
         )
         self.weekly_roadmaps[student_id] = weekly
         return weekly
 
-    def get_today_learning(self, student_id: str, goal_id: Optional[str] = None) -> Dict[str, Any]:
+    def get_today_learning(self, student_id: str, goal_id: Optional[str] = None, current_week: Optional[int] = None) -> Dict[str, Any]:
         """Invokes Agent 2 to recommend today's verified resources for the resolved goal's active plan."""
         active = plan_service.get_or_create_active_plan(student_id, goal_id=goal_id)
         current_plan: Plan = active["plan_obj"]
 
         states = {s.skill_id: s for s in mastery_service.get_skill_states(student_id)}
         prefs = onboarding_service.get_preferences(student_id)
+        resolved_week = current_week if current_week is not None else get_current_week_number()
         res = self.agent_2.get_daily_recommendations(
             current_plan,
-            current_week=1,
+            current_week=resolved_week,
             student_skill_states=states,
             preferences=prefs,
         )

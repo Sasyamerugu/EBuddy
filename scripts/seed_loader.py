@@ -122,6 +122,154 @@ def validate_integrity_rules(file_path: str, headers: List[str], rows: List[List
                         f"PS Rule: verified can be TRUE only when source_type = official."
                     )
 
+def load_calendar_and_weeks(conn, base_dir: str) -> tuple[int, int]:
+    """Load 2026-27 events from raw institute_calendar.csv and regenerate kb.academic_calendar."""
+    from app.engine.calendar_gen import load_calendar_events_from_csv, generate_academic_calendar_weeks
+
+    raw_cal = os.path.join(base_dir, "data", "raw", "institute", "institute_calendar.csv")
+    events = load_calendar_events_from_csv(raw_cal)
+    weeks = generate_academic_calendar_weeks(events)
+
+    with conn.cursor() as cur:
+        cur.execute("TRUNCATE TABLE kb.calendar_event RESTART IDENTITY;")
+        for ev in events:
+            cur.execute(
+                """
+                INSERT INTO kb.calendar_event
+                (session, semester_label, event_key, event, start_date, end_date, source_url, retrieved_on, verified)
+                VALUES (%s, %s, %s, %s, %s, %s, %s, %s, %s);
+                """,
+                (
+                    ev["session"],
+                    ev["semester_label"],
+                    ev["event_key"],
+                    ev["event"],
+                    ev["start_date"],
+                    ev["end_date"],
+                    ev["source_url"],
+                    ev["retrieved_on"],
+                    ev["verified"],
+                ),
+            )
+
+        cur.execute("TRUNCATE TABLE kb.academic_calendar RESTART IDENTITY;")
+        for w in weeks:
+            cur.execute(
+                """
+                INSERT INTO kb.academic_calendar
+                (semester, week_number, week_start, week_type, calendar_factor, source_url, verified)
+                VALUES (%s, %s, %s, %s, %s, %s, %s);
+                """,
+                (
+                    w["semester"],
+                    w["week_number"],
+                    w["week_start"],
+                    w["week_type"],
+                    w["calendar_factor"],
+                    w["source_url"],
+                    w["verified"],
+                ),
+            )
+    return len(events), len(weeks)
+
+
+def load_key_dates(conn, base_dir: str) -> int:
+    """Populate kb.key_date from DB tables, UPSC raw facts, and indicative 1-year projections."""
+    from app.core.clock import today as clock_today
+    from app.engine.key_dates import build_all_key_dates
+
+    with conn.cursor() as cur:
+        cur.execute(
+            "SELECT exam_id, cycle, organiser, reg_open, reg_close, exam_dates, admit_card_date, result_date, source_url, source_type, verified, verified_by FROM kb.mba_exam_cycle;"
+        )
+        cols = [d[0] for d in cur.description]
+        mba_cycles = [dict(zip(cols, r)) for r in cur.fetchall()]
+
+        cur.execute(
+            "SELECT id, programme_name, application_deadline, official_url, source_url, source_type, verified, verified_by FROM kb.mba_programme;"
+        )
+        cols = [d[0] for d in cur.description]
+        mba_progs = [dict(zip(cols, r)) for r in cur.fetchall()]
+
+        cur.execute(
+            "SELECT id, exam_id, cycle, organiser, reg_open, reg_close, exam_dates, admit_card_date, result_date, source_url, source_type, verified, verified_by FROM kb.exam_cycle;"
+        )
+        cols = [d[0] for d in cur.description]
+        gate_cycles = [dict(zip(cols, r)) for r in cur.fetchall()]
+
+        cur.execute(
+            "SELECT session, semester_label, event_key, event, start_date, end_date, source_url, verified FROM kb.calendar_event;"
+        )
+        cols = [d[0] for d in cur.description]
+        cal_events = [dict(zip(cols, r)) for r in cur.fetchall()]
+
+    key_dates = build_all_key_dates(
+        as_of_date=clock_today(),
+        mba_cycles=mba_cycles,
+        mba_programmes=mba_progs,
+        gate_cycles=gate_cycles,
+        calendar_events=cal_events,
+        upsc_facts_csv=os.path.join(base_dir, "data", "raw", "higher_studies", "upsc", "facts.csv"),
+        reviewers_md_path=os.path.join(base_dir, "docs", "REVIEWERS.md"),
+    )
+
+    with conn.cursor() as cur:
+        cur.execute("TRUNCATE TABLE kb.key_date;")
+        for kd in key_dates:
+            cur.execute(
+                """
+                INSERT INTO kb.key_date
+                (key_date_id, context_type, context_id, event_type, date_start, date_end,
+                 precision, certainty, label, basis, source_url, original_text)
+                VALUES (%s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s);
+                """,
+                (
+                    kd["key_date_id"],
+                    kd["context_type"],
+                    kd["context_id"],
+                    kd["event_type"],
+                    kd["date_start"],
+                    kd["date_end"],
+                    kd["precision"],
+                    kd["certainty"],
+                    kd["label"],
+                    kd["basis"],
+                    kd["source_url"],
+                    kd["original_text"],
+                ),
+            )
+    return len(key_dates)
+
+
+def verify_no_mixed_sample_kb_tables(conn) -> None:
+    """Fail loudly if any kb.* table mixes SAMPLE- rows with non-SAMPLE rows."""
+    with conn.cursor() as cur:
+        cur.execute(
+            """
+            SELECT table_name, column_name
+            FROM information_schema.columns
+            WHERE table_schema = 'kb' AND data_type IN ('character varying', 'text')
+            ORDER BY table_name, ordinal_position;
+            """
+        )
+        by_tbl: Dict[str, List[str]] = {}
+        for t, c in cur.fetchall():
+            by_tbl.setdefault(t, []).append(c)
+
+        for t, cols in by_tbl.items():
+            cur.execute(f"SELECT COUNT(*) FROM kb.{t};")
+            total = cur.fetchone()[0]
+            if total == 0:
+                continue
+            conds = " OR ".join(f"{c} LIKE 'SAMPLE-%%'" for c in cols)
+            cur.execute(f"SELECT COUNT(*) FROM kb.{t} WHERE {conds};")
+            sample_cnt = cur.fetchone()[0]
+            if 0 < sample_cnt < total:
+                raise ValueError(
+                    f"[DATA INTEGRITY VIOLATION] Table 'kb.{t}' mixes SAMPLE- rows ({sample_cnt}) with non-SAMPLE rows ({total - sample_cnt})!"
+                )
+
+
 def load_csv(conn, file_path: str, table_name: str) -> int:
     if not os.path.exists(file_path):
         return 0
@@ -498,7 +646,6 @@ def load_all_seeds(conn):
         (load_csv, os.path.join(seed_kb, "data_issue.csv"), "kb.data_issue"),
 
         # Core to Core feature tables (Section 5 & 6)
-        (load_csv, os.path.join(os.path.dirname(__file__), "..", "data", "seed", "core_to_core", "academic_calendar.csv"), "kb.academic_calendar"),
         (load_csv, os.path.join(os.path.dirname(__file__), "..", "data", "seed", "core_to_core", "area_skills.csv"), "kb.area_skill"),
         (load_csv, os.path.join(os.path.dirname(__file__), "..", "data", "seed", "core_to_core", "faculty_areas.csv"), "kb.faculty_area"),
         (load_csv, os.path.join(os.path.dirname(__file__), "..", "data", "seed", "core_to_core", "papers.csv"), "kb.paper"),
@@ -577,6 +724,20 @@ def load_all_seeds(conn):
                     pass
 
             base_dir = os.path.abspath(os.path.join(os.path.dirname(__file__), ".."))
+            if base_dir not in sys.path:
+                sys.path.insert(0, base_dir)
+
+            cal_ev_cnt, cal_wk_cnt = load_calendar_and_weeks(conn, base_dir)
+            print(f"  {'kb.calendar_event':35s}: {cal_ev_cnt:5d} rows loaded from institute_calendar.csv")
+            print(f"  {'kb.academic_calendar':35s}: {cal_wk_cnt:5d} weekly rows regenerated from kb.calendar_event")
+            total_loaded += cal_ev_cnt + cal_wk_cnt
+
+            kd_cnt = load_key_dates(conn, base_dir)
+            print(f"  {'kb.key_date':35s}: {kd_cnt:5d} rows parsed & projected")
+            total_loaded += kd_cnt
+
+            verify_no_mixed_sample_kb_tables(conn)
+
             mba_ex_count = load_mba_exercises_into_kb(conn, base_dir)
             print(f"  {'kb.exercise (mba)':35s}: {mba_ex_count:5d} rows mapped from mba_practice_items.csv")
             total_loaded += mba_ex_count
@@ -618,7 +779,8 @@ def load_all_seeds(conn):
         "kb.mastery_criteria", "kb.research_area", "kb.faculty",
         "kb.research_project", "kb.consultancy_engagement", "kb.publication",
         "kb.project_faculty", "kb.project_keyword", "kb.data_issue",
-        "kb.academic_calendar", "kb.area_skill", "kb.faculty_area",
+        "kb.academic_calendar", "kb.calendar_event", "kb.key_date",
+        "kb.area_skill", "kb.faculty_area",
         "kb.paper", "kb.paper_author", "kb.paper_chunk", "kb.paper_skill",
         "kb.taster_task", "kb.industry_milestone",
         "student.student", "student.completed_course", "student.goal"

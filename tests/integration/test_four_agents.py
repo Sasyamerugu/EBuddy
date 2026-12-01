@@ -7,7 +7,8 @@ from app.api.student import (
 from app.services.roadmap_orchestrator import roadmap_orchestrator
 from app.contracts.kb import Exercise
 
-def test_four_agents_system_and_single_writer_rule():
+def test_four_agents_system_and_single_writer_rule(monkeypatch):
+    monkeypatch.setenv("EBUDDY_TODAY", "2026-07-24")
     from app.services.onboarding_service import onboarding_service
     student_id = "STU_FOUR_AGENTS_TEST_01"
     onboarding_service.repository.delete_student(student_id)

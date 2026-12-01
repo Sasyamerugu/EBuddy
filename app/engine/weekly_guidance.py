@@ -9,6 +9,7 @@ from app.contracts.core_to_core import (
 from app.engine.budget import budget_engine
 from app.kb.core_to_core_repo import core_kb_repo
 from app.contracts.student import SkillState
+from app.core.clock import get_current_week_number
 
 class WeeklyGuidanceEngine:
     """
@@ -32,12 +33,13 @@ class WeeklyGuidanceEngine:
         declared_hours: float,
         enrolled_course_ids: List[str],
         skill_states: List[SkillState],
-        week_number: int = 1,
+        week_number: Optional[int] = None,
         cgpa: Optional[float] = None,
         backlogs: int = 0,
         weak_course_ids: Optional[List[str]] = None,
         goal_type: str = "core_research"
     ) -> WeeklyFocusPlan:
+        week_number = week_number if week_number is not None else get_current_week_number()
         # 1. Compute budget & calendar factors
         budget_info = self.budget_engine.calculate_weekly_budget(
             declared_hours=declared_hours,

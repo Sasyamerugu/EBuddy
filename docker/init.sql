@@ -713,6 +713,19 @@ FOR EACH ROW EXECUTE FUNCTION ops.notify_reprocess_event();
 -- CORE TO CORE SCHEMA EXTENSIONS (Section 5)
 -- =============================================================================
 
+CREATE TABLE IF NOT EXISTS kb.calendar_event (
+    id SERIAL PRIMARY KEY,
+    session VARCHAR(20) NOT NULL,
+    semester_label VARCHAR(50) NOT NULL,
+    event_key VARCHAR(100) NOT NULL,
+    event TEXT NOT NULL,
+    start_date DATE,
+    end_date DATE,
+    source_url TEXT,
+    retrieved_on DATE,
+    verified BOOLEAN DEFAULT FALSE
+);
+
 CREATE TABLE IF NOT EXISTS kb.academic_calendar (
     id SERIAL PRIMARY KEY,
     semester VARCHAR(20) NOT NULL,
@@ -722,6 +735,22 @@ CREATE TABLE IF NOT EXISTS kb.academic_calendar (
     calendar_factor NUMERIC(3, 2) NOT NULL DEFAULT 1.0,
     source_url TEXT,
     verified BOOLEAN DEFAULT TRUE
+);
+
+CREATE TABLE IF NOT EXISTS kb.key_date (
+    key_date_id VARCHAR(120) PRIMARY KEY,
+    context_type VARCHAR(30) NOT NULL CHECK (context_type IN ('exam_cycle', 'programme', 'calendar', 'upsc', 'gate')),
+    context_id VARCHAR(100) NOT NULL,
+    event_type VARCHAR(60) NOT NULL,
+    date_start DATE,
+    date_end DATE,
+    precision VARCHAR(20) NOT NULL CHECK (precision IN ('day', 'window', 'month', 'rolling')),
+    certainty VARCHAR(30) NOT NULL CHECK (certainty IN ('official_verified', 'official_unverified', 'aggregator_unverified', 'indicative')),
+    label TEXT NOT NULL,
+    basis TEXT,
+    source_url TEXT,
+    original_text TEXT NOT NULL,
+    CONSTRAINT chk_key_date_indicative_basis CHECK (certainty <> 'indicative' OR (basis IS NOT NULL AND btrim(basis) <> ''))
 );
 
 CREATE TABLE IF NOT EXISTS student.student_enrollment (

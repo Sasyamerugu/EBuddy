@@ -21,6 +21,7 @@ from app.services.diagnostic_service import diagnostic_service, DiagnosticError
 from app.engine.grader import EmptyAnswerError
 from app.services.plan_service import plan_service
 from app.services.roadmap_orchestrator import roadmap_orchestrator
+from app.core.clock import today as clock_today
 
 logger = logging.getLogger("ebuddy.ui_api")
 
@@ -590,3 +591,84 @@ def reload_seed_data():
         }
     except subprocess.CalledProcessError as e:
         raise HTTPException(status_code=500, detail=f"Seed reset failed: {e.stderr}")
+
+
+@router.get("/key-dates")
+def get_key_dates(
+    student_id: Optional[str] = Query(None),
+    goal_id: Optional[str] = Query(None),
+    db: Session = Depends(get_db),
+):
+    """
+    Returns upcoming key dates relevant to the resolved goal's track (plus academic calendar),
+    sorted by date_start ASC NULLS LAST.
+    """
+    resolved_goal = None
+    if student_id and not goal_id:
+        try:
+            resolved_goal = plan_service.resolve_goal(student_id, goal_id=None)
+        except StudentNotFoundError as e:
+            raise HTTPException(status_code=404, detail=str(e))
+        except (GoalNotFoundError, NoActiveGoalError) as e:
+            raise HTTPException(status_code=422, detail=str(e))
+    elif goal_id:
+        if student_id and not onboarding_service.get_student(student_id):
+            raise HTTPException(status_code=404, detail=f"student_not_found: {student_id}")
+        resolved_goal = goal_repo.get_by_id(goal_id)
+        if not resolved_goal:
+            raise HTTPException(status_code=404, detail=f"goal_not_found: {goal_id}")
+
+    track = (resolved_goal.track or "").lower() if resolved_goal else ""
+    gid = (resolved_goal.goal_id or "").upper() if resolved_goal else ""
+
+    if track == "mba":
+        ctx_types = ("exam_cycle", "programme", "calendar")
+    elif track == "upsc" or "UPSC" in gid:
+        ctx_types = ("upsc", "calendar")
+    elif track in ("research", "higher_studies_tech") or "GATE" in gid or "HIGHER_STUDIES" in gid:
+        ctx_types = ("gate", "calendar")
+    else:
+        ctx_types = ("calendar",)
+
+    as_of = clock_today()
+    rows = db.execute(
+        text(
+            """
+            SELECT key_date_id, context_type, context_id, event_type,
+                   date_start, date_end, precision, certainty,
+                   label, basis, source_url, original_text
+            FROM kb.key_date
+            WHERE context_type = ANY(:ctx_types)
+              AND (precision = 'rolling' OR COALESCE(date_end, date_start) >= :as_of)
+            ORDER BY date_start ASC NULLS LAST, key_date_id ASC
+            """
+        ),
+        {"ctx_types": list(ctx_types), "as_of": as_of},
+    ).mappings().all()
+
+    key_dates = [
+        {
+            "key_date_id": r["key_date_id"],
+            "context_type": r["context_type"],
+            "context_id": r["context_id"],
+            "event_type": r["event_type"],
+            "date_start": r["date_start"].isoformat() if r["date_start"] else None,
+            "date_end": r["date_end"].isoformat() if r["date_end"] else None,
+            "precision": r["precision"],
+            "certainty": r["certainty"],
+            "label": r["label"],
+            "basis": r["basis"],
+            "source_url": r["source_url"],
+            "original_text": r["original_text"],
+        }
+        for r in rows
+    ]
+
+    return {
+        "as_of": as_of.isoformat(),
+        "student_id": student_id,
+        "goal_id": resolved_goal.goal_id if resolved_goal else None,
+        "track": track or None,
+        "count": len(key_dates),
+        "key_dates": key_dates,
+    }

@@ -246,7 +246,7 @@ def get_learn_resources(student_id: str, skill_id: Optional[str] = None, goal_id
     }
 
 @router.get("/{student_id}/roadmap/weekly")
-def get_weekly_roadmap(student_id: str, week: int = Query(1, ge=1, le=16), goal_id: Optional[str] = None):
+def get_weekly_roadmap(student_id: str, week: Optional[int] = Query(None, ge=1, le=25), goal_id: Optional[str] = None):
     try:
         active = plan_service.get_or_create_active_plan(student_id, goal_id=goal_id)
         weekly = roadmap_orchestrator.get_weekly_roadmap(student_id, week_number=week, goal_id=goal_id)
@@ -347,7 +347,7 @@ def get_student_budget(student_id: str, week_number: int = 1):
     return budget
 
 @router.get("/{student_id}/weekly-focus")
-def get_weekly_focus(student_id: str, week_number: int = 1, goal_id: Optional[str] = None):
+def get_weekly_focus(student_id: str, week_number: Optional[int] = None, goal_id: Optional[str] = None):
     try:
         student = onboarding_service.get_student(student_id)
         if not student:

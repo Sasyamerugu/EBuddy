@@ -73,11 +73,11 @@ class TestCoreToCore(unittest.TestCase):
         self.assertEqual(res_normal["adjusted_budget_hours"], 15.0)
         self.assertFalse(res_normal["cgpa_protection_active"])
 
-        # 3. Midsem week (week 8, factor 0.4) -> CGPA protection MUST activate
+        # 3. Midsem week (week 9 in regenerated Autumn 2026 calendar, factor 0.4) -> CGPA protection MUST activate
         res_midsem = budget_engine.calculate_weekly_budget(
             declared_hours=15.0,
             enrolled_course_ids=["EE2L001", "EE3L001"],
-            week_number=8,
+            week_number=9,
             cgpa=8.5,
             backlogs=0
         )

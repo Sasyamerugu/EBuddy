@@ -367,6 +367,30 @@ def run_data_checks(release_mode: bool = False) -> bool:
             print(f"  - {v}")
         has_errors = True
 
+    # Enforce table-level SAMPLE- mixing rule across seed CSVs (D4)
+    sample_mix_violations = []
+    seed_root = os.path.join(os.path.dirname(__file__), "..", "data", "seed")
+    for root, _, files in os.walk(seed_root):
+        for fname in sorted(files):
+            if not fname.endswith(".csv"):
+                continue
+            fpath = os.path.join(root, fname)
+            with open(fpath, "r", encoding="utf-8") as cf:
+                rows = list(csv.reader(cf))
+            if len(rows) <= 1:
+                continue
+            has_sample = any(any(str(c).startswith("SAMPLE-") for c in r) for r in rows[1:])
+            has_real = any(not any(str(c).startswith("SAMPLE-") for c in r) for r in rows[1:])
+            if has_sample and has_real:
+                sample_mix_violations.append(
+                    f"{os.path.relpath(fpath)} mixes SAMPLE- rows with non-SAMPLE rows"
+                )
+    if sample_mix_violations:
+        print("\n[SAMPLE MIXING CHECK FAILED]:")
+        for v in sample_mix_violations:
+            print(f"  - {v}")
+        has_errors = True
+
     return not has_errors
 
 if __name__ == "__main__":
