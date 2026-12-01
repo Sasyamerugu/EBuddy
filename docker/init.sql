@@ -224,6 +224,7 @@ CREATE TABLE IF NOT EXISTS kb.goal (
     goal_id VARCHAR(100) PRIMARY KEY,
     name VARCHAR(255) NOT NULL,
     category VARCHAR(50) NOT NULL, -- career, higher_studies, competitive_exam, startup
+    track VARCHAR(50) NOT NULL CHECK (track IN ('core_course','mba','upsc','startup','mtech','sde_data','research')),
     description TEXT,
     status VARCHAR(50) DEFAULT 'draft_for_review',
     source_id VARCHAR(100) REFERENCES kb.source(source_id)

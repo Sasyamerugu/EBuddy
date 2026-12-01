@@ -59,3 +59,6 @@ SKILL_DATABASES_SQL,Database Systems & SQL,Computer Science,"Relational database
 SKILL_OPERATING_SYSTEMS,Operating Systems & Systems Programming,Computer Science,"Processes, concurrency, synchronization, memory management, virtual memory, and file systems.",0-100,draft_for_review,AI_DRAFT
 SKILL_DATA_STRUCTURES_ALGO,Data Structures & Algorithms,Computer Science,"Algorithm analysis, asymptotic complexity, trees, graphs, sorting, searching, hashing, dynamic programming.",0-100,draft_for_review,AI_DRAFT
 SKILL_RESEARCH_WRITING,"Technical Communication, Research & Seminar",Academic Core,"Technical report writing, literature review, project presentation, research methodology, and seminar delivery.",0-100,draft_for_review,AI_DRAFT
+SKILL_MBA_QA,MBA Quantitative Aptitude (CAT),MBA Aptitude,"Arithmetic, algebra, geometry, number systems, and modern math for CAT QA.",0-100,draft_for_review,TEAM_MBA_DATASET
+SKILL_MBA_DILR,MBA Data Interpretation & Logical Reasoning (CAT),MBA Aptitude,"Data tables, charts, caselets, puzzles, and logical arrangements for CAT DILR.",0-100,draft_for_review,TEAM_MBA_DATASET
+SKILL_MBA_VARC,MBA Verbal Ability & Reading Comprehension (CAT),MBA Aptitude,"Reading comprehension, para-jumbles, para-summaries, and critical reasoning for CAT VARC.",0-100,draft_for_review,TEAM_MBA_DATASET

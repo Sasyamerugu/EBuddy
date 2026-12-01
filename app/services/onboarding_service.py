@@ -83,6 +83,7 @@ class OnboardingService:
             goal_id=g["goal_id"],
             name=g["name"],
             category=g.get("category") or "career",
+            track=g.get("track") or "core_course",
             description=g.get("description") or "",
             status=g.get("status") or "draft_for_review",
             source_id=g.get("source_id") or "KB",

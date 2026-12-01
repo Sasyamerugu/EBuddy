@@ -277,7 +277,7 @@ class PostgresStudentRepository(StudentRepository):
 
     def _set_active_goal_cur(self, cur, student_id: str, goal_id: str) -> Dict[str, Any]:
         cur.execute(
-            "SELECT goal_id, name, category, description, status, source_id FROM kb.goal WHERE goal_id = %s;",
+            "SELECT goal_id, name, category, track, description, status, source_id FROM kb.goal WHERE goal_id = %s;",
             (goal_id,),
         )
         kb_goal = cur.fetchone()
@@ -413,7 +413,7 @@ class PostgresStudentRepository(StudentRepository):
     def list_goals(self, student_id: str) -> List[Dict[str, Any]]:
         query = """
             SELECT
-                sg.goal_id, kg.name, kg.category, kg.description,
+                sg.goal_id, kg.name, kg.category, kg.track, kg.description,
                 kg.status, kg.source_id, sg.priority, sg.is_active, sg.target_date
             FROM student.goal sg
             JOIN kb.goal kg ON kg.goal_id = sg.goal_id
@@ -427,7 +427,7 @@ class PostgresStudentRepository(StudentRepository):
 
     def list_kb_goals(self) -> List[Dict[str, Any]]:
         query = """
-            SELECT goal_id, name, category, description, status, source_id
+            SELECT goal_id, name, category, track, description, status, source_id
             FROM kb.goal
             ORDER BY goal_id ASC;
         """
@@ -438,7 +438,7 @@ class PostgresStudentRepository(StudentRepository):
 
     def get_kb_goal(self, goal_id: str) -> Optional[Dict[str, Any]]:
         query = """
-            SELECT goal_id, name, category, description, status, source_id
+            SELECT goal_id, name, category, track, description, status, source_id
             FROM kb.goal
             WHERE goal_id = %s;
         """
@@ -451,7 +451,7 @@ class PostgresStudentRepository(StudentRepository):
     def get_active_goal(self, student_id: str) -> Optional[Dict[str, Any]]:
         query = """
             SELECT
-                sg.goal_id, kg.name, kg.category, kg.description,
+                sg.goal_id, kg.name, kg.category, kg.track, kg.description,
                 kg.status, kg.source_id, sg.priority, sg.is_active, sg.target_date
             FROM student.goal sg
             JOIN kb.goal kg ON kg.goal_id = sg.goal_id

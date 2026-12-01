@@ -5,6 +5,7 @@ class Goal(BaseContract):
     goal_id: str
     name: str
     category: str # career, higher_studies, competitive_exam, startup
+    track: str = 'core_course' # core_course, mba, upsc, startup, mtech, sde_data, research
     description: str
     status: str = 'verified' # verified, draft_for_review, unsourced_baseline
     source_id: str

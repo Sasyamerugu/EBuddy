@@ -79,6 +79,7 @@ class PlanService:
             goal_id=match["goal_id"],
             name=match["name"],
             category=match.get("category") or "career",
+            track=match.get("track") or "core_course",
             description=match.get("description") or "",
             status=match.get("status") or "draft_for_review",
             source_id=match.get("source_id") or "KB",
