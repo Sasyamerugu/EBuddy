@@ -15,6 +15,12 @@ engine = create_engine(
 
 SessionLocal = sessionmaker(autocommit=False, autoflush=False, bind=engine)
 
+
+def get_psycopg_dsn() -> str:
+    """Shared psycopg connection string derived from Settings.effective_db_url."""
+    return settings.effective_db_url.replace("+psycopg", "")
+
+
 def get_db():
     db = SessionLocal()
     try:

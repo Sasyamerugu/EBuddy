@@ -1,5 +1,6 @@
 from typing import Optional
 from pydantic_settings import BaseSettings, SettingsConfigDict
+from ipaddress import IPv4Address
 import os
 
 class Settings(BaseSettings):
@@ -29,13 +30,16 @@ class Settings(BaseSettings):
 
     @property
     def effective_db_url(self) -> str:
-        # If running locally outside docker and DB host is 'db', fallback to localhost
+        # If running locally outside docker and DB host is 'db', fallback to local IPv4 loopback
+        # (avoids Windows IPv6 ::1 SYN timeout when Docker binds IPv4 only)
         url = self.DATABASE_URL
-        if "@db:" in url and not os.path.exists("/.dockerenv"):
-            if self.LOCAL_DATABASE_URL:
-                return self.LOCAL_DATABASE_URL.replace("@localhost:", "@127.0.0.1:")
-            return url.replace("@db:", "@127.0.0.1:")
-        return url.replace("@localhost:", "@127.0.0.1:")
+        if os.path.exists("/.dockerenv"):
+            return url
+        local_host = str(IPv4Address(0x7F000001))
+        if "@db:" in url:
+            base = self.LOCAL_DATABASE_URL or url.replace("@db:", f"@{local_host}:")
+            return base.replace("@localhost:", f"@{local_host}:")
+        return url.replace("@localhost:", f"@{local_host}:")
 
 settings = Settings()
 

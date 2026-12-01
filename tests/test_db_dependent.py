@@ -190,6 +190,8 @@ from app.services.student_repository import (
     InvalidProgrammeError,
 )
 from tests.fake_student_repo import InMemoryStudentRepository
+from app.services.plan_repository import PostgresPlanRepository
+from tests.fake_plan_repo import InMemoryPlanRepository
 
 
 @pytest.fixture(params=["in_memory", "postgres"])
@@ -699,6 +701,96 @@ def test_persona_students_seeded_with_correct_programme():
     g_data = r_goals.json()["goals"]
     assert len(g_data) >= 10
     assert all("status" in g and g["status"] for g in g_data)
+
+
+@pytest.fixture(params=["in_memory", "postgres"])
+def plan_repo_context(request):
+    """Contract test fixture across InMemoryPlanRepository and PostgresPlanRepository."""
+    repo_type = request.param
+    sid = f"TEST_PLAN_CONTRACT_{repo_type.upper()}"
+    if repo_type == "in_memory":
+        yield InMemoryPlanRepository(), sid
+    else:
+        srepo = PostgresStudentRepository(PG_CONN_STRING)
+        prepo = PostgresPlanRepository(PG_CONN_STRING)
+        srepo.delete_student(sid)
+        srepo.create_student(sid, "Plan Contract Student", "BTECH_EE", 5, 8.4, active_goal_id="GOAL_EE_CORE_POWER")
+        try:
+            yield prepo, sid
+        finally:
+            srepo.delete_student(sid)
+
+
+def _sample_plan(plan_id: str, student_id: str, goal_id: str, course_ids: list) -> "Plan":
+    from datetime import datetime, timezone
+    from app.contracts.plan import Plan, PlanItem, StructuredReason
+    return Plan(
+        plan_id=plan_id,
+        student_id=student_id,
+        goal_id=goal_id,
+        version=1,
+        items=[
+            PlanItem(
+                item_id=f"IT_{cid}",
+                item_type="course",
+                course_id=cid,
+                semester_number=5,
+                estimated_hours=4.0,
+                reason=StructuredReason(
+                    intent="Core degree completion",
+                    target_skills=["SKILL_POWER_SYSTEMS"],
+                    why_this="Required core course",
+                ),
+            )
+            for cid in course_ids
+        ],
+        created_at=datetime.now(timezone.utc),
+    )
+
+
+def test_plan_repo_contract_save_get_versions_and_diff(plan_repo_context):
+    """C2: Contract tests over get_active, save_new_version, archiving + plan_diff, get_by_id, list_versions."""
+    repo, sid = plan_repo_context
+    assert repo.get_active(sid, "GOAL_EE_CORE_POWER") is None
+
+    # Save v1 for GOAL_EE_CORE_POWER
+    p1 = _sample_plan(f"PLAN_{sid}_P1", sid, "GOAL_EE_CORE_POWER", ["EE3L001"])
+    r1 = repo.save_new_version(p1, trigger="initial_diagnostic", engine="agent_1", inputs_fingerprint="fp1")
+    assert r1["version"] == 1
+    assert r1["status"] == "active"
+
+    active1 = repo.get_active(sid, "GOAL_EE_CORE_POWER")
+    assert active1 is not None
+    assert active1["plan_id"] == p1.plan_id
+    assert active1["version"] == 1
+
+    # Save v2 for same goal -> v1 archived, v2 active, plan_diff written with added/removed items
+    p2 = _sample_plan(f"PLAN_{sid}_P2", sid, "GOAL_EE_CORE_POWER", ["EE3L002"])
+    r2 = repo.save_new_version(p2, trigger="manual_regen", engine="agent_1", inputs_fingerprint="fp2")
+    assert r2["version"] == 2
+    assert r2["status"] == "active"
+
+    old_rec = repo.get_by_id(p1.plan_id)
+    assert old_rec["status"] == "archived"
+
+    versions = repo.list_versions(sid, "GOAL_EE_CORE_POWER")
+    assert [v["version"] for v in versions] == [1, 2]
+    assert [v["status"] for v in versions] == ["archived", "active"]
+
+    diffs = repo.list_diffs(sid)
+    assert len(diffs) == 2
+    d2 = diffs[-1]
+    assert d2["old_plan_id"] == p1.plan_id
+    assert d2["new_plan_id"] == p2.plan_id
+    assert any(it.get("course_id") == "EE3L002" for it in d2["changes"]["added_items"])
+    assert any(it.get("course_id") == "EE3L001" for it in d2["changes"]["removed_items"])
+
+    # Independent goal starts at version 1
+    p_vlsi = _sample_plan(f"PLAN_{sid}_VLSI1", sid, "GOAL_EE_CORE_VLSI", ["EC2L001"])
+    r_vlsi = repo.save_new_version(p_vlsi, trigger="initial_diagnostic", engine="agent_1", inputs_fingerprint="fp3")
+    assert r_vlsi["version"] == 1
+    assert repo.get_active(sid, "GOAL_EE_CORE_POWER")["plan_id"] == p2.plan_id
+    assert repo.get_active(sid, "GOAL_EE_CORE_VLSI")["plan_id"] == p_vlsi.plan_id
 
 
 if __name__ == "__main__":
