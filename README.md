@@ -8,6 +8,24 @@ Submission overview: [`docs/INTER_IIT_MASTER_SUBMISSION.md`](docs/INTER_IIT_MAST
 
 ---
 
+## This branch: `mix-of-features`
+
+All features of `ebuddy-full-upgrade` with the data and quiz accuracy work of `updating-model`, plus a redesigned web app. Every merge decision is in [`docs/MERGE_NOTES.md`](docs/MERGE_NOTES.md).
+
+| Area | What changed |
+|---|---|
+| Quiz and diagnostic | Strict deterministic grading (MCQ by option letter or exact text, CAT numeric answers exact, blank answers rejected with 422 without using up the question); no option shuffling; every candidate skill is asked before an early stop; the 42 team-written CAT items are in the item bank |
+| MBA | Unconfirmed reviewer names removed and all MBA rows marked unverified; the aptitude check labels its items as drafts, reveals nothing mid-test and claims no percentile (that needs 2 full mocks) |
+| Core to Core | New screen. Taster tasks and paper summaries count towards the readiness gate only after a named mentor scores them; the paper self-check is graded against its own key and never counts; placeholder paper-to-skill links are no longer treated as reviewed |
+| Mastery and plans | "Completed" means the threshold is met; deterministic plan ids; plan triggers and evidence types checked by the schema |
+| Dates | Official 2026-27 academic calendar (mid-semester exams in weeks 9-10), Asia/Kolkata clock, `GET /api/key-dates` |
+| Database | Seeding runs in one transaction and writes `ops.seed_state`; tests run only on an isolated `ebuddy_test` database |
+| Web app | Calm academic design with light and dark themes, Home dashboard, learning-loop stepper, profile quick-switcher, Pathways hub, redesigned screens, works on phones |
+
+Verified on this branch: 360 tests pass locally and inside the Docker image, `scripts/ci.sh` passes, and all 75 profiles pass the 16 planner checks.
+
+---
+
 ## 1. Quick start
 
 ```bash
@@ -22,7 +40,7 @@ docker compose up
 | Adminer | http://localhost:8080, reachable from this machine only (system PostgreSQL, server `db`, user `ebuddy_user`, password `ebuddy_password`, database `ebuddy`) |
 | Older server-rendered pages | http://localhost:8000/ |
 
-The first start builds the app image (`linux/amd64`, CPU only, 759 MB when built in the development sandbox), waits for PostgreSQL and seeds it. No `.env` file is required. To use a live model, copy `.env.example` to `.env` and set `LLM_MODEL` and `LLM_API_KEY` (and `LLM_API_BASE` for a custom endpoint).
+The first start builds the app image (`linux/amd64`, CPU only, about 761 MB), waits for PostgreSQL and seeds it. A database counts as seeded only when `ops.seed_state` says `completed`, so a volume created by an older branch is reseeded once on first start (this replaces its data; back it up first with `docker exec ebuddy_db pg_dump -U ebuddy_user -d ebuddy -Fc > ebuddy.dump` if it holds anything you need). Later restarts do not reseed. No `.env` file is required. To use a live model, copy `.env.example` to `.env` and set `LLM_MODEL` and `LLM_API_KEY` (and `LLM_API_BASE` for a custom endpoint).
 
 Reset to the original seed state, either way:
 
@@ -131,7 +149,7 @@ Behaviour API clients should know:
 | Location | Content |
 |---|---|
 | `data/raw/` | Source material: EE and MME curricula, playlists, research projects, library publications, higher-studies, UPSC and startup tables |
-| `data/seed/kb/` | Knowledge base seeds: 136 courses, 64 prerequisite edges, 319 resources, 60 exercises, 66 skills, 17 goals, 2,312 relevance tags, 38 logged data issues |
+| `data/seed/kb/` | Knowledge base seeds: 136 courses, 65 prerequisite edges, 319 resources, 60 exercises (plus 42 CAT items mapped from `data/seed/mba/` at seed time), 66 skills, 17 goals, 2,312 relevance tags, 46 logged data issues |
 | `data/seed/student/` | 75 synthetic profiles: transcript with grades, goals, declared interests, evidence with reliability tier, constraints |
 | `data/seed/personas/<id>/students.csv` | Per-persona rosters used by the conformance tests |
 | `data/seed/core_to_core`, `mba`, `core_to_mba`, `core_to_mtech` | Feature-module seeds from earlier work |
@@ -171,6 +189,7 @@ The 75 profiles (41 EE, 34 MME, years 1 to 4) are written by `scripts/generate_7
 - An edit through the Admin screen or API re-runs skill state, gaps, planner and validator at once and returns the new version with its diff and reason.
 - An edit made directly in the database (Adminer) fires a trigger into `ops.reprocess_queue`; a background worker picks it up within about 2 seconds and re-plans the affected students that are loaded.
 - `make reset` or the Admin button restore the seed.
+- Diagnostic sessions in progress, MBA sessions and Core-to-Core mentor reviews are held in memory and reset when the server restarts (see `docs/KNOWN_LIMITATIONS.md`).
 
 ---
 
@@ -196,13 +215,25 @@ python scripts/check_placeholders.py
 python scripts/evaluate_scorecard.py
 ```
 
-Last recorded results are in section 7 of `docs/CHANGELOG_CLAUDE_RUN.md` and in `docs/evaluation/verify_75_profiles_report.md`. `scripts/ci.sh` chains the boundary tests, the suite, conformance, the data check and two source scans.
+Run everything the CI runs (boundary tests, the suite, conformance, data and foreign-key checks, secret, network and CDN scans):
+
+```bash
+bash scripts/ci.sh
+```
+
+Run the suite inside the Docker image (it uses `ebuddy_test` on the compose database):
+
+```bash
+docker exec ebuddy_app python -m pytest tests -q
+```
+
+Last results on this branch: 360 tests passed (765 subtests) locally and in the image; `scripts/ci.sh` passed; 75/75 profiles passed all 16 checks (`docs/evaluation/verify_75_profiles_report.md`); `scripts/check_data.py` reports 46 logged issues, 3 of them acknowledged high-severity (the ML4L001-ML4L003 code clash, the EE3L002 orphan module, the removed MBA reviewer attributions).
 
 ---
 
 ## 9. Feature modules documented before the latest upgrade
 
-The three sections below were written for earlier work on the Core to Core, Core to MBA and Core to M.Tech modules. Their code was not changed in the latest upgrade apart from shared engine and seed-loader fixes, and the figures in them were **not re-verified**. In particular, rows described as "verified" in these seeds have no confirmable verifier (see the changelog).
+The three sections below were written for earlier work on the Core to Core, Core to MBA and Core to M.Tech modules, and the figures in them were **not re-verified**. On this branch, Core to Core has its own screen and review-based scoring (section 2), and all MBA rows are unverified because the earlier reviewer names could not be confirmed. Other rows described as "verified" in these seeds have no confirmable verifier (see the changelog and `docs/MERGE_NOTES.md`).
 
 ### A. Core to Core engineering and research track
 
@@ -402,14 +433,16 @@ app/
   api/         FastAPI routers (buddy.py = web app API, simulator.py, admin.py, student.py, ui_routes.py, mba.py)
   agents/      the four agents
   contracts/   Pydantic contracts (version 1.4.0)
+  core/        Asia/Kolkata clock and current institute week
   db/          session and best-effort persistence
-  engine/      deterministic core: planner, validator, skill_state, gaps, mastery, diagnostic, rules, relevance
-  kb/          read-only repositories, including track_repo.py
+  engine/      deterministic core: planner, validator, skill_state, gaps, mastery, diagnostic, grader, rules, relevance,
+               key_dates, calendar_gen
+  kb/          read-only repositories, including track_repo.py and mba_items.py (CAT items as exercises)
   llm/         LiteLLM gateway, guardrails, prompts, tasks
   personas/    nine persona packages
-  services/    plan, adapt, mastery, reprocess, onboarding, diagnostic, chat, orchestrator
+  services/    plan, adapt, mastery, reprocess, onboarding, diagnostic, chat, orchestrator, core_progress (mentor reviews)
   templates/, static/   older server-rendered pages
-web/           web app (vanilla JS modules, no build step)
+web/           web app (vanilla JS modules, no build step): src/screens/*.js, src/design/{tokens,style}.css
 data/raw/      source material
 data/seed/     seeds loaded by scripts/seed_loader.py
 sde/ da/ aiml/ career-track workbooks, pipelines and generated CSVs
