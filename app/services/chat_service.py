@@ -6,6 +6,7 @@ from app.contracts.chat import Intent, ContextCard, ChatTurn
 from app.llm.tasks.intent_router import IntentRouter
 from app.llm.tasks.explainer import Explainer
 from app.services.onboarding_service import onboarding_service
+from app.services.student_repository import StudentNotFoundError, NoActiveGoalError
 from app.services.mastery_service import mastery_service
 from app.services.plan_service import plan_service
 from app.kb.core_to_core_repo import core_kb_repo
@@ -31,8 +32,10 @@ class ChatService:
         self.long_term_preferences: Dict[str, Dict[str, Any]] = {}
 
     def _build_pinned_context(self, student_id: str) -> Dict[str, Any]:
-        student = onboarding_service.students.get(student_id)
-        goal = onboarding_service.goals.get(student_id)
+        student = onboarding_service.get_student(student_id)
+        if not student:
+            raise StudentNotFoundError(f"student_not_found: {student_id}")
+        goal = onboarding_service.get_active_goal(student_id)
         plan = plan_service.get_plan(student_id)
         states = mastery_service.get_skill_states(student_id)
 
@@ -83,8 +86,10 @@ class ChatService:
         }
 
     def _build_context_card(self, student_id: str) -> ContextCard:
-        student = onboarding_service.students.get(student_id)
-        goal = onboarding_service.goals.get(student_id)
+        student = onboarding_service.get_student(student_id)
+        if not student:
+            raise StudentNotFoundError(f"student_not_found: {student_id}")
+        goal = onboarding_service.get_active_goal(student_id)
         plan = plan_service.get_plan(student_id)
         states = mastery_service.get_skill_states(student_id)
 

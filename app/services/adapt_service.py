@@ -5,6 +5,7 @@ from app.contracts.student import EvidenceItem
 from app.contracts.plan import PlanDiff, Plan
 from app.engine.skill_state import SkillStateUpdater
 from app.services.onboarding_service import onboarding_service
+from app.services.student_repository import StudentNotFoundError
 from app.services.mastery_service import mastery_service
 from app.services.plan_service import plan_service
 from app.llm.tasks.explainer import Explainer
@@ -20,9 +21,9 @@ class AdaptService:
         skill_id: str,
         score: float
     ) -> Dict[str, Any]:
-        student = onboarding_service.students.get(student_id)
+        student = onboarding_service.get_student(student_id)
         if not student:
-            raise ValueError(f"Student {student_id} not found")
+            raise StudentNotFoundError(f"student_not_found: {student_id}")
 
         old_plan = plan_service.get_plan(student_id)
         old_items = old_plan.items if old_plan else []

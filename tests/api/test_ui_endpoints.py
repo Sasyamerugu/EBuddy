@@ -103,15 +103,19 @@ def test_api_roadmap_generate_ee_and_mme():
     assert "status" in d_ee["items"][0]
     assert "credits" in d_ee["items"][0]
 
-    # MME roadmap
-    r_mm = client.post("/api/roadmap/generate", json={
-        "student_id": "CONF_STU_MME_PROCESS_01",
-        "goal_id": "GOAL_MM_PROCESS_ENGINEER"
-    })
-    assert r_mm.status_code == 200
-    d_mm = r_mm.json()
-    assert d_mm["student_id"] == "CONF_STU_MME_PROCESS_01"
-    assert len(d_mm["items"]) > 0
+    # MME roadmap (restore seeded active goal afterward so seed assertions stay intact)
+    from app.services.onboarding_service import onboarding_service
+    try:
+        r_mm = client.post("/api/roadmap/generate", json={
+            "student_id": "CONF_STU_MME_PROCESS_01",
+            "goal_id": "GOAL_MM_PROCESS_ENGINEER"
+        })
+        assert r_mm.status_code == 200
+        d_mm = r_mm.json()
+        assert d_mm["student_id"] == "CONF_STU_MME_PROCESS_01"
+        assert len(d_mm["items"]) > 0
+    finally:
+        onboarding_service.set_active_goal("CONF_STU_MME_PROCESS_01", "GOAL_MM_ADVANCED_MATERIALS")
 
 def test_api_diagnostic_flow():
     """Verify adaptive diagnostic session initialization, question retrieval, and answer submission."""

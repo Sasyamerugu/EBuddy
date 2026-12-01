@@ -16,6 +16,7 @@ from app.contracts.kb import Exercise
 from app.contracts.proposal import ChangeProposal
 from app.kb.repositories import CourseRepo, GoalRepo, ResourceRepo
 from app.services.onboarding_service import onboarding_service
+from app.services.student_repository import StudentNotFoundError, GoalNotFoundError, NoActiveGoalError
 from app.services.diagnostic_service import diagnostic_service, DiagnosticError
 from app.engine.grader import EmptyAnswerError
 from app.services.plan_service import plan_service
@@ -130,8 +131,8 @@ def _decorate_plan(plan_dict: Dict[str, Any], student_id: str) -> Dict[str, Any]
 # -----------------------------------------------------------------------------
 @router.get("/students")
 def list_synthetic_students():
-    """Lists all synthetic student profiles from data/seed/personas/*/students.csv."""
-    students = onboarding_service.get_all_synthetic_students()
+    """Lists all persisted student profiles from PostgreSQL."""
+    students = onboarding_service.list_students()
     return {
         "count": len(students),
         "students": students
@@ -139,22 +140,11 @@ def list_synthetic_students():
 
 @router.get("/students/{student_id}")
 def get_student_details(student_id: str):
-    """Returns profile for a specific student."""
-    student = onboarding_service.ensure_student_onboarded(student_id)
-    completed = onboarding_service.completed_courses.get(student_id, [])
-    goal = onboarding_service.goals.get(student_id)
-    return {
-        "student_id": student.student_id,
-        "name": student.name,
-        "programme_id": student.programme_id,
-        "current_semester": student.current_semester,
-        "cgpa": student.cgpa,
-        "backlogs": student.backlogs,
-        "completed_courses": completed,
-        "is_synthetic": True,
-        "goal_id": goal.goal_id if goal else None,
-        "goal_name": goal.name if goal else None
-    }
+    """Returns persisted profile, goals, active_goal, and completed courses for a student."""
+    try:
+        return onboarding_service.get_student_details(student_id)
+    except StudentNotFoundError:
+        raise HTTPException(status_code=404, detail="student_not_found")
 
 @router.get("/skills")
 def list_skills(db: Session = Depends(get_db)):
@@ -223,11 +213,20 @@ def generate_roadmap(req: GenerateRoadmapRequest):
     Generates deterministic academic roadmap using Agent 1.
     Decorates all courses with title, credits, skill-gap reason, and draft/verified badges.
     """
+    if not onboarding_service.get_student(req.student_id):
+        raise HTTPException(status_code=404, detail="student_not_found")
     try:
-        onboarding_service.ensure_student_onboarded(req.student_id, req.goal_id)
+        if req.goal_id:
+            onboarding_service.set_active_goal(req.student_id, req.goal_id)
         res = roadmap_orchestrator.create_initial_roadmap(req.student_id)
         raw_plan = res.get("plan", {})
         return _decorate_plan(raw_plan, req.student_id)
+    except StudentNotFoundError:
+        raise HTTPException(status_code=404, detail="student_not_found")
+    except GoalNotFoundError:
+        raise HTTPException(status_code=404, detail="goal_not_found")
+    except NoActiveGoalError:
+        raise HTTPException(status_code=409, detail="no_active_goal")
     except Exception as e:
         logger.error(f"Error generating roadmap: {e}")
         raise HTTPException(status_code=400, detail=str(e))
@@ -235,14 +234,16 @@ def generate_roadmap(req: GenerateRoadmapRequest):
 @router.get("/roadmap/{student_id}")
 def get_current_roadmap(student_id: str):
     """Returns the student's active roadmap plan."""
+    if not onboarding_service.get_student(student_id):
+        raise HTTPException(status_code=404, detail="student_not_found")
     plan = plan_service.get_plan(student_id)
     if not plan:
-        # Attempt auto-generation if student exists
         try:
-            onboarding_service.ensure_student_onboarded(student_id)
             res = roadmap_orchestrator.create_initial_roadmap(student_id)
             plan_dict = res.get("plan", {})
             return _decorate_plan(plan_dict, student_id)
+        except NoActiveGoalError:
+            raise HTTPException(status_code=409, detail="no_active_goal")
         except Exception:
             raise HTTPException(status_code=404, detail=f"No roadmap plan found for student {student_id}")
     return _decorate_plan(plan.model_dump(), student_id)
@@ -253,7 +254,6 @@ def get_current_roadmap(student_id: str):
 @router.post("/diagnostic/start")
 def start_diagnostic(req: DiagnosticStartRequest):
     """Initializes or resumes adaptive diagnostic assessment session."""
-    onboarding_service.ensure_student_onboarded(req.student_id, req.goal_id)
     try:
         res = diagnostic_service.start(req.student_id, req.goal_id)
         ret = {
@@ -340,11 +340,17 @@ def handle_chat_message(req: ChatQueryRequest):
     If LLM key is a placeholder, returns clear 'LLM not configured' message.
     Always includes cited KB codes.
     """
-    onboarding_service.ensure_student_onboarded(req.student_id)
+    student = onboarding_service.get_student(req.student_id)
+    if not student:
+        raise HTTPException(status_code=404, detail="student_not_found")
     llm_ready = _is_llm_configured()
 
     try:
         chat_res = roadmap_orchestrator.chat_turn(req.student_id, req.message)
+    except StudentNotFoundError:
+        raise HTTPException(status_code=404, detail="student_not_found")
+    except NoActiveGoalError:
+        raise HTTPException(status_code=409, detail="no_active_goal")
     except Exception as e:
         logger.error(f"Chat execution error: {e}")
         chat_res = {
@@ -363,7 +369,6 @@ def handle_chat_message(req: ChatQueryRequest):
         final_response = raw_response
 
     # Extract cited KB codes
-    student = onboarding_service.students.get(req.student_id)
     plan = plan_service.get_plan(req.student_id)
     cited_codes = []
     

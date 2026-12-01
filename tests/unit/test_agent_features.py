@@ -189,7 +189,16 @@ def test_rolling_conversation_memory_ops_summary():
     Item 7(d): Rolling per-student conversation summaries written to ops.memory_summary
     and loaded into ContextCard on next turn.
     """
+    from app.services.onboarding_service import onboarding_service
     student_id = "STU_MEMORY_TEST_01"
+    onboarding_service.onboard_student(
+        student_id=student_id,
+        name="Memory Test Student",
+        programme_id="BTECH_EE",
+        current_semester=5,
+        cgpa=8.0,
+        goal_id="GOAL_EE_CORE_POWER",
+    )
     
     # Turn 1
     res1 = roadmap_orchestrator.chat_turn(student_id, "I have exams approaching next week, what should I study?")

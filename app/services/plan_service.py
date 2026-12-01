@@ -10,6 +10,7 @@ from app.engine.planner import Planner
 from app.engine.validator import PlanValidator
 from app.engine.gaps import GapAnalyzer
 from app.services.onboarding_service import onboarding_service
+from app.services.student_repository import StudentNotFoundError, NoActiveGoalError
 from app.services.mastery_service import MasteryService, mastery_service
 
 class PlanService:
@@ -116,14 +117,16 @@ class PlanService:
         return "\n".join(reasons)
 
     def create_or_update_plan(self, student_id: str) -> Dict[str, Any]:
-        student = onboarding_service.students.get(student_id)
+        student = onboarding_service.get_student(student_id)
         if not student:
-            raise ValueError(f"Student {student_id} not onboarded")
+            raise StudentNotFoundError(f"student_not_found: {student_id}")
 
-        goal = onboarding_service.goals.get(student_id)
-        completed = onboarding_service.completed_courses.get(student_id, [])
-        constraints = onboarding_service.constraints.get(student_id, [])
-        preferences = onboarding_service.preferences.get(student_id, [])
+        goal = onboarding_service.get_active_goal(student_id)
+        if not goal:
+            raise NoActiveGoalError(f"no_active_goal: {student_id}")
+        completed = onboarding_service.get_completed_courses(student_id)
+        constraints = onboarding_service.get_constraints(student_id)
+        preferences = onboarding_service.get_preferences(student_id)
         states = self.mastery_service.get_skill_states(student_id)
 
         old_plan = self.plans.get(student_id)

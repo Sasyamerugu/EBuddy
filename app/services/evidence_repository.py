@@ -12,6 +12,7 @@ from psycopg.rows import dict_row
 from app.config import settings
 from app.contracts.student import EvidenceItem
 from app.engine.skill_state import SOURCE_WEIGHTS
+from app.services.student_repository import StudentNotFoundError
 
 
 class DuplicateEvidenceError(Exception):
@@ -109,11 +110,6 @@ class PostgresEvidenceRepository(EvidenceRepository):
         eid = evidence_id or f"EV_{uuid.uuid4().hex[:12]}"
         obs = observed_at or datetime.now(timezone.utc)
 
-        ensure_student = """
-            INSERT INTO student.student (student_id, programme_id, year, current_semester, cgpa, is_synthetic)
-            VALUES (%s, 'BTECH_EE', 3, 5, 8.5, TRUE)
-            ON CONFLICT (student_id) DO NOTHING;
-        """
         insert_query = """
             INSERT INTO student.evidence (
                 evidence_id, student_id, skill_id, source_type, source_ref, score, weight, observed_at, created_at
@@ -129,17 +125,19 @@ class PostgresEvidenceRepository(EvidenceRepository):
             WHERE source_type = %s AND source_ref = %s;
         """
 
-        with self._get_connection() as conn:
-            with conn.cursor() as cur:
-                cur.execute(ensure_student, (student_id,))
-                cur.execute(insert_query, (eid, student_id, skill_id, source_type, source_ref, float(score), float(weight), obs))
-                row = cur.fetchone()
-                if row is None:
-                    # Already exists due to conflict
-                    cur.execute(select_existing, (source_type, source_ref))
+        try:
+            with self._get_connection() as conn:
+                with conn.cursor() as cur:
+                    cur.execute(insert_query, (eid, student_id, skill_id, source_type, source_ref, float(score), float(weight), obs))
                     row = cur.fetchone()
-                conn.commit()
-                return dict(row)
+                    if row is None:
+                        # Already exists due to conflict
+                        cur.execute(select_existing, (source_type, source_ref))
+                        row = cur.fetchone()
+                    conn.commit()
+                    return dict(row)
+        except psycopg.errors.ForeignKeyViolation as e:
+            raise StudentNotFoundError(f"student_not_found: {student_id}") from e
 
     def list_evidence(
         self,

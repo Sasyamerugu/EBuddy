@@ -18,6 +18,7 @@ from app.agents.agent_3_assessment import AssessmentMasteryAgent
 from app.agents.agent_4_query import QueryAdaptationAgent
 
 from app.services.onboarding_service import onboarding_service
+from app.services.student_repository import StudentNotFoundError, NoActiveGoalError
 from app.services.diagnostic_service import diagnostic_service
 from app.services.mastery_service import mastery_service
 from app.services.plan_service import plan_service
@@ -150,14 +151,16 @@ class RoadmapOrchestrator:
 
     def create_initial_roadmap(self, student_id: str) -> Dict[str, Any]:
         """Invokes Agent 1 to create the initial Version 1 roadmap."""
-        student = onboarding_service.students.get(student_id)
+        student = onboarding_service.get_student(student_id)
         if not student:
-            raise ValueError(f"Student {student_id} not onboarded")
+            raise StudentNotFoundError(f"student_not_found: {student_id}")
 
-        goal = onboarding_service.goals.get(student_id)
-        completed = onboarding_service.completed_courses.get(student_id, [])
-        constraints = onboarding_service.constraints.get(student_id, [])
-        preferences = onboarding_service.preferences.get(student_id, [])
+        goal = onboarding_service.get_active_goal(student_id)
+        if not goal:
+            raise NoActiveGoalError(f"no_active_goal: {student_id}")
+        completed = onboarding_service.get_completed_courses(student_id)
+        constraints = onboarding_service.get_constraints(student_id)
+        preferences = onboarding_service.get_preferences(student_id)
         states = mastery_service.get_skill_states(student_id)
 
         # Calculate gaps
@@ -214,11 +217,13 @@ class RoadmapOrchestrator:
         if not current_plan:
             raise ValueError(f"No active plan found for student {student_id}")
 
-        student = onboarding_service.students.get(student_id)
-        sem = student.current_semester if student else 1
+        student = onboarding_service.get_student(student_id)
+        if not student:
+            raise StudentNotFoundError(f"student_not_found: {student_id}")
+        sem = student.current_semester
 
         budget = None
-        for c in onboarding_service.constraints.get(student_id, []):
+        for c in onboarding_service.get_constraints(student_id):
             if getattr(c, "is_active", True) and getattr(c, "constraint_type", "") in ["weekly_hours", "max_weekly_hours", "study_hours"]:
                 p = getattr(c, "parameters", {})
                 budget = float(p.get("max_hours") or p.get("weekly_hours") or p.get("hours") or 0.0)
@@ -235,7 +240,7 @@ class RoadmapOrchestrator:
             raise ValueError(f"No active plan found for student {student_id}")
 
         states = {s.skill_id: s for s in mastery_service.get_skill_states(student_id)}
-        prefs = onboarding_service.preferences.get(student_id, [])
+        prefs = onboarding_service.get_preferences(student_id)
         return self.agent_2.get_daily_recommendations(current_plan, current_week=1, student_skill_states=states, preferences=prefs)
 
     def submit_assessment(self, student_id: str, exercise: Exercise, student_answer: str) -> Dict[str, Any]:
@@ -287,8 +292,10 @@ class RoadmapOrchestrator:
         Loads rolling conversation memory from ops.memory_summary into ContextCard,
         and saves updated rolling summary for long-term multi-session retention.
         """
-        student = onboarding_service.students.get(student_id)
-        goal = onboarding_service.goals.get(student_id)
+        student = onboarding_service.get_student(student_id)
+        if not student:
+            raise StudentNotFoundError(f"student_not_found: {student_id}")
+        goal = onboarding_service.get_active_goal(student_id)
         plan = plan_service.get_plan(student_id)
         states = mastery_service.get_skill_states(student_id)
 
@@ -378,8 +385,10 @@ class RoadmapOrchestrator:
         self.proposals[proposal_id] = approved_prop
 
         current_plan = plan_service.get_plan(student_id)
-        student = onboarding_service.students.get(student_id)
-        completed = onboarding_service.completed_courses.get(student_id, [])
+        student = onboarding_service.get_student(student_id)
+        if not student:
+            raise StudentNotFoundError(f"student_not_found: {student_id}")
+        completed = onboarding_service.get_completed_courses(student_id)
 
         new_plan, committed_prop = self.agent_1.commit_approved_proposal(
             current_plan=current_plan,

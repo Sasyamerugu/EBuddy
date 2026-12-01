@@ -370,13 +370,32 @@ def test_evidence_repo_contract_clear_for_student(evidence_repo_context):
     """Contract: clear_for_student deletes evidence only for targeted student."""
     repo, student_id = evidence_repo_context
     other_student = f"{student_id}_OTHER"
-    repo.record_evidence(student_id, "SKILL_POWER_ELECTRONICS", "quiz", f"{student_id}_Q1", 80.0)
-    repo.record_evidence(other_student, "SKILL_POWER_ELECTRONICS", "quiz", f"{other_student}_Q2", 90.0)
+    if isinstance(repo, PostgresEvidenceRepository):
+        with psycopg.connect(PG_CONN_STRING) as conn:
+            with conn.cursor() as cur:
+                cur.execute(
+                    """
+                    INSERT INTO student.student (student_id, programme_id, year, current_semester, cgpa, is_synthetic)
+                    VALUES (%s, 'BTECH_EE', 3, 5, 8.5, TRUE)
+                    ON CONFLICT (student_id) DO NOTHING;
+                    """,
+                    (other_student,),
+                )
+                conn.commit()
+    try:
+        repo.record_evidence(student_id, "SKILL_POWER_ELECTRONICS", "quiz", f"{student_id}_Q1", 80.0)
+        repo.record_evidence(other_student, "SKILL_POWER_ELECTRONICS", "quiz", f"{other_student}_Q2", 90.0)
 
-    repo.clear_for_student(student_id)
-    assert len(repo.list_evidence(student_id)) == 0
-    assert len(repo.list_evidence(other_student)) >= 1
-    repo.clear_for_student(other_student)
+        repo.clear_for_student(student_id)
+        assert len(repo.list_evidence(student_id)) == 0
+        assert len(repo.list_evidence(other_student)) >= 1
+    finally:
+        repo.clear_for_student(other_student)
+        if isinstance(repo, PostgresEvidenceRepository):
+            with psycopg.connect(PG_CONN_STRING) as conn:
+                with conn.cursor() as cur:
+                    cur.execute("DELETE FROM student.student WHERE student_id = %s;", (other_student,))
+                    conn.commit()
 
 
 # Parametrized StudentRepository Contract Tests (InMemory & Postgres)
@@ -494,6 +513,44 @@ def test_persona_students_seeded_with_correct_programme_and_single_active_goal()
                     ("CONF_STU_MME_PROCESS_01", "GOAL_EE_CORE_POWER"),
                 )
             conn.rollback()
+
+
+def test_unknown_student_404_no_row_created():
+    """B4: Unknown student_id returns HTTP 404 'student_not_found' and inserts no row in student.student."""
+    from fastapi.testclient import TestClient
+    from app.main import app
+
+    client = TestClient(app)
+    unknown_id = "UNKNOWN_NO_AUTOCREATE_999"
+
+    with psycopg.connect(PG_CONN_STRING) as conn:
+        with conn.cursor() as cur:
+            cur.execute("DELETE FROM student.student WHERE student_id = %s;", (unknown_id,))
+            conn.commit()
+
+    endpoints = [
+        ("GET", f"/api/students/{unknown_id}", None),
+        ("POST", "/api/diagnostic/start", {"student_id": unknown_id}),
+        ("POST", "/api/diagnostic/answer", {
+            "student_id": unknown_id,
+            "session_id": "DIAG_NONE",
+            "exercise_id": "EX_EE_CIRC_001",
+            "answer": "A",
+        }),
+        ("POST", "/api/roadmap/generate", {"student_id": unknown_id}),
+        ("POST", "/api/chat", {"student_id": unknown_id, "message": "hello"}),
+        ("GET", f"/api/student/{unknown_id}/mastery", None),
+    ]
+
+    for method, url, payload in endpoints:
+        resp = client.request(method, url, json=payload)
+        assert resp.status_code == 404, f"{method} {url} returned {resp.status_code}: {resp.text}"
+        assert "student_not_found" in resp.text, f"{method} {url} missing student_not_found: {resp.text}"
+
+    with psycopg.connect(PG_CONN_STRING) as conn:
+        with conn.cursor() as cur:
+            cur.execute("SELECT COUNT(*) FROM student.student WHERE student_id = %s;", (unknown_id,))
+            assert cur.fetchone()[0] == 0
 
 
 if __name__ == "__main__":

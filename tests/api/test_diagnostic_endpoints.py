@@ -18,8 +18,26 @@ client = TestClient(app)
 
 def test_api_diagnostic_endpoints_flow():
     import uuid
+    from app.services.onboarding_service import onboarding_service
     sid = f"STU_FLOW_{uuid.uuid4().hex[:8]}"
 
+    r_onboard = client.post("/api/student/onboard", json={
+        "student_id": sid,
+        "name": "Diagnostic Flow Student",
+        "programme_id": "BTECH_EE",
+        "current_semester": 5,
+        "cgpa": 8.5,
+        "goal_id": "GOAL_EE_CORE_POWER",
+    })
+    assert r_onboard.status_code == 200
+
+    try:
+        _run_diagnostic_endpoints_flow(sid)
+    finally:
+        onboarding_service.repository.delete_student(sid)
+
+
+def _run_diagnostic_endpoints_flow(sid: str):
     # 1. Start diagnostic
     r_start = client.post("/api/diagnostic/start", json={"student_id": sid, "goal_id": "GOAL_EE_CORE_POWER"})
     assert r_start.status_code == 200

@@ -7,7 +7,8 @@ from pydantic import BaseModel
 from typing import List, Optional, Dict, Any
 
 from app.services.onboarding_service import onboarding_service
-from app.services.diagnostic_service import diagnostic_service, DiagnosticError
+from app.services.student_repository import StudentNotFoundError, GoalNotFoundError, NoActiveGoalError, InvalidProgrammeError
+from app.services.diagnostic_service import diagnostic_service, DiagnosticError, DiagnosticError
 from app.engine.grader import EmptyAnswerError
 from app.services.plan_service import plan_service
 from app.services.mastery_service import mastery_service
@@ -95,21 +96,26 @@ class ResearchLogRequest(BaseModel):
 @router.post("/onboard")
 def onboard(req: OnboardRequest):
     s_name = req.full_name or req.name or "Student"
-    g_id = req.target_goal_id or req.goal_id or ("GOAL_EE_CORE_POWER" if req.programme_id == "BTECH_EE" else "GOAL_MM_ADVANCED_MATERIALS")
-    student = onboarding_service.onboard_student(
-        student_id=req.student_id,
-        name=s_name,
-        programme_id=req.programme_id,
-        current_semester=req.current_semester,
-        cgpa=req.cgpa,
-        backlogs=req.backlogs,
-        goal_id=g_id,
-        aims_and_aspirations=req.aims_and_aspirations,
-        target_timeline=req.target_timeline,
-        completed_course_ids=req.completed_course_ids,
-        constraints=req.constraints,
-        preferences=req.preferences
-    )
+    g_id = req.target_goal_id or req.goal_id
+    try:
+        student = onboarding_service.onboard_student(
+            student_id=req.student_id,
+            name=s_name,
+            programme_id=req.programme_id,
+            current_semester=req.current_semester,
+            cgpa=req.cgpa,
+            backlogs=req.backlogs,
+            goal_id=g_id,
+            aims_and_aspirations=req.aims_and_aspirations,
+            target_timeline=req.target_timeline,
+            completed_course_ids=req.completed_course_ids,
+            constraints=req.constraints,
+            preferences=req.preferences
+        )
+    except GoalNotFoundError as e:
+        raise HTTPException(status_code=404, detail="goal_not_found")
+    except InvalidProgrammeError as e:
+        raise HTTPException(status_code=404, detail="programme_not_found")
     return {"status": "success", "student": student.model_dump(), "profile": student.model_dump()}
 
 @router.post("/{student_id}/micro-task/submit")
@@ -133,6 +139,10 @@ def submit_micro_task(student_id: str, req: MicroTaskSubmission):
 def generate_plan(student_id: str):
     try:
         return roadmap_orchestrator.create_initial_roadmap(student_id)
+    except StudentNotFoundError:
+        raise HTTPException(status_code=404, detail="student_not_found")
+    except NoActiveGoalError:
+        raise HTTPException(status_code=409, detail="no_active_goal")
     except Exception as e:
         raise HTTPException(status_code=400, detail=str(e))
 
@@ -142,6 +152,10 @@ def get_plan(student_id: str):
     if not plan:
         try:
             return plan_service.create_or_update_plan(student_id)
+        except StudentNotFoundError:
+            raise HTTPException(status_code=404, detail="student_not_found")
+        except NoActiveGoalError:
+            raise HTTPException(status_code=409, detail="no_active_goal")
         except Exception:
             pass
     if not plan:
@@ -171,8 +185,10 @@ def get_interest_evidence_mismatch(student_id: str):
 
 @router.get("/{student_id}/learn")
 def get_learn_resources(student_id: str, skill_id: Optional[str] = None):
-    student = onboarding_service.students.get(student_id)
-    prog = student.programme_id if student else "BTECH_EE"
+    student = onboarding_service.get_student(student_id)
+    if not student:
+        raise HTTPException(status_code=404, detail="student_not_found")
+    prog = student.programme_id
     plan = plan_service.get_plan(student_id)
 
     course_ids = set()
@@ -255,8 +271,12 @@ def decide_proposal(student_id: str, proposal_id: str, req: ProposalDecisionRequ
 
 @router.get("/{student_id}/mastery")
 def get_mastery(student_id: str):
+    if not onboarding_service.get_student(student_id):
+        raise HTTPException(status_code=404, detail="student_not_found")
     try:
         return mastery_service.check_mastery(student_id)
+    except StudentNotFoundError:
+        raise HTTPException(status_code=404, detail="student_not_found")
     except Exception as e:
         raise HTTPException(status_code=400, detail=str(e))
 
@@ -264,8 +284,17 @@ def get_mastery(student_id: str):
 def chat(student_id: str, req: ChatRequest):
     try:
         return roadmap_orchestrator.chat_turn(student_id, req.message)
+    except StudentNotFoundError:
+        raise HTTPException(status_code=404, detail="student_not_found")
+    except NoActiveGoalError:
+        raise HTTPException(status_code=409, detail="no_active_goal")
     except Exception:
-        return chat_service.handle_message(student_id, req.message)
+        try:
+            return chat_service.handle_message(student_id, req.message)
+        except StudentNotFoundError:
+            raise HTTPException(status_code=404, detail="student_not_found")
+        except NoActiveGoalError:
+            raise HTTPException(status_code=409, detail="no_active_goal")
 
 # =========================================================================
 # Core-to-Core Domain Endpoints (Adobe PS Learning Loop)
@@ -273,11 +302,11 @@ def chat(student_id: str, req: ChatRequest):
 
 @router.get("/{student_id}/budget")
 def get_student_budget(student_id: str, week_number: int = 1):
-    student = onboarding_service.students.get(student_id)
+    student = onboarding_service.get_student(student_id)
     if not student:
-        raise HTTPException(status_code=404, detail="Student not found.")
+        raise HTTPException(status_code=404, detail="student_not_found")
     
-    courses = onboarding_service.student_completed_courses.get(student_id, [])
+    courses = onboarding_service.get_completed_courses(student_id)
     enrolled = ["EE2L001", "EE3L001"] if "EE" in student.programme_id else ["ML2L002", "ML2L005"]
     
     budget = budget_engine.calculate_weekly_budget(
@@ -291,13 +320,13 @@ def get_student_budget(student_id: str, week_number: int = 1):
 
 @router.get("/{student_id}/weekly-focus")
 def get_weekly_focus(student_id: str, week_number: int = 1):
-    student = onboarding_service.students.get(student_id)
+    student = onboarding_service.get_student(student_id)
     if not student:
-        raise HTTPException(status_code=404, detail="Student not found.")
+        raise HTTPException(status_code=404, detail="student_not_found")
 
     states = mastery_service.get_skill_states(student_id)
     enrolled = ["EE2L001", "EE3L001"] if "EE" in student.programme_id else ["ML2L002", "ML2L005"]
-    goal = onboarding_service.goals.get(student_id)
+    goal = onboarding_service.get_active_goal(student_id)
     gtype = "core_industry" if (goal and "industry" in goal.name.lower()) else "core_research"
 
     plan = weekly_guidance_engine.generate_weekly_focus(
@@ -328,9 +357,9 @@ def submit_reflection(student_id: str, req: ReflectionRequest):
 
 @router.get("/{student_id}/readiness-gate")
 def check_readiness_gate(student_id: str, area_id: Optional[str] = None):
-    student = onboarding_service.students.get(student_id)
+    student = onboarding_service.get_student(student_id)
     if not student:
-        raise HTTPException(status_code=404, detail="Student not found.")
+        raise HTTPException(status_code=404, detail="student_not_found")
 
     target_area = area_id or ("AREA_EE_POWER_SYS" if "EE" in student.programme_id else "AREA_MM_ALLOYS")
     states = mastery_service.get_skill_states(student_id)
@@ -346,8 +375,10 @@ def check_readiness_gate(student_id: str, area_id: Optional[str] = None):
 
 @router.get("/{student_id}/taster-tasks")
 def get_taster_tasks(student_id: str, area_id: Optional[str] = None):
-    student = onboarding_service.students.get(student_id)
-    dept = "EE" if (student and "EE" in student.programme_id) else "MM"
+    student = onboarding_service.get_student(student_id)
+    if not student:
+        raise HTTPException(status_code=404, detail="student_not_found")
+    dept = "EE" if "EE" in student.programme_id else "MM"
     target_area = area_id or ("AREA_EE_POWER_SYS" if dept == "EE" else "AREA_MM_ALLOYS")
     
     tasks = core_kb_repo.get_tasks_for_area(target_area)
@@ -374,9 +405,9 @@ def submit_taster_task(student_id: str, req: TasterSubmission):
 
 @router.get("/{student_id}/faculty-matches")
 def get_faculty_matches(student_id: str, area_ids: Optional[str] = None):
-    student = onboarding_service.students.get(student_id)
+    student = onboarding_service.get_student(student_id)
     if not student:
-        raise HTTPException(status_code=404, detail="Student not found.")
+        raise HTTPException(status_code=404, detail="student_not_found")
 
     dept = student.programme_id
     states = mastery_service.get_skill_states(student_id)
@@ -392,9 +423,9 @@ def get_faculty_matches(student_id: str, area_ids: Optional[str] = None):
 
 @router.post("/{student_id}/approach")
 def create_approach_package(student_id: str, req: ApproachCreateRequest):
-    student = onboarding_service.students.get(student_id)
+    student = onboarding_service.get_student(student_id)
     if not student:
-        raise HTTPException(status_code=404, detail="Student not found.")
+        raise HTTPException(status_code=404, detail="student_not_found")
 
     states = mastery_service.get_skill_states(student_id)
     draft = approach_service.generate_approach_package(
@@ -463,7 +494,9 @@ def log_project_entry(student_id: str, req: ResearchLogRequest):
 
 @router.get("/{student_id}/industry-roadmap")
 def get_industry_roadmap(student_id: str):
-    student = onboarding_service.students.get(student_id)
-    dept = student.programme_id if student else "BTECH_EE"
+    student = onboarding_service.get_student(student_id)
+    if not student:
+        raise HTTPException(status_code=404, detail="student_not_found")
+    dept = student.programme_id
     roadmap = project_kickoff_service.get_industry_roadmap(dept)
     return roadmap

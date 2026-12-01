@@ -98,31 +98,26 @@ def list_papers(limit: int = 20):
 
 @router.get("/students")
 def list_students():
-    students = list(onboarding_service.students.values())
-    return {"count": len(students), "students": [s.model_dump() for s in students]}
+    students = onboarding_service.list_students()
+    return {"count": len(students), "students": students}
 
 @router.patch("/students/{student_id}")
 def update_student(student_id: str, req: StudentProfileUpdateRequest):
-    student = onboarding_service.students.get(student_id)
+    student = onboarding_service.get_student(student_id)
     if not student:
-        raise HTTPException(status_code=404, detail="Student not found.")
-    
-    updated_dict = student.model_dump()
-    if req.name is not None:
-        updated_dict["name"] = req.name
-    if req.cgpa is not None:
-        updated_dict["cgpa"] = req.cgpa
-    if req.backlogs is not None:
-        updated_dict["backlogs"] = req.backlogs
-    if req.current_semester is not None:
-        updated_dict["current_semester"] = req.current_semester
+        raise HTTPException(status_code=404, detail="student_not_found")
 
-    from app.contracts.student import StudentProfile
-    onboarding_service.students[student_id] = StudentProfile(**updated_dict)
+    updated = onboarding_service.update_student(
+        student_id=student_id,
+        name=req.name,
+        cgpa=req.cgpa,
+        backlogs=req.backlogs,
+        current_semester=req.current_semester,
+    )
 
     # Immediately trigger re-processing per hard constraint:
     reprocess_result = trigger_reprocessing(student_id, ReprocessRequest(reason="Admin edited student profile attributes."))
-    return {"status": "success", "student": onboarding_service.students[student_id].model_dump(), "reprocess": reprocess_result}
+    return {"status": "success", "student": updated.model_dump(), "reprocess": reprocess_result}
 
 @router.post("/students/{student_id}/reprocess")
 def trigger_reprocessing(student_id: str, req: ReprocessRequest):
@@ -130,9 +125,9 @@ def trigger_reprocessing(student_id: str, req: ReprocessRequest):
     Hard constraint: Any edit must trigger re-processing immediately:
     recompute skill state, readiness, matches and the current plan, and save a new plan version with a reason.
     """
-    student = onboarding_service.students.get(student_id)
+    student = onboarding_service.get_student(student_id)
     if not student:
-        raise HTTPException(status_code=404, detail="Student not found.")
+        raise HTTPException(status_code=404, detail="student_not_found")
 
     # 1. Recompute skill states from evidence repository
     ev_list = mastery_service.evidence_repo.list_evidence_items(student_id)
@@ -355,8 +350,8 @@ def update_mtech_programme(programme_id: str, req: ProgrammeUpdateRequest):
 
     # Trigger re-processing for all active students targeting M.Tech
     reprocessed_students = []
-    for sid in onboarding_service.students.keys():
-        res = reprocess_mtech_student(sid, reason=f"Admin updated programme {programme_id}.")
+    for s in onboarding_service.list_students():
+        res = reprocess_mtech_student(s["student_id"], reason=f"Admin updated programme {programme_id}.")
         reprocessed_students.append(res)
 
     return {
@@ -404,7 +399,7 @@ def reprocess_mtech_student(student_id: str, reason: str = "Admin triggered Core
     from app.engine.gate_readiness_shortlist import gate_readiness_shortlist_engine
     from app.engine.gate_planner import gate_planner_engine
 
-    student = onboarding_service.students.get(student_id)
+    student = onboarding_service.get_student(student_id)
     if not student:
         return {"status": "skipped", "reason": "student_not_found"}
 

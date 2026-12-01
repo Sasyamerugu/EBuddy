@@ -423,12 +423,29 @@ class DiagnosticService:
         best_item = unasked_in_skill[0]
         return best_item, None, []
 
+    def _require_student_if_postgres(self, student_id: str) -> None:
+        if isinstance(self.repository, PostgresDiagnosticRepository):
+            from app.services.onboarding_service import onboarding_service
+            if not onboarding_service.get_student(student_id):
+                raise DiagnosticError("student_not_found", 404)
+
     def start(self, student_id: str, goal_id: Optional[str] = None) -> Dict[str, Any]:
         """
         Starts or resumes a diagnostic session.
         Response shape:
         {session_id, resumed, status, question, progress:{answered, max_items}}
         """
+        self._require_student_if_postgres(student_id)
+        if isinstance(self.repository, PostgresDiagnosticRepository):
+            from app.services.onboarding_service import onboarding_service
+            if goal_id is None:
+                active_goal = onboarding_service.get_active_goal(student_id)
+                if not active_goal:
+                    raise DiagnosticError("no_active_goal", 409)
+                goal_id = active_goal.goal_id
+            elif not onboarding_service.repository.get_kb_goal(goal_id):
+                raise DiagnosticError("goal_not_found", 404)
+
         active = self.repository.get_active_session(student_id)
         resumed = False
 
@@ -491,6 +508,8 @@ class DiagnosticService:
         Response shape:
         {session_id, status, question|null, completion_reason|null, progress:{answered, max_items}}
         """
+        self._require_student_if_postgres(student_id)
+
         session = self.repository.get_session(session_id)
         if not session or session.get("student_id") != student_id:
             raise SessionNotFoundError(f"session_not_found: Session {session_id} not found for student {student_id}")
@@ -585,6 +604,8 @@ class DiagnosticService:
             raise EmptyAnswerError("empty_answer")
 
         # 1. Session check
+        self._require_student_if_postgres(student_id)
+
         session = self.repository.get_session(session_id)
         if not session or session.get("student_id") != student_id:
             raise SessionNotFoundError(f"session_not_found: Session {session_id} not found for student {student_id}")
@@ -767,6 +788,8 @@ class DiagnosticService:
         If session is not completed, raises SessionNotActiveError(409).
         If session does not belong to student_id or not found, raises SessionNotFoundError(404).
         """
+        self._require_student_if_postgres(student_id)
+
         session = self.repository.get_session(session_id)
         if not session or session.get("student_id") != student_id:
             raise SessionNotFoundError(f"session_not_found: Session {session_id} not found for student {student_id}")

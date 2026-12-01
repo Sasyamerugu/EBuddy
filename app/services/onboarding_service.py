@@ -1,94 +1,146 @@
 from typing import List, Optional, Dict, Any
-from datetime import datetime, timezone
-import os
-import glob
-import csv
+
 from app.contracts.student import StudentProfile, Constraint, Preference
 from app.contracts.goal import Goal
 from app.kb.repositories import GoalRepo
+from app.services.student_repository import (
+    StudentRepository,
+    PostgresStudentRepository,
+    StudentNotFoundError,
+    GoalNotFoundError,
+    NoActiveGoalError,
+    InvalidProgrammeError,
+)
+
+
+def _row_to_profile(row: Dict[str, Any]) -> StudentProfile:
+    return StudentProfile(
+        student_id=row["student_id"],
+        name=row.get("display_name") or row.get("name") or row["student_id"],
+        programme_id=row["programme_id"],
+        current_semester=int(row["current_semester"]),
+        cgpa=float(row["cgpa"]) if row.get("cgpa") is not None else None,
+        backlogs=int(row.get("backlogs") or 0),
+        is_synthetic=bool(row.get("is_synthetic", False)),
+        created_at=row.get("created_at"),
+    )
+
 
 class OnboardingService:
-    def __init__(self):
+    def __init__(self, repository: Optional[StudentRepository] = None):
+        self.repository: StudentRepository = repository or PostgresStudentRepository()
         self.goal_repo = GoalRepo()
-        # Active in-memory session store (or backed by DB)
-        self.students: Dict[str, StudentProfile] = {}
-        self.completed_courses: Dict[str, List[str]] = {}
-        self.goals: Dict[str, Goal] = {}
-        self.aims_and_aspirations: Dict[str, str] = {}
-        self.target_timelines: Dict[str, str] = {}
-        self.constraints: Dict[str, List[Constraint]] = {}
-        self.preferences: Dict[str, List[Preference]] = {}
+
+    def list_students(self) -> List[Dict[str, Any]]:
+        """Lists all persisted student records from PostgreSQL."""
+        return self.repository.list_students()
 
     def get_all_synthetic_students(self) -> List[Dict[str, Any]]:
-        """Discovers and parses all synthetic profiles from data/seed/personas/*/students.csv."""
-        students = []
-        seen = set()
-        pattern = os.path.join("data", "seed", "personas", "*", "students.csv")
-        for f in sorted(glob.glob(pattern)):
-            try:
-                with open(f, "r", encoding="utf-8") as fp:
-                    reader = csv.DictReader(fp)
-                    for r in reader:
-                        sid = r["student_id"].strip()
-                        if sid not in seen:
-                            seen.add(sid)
-                            completed = [c.strip() for c in r.get("completed_courses", "").split(";") if c.strip()]
-                            students.append({
-                                "student_id": sid,
-                                "name": r["name"].strip(),
-                                "programme_id": r["programme_id"].strip(),
-                                "current_semester": int(r["current_semester"]),
-                                "cgpa": float(r["cgpa"]) if r.get("cgpa") else 8.0,
-                                "backlogs": int(r.get("backlogs", 0)),
-                                "completed_courses": completed,
-                                "is_synthetic": True
-                            })
-            except Exception as e:
-                print(f"Notice: Failed to read {f}: {e}")
-        return students
+        """Alias listing persisted students (no CSV globbing)."""
+        return self.list_students()
 
-    def ensure_student_onboarded(self, student_id: str, goal_id: Optional[str] = None) -> StudentProfile:
-        """Ensures student is loaded in memory from synthetic student seeds."""
-        all_students = self.get_all_synthetic_students()
-        target = next((s for s in all_students if s["student_id"] == student_id), None)
-        
-        if not target:
-            target = {
-                "student_id": student_id,
-                "name": f"Student {student_id}",
-                "programme_id": "BTECH_MM" if ("MM" in student_id or "MET" in student_id or "MAT" in student_id) else "BTECH_EE",
-                "current_semester": 3,
-                "cgpa": 8.0,
-                "backlogs": 0,
-                "completed_courses": ["MA1L001", "PH1L001"],
-                "is_synthetic": True
-            }
+    def get_student(self, student_id: str) -> Optional[StudentProfile]:
+        """Fetches a student profile from PostgreSQL, or None if not found."""
+        row = self.repository.get_student(student_id)
+        return _row_to_profile(row) if row else None
 
-        prog = target["programme_id"]
-        if not goal_id:
-            if "UPSC" in student_id:
-                goal_id = "GOAL_UPSC_CSE"
-            elif "STARTUP" in student_id:
-                goal_id = "GOAL_STARTUP_TECH"
-            elif prog == "BTECH_MM":
-                goal_id = "GOAL_MM_PROCESS_ENGINEER"
-            else:
-                goal_id = "GOAL_EE_CORE_POWER"
+    def get_student_raw(self, student_id: str) -> Optional[Dict[str, Any]]:
+        """Fetches raw student dict including display_name, persona_tag, active_goal_id."""
+        return self.repository.get_student(student_id)
 
-        # If already onboarded with exact goal, return
-        if student_id in self.students and self.goals.get(student_id) and self.goals[student_id].goal_id == goal_id:
-            return self.students[student_id]
+    def get_student_details(self, student_id: str) -> Dict[str, Any]:
+        """Returns complete persisted student profile, goals, active_goal, and completed_courses."""
+        row = self.repository.get_student(student_id)
+        if not row:
+            raise StudentNotFoundError(f"student_not_found: {student_id}")
+        completed = self.repository.get_completed_courses(student_id)
+        goals = self.repository.list_goals(student_id)
+        active_goal = self.repository.get_active_goal(student_id)
+        return {
+            **row,
+            "completed_courses": completed,
+            "goals": goals,
+            "active_goal": active_goal,
+            "active_goal_id": active_goal["goal_id"] if active_goal else None,
+            "active_goal_name": active_goal["name"] if active_goal else None,
+            "goal_id": active_goal["goal_id"] if active_goal else None,
+            "goal_name": active_goal["name"] if active_goal else None,
+        }
 
-        return self.onboard_student(
-            student_id=target["student_id"],
-            name=target["name"],
-            programme_id=prog,
-            current_semester=target["current_semester"],
-            cgpa=target["cgpa"],
-            backlogs=target["backlogs"],
-            goal_id=goal_id,
-            completed_course_ids=target["completed_courses"]
+    def get_active_goal(self, student_id: str) -> Optional[Goal]:
+        """Returns the student's active Goal from DB, or None if no active goal is set."""
+        if not self.repository.get_student(student_id):
+            raise StudentNotFoundError(f"student_not_found: {student_id}")
+        g = self.repository.get_active_goal(student_id)
+        if not g:
+            return None
+        return Goal(
+            goal_id=g["goal_id"],
+            name=g["name"],
+            category=g.get("category") or "career",
+            description=g.get("description") or "",
+            status=g.get("status") or "draft_for_review",
+            source_id=g.get("source_id") or "KB",
         )
+
+    def set_active_goal(self, student_id: str, goal_id: str) -> Dict[str, Any]:
+        """Sets the single active goal for an existing student."""
+        return self.repository.set_active_goal(student_id, goal_id)
+
+    def get_completed_courses(self, student_id: str) -> List[str]:
+        return self.repository.get_completed_courses(student_id)
+
+    def get_constraints(self, student_id: str) -> List[Constraint]:
+        rows = self.repository.get_constraints(student_id)
+        return [
+            Constraint(
+                constraint_id=str(r["constraint_id"]),
+                student_id=r["student_id"],
+                constraint_type=r["constraint_type"],
+                parameters=r.get("parameters") or {},
+            )
+            for r in rows
+        ]
+
+    def get_preferences(self, student_id: str) -> List[Preference]:
+        rows = self.repository.get_preferences(student_id)
+        return [
+            Preference(
+                preference_id=str(r["preference_id"]),
+                student_id=r["student_id"],
+                preference_type=r["preference_type"],
+                value=r["value"],
+                weight=float(r.get("weight", 1.0)),
+            )
+            for r in rows
+        ]
+
+    def update_student(
+        self,
+        student_id: str,
+        name: Optional[str] = None,
+        programme_id: Optional[str] = None,
+        current_semester: Optional[int] = None,
+        cgpa: Optional[float] = None,
+        backlogs: Optional[int] = None,
+        completed_course_ids: Optional[List[str]] = None,
+        constraints: Optional[List[Dict[str, Any]]] = None,
+        preferences: Optional[List[Dict[str, Any]]] = None,
+        active_goal_id: Optional[str] = None,
+    ) -> StudentProfile:
+        row = self.repository.update_student(
+            student_id=student_id,
+            display_name=name,
+            programme_id=programme_id,
+            current_semester=current_semester,
+            cgpa=cgpa,
+            backlogs=backlogs,
+            completed_courses=completed_course_ids,
+            constraints=constraints,
+            preferences=preferences,
+            active_goal_id=active_goal_id,
+        )
+        return _row_to_profile(row)
 
     def onboard_student(
         self,
@@ -98,55 +150,45 @@ class OnboardingService:
         current_semester: int,
         cgpa: Optional[float] = None,
         backlogs: int = 0,
-        goal_id: str = "GOAL_EE_CORE_POWER",
+        goal_id: Optional[str] = None,
         aims_and_aspirations: Optional[str] = None,
         target_timeline: Optional[str] = None,
         completed_course_ids: Optional[List[str]] = None,
         constraints: Optional[List[Dict[str, Any]]] = None,
-        preferences: Optional[List[Dict[str, Any]]] = None
+        preferences: Optional[List[Dict[str, Any]]] = None,
+        is_synthetic: bool = True,
+        persona_tag: Optional[str] = None,
     ) -> StudentProfile:
-        student = StudentProfile(
-            student_id=student_id,
-            name=name,
-            programme_id=programme_id,
-            current_semester=current_semester,
-            cgpa=cgpa,
-            backlogs=backlogs,
-            is_synthetic=True,
-            created_at=datetime.now(timezone.utc)
-        )
-        self.students[student_id] = student
-        self.completed_courses[student_id] = completed_course_ids or []
-        self.aims_and_aspirations[student_id] = aims_and_aspirations or "Excel in core engineering track"
-        self.target_timelines[student_id] = target_timeline or "By Semester 7 (Placement Season)"
-        
-        goal = self.goal_repo.get_by_id(goal_id)
-        if not goal:
-            goal_names = {
-                "GOAL_EE_CORE_POWER": ("Power Systems & Smart Grid", "Core electrical engineering and smart grid operations"),
-                "GOAL_EE_CORE_VLSI": ("Core VLSI & Semiconductor Engineering", "Semiconductor IC design and embedded hardware"),
-                "GOAL_MM_ADVANCED_MATERIALS": ("Advanced Materials R&D & Physical Metallurgy", "Physical metallurgy, structural alloy design, and materials characterization"),
-                "GOAL_MM_PROCESS_ENGINEER": ("Process Metallurgist (Iron & Steelmaking)", "Primary extraction, blast furnace operations, and steelmaking technology")
-            }
-            title, desc = goal_names.get(goal_id, ("Core Engineering Track", "Core discipline engineering"))
-            goal = Goal(
-                goal_id=goal_id,
-                name=title,
-                category="career",
-                description=desc,
-                source_id="DESIGN_TEAM"
+        existing = self.repository.get_student(student_id)
+        if existing:
+            row = self.repository.update_student(
+                student_id=student_id,
+                display_name=name,
+                programme_id=programme_id,
+                current_semester=current_semester,
+                cgpa=cgpa,
+                backlogs=backlogs,
+                completed_courses=completed_course_ids,
+                constraints=constraints,
+                preferences=preferences,
+                active_goal_id=goal_id,
             )
-        self.goals[student_id] = goal
+        else:
+            row = self.repository.create_student(
+                student_id=student_id,
+                display_name=name,
+                programme_id=programme_id,
+                current_semester=current_semester,
+                cgpa=cgpa,
+                backlogs=backlogs,
+                is_synthetic=is_synthetic,
+                persona_tag=persona_tag,
+                completed_courses=completed_course_ids,
+                constraints=constraints,
+                preferences=preferences,
+                active_goal_id=goal_id,
+            )
+        return _row_to_profile(row)
 
-        self.constraints[student_id] = [
-            Constraint(constraint_id=f"C_{student_id}_{i}", student_id=student_id, constraint_type=c.get("type", "study_hours"), parameters=c)
-            for i, c in enumerate(constraints or [])
-        ]
-        self.preferences[student_id] = [
-            Preference(preference_id=f"P_{student_id}_{i}", student_id=student_id, preference_type=p.get("type", "mode"), value=p.get("value", "offline"))
-            for i, p in enumerate(preferences or [])
-        ]
-
-        return student
 
 onboarding_service = OnboardingService()

@@ -14,6 +14,7 @@ import psycopg
 from psycopg.rows import dict_row
 
 from app.config import settings
+from app.services.student_repository import StudentNotFoundError
 
 
 class DuplicateResponseError(Exception):
@@ -112,19 +113,15 @@ class PostgresDiagnosticRepository(DiagnosticRepository):
             RETURNING session_id, student_id, goal_id, persona_id, status, current_exercise_id,
                       candidate_skills, ability_estimate, confidence, completion_reason, created_at, completed_at;
         """
-        ensure_student_query = """
-            INSERT INTO student.student (student_id, programme_id, year, current_semester, cgpa, is_synthetic)
-            VALUES (%s, 'BTECH_EE', 3, 5, 8.5, TRUE)
-            ON CONFLICT (student_id) DO NOTHING;
-        """
         try:
             with self._get_connection() as conn:
                 with conn.cursor() as cur:
-                    cur.execute(ensure_student_query, (student_id,))
                     cur.execute(query, (sid, student_id, goal_id, persona_id, skills_str))
                     row = cur.fetchone()
                     conn.commit()
                     return dict(row)
+        except psycopg.errors.ForeignKeyViolation as e:
+            raise StudentNotFoundError(f"student_not_found: {student_id}") from e
         except psycopg.errors.UniqueViolation as e:
             if "uq_diagnostic_session_student_active" in str(e):
                 raise ValueError(f"Student {student_id} already has an active session") from e

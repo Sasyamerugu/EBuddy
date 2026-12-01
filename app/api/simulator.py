@@ -51,9 +51,9 @@ def simulate_midsem_stress(student_id: str, req: MidsemStressSimulationRequest):
     The buddy activates CGPA protection, reallocates up to 70-80% of budget to core-course support,
     and returns adapted weekly focus and explanation.
     """
-    student = onboarding_service.students.get(student_id)
+    student = onboarding_service.get_student(student_id)
     if not student:
-        raise HTTPException(status_code=404, detail="Student not found.")
+        raise HTTPException(status_code=404, detail="student_not_found")
 
     states = mastery_service.get_skill_states(student_id)
 
@@ -89,9 +89,9 @@ def simulate_professor_no_reply(student_id: str, req: ProfessorNoReplySimulation
     The buddy updates status, recommends a polite follow-up draft, and suggests
     the next highest-ranked faculty match.
     """
-    student = onboarding_service.students.get(student_id)
+    student = onboarding_service.get_student(student_id)
     if not student:
-        raise HTTPException(status_code=404, detail="Student not found.")
+        raise HTTPException(status_code=404, detail="student_not_found")
 
     states = mastery_service.get_skill_states(student_id)
     dept = student.programme_id
@@ -162,9 +162,9 @@ def simulate_goal_pivot(student_id: str, req: GoalPivotSimulationRequest):
     Scenario C: Career track pivot between Core Research and Core Industry.
     Swaps roadmap and weekly focus while preserving verified skill states.
     """
-    student = onboarding_service.students.get(student_id)
+    student = onboarding_service.get_student(student_id)
     if not student:
-        raise HTTPException(status_code=404, detail="Student not found.")
+        raise HTTPException(status_code=404, detail="student_not_found")
 
     states = mastery_service.get_skill_states(student_id)
     dept = student.programme_id
@@ -180,7 +180,8 @@ def simulate_goal_pivot(student_id: str, req: GoalPivotSimulationRequest):
             source_id="CORE_TO_CORE_SEED",
             verified=True
         )
-        onboarding_service.goals[student_id] = new_goal
+        if onboarding_service.repository.get_kb_goal("GOAL_CORE_INDUSTRY"):
+            onboarding_service.set_active_goal(student_id, "GOAL_CORE_INDUSTRY")
         industry_data = project_kickoff_service.get_industry_roadmap(dept)
         weekly = weekly_guidance_engine.generate_weekly_focus(
             student_id=student_id,
@@ -206,7 +207,8 @@ def simulate_goal_pivot(student_id: str, req: GoalPivotSimulationRequest):
             source_id="CORE_TO_CORE_SEED",
             verified=True
         )
-        onboarding_service.goals[student_id] = new_goal
+        if onboarding_service.repository.get_kb_goal("GOAL_CORE_RESEARCH"):
+            onboarding_service.set_active_goal(student_id, "GOAL_CORE_RESEARCH")
         weekly = weekly_guidance_engine.generate_weekly_focus(
             student_id=student_id,
             programme_id=dept,
@@ -359,11 +361,13 @@ def simulate_mtech_strong_vs_weak_mock(student_id: str):
     from app.engine.gate_readiness_shortlist import gate_readiness_shortlist_engine
     from app.engine.gate_planner import gate_planner_engine
 
-    student = onboarding_service.students.get(student_id)
-    dept = student.programme_id if student else "BTECH_EE"
+    student = onboarding_service.get_student(student_id)
+    if not student:
+        raise HTTPException(status_code=404, detail="student_not_found")
+    dept = student.programme_id
     paper_code = "EE" if "EE" in dept else "MT"
-    cgpa = student.cgpa if student else 7.5
-    backlogs = student.backlogs if student else 0
+    cgpa = student.cgpa
+    backlogs = student.backlogs
 
     mocks_strong = [760.0, 800.0, 830.0]
     band_strong = gate_readiness_shortlist_engine.compute_predicted_score_band(mocks_strong)
@@ -458,11 +462,13 @@ def simulate_mtech_placement_clash(student_id: str):
 @router.post("/{student_id}/scenario/mtech/result-below-target")
 def simulate_result_below_target(student_id: str, actual_score: float = 490.0):
     from app.engine.gate_interview_and_replan import gate_interview_and_replan_engine
-    student = onboarding_service.students.get(student_id)
-    dept = student.programme_id if student else "BTECH_EE"
+    student = onboarding_service.get_student(student_id)
+    if not student:
+        raise HTTPException(status_code=404, detail="student_not_found")
+    dept = student.programme_id
     paper = "EE" if "EE" in dept else "MT"
-    cgpa = student.cgpa if student else 7.2
-    backlogs = student.backlogs if student else 0
+    cgpa = student.cgpa
+    backlogs = student.backlogs
 
     replan = gate_interview_and_replan_engine.replan_post_result(
         student_id=student_id,
@@ -508,7 +514,7 @@ def simulate_strong_vs_weak_mock(
         return simulate_mba_strong_vs_weak_mock(student_id, req or StrongVsWeakMockSimulationRequest())
     if track == "mtech":
         return simulate_mtech_strong_vs_weak_mock(student_id)
-    student = onboarding_service.students.get(student_id)
+    student = onboarding_service.get_student(student_id)
     from app.services.plan_service import plan_service
     active_plan = plan_service.get_plan(student_id)
     goal_id = active_plan.goal_id if active_plan else ""
@@ -522,7 +528,7 @@ def simulate_placement_clash(student_id: str, track: Optional[str] = None):
         return simulate_mba_placement_clash(student_id)
     if track == "mtech":
         return simulate_mtech_placement_clash(student_id)
-    student = onboarding_service.students.get(student_id)
+    student = onboarding_service.get_student(student_id)
     from app.services.plan_service import plan_service
     active_plan = plan_service.get_plan(student_id)
     goal_id = active_plan.goal_id if active_plan else ""

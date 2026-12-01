@@ -40,7 +40,9 @@ class MasteryService:
         return {sid: sid for sid in skill_ids}
 
     def check_mastery(self, student_id: str) -> Dict[str, Any]:
-        goal = onboarding_service.goals.get(student_id)
+        goal = None
+        if onboarding_service.get_student(student_id):
+            goal = onboarding_service.get_active_goal(student_id)
         if not goal:
             goal = Goal(
                 goal_id="GOAL_EE_CORE_POWER",

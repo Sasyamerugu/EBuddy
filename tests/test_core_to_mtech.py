@@ -26,14 +26,14 @@ class TestCoreToMTech(unittest.TestCase):
     def setUp(self):
         self.chat_service = ChatService()
         from app.services.onboarding_service import onboarding_service
-        from app.contracts.student import StudentProfile
-        onboarding_service.students["STU_EE_01"] = StudentProfile(
+        onboarding_service.onboard_student(
             student_id="STU_EE_01",
             name="Test Student",
             programme_id="BTECH_EE",
             current_semester=5,
             cgpa=8.0,
-            backlogs=0
+            backlogs=0,
+            goal_id="GOAL_EE_CORE_POWER",
         )
 
     def test_01_guidance_never_contains_time_of_day_schedule(self):
