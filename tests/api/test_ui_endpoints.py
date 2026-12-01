@@ -66,6 +66,26 @@ def test_api_skills():
     assert "SKILL_ELECTRIC_MACHINES" in data
     assert data["SKILL_ELECTRIC_MACHINES"] == "Electrical Machines & Electromechanics"
 
+
+def test_api_skills_db_unavailable_returns_503():
+    """X6: /api/skills must NOT fall back to CSV; returns 503 when DB unavailable."""
+    from app.db.session import get_db
+    from app.main import app
+
+    def failing_db():
+        class BrokenSession:
+            def execute(self, *args, **kwargs):
+                raise RuntimeError("Database connection failed")
+        yield BrokenSession()
+
+    app.dependency_overrides[get_db] = failing_db
+    try:
+        res = client.get("/api/skills")
+        assert res.status_code == 503
+        assert "Database unavailable" in res.json()["detail"]
+    finally:
+        app.dependency_overrides.pop(get_db, None)
+
 def test_api_roadmap_generate_ee_and_mme():
     """Verify deterministic roadmap generation for both EE and MME profiles."""
     # EE roadmap

@@ -289,3 +289,50 @@ def test_self_declaration_only_caps_at_40():
     assert mastery["skills"][0]["confidence"] == 0.20
     assert mastery["is_completed"] is False
     assert mastery["status"] == "in_progress"
+
+
+def test_mastery_not_completed_after_wrong_answers():
+    """X3: After 3 wrong diagnostic answers, status must NOT be 'completed' and is_completed must be False."""
+    evidence_repo = InMemoryEvidenceRepository()
+    repo = InMemoryDiagnosticRepository(DEFAULT_TEST_EXERCISES, evidence_repo=evidence_repo)
+    diag_svc = DiagnosticService(repository=repo, exercise_pool=DEFAULT_TEST_EXERCISES, evidence_repo=evidence_repo)
+    mastery_svc = MasteryService(evidence_repo=evidence_repo)
+
+    student_id = "STU_WRONG_3"
+    sess = diag_svc.start_session(student_id, goal_id="GOAL_EE_CORE_POWER")
+    sid = sess["session_id"]
+    curr_q = sess["question"]
+
+    # Submit 3 wrong answers (correct answer in DEFAULT_TEST_EXERCISES is "A", so submit "B")
+    for _ in range(3):
+        res = diag_svc.answer(student_id, sid, curr_q["exercise_id"], answer="B")
+        assert res["is_correct"] is False
+        curr_q = res.get("next_question")
+
+    # Session is still active
+    assert repo.get_session(sid)["status"] == "active"
+
+    mastery = mastery_svc.check_mastery(student_id)
+    assert mastery["is_completed"] is False
+    assert mastery["status"] != "completed"
+    assert mastery["status"] == "in_progress"
+    assert mastery["demonstrated_proficiency"] is False
+    assert mastery["metrics"]["average_score"] == 0.0
+    assert mastery["metrics"]["completed_assessments"] == 3
+
+
+def test_mastery_completed_when_thresholds_met():
+    """X3: completed = threshold met (avg >= threshold_score AND required assessments & projects done)."""
+    evidence_repo = InMemoryEvidenceRepository()
+    student_id = "STU_PASS_ALL"
+    evidence_repo.record_evidence(student_id, "SKILL_POWER_SYSTEMS", "diagnostic", "D1", 90.0)
+    evidence_repo.record_evidence(student_id, "SKILL_POWER_SYSTEMS", "quiz", "Q1", 85.0)
+    evidence_repo.record_evidence(student_id, "SKILL_POWER_SYSTEMS", "exercise", "E1", 80.0)
+
+    mastery = MasteryService(evidence_repo=evidence_repo).check_mastery(student_id)
+    assert mastery["is_completed"] is True
+    assert mastery["status"] == "completed"
+    assert mastery["demonstrated_proficiency"] is True
+    assert mastery["metrics"]["completed_assessments"] == 2
+    assert mastery["metrics"]["completed_projects"] == 1
+    assert mastery["metrics"]["average_score"] == 85.0

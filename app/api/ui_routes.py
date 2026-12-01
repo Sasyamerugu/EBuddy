@@ -14,7 +14,7 @@ from app.contracts.student import StudentProfile
 from app.contracts.goal import Goal
 from app.contracts.kb import Exercise
 from app.contracts.proposal import ChangeProposal
-from app.kb.repositories import CourseRepo, GoalRepo, SkillRepo, ResourceRepo
+from app.kb.repositories import CourseRepo, GoalRepo, ResourceRepo
 from app.services.onboarding_service import onboarding_service
 from app.services.diagnostic_service import diagnostic_service, DiagnosticError
 from app.engine.grader import EmptyAnswerError
@@ -28,7 +28,6 @@ router = APIRouter(prefix="/api", tags=["UI-Endpoints"])
 # In-memory singletons for KB queries
 course_repo = CourseRepo()
 goal_repo = GoalRepo()
-skill_repo = SkillRepo()
 resource_repo = ResourceRepo()
 
 # Pydantic schemas
@@ -159,14 +158,13 @@ def get_student_details(student_id: str):
 
 @router.get("/skills")
 def list_skills(db: Session = Depends(get_db)):
-    """Returns mapping of skill_id to human-readable name from kb.skill in PostgreSQL."""
+    """Returns mapping of skill_id to human-readable name from kb.skill in PostgreSQL (no CSV fallback)."""
     try:
         rows = db.execute(text("SELECT skill_id, name FROM kb.skill")).fetchall()
-        if rows:
-            return {r[0]: r[1] for r in rows}
+        return {r[0]: r[1] for r in rows}
     except Exception as e:
-        logger.warning(f"Error querying kb.skill from DB, falling back to repository: {e}")
-    return {s.skill_id: s.name for s in skill_repo.list_all()}
+        logger.error(f"Database unavailable querying kb.skill: {e}")
+        raise HTTPException(status_code=503, detail="Database unavailable while fetching skills")
 
 # -----------------------------------------------------------------------------
 # 2. Goals Endpoint (Page 2)
