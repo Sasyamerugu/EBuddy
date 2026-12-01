@@ -99,3 +99,28 @@ def test_blank_diagnostic_answer_is_422_and_item_stays_answerable():
     assert r.status_code == 422
     r2 = client.post(f"/api/student/{sid}/diagnostic/answer", json={"exercise_id": eid, "student_answer": "A"})
     assert r2.status_code == 200
+
+
+def test_mba_diagnostic_final_report_is_flagged_completed():
+    eng = MBADiagnosticEngine()
+    s = eng.start_diagnostic("CONF_STU_EE_POWER_01")
+    sid, q, res = s["session_id"], s["next_question"], None
+    for _ in range(20):
+        res = eng.submit_answer(sid, q["id"], "A" if q["option_a"] else "0")
+        if res.get("completed"):
+            break
+        q = res["next_question"]
+    assert res["completed"] is True and "section_breakdown" in res
+
+
+def test_mba_indicative_range_is_ordered_for_weak_results():
+    eng = MBADiagnosticEngine()
+    s = eng.start_diagnostic("CONF_STU_EE_POWER_01")
+    sid, q, res = s["session_id"], s["next_question"], None
+    for _ in range(20):
+        res = eng.submit_answer(sid, q["id"], "Z" if q["option_a"] else "999999")  # always wrong
+        if res.get("completed"):
+            break
+        q = res["next_question"]
+    lo, hi = [float(x) for x in res["indicative_level_range"].split(" (")[0].split(" - ")]
+    assert 0.0 <= lo <= hi <= 100.0

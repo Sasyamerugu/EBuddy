@@ -82,6 +82,11 @@ class ApiClient {
     return this._send('PATCH', `/api/admin/students/${encodeURIComponent(id)}/core-submissions/${encodeURIComponent(subId)}`, { score, reviewer, note });
   }
 
+  // Core to M.Tech (computed from the student's profile and logged mocks; seed data is SAMPLE)
+  mtech(id) { return this._get(`/api/student/${encodeURIComponent(id)}/mtech`); }
+  mtechMock(id, body) { return this._send('POST', `/api/student/${encodeURIComponent(id)}/mtech/mocks`, body); }
+  mtechResult(id, body) { return this._send('POST', `/api/student/${encodeURIComponent(id)}/mtech/post-result`, body); }
+
   // Chat
   chat(id, message) { return this._send('POST', '/api/chat', { student_id: id, message }); }
 

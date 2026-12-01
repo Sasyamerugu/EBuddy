@@ -1,488 +1,205 @@
-/**
- * Core to M.Tech Comprehensive Higher Studies Screen (§13)
- * Mobile-friendly, vanilla JS & CSS, zero external CDN scripts/fonts.
- */
-
 import { api } from '../api/client.js';
-import { esc, needStudent } from '../ui.js';
+import { esc, badge, needStudent, errorBox, link, pageHeader, section, stat, tabs, wireTabs, empty, ring } from '../ui.js';
 
-// The app keeps the selected student under state.profile; this screen used to read state.programmeId / state.cgpa,
-// which do not exist, so every student was shown as EE with "CGPA: 7.5".
-const profileOf = (state) => state.profile || {};
-const branchOf = (state) => profileOf(state).programme_id || "BTECH_EE";
-const cgpaOf = (state) => (typeof profileOf(state).cgpa === "number" ? profileOf(state).cgpa : null);
-const yearOf = (state) => profileOf(state).year || (profileOf(state).current_semester ? Math.ceil(profileOf(state).current_semester / 2) : null);
+const INTERVIEW = {
+  EE: { topic: 'REACTIVE_POWER_VOLTAGE_STABILITY', q: 'Explain how reactive power flow affects bus voltage stability in an interconnected transmission network. What is the governing relation, and give one engineering example.' },
+  MT: { topic: 'FE_C_PHASE_TRANSFORMATIONS', q: 'Explain how cooling rate decides whether austenite transforms to pearlite, bainite or martensite. Which diagram governs it, and give one industrial example.' }
+};
+const STATUS_KIND = { eligible: 'success', eligible_later: 'info', ineligible: 'error' };
+const CHECK_KIND = { MET: 'success', MISSING: 'warning', NOT_ASSESSED: 'neutral' };
+const sampleName = (t) => String(t || '').replace(/^SAMPLE-/, '');
 
-// Tabs below still show fixed illustration figures: there is no student-facing M.Tech API for mocks, topic
-// mastery or the shortlist yet. Say so on screen instead of presenting them as this student's results.
-const SAMPLE_NOTE = `<div class="alert alert-warning" style="margin-bottom:14px;"><strong>Sample figures.</strong>
-  The numbers on this tab are a fixed illustration, not computed from your evidence yet. Use the Adapt Simulator's
-  M.Tech scenarios for computed results.</div>`;
-
-function weeksUntil(isoDate) {
-  const ms = new Date(isoDate + "T00:00:00") - new Date();
-  return Math.max(0, Math.round(ms / (7 * 24 * 3600 * 1000)));
+function overview(d) {
+  const g = d.weekly_guidance; const hb = g.hours_budget || {};
+  return `
+    <div class="stat-row" style="margin-top:0;">
+      ${stat('Weeks to GATE', d.weeks_remaining, esc(d.weeks_basis))}
+      ${stat('This week', `Week ${g.week_number}`, `${esc(g.week_type)} · calendar factor ${g.calendar_factor}`)}
+      ${stat('GATE prep this week', `${(hb.gate_prep_hours ?? 0).toFixed(1)} h`, `of ${(hb.calendar_adjusted_total ?? 0).toFixed(1)} h free`)}
+      ${stat('Plan template', esc(sampleName(d.template.template_id)), `${d.template.speed_months}-month pace`)}
+    </div>
+    ${g.cgpa_protection_active ? `<div class="alert alert-warning"><strong>CGPA protection is on.</strong> ${esc(g.trade_off_explanation || '')}</div>` : ''}
+    ${d.template.warning ? `<div class="alert alert-warning">${esc(d.template.warning)} ${esc(d.template.best_valid_option || '')}</div>` : ''}
+    ${section('Focus this week', (g.weekly_focus_items || []).map((f) => `<div class="card" style="margin-bottom:8px;">
+        <div class="flex-between"><strong>${esc(sampleName(f.topic_name || f.what))}</strong>${f.suggested_hours != null ? `<span class="chip">${f.suggested_hours} h</span>` : ''}</div>
+        <div class="small" style="margin-top:4px;"><strong>What:</strong> ${esc(sampleName(f.what))}</div>
+        ${f.how ? `<div class="small"><strong>How:</strong> ${esc(f.how)}</div>` : ''}<div class="small muted" style="margin-top:4px;">Why: ${esc(f.why)}</div></div>`).join('') || empty('No GATE focus items this week.'), 'weekly goals and hours, never times of day')}
+    ${(d.conflicts || []).length ? section('Clashes to decide on', d.conflicts.map((c) => `<div class="alert ${c.severity === 'high' ? 'alert-warning' : 'alert-info'}">
+        <strong>${esc(c.title)}</strong> <span class="small muted">${esc(c.date_window)}</span>
+        <ul style="margin:6px 0 0 18px;">${(c.options || []).map((o) => `<li class="small">${esc(o)}</li>`).join('')}</ul>
+        ${c.trade_off_description ? `<div class="small" style="margin-top:4px;">${esc(c.trade_off_description)}</div>` : ''}</div>`).join('')) : ''}`;
 }
 
-export function renderMTechScreen(container, state, navigate) {
-  if (!state.studentId) { needStudent(container); return; }
-  const branch = branchOf(state);
-  const paperCode = branch.includes("EE") ? "EE" : "MT";
-  const studentId = state.studentId;
-
-  container.innerHTML = `
-    <div class="screen-card">
-      <div class="screen-header">
-        <div style="display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 8px;">
-          <div>
-            <h2>Core to M.Tech & Higher Studies Hub</h2>
-            <p class="subtitle">Pathway: B.Tech ${branch.replace('BTECH_', '')} → GATE ${paperCode} → M.Tech / MS(R) / Direct PhD / PSU</p>
-          </div>
-          <span class="badge" style="background: var(--bg-subtle); color: var(--color-primary); border: 1px solid var(--border-color); font-size: 0.85rem; padding: 4px 10px; border-radius: 6px;">
-            Target Cycle: GATE 2027 (~${weeksUntil("2027-02-06")} weeks to the 6 Feb 2027 date in the knowledge base; date not verified)
-          </span>
-        </div>
-      </div>
-
-      <!-- Navigation Tabs -->
-      <div style="display: flex; gap: 8px; border-bottom: 2px solid var(--border-color); margin-bottom: 20px; overflow-x: auto; padding-bottom: 4px;">
-        <button class="tab-btn active" data-tab="tab-overview" style="padding: 8px 16px; border: none; background: var(--color-primary); color: var(--on-accent); border-radius: 6px; cursor: pointer; font-weight: 500;">Weekly Plan & Focus</button>
-        <button class="tab-btn" data-tab="tab-eligibility" style="padding: 8px 16px; border: none; background: var(--bg-subtle); color: var(--text-muted); border-radius: 6px; cursor: pointer; font-weight: 500;">Eligibility & Route Fit</button>
-        <button class="tab-btn" data-tab="tab-mastery" style="padding: 8px 16px; border: none; background: var(--bg-subtle); color: var(--text-muted); border-radius: 6px; cursor: pointer; font-weight: 500;">Topic Mastery Map</button>
-        <button class="tab-btn" data-tab="tab-mocks" style="padding: 8px 16px; border: none; background: var(--bg-subtle); color: var(--text-muted); border-radius: 6px; cursor: pointer; font-weight: 500;">Mocks & Score Band</button>
-        <button class="tab-btn" data-tab="tab-shortlist" style="padding: 8px 16px; border: none; background: var(--bg-subtle); color: var(--text-muted); border-radius: 6px; cursor: pointer; font-weight: 500;">Programmes Shortlist</button>
-        <button class="tab-btn" data-tab="tab-tracker" style="padding: 8px 16px; border: none; background: var(--bg-subtle); color: var(--text-muted); border-radius: 6px; cursor: pointer; font-weight: 500;">Tracker & Conflicts</button>
-        <button class="tab-btn" data-tab="tab-interview" style="padding: 8px 16px; border: none; background: var(--bg-subtle); color: var(--text-muted); border-radius: 6px; cursor: pointer; font-weight: 500;">Interview & SOP</button>
-        <button class="tab-btn" data-tab="tab-postresult" style="padding: 8px 16px; border: none; background: var(--bg-subtle); color: var(--text-muted); border-radius: 6px; cursor: pointer; font-weight: 500;">Post-Result Re-Plan</button>
-      </div>
-
-      <!-- Tab Content Area -->
-      <div id="mtech-tab-content">
-        <!-- Rendered dynamically -->
-      </div>
-    </div>
-  `;
-
-  const contentArea = container.querySelector("#mtech-tab-content");
-  const tabButtons = container.querySelectorAll(".tab-btn");
-
-  function switchTab(tabId) {
-    tabButtons.forEach(btn => {
-      if (btn.dataset.tab === tabId) {
-        btn.style.background = "var(--color-primary)";
-        btn.style.color = "var(--on-accent)";
-      } else {
-        btn.style.background = "var(--bg-subtle)";
-        btn.style.color = "var(--text-muted)";
-      }
-    });
-
-    if (tabId === "tab-overview") renderOverviewTab(contentArea, state);
-    else if (tabId === "tab-eligibility") renderEligibilityTab(contentArea, state);
-    else if (tabId === "tab-mastery") renderMasteryTab(contentArea, state);
-    else if (tabId === "tab-mocks") renderMocksTab(contentArea, state);
-    else if (tabId === "tab-shortlist") renderShortlistTab(contentArea, state);
-    else if (tabId === "tab-tracker") renderTrackerTab(contentArea, state);
-    else if (tabId === "tab-interview") renderInterviewTab(contentArea, state);
-    else if (tabId === "tab-postresult") renderPostResultTab(contentArea, state);
-  }
-
-  tabButtons.forEach(btn => {
-    btn.addEventListener("click", () => switchTab(btn.dataset.tab));
-  });
-
-  // Default to overview tab
-  switchTab("tab-overview");
+function eligibility(d) {
+  const e = d.eligibility;
+  return `
+    <div class="card"><div class="flex-between"><div><div class="eyebrow">GATE ${esc(d.paper_code)} paper</div>
+        <h3 style="margin:2px 0;">${e.status === 'eligible' ? 'Eligible to sit GATE' : (e.status === 'eligible_later' ? `Eligible later${e.when_eligible ? `: ${esc(e.when_eligible)}` : ''}` : 'Not eligible with this paper')}</h3></div>
+        ${badge(e.status.replace('_', ' '), STATUS_KIND[e.status] || 'neutral')}</div>
+      <p class="small" style="margin-top:6px;">${esc(e.rule_text)}</p>
+      ${(e.reasons || []).length ? `<ul style="margin:6px 0 0 18px;">${e.reasons.map((r) => `<li class="small">${esc(r)}</li>`).join('')}</ul>` : ''}
+      ${e.best_valid_option ? `<p class="small" style="margin-top:6px;"><strong>Best option:</strong> ${esc(e.best_valid_option)}</p>` : ''}
+      <p class="small muted" style="margin-top:6px;">Rule source: ${esc(e.rule_source || 'not stated')}. Confirm in the official GATE brochure.</p></div>
+    ${section('Routes after the degree', `<div class="grid-2">${d.routes.map((r) => `<div class="card">
+        <div class="flex-between"><strong>${esc(r.label)}</strong>${badge(r.status.replace('_', ' '), STATUS_KIND[r.status] || 'neutral')}</div>
+        <ul style="margin:6px 0 0 18px;">${(r.reasons || []).map((x) => `<li class="small">${esc(x)}</li>`).join('')}</ul>
+        ${r.best_valid_option ? `<div class="small muted" style="margin-top:4px;">${esc(r.best_valid_option)}</div>` : ''}</div>`).join('')}</div>`, 'from your year, CGPA and backlogs')}`;
 }
 
-function renderOverviewTab(container, state) {
-  const branch = branchOf(state);
-  const paper = branch.includes("EE") ? "EE" : "MT";
-
-  container.innerHTML = `${SAMPLE_NOTE}
-    <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); gap: 16px; margin-bottom: 20px;">
-      <div style="background: var(--bg-subtle); border: 1px solid var(--border-color); border-radius: 8px; padding: 16px;">
-        <span style="font-size: 0.8rem; font-weight: 600; color: var(--text-muted); text-transform: uppercase;">Study Budget Allocation</span>
-        <div style="font-size: 1.5rem; font-weight: 700; color: var(--text-main); margin: 4px 0;">15.0 hrs / week</div>
-        <p style="font-size: 0.85rem; color: var(--text-muted); margin: 0;">10.5 hrs GATE Core Prep | 4.5 hrs Semester Course Protection</p>
-      </div>
-
-      <div style="background: var(--bg-subtle); border: 1px solid var(--border-color); border-radius: 8px; padding: 16px;">
-        <span style="font-size: 0.8rem; font-weight: 600; color: var(--text-muted); text-transform: uppercase;">Current Phase</span>
-        <div style="font-size: 1.3rem; font-weight: 700; color: var(--text-main); margin: 4px 0;">Phase 1: Foundation & High-Yield Core</div>
-        <p style="font-size: 0.85rem; color: var(--color-primary); margin: 0;">Checkpoint: Diagnostic mastery >= 0.50 on foundational concepts</p>
-      </div>
-
-      <div style="background: var(--bg-subtle); border: 1px solid var(--border-color); border-radius: 8px; padding: 16px;">
-        <span style="font-size: 0.8rem; font-weight: 600; color: var(--text-muted); text-transform: uppercase;">Zero-Timetable Guarantee</span>
-        <div style="font-size: 1.1rem; font-weight: 600; color: var(--color-success); margin: 4px 0;">Flexible Weekly Focus</div>
-        <p style="font-size: 0.85rem; color: var(--text-muted); margin: 0;">No rigid daily time-slots. You choose when to accomplish weekly study goals.</p>
-      </div>
-    </div>
-
-    <h3>This Week's Priority Guidance Cards</h3>
-    <div style="display: flex; flex-direction: column; gap: 12px; margin-top: 12px;">
-      <div style="border: 1px solid var(--border-color); border-left: 4px solid var(--color-primary); border-radius: 8px; padding: 16px; background: var(--bg-surface);">
-        <div style="display: flex; justify-content: space-between; align-items: flex-start; flex-wrap: wrap; gap: 8px;">
-          <div>
-            <span style="display: inline-block; padding: 2px 8px; background: var(--bg-subtle); color: var(--color-primary); border-radius: 4px; font-size: 0.75rem; font-weight: 600;">Core Subjects</span>
-            <span style="display: inline-block; padding: 2px 8px; background: var(--success-soft); color: var(--color-success); border-radius: 4px; font-size: 0.75rem; font-weight: 600;">⚡ Double Benefit: Covers EE2L001 / ML2L001</span>
-            <h4 style="margin: 6px 0 4px 0; color: var(--text-main);">${paper === 'EE' ? 'Electric Circuits & Network Theorems' : 'Thermodynamics & Solution Equilibria'}</h4>
-          </div>
-          <span style="font-weight: 700; color: var(--text-main); font-size: 0.9rem;">4.0 hrs suggested</span>
-        </div>
-        <p style="margin: 6px 0; font-size: 0.9rem; color: var(--text-main);"><strong>What:</strong> Master Thevenin/Norton conversions and maximum power transfer under sinusoidal excitation.</p>
-        <p style="margin: 6px 0; font-size: 0.9rem; color: var(--text-muted);"><strong>How:</strong> Active recall on governing mesh equations, followed by 10 past GATE PYQs.</p>
-        <p style="margin: 6px 0; font-size: 0.85rem; color: var(--text-muted);"><strong>Why:</strong> High frequency topic (9 marks 5-yr avg). Tested mastery currently at 45%.</p>
-        <div style="display: flex; gap: 8px; margin-top: 10px;">
-          <button disabled title="Not connected yet" style="opacity:0.6; cursor:not-allowed; padding: 6px 12px; background: var(--color-success); color: var(--on-accent); border: none; border-radius: 4px; cursor: pointer; font-size: 0.8rem;">✓ Mark Done</button>
-          <button disabled title="Not connected yet" style="opacity:0.6; cursor:not-allowed; padding: 6px 12px; background: var(--bg-subtle); color: var(--text-muted); border: none; border-radius: 4px; cursor: pointer; font-size: 0.8rem;">Skip for Now</button>
-          <button disabled title="Not connected yet" style="opacity:0.6; cursor:not-allowed; padding: 6px 12px; background: var(--bg-subtle); color: var(--text-muted); border: none; border-radius: 4px; cursor: pointer; font-size: 0.8rem;">Not Useful</button>
-        </div>
-      </div>
-
-      <div style="border: 1px solid var(--border-color); border-left: 4px solid var(--color-primary); border-radius: 8px; padding: 16px; background: var(--bg-surface);">
-        <div style="display: flex; justify-content: space-between; align-items: flex-start; flex-wrap: wrap; gap: 8px;">
-          <div>
-            <span style="display: inline-block; padding: 2px 8px; background: var(--color-primary-light); color: var(--color-primary); border-radius: 4px; font-size: 0.75rem; font-weight: 600;">Engineering Mathematics</span>
-            <h4 style="margin: 6px 0 4px 0; color: var(--text-main);">Linear Algebra & Eigenvalue Decomposition</h4>
-          </div>
-          <span style="font-weight: 700; color: var(--text-main); font-size: 0.9rem;">3.5 hrs suggested</span>
-        </div>
-        <p style="margin: 6px 0; font-size: 0.9rem; color: var(--text-main);"><strong>What:</strong> Solve characteristic equations, rank-nullity problems, and Cayley-Hamilton theorem calculations.</p>
-        <p style="margin: 6px 0; font-size: 0.9rem; color: var(--text-muted);"><strong>How:</strong> Timed sectional problem set (25 mins for 10 problems) + NAT precision drill.</p>
-        <p style="margin: 6px 0; font-size: 0.85rem; color: var(--text-muted);"><strong>Why:</strong> Foundational prerequisite for control/signals. Guaranteed 3-4 marks on paper.</p>
-        <div style="display: flex; gap: 8px; margin-top: 10px;">
-          <button disabled title="Not connected yet" style="opacity:0.6; cursor:not-allowed; padding: 6px 12px; background: var(--color-success); color: var(--on-accent); border: none; border-radius: 4px; cursor: pointer; font-size: 0.8rem;">✓ Mark Done</button>
-          <button disabled title="Not connected yet" style="opacity:0.6; cursor:not-allowed; padding: 6px 12px; background: var(--bg-subtle); color: var(--text-muted); border: none; border-radius: 4px; cursor: pointer; font-size: 0.8rem;">Skip for Now</button>
-        </div>
-      </div>
-    </div>
-  `;
+function studyPlan(d) {
+  const t = d.template;
+  return `
+    ${section('Phases', `<div class="timeline">${t.phases.map((p) => `<div class="tl-sem"><div class="sem-block">
+        <div class="sem-head"><h4>${esc(p.name)}</h4><span class="chip">${p.duration_weeks} week(s)</span></div>
+        <div class="small">${esc(p.activities)}</div><div class="small muted" style="margin-top:4px;">Checkpoint: ${esc(p.checkpoint)}</div></div></div>`).join('')}</div>`,
+      `${t.weeks_remaining} weeks left · ${t.speed_months}-month template`)}
+    ${section('Topic priorities', `<p class="small muted" style="margin-bottom:8px;">${esc(d.topic_note)}</p>
+      <div style="overflow-x:auto;"><table class="table"><thead><tr><th>Topic</th><th>Section</th><th>Avg marks</th><th>Priority</th><th>Linked course</th></tr></thead><tbody>
+      ${d.topic_priorities.map((p) => `<tr><td>${esc(sampleName(p.topic_name))}</td><td class="small">${esc(p.section)}</td><td>${p.average_weightage}</td>
+        <td><div class="progress" style="width:90px;"><span style="width:${Math.min(100, p.priority_score * 7)}%"></span></div><span class="small muted">${p.priority_score}</span></td>
+        <td class="small">${p.mapped_course ? `<span class="code">${esc(p.mapped_course)}</span>${p.double_benefit ? ' ' + badge('double benefit', 'success') : ''}` : '—'}</td></tr>`).join('')}</tbody></table></div>`, 'weightage × gap × prerequisites')}`;
 }
 
-function renderEligibilityTab(container, state) {
-  const branch = branchOf(state);
-  const paper = branch.includes("EE") ? "EE" : "MT";
-  const allowedSecond = branch.includes("EE") ? "IN, EC, DA" : "ME, XE, PI";
-  const cgpa = cgpaOf(state);
-  const year = yearOf(state);
-  const eligibleNow = year !== null && year >= 3;
-
-  container.innerHTML = `
-    <h3>Deterministic Eligibility & Approved Route Fit</h3>
-    ${eligibleNow
-      ? `<div style="background: var(--success-soft); border: 1px solid var(--border-color); border-radius: 8px; padding: 16px; margin-bottom: 16px;">
-          <h4 style="margin: 0 0 6px 0; color: var(--color-success);">✓ Year ${esc(year)}: eligible to sit GATE (3rd year or above)</h4>`
-      : `<div style="background: var(--warning-soft); border: 1px solid var(--border-color); border-radius: 8px; padding: 16px; margin-bottom: 16px;">
-          <h4 style="margin: 0 0 6px 0; color: var(--color-warning);">${year ? `Year ${esc(year)}: not eligible yet` : 'Year not recorded'}. GATE needs a student in the 3rd year or above.</h4>`}
-      <p style="margin: 0; font-size: 0.9rem; color: var(--text-muted);">
-        Rule used by this app: 3rd year or above. Confirm against the official GATE 2027 information brochure. The two-paper list below is sample data.
-      </p>
-    </div>
-
-    <table style="width: 100%; border-collapse: collapse; margin-top: 10px;">
-      <thead>
-        <tr style="background: var(--bg-subtle); text-align: left; font-size: 0.85rem;">
-          <th style="padding: 10px; border: 1px solid var(--border-color);">Route / Paper Dimension</th>
-          <th style="padding: 10px; border: 1px solid var(--border-color);">Your Profile Criteria</th>
-          <th style="padding: 10px; border: 1px solid var(--border-color);">Official Rule Status</th>
-          <th style="padding: 10px; border: 1px solid var(--border-color);">Rule Citation</th>
-        </tr>
-      </thead>
-      <tbody style="font-size: 0.85rem;">
-        <tr>
-          <td style="padding: 10px; border: 1px solid var(--border-color);"><strong>Primary Paper</strong></td>
-          <td style="padding: 10px; border: 1px solid var(--border-color);">GATE ${paper}</td>
-          <td style="padding: 10px; border: 1px solid var(--border-color); color: ${eligibleNow ? 'var(--color-success)' : 'var(--color-warning)'}; font-weight: 600;">${eligibleNow ? 'Eligible now' : 'From 3rd year'}</td>
-          <td style="padding: 10px; border: 1px solid var(--border-color);">gate2027.iitm.ac.in/papers</td>
-        </tr>
-        <tr>
-          <td style="padding: 10px; border: 1px solid var(--border-color);"><strong>Two-Paper Combination</strong></td>
-          <td style="padding: 10px; border: 1px solid var(--border-color);">Allowed: ${allowedSecond}</td>
-          <td style="padding: 10px; border: 1px solid var(--border-color); color: var(--color-success); font-weight: 600;">Permitted Combination</td>
-          <td style="padding: 10px; border: 1px solid var(--border-color);">gate2027.iitm.ac.in/two_paper_combinations</td>
-        </tr>
-        <tr>
-          <td style="padding: 10px; border: 1px solid var(--border-color);"><strong>Direct PhD Route</strong></td>
-          <td style="padding: 10px; border: 1px solid var(--border-color);">CGPA: ${cgpa === null ? 'not recorded' : esc(cgpa.toFixed(2))}</td>
-          <td style="padding: 10px; border: 1px solid var(--border-color); color: ${cgpa !== null && cgpa >= 8.0 ? 'var(--color-success)' : 'var(--color-warning)'}; font-weight: 600;">
-            ${cgpa === null ? 'Cannot assess without a CGPA' : (cgpa >= 8.0 ? 'Meets the 8.0 guideline used here' : 'Below the 8.0 guideline used here (M.Tech first recommended)')}
-          </td>
-          <td style="padding: 10px; border: 1px solid var(--border-color);">iisc.ac.in/admissions/phd</td>
-        </tr>
-        <tr>
-          <td style="padding: 10px; border: 1px solid var(--border-color);"><strong>PSU Recruitment</strong></td>
-          <td style="padding: 10px; border: 1px solid var(--border-color);">Discipline: ${esc(branch)}</td>
-          <td style="padding: 10px; border: 1px solid var(--border-color); color: var(--color-success); font-weight: 600;">Eligible (POWERGRID, NTPC, SAIL)</td>
-          <td style="padding: 10px; border: 1px solid var(--border-color);">careers.psu.gov.in</td>
-        </tr>
-      </tbody>
-    </table>
-  `;
-}
-
-function renderMasteryTab(container, state) {
-  const branch = branchOf(state);
-  const paper = branch.includes("EE") ? "EE" : "MT";
-
-  container.innerHTML = `
-${SAMPLE_NOTE}
-    <h3>GATE ${paper} Syllabus Topic Mastery & Weightage Map</h3>
-    <p style="font-size: 0.85rem; color: var(--text-muted);">
-      Mastery is calculated via multi-weight Bayesian evidence. Self-declaration (0.2 weight) alone cannot achieve mastery.
-    </p>
-
-    <div style="overflow-x: auto; margin-top: 12px;">
-      <table style="width: 100%; border-collapse: collapse; font-size: 0.85rem;">
-        <thead>
-          <tr style="background: var(--bg-subtle); text-align: left;">
-            <th style="padding: 8px; border: 1px solid var(--border-color);">Syllabus Section</th>
-            <th style="padding: 8px; border: 1px solid var(--border-color);">Topic Name</th>
-            <th style="padding: 8px; border: 1px solid var(--border-color);">5-Yr Weightage</th>
-            <th style="padding: 8px; border: 1px solid var(--border-color);">Tested Mastery</th>
-            <th style="padding: 8px; border: 1px solid var(--border-color);">Evidence Confidence</th>
-            <th style="padding: 8px; border: 1px solid var(--border-color);">Curriculum Link</th>
-          </tr>
-        </thead>
-        <tbody>
-          <tr>
-            <td style="padding: 8px; border: 1px solid var(--border-color);">General Aptitude</td>
-            <td style="padding: 8px; border: 1px solid var(--border-color);">Quantitative & Verbal Reasoning</td>
-            <td style="padding: 8px; border: 1px solid var(--border-color);">15.0 Marks</td>
-            <td style="padding: 8px; border: 1px solid var(--border-color);"><span style="color: var(--color-success); font-weight: 600;">72% (Proficient)</span></td>
-            <td style="padding: 8px; border: 1px solid var(--border-color);">88% (Tested)</td>
-            <td style="padding: 8px; border: 1px solid var(--border-color);">General Foundation</td>
-          </tr>
-          <tr>
-            <td style="padding: 8px; border: 1px solid var(--border-color);">Engineering Maths</td>
-            <td style="padding: 8px; border: 1px solid var(--border-color);">Linear Algebra & Calculus</td>
-            <td style="padding: 8px; border: 1px solid var(--border-color);">13.0 Marks</td>
-            <td style="padding: 8px; border: 1px solid var(--border-color);"><span style="color: var(--color-primary); font-weight: 600;">64% (Developing)</span></td>
-            <td style="padding: 8px; border: 1px solid var(--border-color);">75% (Tested)</td>
-            <td style="padding: 8px; border: 1px solid var(--border-color);">MA1L001 / MA1L002</td>
-          </tr>
-          <tr>
-            <td style="padding: 8px; border: 1px solid var(--border-color);">Core Technical</td>
-            <td style="padding: 8px; border: 1px solid var(--border-color);">${paper === 'EE' ? 'Electric Circuits & Network Analysis' : 'Thermodynamics & Kinetics'}</td>
-            <td style="padding: 8px; border: 1px solid var(--border-color);">${paper === 'EE' ? '9.5 Marks' : '14.0 Marks'}</td>
-            <td style="padding: 8px; border: 1px solid var(--border-color);"><span style="color: var(--color-warning); font-weight: 600;">48% (Focus Needed)</span></td>
-            <td style="padding: 8px; border: 1px solid var(--border-color);">60% (Mixed)</td>
-            <td style="padding: 8px; border: 1px solid var(--border-color);">${paper === 'EE' ? 'EE2L001' : 'ML2L001'} (Full Match)</td>
-          </tr>
-          <tr>
-            <td style="padding: 8px; border: 1px solid var(--border-color);">Core Technical</td>
-            <td style="padding: 8px; border: 1px solid var(--border-color);">${paper === 'EE' ? 'Power Electronics & Drives' : 'Physical Metallurgy & Transformations'}</td>
-            <td style="padding: 8px; border: 1px solid var(--border-color);">${paper === 'EE' ? '9.0 Marks' : '15.0 Marks'}</td>
-            <td style="padding: 8px; border: 1px solid var(--border-color);"><span style="color: var(--color-error); font-weight: 600;">35% (Weak)</span></td>
-            <td style="padding: 8px; border: 1px solid var(--border-color);">50% (Tested)</td>
-            <td style="padding: 8px; border: 1px solid var(--border-color);">${paper === 'EE' ? 'EE3L004' : 'ML2L002'}</td>
-          </tr>
-        </tbody>
-      </table>
-    </div>
-  `;
-}
-
-function renderMocksTab(container, state) {
-  container.innerHTML = `
-${SAMPLE_NOTE}
-    <h3>Mock Performance & Predicted Score Band</h3>
-    
-    <div style="background: var(--bg-subtle); border: 1px solid var(--border-color); border-radius: 8px; padding: 16px; margin-bottom: 20px;">
-      <div style="display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 8px;">
-        <div>
-          <span style="font-size: 0.8rem; font-weight: 600; color: var(--text-muted); text-transform: uppercase;">Calibrated Score Band Estimate</span>
-          <div style="font-size: 1.8rem; font-weight: 800; color: var(--color-primary);">670 – 745</div>
+function mocks(d) {
+  const r = d.readiness; const met = r.checklist.filter((c) => c.status === 'MET').length;
+  const b = d.score_band;
+  return `
+    <div class="two-ledgers">
+      <div class="card"><h3>Log a full-length mock</h3>
+        <p class="small muted">A score band appears after 2 mocks; readiness needs at least 3. Mistake counts feed the conceptual-mistake check.</p>
+        <div class="form-grid" style="margin-top:10px;">
+          <div class="form-group"><label for="mk-name">Mock name</label><input id="mk-name" placeholder="e.g. Full mock 3" /></div>
+          <div class="form-group"><label for="mk-score">GATE score (0-1000)</label><input id="mk-score" type="number" min="0" max="1000" /></div>
+          <div class="form-group"><label for="mk-concept">Conceptual mistakes</label><input id="mk-concept" type="number" min="0" value="0" /></div>
+          <div class="form-group"><label for="mk-other">Other mistakes</label><input id="mk-other" type="number" min="0" value="0" /></div>
         </div>
-        <span style="background: var(--info-soft); color: var(--color-primary); padding: 4px 10px; border-radius: 6px; font-size: 0.85rem; font-weight: 600;">Derived from 3 Full Mocks</span>
-      </div>
-      <p style="font-size: 0.85rem; color: var(--text-muted); margin-top: 8px;">
-        <em>Uncertainty Note:</em> Score band is an advisory estimate derived from historical mock-to-actual calibration. 
-        Actual GATE score depends on exam-day normalization and distribution. Never an admission guarantee.
-      </p>
-    </div>
-
-    <h4>Error Log Mistake Breakdown</h4>
-    <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(140px, 1fr)); gap: 10px; margin-top: 10px;">
-      <div style="background: var(--error-soft); border: 1px solid var(--border-color); padding: 12px; border-radius: 6px; text-align: center;">
-        <div style="font-size: 1.3rem; font-weight: 700; color: var(--color-error);">18%</div>
-        <span style="font-size: 0.75rem; color: var(--color-error); font-weight: 600;">Conceptual Gaps</span>
-      </div>
-      <div style="background: var(--warning-soft); border: 1px solid var(--warning-soft); padding: 12px; border-radius: 6px; text-align: center;">
-        <div style="font-size: 1.3rem; font-weight: 700; color: var(--color-warning);">42%</div>
-        <span style="font-size: 0.75rem; color: var(--color-warning); font-weight: 600;">Calculation / NAT Slip</span>
-      </div>
-      <div style="background: var(--bg-subtle); border: 1px solid var(--border-color); padding: 12px; border-radius: 6px; text-align: center;">
-        <div style="font-size: 1.3rem; font-weight: 700; color: var(--text-main);">24%</div>
-        <span style="font-size: 0.75rem; color: var(--text-muted); font-weight: 600;">Question Misreading</span>
-      </div>
-      <div style="background: var(--bg-subtle); border: 1px solid var(--border-color); padding: 12px; border-radius: 6px; text-align: center;">
-        <div style="font-size: 1.3rem; font-weight: 700; color: var(--text-main);">16%</div>
-        <span style="font-size: 0.75rem; color: var(--text-muted); font-weight: 600;">Time Pressure</span>
-      </div>
-    </div>
-  `;
+        <div class="filters"><button class="btn btn-primary" id="mk-save">Save mock</button><span class="small" id="mk-msg"></span></div>
+        ${d.mocks.length ? `<table class="table" style="margin-top:6px;"><thead><tr><th>Mock</th><th>Score</th><th>Mistakes</th></tr></thead><tbody>${d.mocks.map((m) => `<tr><td>${esc(m.name)}</td><td>${m.score}</td><td class="small">${m.concept_mistakes} concept · ${m.other_mistakes} other</td></tr>`).join('')}</tbody></table>` : ''}</div>
+      <div class="card"><div class="ledger">${ring(100 * met / r.checklist.length, 'ready', 104)}
+          <div><div class="eyebrow">Predicted score band</div>
+            ${b ? `<h3>${Math.round(b.min_score)} – ${Math.round(b.max_score)}</h3><p class="small muted">${esc(b.uncertainty_note)}</p>` : `<h3>Not enough mocks yet</h3><p class="small muted">${esc(d.score_band_note)}</p>`}</div></div>
+        <div class="criteria" style="margin-top:12px;">${r.checklist.map((c) => `<div class="criterion"><span>${esc(c.criterion)}<div class="small muted">${esc(c.detail)}</div></span>${badge(c.status.replace('_', ' ').toLowerCase(), CHECK_KIND[c.status] || 'neutral')}</div>`).join('')}</div>
+        <p class="small" style="margin-top:10px;">${esc(r.summary_recommendation)}</p></div>
+    </div>`;
 }
 
-function renderShortlistTab(container, state) {
-  container.innerHTML = `
-${SAMPLE_NOTE}
-    <h3>Reach, Target & Safe Programme Shortlist</h3>
-    <p style="font-size: 0.85rem; color: var(--text-muted);">
-      Tiering is computed by comparing your calibrated score band [670 - 745] against official past closing ranges.
-      Unverified demonstration rows are explicitly tagged.
-    </p>
-
-    <div style="display: flex; flex-direction: column; gap: 12px; margin-top: 14px;">
-      <!-- Reach -->
-      <div style="border: 1px solid var(--border-color); background: var(--warning-soft); border-radius: 8px; padding: 14px;">
-        <div style="display: flex; justify-content: space-between; align-items: center;">
-          <h4 style="margin: 0; color: var(--color-warning);">[Reach] Indian Institute of Science Bangalore - Signal Processing / Microelectronics</h4>
-          <span style="background: var(--warning-soft); color: var(--color-warning); padding: 2px 8px; border-radius: 4px; font-size: 0.75rem; font-weight: 700;">Closing: 840–860</span>
-        </div>
-        <p style="margin: 6px 0; font-size: 0.85rem; color: var(--text-main);">
-          Ambitious target. Closing range is above current score band. Requires ~90-point increase on full mocks.
-        </p>
-        <div style="font-size: 0.75rem; color: var(--color-warning);">Selection: Direct GATE score via COAP | Source: coap.iitm.ac.in (2024–2026 data)</div>
-      </div>
-
-      <!-- Target -->
-      <div style="border: 1px solid var(--border-color); background: var(--info-soft); border-radius: 8px; padding: 14px;">
-        <div style="display: flex; justify-content: space-between; align-items: center;">
-          <h4 style="margin: 0; color: var(--color-primary);">[Target] IIT Bombay - Power Electronics & Power Systems</h4>
-          <span style="background: var(--info-soft); color: var(--color-primary); padding: 2px 8px; border-radius: 4px; font-size: 0.75rem; font-weight: 700;">Closing: 730–775</span>
-        </div>
-        <p style="margin: 6px 0; font-size: 0.85rem; color: var(--color-primary);">
-          Strongly competitive. Your score band directly overlaps historical closing rounds. High conversion chance.
-        </p>
-        <div style="font-size: 0.75rem; color: var(--color-primary);">Selection: COAP | Verified Deadline: Not confirmed yet (Check gate.iitb.ac.in)</div>
-      </div>
-
-      <!-- Safe -->
-      <div style="border: 1px solid var(--border-color); background: var(--success-soft); border-radius: 8px; padding: 14px;">
-        <div style="display: flex; justify-content: space-between; align-items: center;">
-          <h4 style="margin: 0; color: var(--color-success);">[Safe] NIT Tiruchirappalli - Power Systems Engineering</h4>
-          <span style="background: var(--success-soft); color: var(--color-success); padding: 2px 8px; border-radius: 4px; font-size: 0.75rem; font-weight: 700;">Closing: 620–660</span>
-        </div>
-        <p style="margin: 6px 0; font-size: 0.85rem; color: var(--color-success);">
-          High certainty backup. Current score band comfortably exceeds past round cutoffs.
-        </p>
-        <div style="font-size: 0.75rem; color: var(--color-success);">Selection: CCMT Counselling | MHRD Assistantship: Rs. 12,400/month</div>
-      </div>
-    </div>
-  `;
+function excludedNote(d) {
+  const ex = d.excluded_programmes || [];
+  if (!ex.length) return '';
+  const groups = {};
+  ex.forEach((e) => { (groups[e.reason] = groups[e.reason] || []).push(e); });
+  return section(`Not eligible (${ex.length})`, Object.entries(groups).map(([reason, list]) => `<div class="alert alert-info">
+      <strong>${list.length} programme(s):</strong> ${esc(reason)}
+      <details style="margin-top:4px;"><summary class="small">Which ones</summary><div class="small" style="margin-top:4px;">${list.map((e) => esc(`${sampleName(e.institution)} · ${e.degree}`)).join('; ')}</div></details></div>`).join(''),
+    'left out of the tiers by the eligibility rules');
 }
 
-function renderTrackerTab(container, state) {
-  container.innerHTML = `
-${SAMPLE_NOTE}
-    <h3>Application Tracker & Conflict Detection</h3>
-
-    <div style="background: var(--error-soft); border-left: 4px solid var(--color-error); border-radius: 6px; padding: 14px; margin-bottom: 16px;">
-      <h4 style="margin: 0 0 4px 0; color: var(--color-error);">⚠️ Active Conflict Alert: Campus Placements vs. Mock Testing</h4>
-      <p style="margin: 0 0 8px 0; font-size: 0.85rem; color: var(--color-error);">
-        Semester weeks 6-10 coincide with campus recruitment drives. Study hours risk fragmentation.
-      </p>
-      <div style="background: var(--bg-surface); border-radius: 4px; padding: 8px; font-size: 0.8rem; color: var(--text-main);">
-        <strong>Recommended Strategy:</strong> Adopt Dual Track (12 hrs placement prep + 8 hrs high-weightage GATE topics). 
-        Do not attempt full 3-hour mocks until placement testing window closes.
-      </div>
-    </div>
-
-    <h4>Key Upcoming Milestones</h4>
-    <ul style="font-size: 0.85rem; line-height: 1.8; color: var(--text-main); padding-left: 20px;">
-      <li><strong>2027-01-08:</strong> GATE 2027 Admit Card Download (GOAPS portal)</li>
-      <li><strong>2027-02-06 to 2027-02-14:</strong> GATE 2027 Examination Weekend Sessions</li>
-      <li><strong>2027-03-19:</strong> Official GATE 2027 Results & Scorecards Announcement</li>
-      <li><strong>2027-05-12:</strong> COAP 2027 Round 1 Seat Allotment</li>
-    </ul>
-  `;
+function shortlist(d) {
+  if (!d.shortlist) return `<div class="empty">A shortlist needs a score band, which needs at least 2 logged mocks (Mocks &amp; readiness tab).</div>${excludedNote(d)}`;
+  const tier = (name, list, kind) => section(`${name} (${list.length})`, list.length ? `<div class="grid-2">${list.map((p) => `<div class="card">
+      <div class="flex-between"><strong>${esc(sampleName(p.institution_name))}</strong>${badge(name, kind)}</div>
+      <div class="small">${esc(p.degree)} · ${esc(sampleName(p.specialisation))}</div>
+      <div class="small muted" style="margin-top:4px;">Past closing range: ${esc(p.past_closing_range)}</div>
+      <div class="small" style="margin-top:4px;">${esc(p.fit_reason)}</div>
+      <div class="pill-row" style="margin-top:6px;">${badge('sample data', 'warning')}${p.selection_mode ? `<span class="chip">${esc(p.selection_mode)}</span>` : ''}</div></div>`).join('')}</div>` : empty(`No ${name.toLowerCase()} programme for your band.`));
+  return `<div class="alert alert-warning small">Every programme and cut-off below is SAMPLE data (names are prefixed SAMPLE- in the seed). The tiers show how the rule works; they are not a real shortlist.</div>
+    ${tier('Target', d.shortlist.target, 'info')}${tier('Safe', d.shortlist.safe, 'success')}${tier('Reach', d.shortlist.reach, 'warning')}${excludedNote(d)}`;
 }
 
-function renderInterviewTab(container, state) {
-  container.innerHTML = `
-    <h3>MS(R) / PhD Interview & SOP Practice</h3>
-    <p style="font-size: 0.85rem; color: var(--text-muted);">
-      Practice technical interview questions and receive rubric feedback on your research statements.
-    </p>
+function timeline(d) {
+  return section('GATE 2027 milestones', `<div class="timeline">${d.milestones.map((m) => `<div class="tl-sem"><div class="sem-block">
+      <div class="sem-head"><h4>${esc(m.event)}</h4>${m.verified ? badge('verified', 'success') : badge('not verified', 'warning')}</div>
+      <div class="small">${esc(m.dates)}</div>${m.source ? `<div class="small muted">Source: ${esc(m.source)}</div>` : ''}</div></div>`).join('')}</div>`,
+    'dates as published; confirm on the official site');
+}
 
-    <div style="border: 1px solid var(--border-color); border-radius: 8px; padding: 16px; background: var(--bg-surface);">
-      <h4>Interactive Technical Interview Prompt</h4>
-      <p style="font-size: 0.9rem; color: var(--text-main); background: var(--bg-subtle); padding: 10px; border-radius: 6px;">
-        <strong>Question:</strong> "Explain how the reactive power flow affects bus voltage stability in an interconnected transmission line. What is the governing equation?"
-      </p>
-      <textarea id="interview-resp" rows="3" style="width: 100%; border: 1px solid var(--border-color); border-radius: 4px; padding: 8px; font-size: 0.85rem;" placeholder="Type your technical reasoning here..."></textarea>
-      <button id="btn-eval-interview" style="margin-top: 8px; padding: 8px 16px; background: var(--color-primary); color: var(--on-accent); border: none; border-radius: 4px; cursor: pointer; font-size: 0.85rem;">Submit for Rubric Evaluation</button>
-      <div id="interview-feedback-box" style="margin-top: 12px; display: none;"></div>
-    </div>
-  `;
+function interview(d) {
+  const q = INTERVIEW[d.paper_code] || INTERVIEW.EE;
+  return `<div class="card"><div class="eyebrow">MS(R) / PhD technical interview practice</div>
+      <p style="margin:8px 0;" class="stem">${esc(q.q)}</p>
+      <textarea id="iv-answer" rows="5" style="width:100%;" placeholder="Type your answer…"></textarea>
+      <div class="filters"><button class="btn btn-primary" id="iv-go" data-topic="${q.topic}">Score my answer</button></div>
+      <div id="iv-out"></div>
+      <p class="small muted">Keyword-based rubric: it checks for technical terms, governing laws, an engineering example and length, not correctness.</p></div>`;
+}
 
-  const btn = container.querySelector("#btn-eval-interview");
-  const fbox = container.querySelector("#interview-feedback-box");
-  // Scores the typed answer with the deterministic GATE interview rubric on the server (it used to show a fixed 86/100)
-  btn.addEventListener("click", async () => {
-    const answer = container.querySelector("#interview-resp").value.trim();
-    fbox.style.display = "block";
-    if (!answer) { fbox.innerHTML = `<div class="alert alert-warning">Type an answer first.</div>`; return; }
-    fbox.innerHTML = `<div class="loading-state">Scoring against the rubric...</div>`;
-    btn.disabled = true;
+function afterResult() {
+  return `<div class="card"><h3>Got your GATE result?</h3>
+      <p class="small muted">Enter the official score to see realistic options, including MS(R), other institutes and the PSU / core-industry route when the score is below every Target programme.</p>
+      <div class="filters"><input id="pr-score" type="number" min="0" max="1000" placeholder="GATE score" class="inline-input" style="width:130px;" aria-label="GATE score">
+        <input id="pr-rank" type="number" min="1" placeholder="All-India rank (optional)" class="inline-input" style="width:200px;" aria-label="Rank">
+        <button class="btn btn-primary" id="pr-go">Re-plan</button></div><div id="pr-out"></div></div>`;
+}
+
+export function renderMTechScreen(container, state) {
+  if (!state.studentId) return needStudent(container);
+  container.innerHTML = '<div class="screen-card"><div class="loading-state">Loading the M.Tech pathway…</div></div>';
+  load();
+
+  async function load(active = 'week', flash = '') {
     try {
-      const r = await api.mtechInterview(state.studentId, "REACTIVE_POWER_VOLTAGE_STABILITY", answer);
-      const b = r.rubric_breakdown || {};
-      fbox.innerHTML = `
-        <div style="background: var(--success-soft); border: 1px solid var(--border-color); padding: 12px; border-radius: 6px;">
-          <h4 style="margin: 0 0 6px 0; color: var(--color-success);">Rubric score: ${esc(r.total_score)} / 100</h4>
-          <ul style="font-size: 0.8rem; color: var(--color-success); padding-left: 18px; margin: 4px 0;">
-            <li>Technical accuracy: ${esc(b.technical_accuracy)}/25 | Mathematical rigour: ${esc(b.mathematical_rigor)}/25</li>
-            <li>Practical application: ${esc(b.practical_application)}/25 | Clarity: ${esc(b.clarity_of_expression)}/25</li>
-          </ul>
-          <ul style="font-size: 0.8rem; color: var(--color-success); padding-left: 18px; margin: 4px 0;">
-            ${(r.feedback || []).map((f) => `<li>${esc(f)}</li>`).join('')}
-          </ul>
-          <p class="small muted" style="margin:4px 0 0;">Keyword-based rubric: it checks for technical terms, governing laws, an engineering example and length, not correctness.</p>
-        </div>`;
-    } catch (err) {
-      fbox.innerHTML = `<div class="alert alert-error">${esc(err.message || err)}</div>`;
-    } finally {
-      btn.disabled = false;
-    }
-  });
-}
+      const d = await api.mtech(state.studentId);
+      container.innerHTML = `
+        ${pageHeader({
+          eyebrow: `Pathway · Higher Studies · GATE ${esc(d.paper_code)}`,
+          title: 'Core to M.Tech, MS(R) and PhD',
+          subtitle: 'GATE preparation that fits around your degree: eligibility and routes, a phased plan for the weeks left, mocks with a score band, a tiered shortlist and what to do after the result.',
+          actions: '<a class="btn btn-outline" href="#pathways">All pathways</a>'
+        })}
+        <div class="alert alert-warning small"><strong>Sample data.</strong> ${esc(d.data_note)}</div>
+        ${flash}
+        ${tabs('mtech', [
+          { id: 'week', label: 'This week', html: overview(d) },
+          { id: 'elig', label: 'Eligibility & routes', html: eligibility(d) },
+          { id: 'plan', label: 'Study plan', html: studyPlan(d) },
+          { id: 'mocks', label: `Mocks & readiness (${d.mocks.length})`, html: mocks(d) },
+          { id: 'short', label: 'Shortlist', html: shortlist(d) },
+          { id: 'time', label: 'Milestones', html: timeline(d) },
+          { id: 'iv', label: 'Interview practice', html: interview(d) },
+          { id: 'result', label: 'After the result', html: afterResult() }
+        ])}`;
+      wireTabs(container);
+      const tab = container.querySelector(`.tab[data-tab="${active}"]`); if (tab) tab.click();
 
-function renderPostResultTab(container, state) {
-  container.innerHTML = `
-${SAMPLE_NOTE}
-    <h3>Post-Result Re-Planner</h3>
-    <p style="font-size: 0.85rem; color: var(--text-muted);">
-      Enter your official GATE score to recalculate realistic options and explore trade-offs.
-    </p>
-
-    <div style="display: flex; gap: 12px; align-items: flex-end; margin-bottom: 20px;">
-      <div>
-        <label style="display: block; font-size: 0.8rem; font-weight: 600; color: var(--text-muted); margin-bottom: 4px;">Actual GATE Score (out of 1000)</label>
-        <input type="number" id="actual-score-input" value="510" style="padding: 8px; border: 1px solid var(--border-color); border-radius: 4px; width: 140px;" />
-      </div>
-      <div>
-        <label style="display: block; font-size: 0.8rem; font-weight: 600; color: var(--text-muted); margin-bottom: 4px;">All India Rank (AIR)</label>
-        <input type="number" id="actual-rank-input" value="2650" style="padding: 8px; border: 1px solid var(--border-color); border-radius: 4px; width: 140px;" />
-      </div>
-      <button id="btn-replan" disabled title="Not connected yet: use the Adapt Simulator's M.Tech result scenario" style="opacity:0.6; cursor:not-allowed; "padding: 9px 18px; background: var(--color-primary); color: var(--on-accent); border: none; border-radius: 4px; cursor: pointer; font-size: 0.85rem; font-weight: 600;">Recompute Pathways</button>
-    </div>
-
-    <div id="replan-results-box">
-      <div style="background: var(--warning-soft); border: 1px solid var(--warning-soft); border-radius: 8px; padding: 14px;">
-        <h4 style="margin: 0 0 6px 0; color: var(--color-warning);">Realistic Alternatives Analysis (Score: 510)</h4>
-        <p style="font-size: 0.85rem; color: var(--color-warning); margin: 0 0 8px 0;">
-          Your score is below traditional cutoffs for top-5 IIT M.Tech TA programmes. Realistic pathways available:
-        </p>
-        <ul style="font-size: 0.8rem; color: var(--color-warning); padding-left: 18px; margin: 0;">
-          <li><strong>MS (Research) Route:</strong> Written test & interview account for 30-50% selection weightage (IIT BBS, IIT Mandi, IIT Ropar).</li>
-          <li><strong>Interdisciplinary Programmes:</strong> Energy Studies, Materials Nanotech, Reliability Engineering.</li>
-          <li><strong>NIT Central Counselling (CCMT):</strong> VNIT Nagpur, NIT Rourkela, NIT Silchar.</li>
-          <li><strong>Retake Strategy:</strong> Score remains valid for 3 years; prepare for GATE 2028 with 12-month template while holding backup admission.</li>
-        </ul>
-      </div>
-    </div>
-  `;
+      document.getElementById('mk-save').addEventListener('click', async (ev) => {
+        const score = parseFloat(document.getElementById('mk-score').value); const msg = document.getElementById('mk-msg');
+        if (Number.isNaN(score)) { msg.textContent = 'Enter the mock score.'; return; }
+        ev.target.disabled = true;
+        try {
+          await api.mtechMock(state.studentId, { name: document.getElementById('mk-name').value.trim() || `Full mock ${d.mocks.length + 1}`, score,
+            concept_mistakes: parseInt(document.getElementById('mk-concept').value, 10) || 0, other_mistakes: parseInt(document.getElementById('mk-other').value, 10) || 0 });
+          await load('mocks', '<div class="alert alert-success">Mock saved. Band, readiness and shortlist were recomputed.</div>');
+        } catch (err) { msg.innerHTML = errorBox(err); ev.target.disabled = false; }
+      });
+      document.getElementById('iv-go').addEventListener('click', async (ev) => {
+        const out = document.getElementById('iv-out'); const ans = document.getElementById('iv-answer').value.trim();
+        if (!ans) { out.innerHTML = '<p class="small muted">Type an answer first.</p>'; return; }
+        ev.target.disabled = true;
+        try {
+          const r = await api.mtechInterview(state.studentId, ev.target.dataset.topic, ans); const b = r.rubric_breakdown || {};
+          out.innerHTML = `<div class="card" style="margin-top:8px;"><div class="ledger">${ring(r.total_score, 'rubric', 88)}<div>
+            <div class="criteria">${[['Technical accuracy', b.technical_accuracy], ['Mathematical rigour', b.mathematical_rigor], ['Practical application', b.practical_application], ['Clarity', b.clarity_of_expression]]
+              .map(([k, v]) => `<div class="criterion"><span>${k}</span><span>${esc(v)} / 25</span></div>`).join('')}</div></div></div>
+            ${(r.feedback || []).length ? `<ul style="margin:8px 0 0 18px;">${r.feedback.map((f) => `<li class="small">${esc(f)}</li>`).join('')}</ul>` : ''}</div>`;
+        } catch (err) { out.innerHTML = errorBox(err); }
+        ev.target.disabled = false;
+      });
+      document.getElementById('pr-go').addEventListener('click', async (ev) => {
+        const out = document.getElementById('pr-out'); const score = parseFloat(document.getElementById('pr-score').value);
+        const rank = parseInt(document.getElementById('pr-rank').value, 10);
+        if (Number.isNaN(score)) { out.innerHTML = '<p class="small muted">Enter the GATE score.</p>'; return; }
+        ev.target.disabled = true;
+        try {
+          const r = await api.mtechResult(state.studentId, { score, rank: Number.isNaN(rank) ? null : rank });
+          out.innerHTML = `${r.score_below_target_warning ? '<div class="alert alert-warning">This score is below every Target programme on record, so the options below matter.</div>' : '<div class="alert alert-success">At least one Target or Safe programme is within reach of this score.</div>'}
+            ${section('Realistic options', (r.alternatives || []).map((a) => `<div class="card" style="margin-bottom:8px;"><strong>${esc(a.title || a.kind || 'Option')}</strong>
+              <div class="small">${esc(a.description || '')}</div>
+              ${(a.programmes || []).length ? `<ul style="margin:6px 0 0 18px;">${a.programmes.map((x) => `<li class="small">${esc(String(x).replace(/SAMPLE-/g, ''))} ${badge('sample', 'warning')}</li>`).join('')}</ul>` : ''}</div>`).join('') || empty('No alternative listed.'))}
+            ${(r.trade_offs || []).length ? section('Trade-offs', `<ul style="margin-left:18px;">${r.trade_offs.map((t) => `<li class="small">${esc(typeof t === 'string' ? t : JSON.stringify(t))}</li>`).join('')}</ul>`) : ''}
+            ${(r.eligible_psus || []).length ? section('PSUs that recruit through GATE', `<div class="pill-row">${r.eligible_psus.map((p) => `<span class="chip" title="${esc(p.status || '')}">${esc(sampleName(p.name))}${p.past_cutoff ? ` · past cut-off ${p.past_cutoff}` : ''}</span>`).join('')}</div>`, 'sample data') : ''}`;
+        } catch (err) { out.innerHTML = errorBox(err); }
+        ev.target.disabled = false;
+      });
+    } catch (err) { container.innerHTML = errorBox(err); }
+  }
 }

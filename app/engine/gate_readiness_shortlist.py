@@ -113,11 +113,14 @@ class GATEReadinessAndShortlistEngine:
             tid for tid, m in topic_masteries.items()
             if m < 0.60 and "GA" not in tid # Core syllabus topics
         ]
-        c3_met = len(core_topics_below) == 0
+        # No topic-level evidence is not "all topics fine": it is not assessed yet, and readiness cannot be claimed.
+        c3_assessed = bool(topic_masteries)
+        c3_met = c3_assessed and len(core_topics_below) == 0
         checklist.append({
             "criterion": "No core syllabus topic below mastery 0.60",
-            "status": "MET" if c3_met else "MISSING",
-            "detail": "All core topics >= 0.60" if c3_met else f"{len(core_topics_below)} topic(s) below 0.60 ({', '.join(core_topics_below[:2])})"
+            "status": ("MET" if c3_met else "MISSING") if c3_assessed else "NOT_ASSESSED",
+            "detail": ("All assessed core topics >= 0.60" if c3_met else f"{len(core_topics_below)} topic(s) below 0.60 ({', '.join(core_topics_below[:2])})")
+                      if c3_assessed else "No topic-level test results yet (GATE diagnostic or topic tests)"
         })
         if not c3_met:
             is_ready = False
@@ -129,11 +132,11 @@ class GATEReadinessAndShortlistEngine:
             c4_met = concept_rate <= 0.30
             c4_detail = f"Conceptual mistakes: {concept_mistakes}/{len(error_logs)} ({int(concept_rate*100)}%)"
         else:
-            c4_met = True
-            c4_detail = "No error log entries recorded yet"
+            c4_met = False
+            c4_detail = "No error log entries recorded yet, so the mistake rate is not assessed"
         checklist.append({
             "criterion": "Conceptual mistake rate strictly below 30%",
-            "status": "MET" if c4_met else "MISSING",
+            "status": ("MET" if c4_met else "MISSING") if error_logs else "NOT_ASSESSED",
             "detail": c4_detail
         })
         if not c4_met:

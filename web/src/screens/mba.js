@@ -1,4 +1,4 @@
-import { esc, needStudent } from '../ui.js';
+import { esc, needStudent, pageHeader } from '../ui.js';
 
 // Reads a fetch response; on an error status it throws the server's message, so the screen shows an error
 // instead of rendering "undefined" (or crashing on a missing field).
@@ -23,40 +23,30 @@ export function renderMBA(container, state, navigate) {
   let studentBranch = profile.programme_id === 'BTECH_MM' ? 'MM' : 'EE';
 
   container.innerHTML = `
-    <div class="screen-card">
-      <div class="screen-header flex-between" style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 20px; border-bottom: 1px solid var(--border-color); padding-bottom: 16px;">
-        <div>
-          <h2>Core to MBA: Management Pathway & Prep Buddy</h2>
-          <p class="subtitle" style="color: var(--text-muted); margin: 4px 0 0 0;">
-            Guiding B.Tech EE & MM undergraduates considering management careers. Built around your engineering advantage.
-          </p>
-        </div>
-        <div style="display: flex; gap: 8px;">
-          <select id="mba-branch-select" class="form-select" style="padding: 6px 12px; border-radius: 6px; border: 1px solid var(--border-color);">
-            <option value="EE" ${studentBranch === 'EE' ? 'selected' : ''}>B.Tech Electrical Engineering (EE)</option>
-            <option value="MM" ${studentBranch === 'MM' ? 'selected' : ''}>B.Tech Metallurgical & Materials (MM)</option>
-          </select>
-        </div>
+    ${pageHeader({
+      eyebrow: 'Pathway · Core to MBA',
+      title: 'Management careers, on your terms',
+      subtitle: 'Five routes compared without pushing any of them, an aptitude self-check, a weekly plan that protects your CGPA, then mocks, interviews and re-planning. Built around your engineering advantage.',
+      actions: `<label class="sr-only" for="mba-branch-select">Branch</label>
+        <select id="mba-branch-select" title="Career map and interview topics for this branch">
+          <option value="EE" ${studentBranch === 'EE' ? 'selected' : ''}>EE view</option>
+          <option value="MM" ${studentBranch === 'MM' ? 'selected' : ''}>MME view</option>
+        </select><a class="btn btn-outline" href="#pathways">All pathways</a>`
+    })}
+    <div class="alert alert-warning small"><strong>Unverified data.</strong> MBA programmes, cut-offs, exam cycles and practice items are team-written or aggregated, and no reviewer could be confirmed. They are labelled on every tab; confirm dates, fees and cut-offs on the official sites.</div>
+    <div class="tabs">
+      <div class="tab-list" role="tablist">
+        <button role="tab" class="tab tab-btn active" data-tab="decide" aria-selected="true">Decide</button>
+        <button role="tab" class="tab tab-btn" data-tab="careermap" aria-selected="false">Career map</button>
+        <button role="tab" class="tab tab-btn" data-tab="diagnostic" aria-selected="false">Aptitude & profile</button>
+        <button role="tab" class="tab tab-btn" data-tab="guidance" aria-selected="false">Weekly guidance</button>
+        <button role="tab" class="tab tab-btn" data-tab="story" aria-selected="false">Story builder</button>
+        <button role="tab" class="tab tab-btn" data-tab="shortlist" aria-selected="false">Mocks & shortlist</button>
+        <button role="tab" class="tab tab-btn" data-tab="interview" aria-selected="false">Interview & WAT</button>
+        <button role="tab" class="tab tab-btn" data-tab="replan" aria-selected="false">Re-plan & pivot</button>
       </div>
-
-      <!-- Navigation Tabs -->
-      <div class="tab-nav" style="display: flex; gap: 8px; border-bottom: 2px solid var(--border-color); margin-bottom: 20px; overflow-x: auto;">
-        <button class="tab-btn active" data-tab="decide" style="padding: 10px 16px; background: none; border: none; font-weight: 600; cursor: pointer; border-bottom: 2px solid var(--color-primary); color: var(--color-primary);">1. Decide (5 Options)</button>
-        <button class="tab-btn" data-tab="careermap" style="padding: 10px 16px; background: none; border: none; font-weight: 600; cursor: pointer; color: var(--text-muted);">2. Career Map</button>
-        <button class="tab-btn" data-tab="diagnostic" style="padding: 10px 16px; background: none; border: none; font-weight: 600; cursor: pointer; color: var(--text-muted);">3. Diagnostic & Profile</button>
-        <button class="tab-btn" data-tab="guidance" style="padding: 10px 16px; background: none; border: none; font-weight: 600; cursor: pointer; color: var(--text-muted);">4. Weekly Guidance</button>
-        <button class="tab-btn" data-tab="story" style="padding: 10px 16px; background: none; border: none; font-weight: 600; cursor: pointer; color: var(--text-muted);">5. Story Builder</button>
-        <button class="tab-btn" data-tab="shortlist" style="padding: 10px 16px; background: none; border: none; font-weight: 600; cursor: pointer; color: var(--text-muted);">6. Mocks & Shortlist</button>
-        <button class="tab-btn" data-tab="interview" style="padding: 10px 16px; background: none; border: none; font-weight: 600; cursor: pointer; color: var(--text-muted);">7. PI & WAT</button>
-        <button class="tab-btn" data-tab="replan" style="padding: 10px 16px; background: none; border: none; font-weight: 600; cursor: pointer; color: var(--text-muted);">8. Re-Plan & Pivot</button>
-      </div>
-
-      <!-- Errors from buttons inside a tab (cleared when a tab loads) -->
       <div id="mba-error" aria-live="polite"></div>
-      <!-- Tab Content Area -->
-      <div id="mba-tab-content">
-        <div class="loading-state">Loading Core to MBA pathway data...</div>
-      </div>
+      <div id="mba-tab-content" class="mba-content"><div class="loading-state">Loading the Core to MBA pathway…</div></div>
     </div>
   `;
 
@@ -80,14 +70,9 @@ export function renderMBA(container, state, navigate) {
   const tabButtons = container.querySelectorAll('.tab-btn');
   tabButtons.forEach(btn => {
     btn.addEventListener('click', () => {
-      tabButtons.forEach(b => {
-        b.classList.remove('active');
-        b.style.borderBottom = 'none';
-        b.style.color = 'var(--text-muted)';
-      });
+      tabButtons.forEach(b => { b.classList.remove('active'); b.setAttribute('aria-selected', 'false'); });
       btn.classList.add('active');
-      btn.style.borderBottom = '2px solid var(--color-primary)';
-      btn.style.color = 'var(--color-primary)';
+      btn.setAttribute('aria-selected', 'true');
       activeTab = btn.getAttribute('data-tab');
       loadActiveTab();
     });

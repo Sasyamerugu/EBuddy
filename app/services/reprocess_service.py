@@ -141,6 +141,8 @@ class ReprocessService:
             diagnostic_service.clear_all()
             from app.services.core_progress_service import core_progress_service
             core_progress_service.clear_all()
+            from app.services.mtech_progress_service import mtech_progress_service
+            mtech_progress_service.clear_all()
             plan_service.reset()
             plan_service.planner._load_knowledge_base()
             plan_service.validator._load_knowledge_base()

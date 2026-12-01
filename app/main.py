@@ -75,9 +75,20 @@ templates = Jinja2Templates(directory=templates_dir)
 # Mount optional web frontend if present
 # Learning Buddy web app (zero-CDN single page app in web/): served at /app/ (alias /legacy-web/)
 web_dir = os.path.join(os.path.dirname(os.path.dirname(__file__)), "web")
+
+
+class RevalidatingStaticFiles(StaticFiles):
+    """The web app is plain ES modules without hashed names: browsers must revalidate (ETag) instead of reusing a stale
+    module after an update, which used to leave old screens in place until a hard refresh."""
+    async def get_response(self, path, scope):
+        response = await super().get_response(path, scope)
+        response.headers["Cache-Control"] = "no-cache"
+        return response
+
+
 if os.path.exists(web_dir):
-    app.mount("/app", StaticFiles(directory=web_dir, html=True), name="buddy_web")
-    app.mount("/legacy-web", StaticFiles(directory=web_dir, html=True), name="legacy_web")
+    app.mount("/app", RevalidatingStaticFiles(directory=web_dir, html=True), name="buddy_web")
+    app.mount("/legacy-web", RevalidatingStaticFiles(directory=web_dir, html=True), name="legacy_web")
 
 # -----------------------------------------------------------------------------
 # 7 UI Shell Pages (Plain HTML + Vanilla JS + CSS / Jinja2)

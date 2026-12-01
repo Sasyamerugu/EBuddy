@@ -581,3 +581,11 @@ select { max-width: 100%; min-width: 0; text-overflow: ellipsis; }
 .gloss dt { font-weight: 600; margin-top: 8px; }
 .gloss dd { margin: 2px 0 0; color: var(--text-muted); }
 textarea { resize: vertical; line-height: 1.5; }
+
+/* MBA tab content: older inline layouts get the design system's surfaces and collapse on small screens */
+.mba-content .card { border-radius: var(--radius-md) !important; }
+.mba-content h3 { font-family: var(--font-serif); }
+@media (max-width: 860px) {
+  .mba-content [style*="grid-template-columns"] { grid-template-columns: 1fr !important; }
+  .mba-content [style*="display: flex"][style*="justify-content: space-between"] { flex-wrap: wrap; gap: 6px; }
+}

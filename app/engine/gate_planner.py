@@ -26,19 +26,21 @@ class GATEPlannerEngine:
         self.budget_engine = budget_engine or BudgetEngine()
 
     def compute_weeks_remaining(self, target_cycle: str = "2027", current_date: Optional[date] = None) -> int:
-        cur_d = current_date or date(2026, 11, 15)
-        # Find cycle in repo
+        """
+        Whole weeks from today (Asia/Kolkata clock) to the first exam day of the cycle. The exam dates are stored as
+        published text (e.g. "6, 7, 13, 14, 20, 21 Feb 2027") and parsed without guessing. If no date can be parsed,
+        12 weeks is used and `self.last_weeks_basis` says so.
+        """
+        from app.core.clock import today as clock_today
+        from app.engine.key_dates import parse_date_text
+        cur_d = current_date or clock_today()
         cycle_obj = next((c for c in self.repo.exam_cycles.values() if c.cycle == target_cycle), None)
-        if cycle_obj and cycle_obj.exam_dates:
-            # First exam date in string (e.g., "2027-02-06")
-            try:
-                first_date_str = cycle_obj.exam_dates.split(",")[0].strip()
-                exam_d = datetime.strptime(first_date_str, "%Y-%m-%d").date()
-                delta_days = (exam_d - cur_d).days
-                return max(1, delta_days // 7)
-            except Exception:
-                pass
-        return 12 # Default ~12 weeks
+        parsed = parse_date_text(cycle_obj.exam_dates) if cycle_obj and cycle_obj.exam_dates else None
+        if parsed and parsed.date_start:
+            self.last_weeks_basis = f"first exam day {parsed.date_start.isoformat()} (from '{cycle_obj.exam_dates}')"
+            return max(1, (parsed.date_start - cur_d).days // 7)
+        self.last_weeks_basis = "no parsable exam date for this cycle: design default of 12 weeks"
+        return 12
 
     def select_template_and_phases(
         self,

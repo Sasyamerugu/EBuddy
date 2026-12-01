@@ -484,6 +484,121 @@ def submit_reflection(student_id: str, req: ReflectionRequest):
     result = weekly_guidance_engine.process_reflection(student_id, sub)
     return result
 
+class MTechMockRequest(BaseModel):
+    name: str = Field(default="Full mock", max_length=80)
+    score: float = Field(ge=0, le=1000)
+    concept_mistakes: int = Field(default=0, ge=0, le=200)
+    other_mistakes: int = Field(default=0, ge=0, le=200)
+
+class MTechResultRequest(BaseModel):
+    score: float = Field(ge=0, le=1000)
+    rank: Optional[int] = Field(default=None, ge=1)
+
+MTECH_ROUTES = [("ROUTE_MTECH_INDIA", "M.Tech in India (GATE)"), ("ROUTE_MSR_INDIA", "MS by Research"),
+                ("ROUTE_PHD_INDIA", "Direct PhD"), ("ROUTE_PSU_GATE", "PSU recruitment via GATE"),
+                ("ROUTE_CORE_INDUSTRY", "Core industry")]
+MTECH_DATA_NOTE = ("All Core-to-M.Tech seed data (papers, cycles, programmes, cut-offs, PSUs, practice questions) is SAMPLE data "
+                   "marked verified=FALSE. Results computed from it are illustrations, not advice. Confirm every date and "
+                   "cut-off on the official GATE / COAP / institute sites.")
+
+
+def _mtech_bundle(student_id: str) -> Dict[str, Any]:
+    """Everything the Core-to-M.Tech screen shows, computed from the student's own profile and logged mocks."""
+    from app.core.clock import get_current_week_number
+    from app.engine.eligibility import eligibility_engine
+    from app.engine.gate_planner import gate_planner_engine
+    from app.engine.gate_readiness_shortlist import gate_readiness_shortlist_engine
+    from app.engine.gate_conflicts_and_tracker import gate_conflicts_and_tracker_engine
+    from app.services.mtech_progress_service import mtech_progress_service
+
+    st = onboarding_service.ensure_student_onboarded(student_id)
+    year = st.year or (st.current_semester + 1) // 2
+    paper = "EE" if "EE" in st.programme_id else "MT"
+    cgpa = st.cgpa if st.cgpa is not None else 0.0
+    plan = plan_service.get_or_create(student_id)
+    current_courses = [it.course_id for it in plan.items if it.item_type == "course" and it.course_id
+                       and (it.semester_number or 0) == st.current_semester]
+    limits = plan_service.planner.parse_constraints(onboarding_service.constraints.get(student_id, []))
+    hours = float(limits["weekly_hours"]) if limits.get("weekly_hours") else 12.0
+    week = get_current_week_number()
+
+    weeks = gate_planner_engine.compute_weeks_remaining("2027")
+    mocks = mtech_progress_service.list_mocks(student_id)
+    scores = [m["score"] for m in mocks]
+    band = gate_readiness_shortlist_engine.compute_predicted_score_band(scores)
+    topic_masteries: Dict[str, float] = {}  # no topic-level GATE evidence is stored yet: priorities use weightage only
+    return {
+        "student": {"student_id": student_id, "name": st.name, "programme_id": st.programme_id, "year": year,
+                    "current_semester": st.current_semester, "cgpa": st.cgpa, "backlogs": st.backlogs},
+        "paper_code": paper, "data_note": MTECH_DATA_NOTE,
+        "eligibility": eligibility_engine.check_gate_exam_eligibility(year=year, semester=st.current_semester,
+                                                                       branch=st.programme_id, primary_paper=paper).model_dump(),
+        "routes": [{"route_id": rid, "label": label,
+                    **eligibility_engine.evaluate_route_fit(branch=st.programme_id, year=year, cgpa=cgpa, backlogs=st.backlogs,
+                                                            target_route=rid, paper_code=paper).model_dump()}
+                   for rid, label in MTECH_ROUTES],
+        "weeks_remaining": weeks, "weeks_basis": getattr(gate_planner_engine, "last_weeks_basis", ""),
+        "template": gate_planner_engine.select_template_and_phases(paper, weeks),
+        "topic_priorities": gate_planner_engine.compute_topic_priorities(paper, topic_masteries, current_courses)[:8],
+        "topic_note": "No topic-level GATE test results are stored yet, so priorities rank topics by past weightage and prerequisite links only.",
+        "weekly_guidance": gate_planner_engine.generate_weekly_guidance(
+            student_id, week, paper, cgpa, st.backlogs, hours, current_courses, topic_masteries, weeks),
+        "conflicts": [c.model_dump() for c in gate_conflicts_and_tracker_engine.detect_conflicts(week)],
+        "milestones": gate_conflicts_and_tracker_engine.get_milestones_schedule("2027"),
+        "mocks": mocks,
+        "score_band": band.model_dump() if band else None,
+        "score_band_note": None if band else f"A score band needs at least 2 full mocks ({len(scores)} logged).",
+        "readiness": gate_readiness_shortlist_engine.evaluate_readiness(scores, topic_masteries, mtech_progress_service.error_logs(student_id)),
+        "shortlist": gate_readiness_shortlist_engine.compute_shortlist_and_tiers(
+            st.programme_id, cgpa, st.backlogs, paper, score_band=band).model_dump() if band else None,
+        "excluded_programmes": _mtech_excluded(st.programme_id, cgpa, st.backlogs, paper),
+    }
+
+
+def _mtech_excluded(branch: str, cgpa: float, backlogs: int, paper: str) -> List[Dict[str, Any]]:
+    """Programmes the shortlist leaves out because the student is not eligible, with the rule that excludes them."""
+    from app.engine.eligibility import eligibility_engine
+    from app.kb.core_to_mtech_repo import core_to_mtech_repo
+    out = []
+    for pid, prog in core_to_mtech_repo.programmes.items():
+        e = eligibility_engine.check_programme_eligibility(student_branch=branch, student_cgpa=cgpa, backlogs=backlogs,
+                                                           programme_id=pid, paper_code=paper)
+        if not e.is_eligible:
+            inst = core_to_mtech_repo.institutions.get(prog.institution_id)
+            out.append({"programme_id": pid, "institution": getattr(inst, "name", prog.institution_id),
+                        "degree": prog.degree, "rule_id": e.rule_id, "reason": (e.reasons or [e.rule_text])[0]})
+    return out
+
+
+@router.get("/{student_id}/mtech")
+def get_mtech(student_id: str):
+    return _mtech_bundle(student_id)
+
+
+@router.post("/{student_id}/mtech/mocks")
+def record_mtech_mock(student_id: str, req: MTechMockRequest):
+    """Logs a full-length GATE mock; the band, readiness and shortlist are recomputed from the logged mocks."""
+    from app.services.mtech_progress_service import mtech_progress_service
+    onboarding_service.ensure_student_onboarded(student_id)
+    try:
+        mtech_progress_service.record_mock(student_id, req.name, req.score, req.concept_mistakes, req.other_mistakes)
+    except ValueError as e:
+        raise HTTPException(status_code=422, detail=str(e))
+    return _mtech_bundle(student_id)
+
+
+@router.post("/{student_id}/mtech/post-result")
+def mtech_post_result(student_id: str, req: MTechResultRequest):
+    """Re-plans after an official GATE result: realistic alternatives when the score is below every Target programme."""
+    from app.engine.gate_interview_and_replan import gate_interview_and_replan_engine
+    st = onboarding_service.ensure_student_onboarded(student_id)
+    out = gate_interview_and_replan_engine.replan_post_result(
+        student_id=student_id, actual_score=req.score, actual_rank=req.rank, paper_code="EE" if "EE" in st.programme_id else "MT",
+        branch=st.programme_id, cgpa=st.cgpa if st.cgpa is not None else 0.0, backlogs=st.backlogs)
+    out["data_note"] = MTECH_DATA_NOTE
+    return out
+
+
 class MTechInterviewRequest(BaseModel):
     topic_id: str = Field(default="GENERAL", max_length=100)
     response: str = Field(min_length=1, max_length=4000)

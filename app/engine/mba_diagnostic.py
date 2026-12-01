@@ -267,8 +267,9 @@ class MBADiagnosticEngine:
         overall_p = theta_to_percentile(avg_theta)
         
         # Predicted band: range +- 5 percentile points
-        low_band = max(40.0, round(overall_p - 5.0, 1))
-        high_band = min(99.5, round(overall_p + 5.0, 1))
+        # +-5 around the indicative level, clamped to 0-100 (the old floor of 40 inverted the range for weak results)
+        low_band = max(0.0, round(overall_p - 5.0, 1))
+        high_band = min(100.0, round(overall_p + 5.0, 1))
 
         # Engineering advantage check
         qa_p = section_scores["QA"]["indicative_level"]
@@ -307,6 +308,7 @@ class MBADiagnosticEngine:
 
         return {
             "session_id": session_id,
+            "completed": True,   # the screen recognises the end of the check by this flag
             "student_id": session["student_id"],
             "exam_id": session["exam_id"],
             "total_questions_taken": len(session["questions_administered"]),

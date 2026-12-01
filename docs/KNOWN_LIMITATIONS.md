@@ -9,6 +9,8 @@ state in process memory only, so it resets when the server restarts:
 2. **`app/engine/mba_mocks_shortlist.py` (`MBAMocksShortlistEngine.mock_store`):** recorded mock test scores.
 3. **`app/engine/mba_interview.py` (`MBAInterviewEngine.sessions`):** mock Personal Interview (PI) sessions.
 4. **`app/engine/mba_conflict_tracker.py` (`MBAConflictTrackerEngine.student_checklist_state`):** application checklist toggles.
+5. **`app/services/mtech_progress_service.py`:** logged GATE mocks (Core to M.Tech).
+6. **`app/services/core_progress_service.py`:** Core-to-Core submissions and mentor reviews.
 
 ## Diagnostic sessions
 An adaptive diagnostic in progress (`app/services/diagnostic_service.py`) is held in memory and cannot be resumed after a
