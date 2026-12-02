@@ -1,8 +1,8 @@
 # ==============================================================================
 # Personalised Learning Buddy - application image
-# Base: python:3.12-slim, linux/amd64, CPU only (no GPU, no model weights). Well under 5 GB.
+# Base: python:3.12-slim (multi-arch: linux/arm64 and linux/amd64), CPU only (no GPU, no model weights). Well under 5 GB.
 # ==============================================================================
-FROM --platform=linux/amd64 python:3.12-slim
+FROM python:3.12-slim
 
 WORKDIR /app
 

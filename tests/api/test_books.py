@@ -1,4 +1,4 @@
-"""Learn & practise books: syllabus textbooks per course and IIT BBS books matched to the goal; no holdings claims."""
+"""Learn & practise books: syllabus textbooks per course and the Institute books matched to the goal; no holdings claims."""
 from fastapi.testclient import TestClient
 
 from app.main import app
@@ -25,10 +25,10 @@ def test_ee_student_gets_syllabus_books_for_courses():
     assert "no record" in d["library_note"].lower()
 
 
-def test_iitbbs_books_are_only_books_or_chapters_with_matched_words():
+def test_institute_books_are_only_books_or_chapters_with_matched_words():
     sid = "CONF_STU_EE_POWER_01"
     d = client.get(f"/api/v2/students/{sid}/books").json()
-    assert all(b["document_type"] in ("Book", "Book Chapter") and b["matched_words"] for b in d["written_at_iitbbs"])
+    assert all(b["document_type"] in ("Book", "Book Chapter") and b["matched_words"] for b in d["written_at_institute"])
 
 
 def test_mme_student_sees_the_coverage_note():

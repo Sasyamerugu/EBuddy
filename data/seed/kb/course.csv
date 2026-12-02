@@ -1,137 +1,137 @@
 course_id,course_code,display_code,code_conflict,title,department_id,credits,ltp,mode,level,syllabus_text,learning_objectives,in_semester_table,source_id,is_placeholder,status
-CE1P001,CE1P001,CE1P001,False,Engineering Drawing and Graphics,COMMON,3.0,1-0-3,offline,UG,,,True,IITBBS_EE_CURRICULUM_2016_17,False,verified
-CS1L001,CS1L001,CS1L001,False,Introduction to Programing and Data Structures,CS,4.0,3-1-0,offline,UG,,,True,IITBBS_EE_CURRICULUM_2016_17,False,verified
-CS1P001,CS1P001,CS1P001,False,Introduction to Programing and Data Structures Laboratory,CS,2.0,0-0-3,offline,UG,,,True,IITBBS_EE_CURRICULUM_2016_17,False,verified
-CS4L003,CS4L003,CS4L003,False,Artificial Intelligence,CS,3.0,3-0-0,offline,UG,,,True,IITBBS_EE_CURRICULUM_2016_17,False,verified
-CS6L001,CS6L001,CS6L001,False,Computational Intelligence,CS,3.0,3-0-0,offline,UG,,,True,IITBBS_EE_CURRICULUM_2016_17,False,verified
-CY1L001,CY1L001,CY1L001,False,Chemistry,COMMON,4.0,3-1-0,offline,UG,,,True,IITBBS_EE_CURRICULUM_2016_17,False,verified
-CY1P001,CY1P001,CY1P001,False,Chemistry Laboratory,COMMON,2.0,0-0-3,offline,UG,,,True,IITBBS_EE_CURRICULUM_2016_17,False,verified
-EC2L001,EC2L001,EC2L001,False,Introduction to Electronics,EC,4.0,3-1-0,offline,UG,,,True,IITBBS_EE_CURRICULUM_2016_17,False,verified
-EC2L002,EC2L002,EC2L002,False,Signals and Systems,EC,4.0,3-1-0,offline,UG,,,True,IITBBS_EE_CURRICULUM_2016_17,False,verified
-EC2L005,EC2L005,EC2L005,False,Basic Electronics,EC,4.0,3-1-0,offline,UG,,,True,IITBBS_EE_CURRICULUM_2016_17,False,verified
-EC2L006,EC2L006,EC2L006,False,Digital Electronics and Microprocessor,EC,4.0,3-1-0,offline,UG,,,True,IITBBS_EE_CURRICULUM_2016_17,False,verified
-EC2P001,EC2P001,EC2P001,False,Introduction to Electronics Laboratory,EC,2.0,0-0-3,offline,UG,,,True,IITBBS_EE_CURRICULUM_2016_17,False,verified
-EC2P002,EC2P002,EC2P002,False,Signals and Systems Laboratory,EC,2.0,0-0-3,offline,UG,,,True,IITBBS_EE_CURRICULUM_2016_17,False,verified
-EC2P006,EC2P006,EC2P006,False,Digital Electronics and Microprocessor Laboratory,EC,2.0,0-0-3,offline,UG,,,True,IITBBS_EE_CURRICULUM_2016_17,False,verified
-EC3L003,EC3L003,EC3L003,False,Digital Signal Processing,EC,4.0,3-1-0,offline,UG,,,True,IITBBS_EE_CURRICULUM_2016_17,False,verified
-EC3P002,EC3P002,EC3P002,False,Digital Signal Processing Laboratory,EC,2.0,0-0-3,offline,UG,,,True,IITBBS_EE_CURRICULUM_2016_17,False,verified
-EC4L001,EC4L001,EC4L001,False,Semiconductor Devices,EC,3.0,3-0-0,offline,UG,,,True,IITBBS_EE_CURRICULUM_2016_17,False,verified
-EC4L002,EC4L002,EC4L002,False,Opto-Electronics,EC,3.0,3-0-0,offline,UG,,,True,IITBBS_EE_CURRICULUM_2016_17,False,verified
-EC4L003,EC4L003,EC4L003,False,VLSI Design,EC,3.0,3-0-0,offline,UG,,,True,IITBBS_EE_CURRICULUM_2016_17,False,verified
-EC6L002,EC6L002,EC6L002,False,Image and Video Processing,EC,4.0,3-1-0,offline,UG,,,True,IITBBS_EE_CURRICULUM_2016_17,False,verified
-EC6L004,EC6L004,EC6L004,False,Advanced Digital Signal Processing,EC,3.0,3-0-0,offline,UG,,,False,IITBBS_EE_CURRICULUM_2016_17,False,verified
-EC6L005,EC6L005,EC6L005,False,Statistical Signal Processing,EC,3.0,3-0-0,offline,UG,,,True,IITBBS_EE_CURRICULUM_2016_17,False,verified
-EC6L012,EC6L012,EC6L012,False,Optical Communication,EC,3.0,3-0-0,offline,UG,,,True,IITBBS_EE_CURRICULUM_2016_17,False,verified
-EC6L015,EC6L015,EC6L015,False,Biomedical Signal Processing,EC,3.0,3-0-0,offline,UG,,,True,IITBBS_EE_CURRICULUM_2016_17,False,verified
-EC6L016,EC6L016,EC6L016,False,Computational Electromagnetics,EC,3.0,3-0-0,offline,UG,,,True,IITBBS_EE_CURRICULUM_2016_17,False,verified
-EC6L017,EC6L017,EC6L017,False,Semiconductor Device Modelling,EC,3.0,3-0-0,offline,UG,,,True,IITBBS_EE_CURRICULUM_2016_17,False,verified
-EC6L019,EC6L019,EC6L019,False,Fiber Optic Sensors,EC,3.0,3-0-0,offline,UG,,,True,IITBBS_EE_CURRICULUM_2016_17,False,verified
-EC6L023,EC6L023,EC6L023,False,Adaptive Signal Processing,EC,3.0,3-0-0,offline,UG,,,True,IITBBS_EE_CURRICULUM_2016_17,False,verified
-EC6L024,EC6L024,EC6L024,False,Array Signal Processing,EC,3.0,3-0-0,offline,UG,,,True,IITBBS_EE_CURRICULUM_2016_17,False,verified
-EC6L027,EC6L027,EC6L027,False,Pattern Recognition,EC,3.0,3-0-0,offline,UG,,,True,IITBBS_EE_CURRICULUM_2016_17,False,verified
-EC6L030,EC6L030,EC6L030,False,Embedded Systems,EC,3.0,3-0-0,offline,UG,,,True,IITBBS_EE_CURRICULUM_2016_17,False,verified
-EC6L031,EC6L031,EC6L031,False,Computer Vision,EC,3.0,3-0-0,offline,UG,,,True,IITBBS_EE_CURRICULUM_2016_17,False,verified
-EE1L001,EE1L001,EE1L001,False,Electrical Technology,EE,4.0,3-1-0,offline,UG,,,True,IITBBS_EE_CURRICULUM_2016_17,False,verified
-EE1P001,EE1P001,EE1P001,False,Electrical Technology Laboratory,EE,2.0,0-0-3,offline,UG,,,True,IITBBS_EE_CURRICULUM_2016_17,False,verified
-EE2L001,EE2L001,EE2L001,False,Network Theory,EE,4.0,3-1-0,offline,UG,,,True,IITBBS_EE_CURRICULUM_2016_17,False,verified
-EE2L002,EE2L002,EE2L002,False,"Transducers, Sensors and Measurement",EE,3.0,3-0-0,offline,UG,,,True,IITBBS_EE_CURRICULUM_2016_17,False,verified
-EE2L003,EE2L003,EE2L003,False,Electric Machines,EE,4.0,3-1-0,offline,UG,,,True,IITBBS_EE_CURRICULUM_2016_17,False,verified
-EE2L004,EE2L004,EE2L004,False,Introduction to Electromagnetic Engineering,EE,3.0,3-0-0,offline,UG,,,True,IITBBS_EE_CURRICULUM_2016_17,False,verified
-EE2P003,EE2P003,EE2P003,False,Electric Machines Laboratory,EE,2.0,0-0-3,offline,UG,,,True,IITBBS_EE_CURRICULUM_2016_17,False,verified
-EE2S001,EE2S001,EE2S001,False,Seminar,EE,2.0,0-0-3,offline,UG,,,True,IITBBS_EE_CURRICULUM_2016_17,False,verified
-EE3L003,EE3L003,EE3L003,False,Control Systems,EE,4.0,3-1-0,offline,UG,,,True,IITBBS_EE_CURRICULUM_2016_17,False,verified
-EE3L004,EE3L004,EE3L004,False,Power Electronics,EE,4.0,3-1-0,offline,UG,,,True,IITBBS_EE_CURRICULUM_2016_17,False,verified
-EE3L005,EE3L005,EE3L005,False,Control System Technology,EE,3.0,3-0-0,offline,UG,,,True,IITBBS_EE_CURRICULUM_2016_17,False,verified
-EE3L006,EE3L006,EE3L006,False,Signals and Circuits,EE,3.0,3-0-0,offline,UG,,,True,IITBBS_EE_CURRICULUM_2016_17,False,verified
-EE3L007,EE3L007,EE3L007,False,Electrical Power Transmission and Distribution,EE,4.0,3-1-0,offline,UG,,,True,IITBBS_EE_CURRICULUM_2016_17,False,verified
-EE3L008,EE3L008,EE3L008,False,Soft Computing and Applications,EE,3.0,3-0-0,offline,UG,,,True,IITBBS_EE_CURRICULUM_2016_17,False,verified
-EE3L009,EE3L009,EE3L009,False,Utilization of Electric Power,EE,3.0,3-0-0,offline,UG,,,True,IITBBS_EE_CURRICULUM_2016_17,False,verified
-EE3L010,EE3L010,EE3L010,False,Measurement and Instrumentation,EE,3.0,3-0-0,offline,UG,,,True,IITBBS_EE_CURRICULUM_2016_17,False,verified
-EE3L011,EE3L011,EE3L011,False,Electromagnetic Field Theory,EE,3.0,3-0-0,offline,UG,,,True,IITBBS_EE_CURRICULUM_2016_17,False,verified
-EE3L012,EE3L012,EE3L012,False,Power System Operation and Control,EE,4.0,3-1-0,offline,UG,,,True,IITBBS_EE_CURRICULUM_2016_17,False,verified
-EE3P002,EE3P002,EE3P002,False,Control Systems Laboratory,EE,2.0,0-0-3,offline,UG,,,True,IITBBS_EE_CURRICULUM_2016_17,False,verified
-EE3P004,EE3P004,EE3P004,False,Power Electronics Laboratory,EE,2.0,0-0-3,offline,UG,,,True,IITBBS_EE_CURRICULUM_2016_17,False,verified
-EE3P005,EE3P005,EE3P005,False,Measurement and Instrumentation Laboratory,EE,2.0,0-0-3,offline,UG,,,True,IITBBS_EE_CURRICULUM_2016_17,False,verified
-EE3P006,EE3P006,EE3P006,False,Power Systems Laboratory,EE,2.0,0-0-3,offline,UG,,,True,IITBBS_EE_CURRICULUM_2016_17,False,verified
-EE4D001,EE4D001,EE4D001,False,Project – Part 1,EE,4.0,0-0-6,offline,UG,,,True,IITBBS_EE_CURRICULUM_2016_17,False,verified
-EE4D002,EE4D002,EE4D002,False,Project – Part 2,EE,6.0,0-0-9,offline,UG,,,True,IITBBS_EE_CURRICULUM_2016_17,False,verified
-EE4L003,EE4L003,EE4L003,False,Electric Drives,EE,3.0,3-0-0,offline,UG,,,True,IITBBS_EE_CURRICULUM_2016_17,False,verified
-EE4L004,EE4L004,EE4L004,False,Advanced Electric Machines,EE,3.0,3-0-0,offline,UG,,,True,IITBBS_EE_CURRICULUM_2016_17,False,verified
-EE4L005,EE4L005,EE4L005,False,Digital Control Systems,EE,3.0,3-0-0,offline,UG,,,True,IITBBS_EE_CURRICULUM_2016_17,False,verified
-EE4L006,EE4L006,EE4L006,False,Renewable Energy Systems,EE,3.0,3-0-0,offline,UG,,,True,IITBBS_EE_CURRICULUM_2016_17,False,verified
-EE4P002,EE4P002,EE4P002,False,Renewable Energy Systems Laboratory,EE,2.0,0-0-3,offline,UG,,,True,IITBBS_EE_CURRICULUM_2016_17,False,verified
-EE4T001,EE4T001,EE4T001,False,Industrial Training Defence,EE,2.0,(not given),offline,UG,,,True,IITBBS_EE_CURRICULUM_2016_17,False,verified
-EE6L002,EE6L002,EE6L002,False,Electric Power Quality,EE,3.0,3-0-0,offline,UG,,,True,IITBBS_EE_CURRICULUM_2016_17,False,verified
-EE6L004,EE6L004,EE6L004,False,Power System Protection,EE,4.0,4-0-0,offline,UG,,,True,IITBBS_EE_CURRICULUM_2016_17,False,verified
-EE6L005,EE6L005,EE6L005,False,HVDC and Flexible AC Transmission Systems,EE,3.0,3-0-0,offline,UG,,,True,IITBBS_EE_CURRICULUM_2016_17,False,verified
-EE6L007,EE6L007,EE6L007,False,Industrial Instrumentation,EE,3.0,3-0-0,offline,UG,,,True,IITBBS_EE_CURRICULUM_2016_17,False,verified
-EE6L009,EE6L009,EE6L009,False,High Voltage Engineering,EE,3.0,3-0-0,offline,UG,,,True,IITBBS_EE_CURRICULUM_2016_17,False,verified
-EE6L010,EE6L010,EE6L010,False,Advanced Power Electronics,EE,3.0,3-0-0,offline,UG,,,True,IITBBS_EE_CURRICULUM_2016_17,False,verified
-EE6L011,EE6L011,EE6L011,False,Energy Storage Systems,EE,3.0,3-0-0,offline,UG,,,True,IITBBS_EE_CURRICULUM_2016_17,False,verified
-EE6L014,EE6L014,EE6L014,False,Smart Grid Technology,EE,3.0,3-0-0,offline,UG,,,True,IITBBS_EE_CURRICULUM_2016_17,False,verified
-EE6L015,EE6L015,EE6L015,False,Advanced High Voltage Engineering,EE,3.0,3-0-0,offline,UG,,,True,IITBBS_EE_CURRICULUM_2016_17,False,verified
-EE6L017,EE6L017,EE6L017,False,Distribution System Engineering,EE,3.0,3-0-0,offline,UG,,,True,IITBBS_EE_CURRICULUM_2016_17,False,verified
-EE6L018,EE6L018,EE6L018,False,Power System Planning,EE,3.0,3-0-0,offline,UG,,,True,IITBBS_EE_CURRICULUM_2016_17,False,verified
-HS1L001,HS1L001,HS1L001,False,English for Communications,COMMON,4.0,3-0-2,offline,UG,,,True,IITBBS_EE_CURRICULUM_2016_17,False,verified
-HS1L002,HS1L002,HS1L002,False,Learning English,COMMON,4.0,3-1-0,offline,UG,,,True,IITBBS_EE_CURRICULUM_2016_17,False,verified
-ID1T001,ID1T001,ID1T001,False,Extra Academic Activity – 1,INSTITUTE,1.0,0-0-3,offline,UG,,,True,IITBBS_EE_CURRICULUM_2016_17,False,verified
-ID1T002,ID1T002,ID1T002,False,Extra Academic Activity – 2,INSTITUTE,1.0,0-0-3,offline,UG,,,True,IITBBS_EE_CURRICULUM_2016_17,False,verified
-ID2L001,ID2L001,ID2L001,False,Introduction to Material Science and Engineering,INSTITUTE,2.0,2-0-0,offline,UG,,,True,IITBBS_EE_CURRICULUM_2016_17,False,verified
-ID2L002,ID2L002,ID2L002,False,Introduction to Bio Science and Technology,INSTITUTE,2.0,2-0-0,offline,UG,,,True,IITBBS_EE_CURRICULUM_2016_17,False,verified
-ID2L003,ID2L003,ID2L003,False,"Environmental Science, Technology and Management",INSTITUTE,2.0,2-0-0,offline,UG,,,True,IITBBS_EE_CURRICULUM_2016_17,False,verified
-MA1L001,MA1L001,MA1L001,False,Mathematics – 1,INSTITUTE,4.0,3-1-0,offline,UG,,,True,IITBBS_EE_CURRICULUM_2016_17,False,verified
-MA1L002,MA1L002,MA1L002,False,Mathematics – 2,INSTITUTE,4.0,3-1-0,offline,UG,,,True,IITBBS_EE_CURRICULUM_2016_17,False,verified
-MA2L003,MA2L003,MA2L003,False,Probability Statistics and Stochastic Processes,INSTITUTE,4.0,3-1-0,offline,UG,,,True,IITBBS_EE_CURRICULUM_2016_17,False,verified
-ME1L001,ME1L001,ME1L001,False,Mechanics,COMMON,4.0,3-1-0,offline,UG,,,True,IITBBS_EE_CURRICULUM_2016_17,False,verified
-ME1P001,ME1P001,ME1P001,False,Introduction to Manufacturing Processes,COMMON,2.0,0-0-3,offline,UG,,,True,IITBBS_EE_CURRICULUM_2016_17,False,verified
-PH1L001,PH1L001,PH1L001,False,Physics,COMMON,4.0,3-1-0,offline,UG,,,True,IITBBS_EE_CURRICULUM_2016_17,False,verified
-PH1P001,PH1P001,PH1P001,False,Physics Laboratory,COMMON,2.0,0-0-3,offline,UG,,,True,IITBBS_EE_CURRICULUM_2016_17,False,verified
-MA2L007,MA2L007,MA2L007,False,Numerical Methods,BS,4.0,3-1-0,offline,UG,,,True,IITBBS_MME_CURRICULUM_2016_17,False,verified
-ML2L002,ML2L002,ML2L002,False,Thermodynamics of Materials,MM,3.0,3-0-0,offline,UG,,,True,IITBBS_MME_CURRICULUM_2016_17,False,verified
-EC2P005,EC2P005,EC2P005,False,Basic Electronics Laboratory,EC,2.0,0-0-3,offline,UG,,,True,IITBBS_MME_CURRICULUM_2016_17,False,verified
-ML2P001,ML2P001,ML2P001,False,Introduction to Materials Laboratory,MM,2.0,0-0-3,offline,UG,,,True,IITBBS_MME_CURRICULUM_2016_17,False,verified
-ML2S001,ML2S001,ML2S001,False,Seminar,MM,2.0,0-0-0,offline,UG,,,True,IITBBS_MME_CURRICULUM_2016_17,False,verified
-ML2L003,ML2L003,ML2L003,False,Materials Processing,MM,3.0,3-0-0,offline,UG,,,True,IITBBS_MME_CURRICULUM_2016_17,False,verified
-ML2L004,ML2L004,ML2L004,False,Transport Phenomena and Kinetics of Metallurgical Processes,MM,4.0,3-1-0,offline,UG,,,True,IITBBS_MME_CURRICULUM_2016_17,False,verified
-ML2L005,ML2L005,ML2L005,False,Physical Metallurgy,MM,3.0,3-0-0,offline,UG,,,True,IITBBS_MME_CURRICULUM_2016_17,False,verified
-ML2P002,ML2P002,ML2P002,False,Materials Processing Laboratory,MM,2.0,0-0-3,offline,UG,,,True,IITBBS_MME_CURRICULUM_2016_17,False,verified
-ML2P003,ML2P003,ML2P003,False,Physical Metallurgy Laboratory,MM,2.0,0-0-3,offline,UG,,,True,IITBBS_MME_CURRICULUM_2016_17,False,verified
-ML2P004,ML2P004,ML2P004,False,Thermodynamics of Materials Laboratory,MM,2.0,0-0-3,offline,UG,,,True,IITBBS_MME_CURRICULUM_2016_17,False,verified
-ML2L006,ML2L006,ML2L006,False,Advances in nanoscience and nanotechnology,MM,3.0,3-0-0,offline,UG,,,True,IITBBS_MME_CURRICULUM_2016_17,False,verified
-ML3L011,ML3L011,ML3L011,False,Recent advances in composite materials,MM,3.0,3-0-0,offline,UG,,,True,IITBBS_MME_CURRICULUM_2016_17,False,verified
-ML3L012,ML3L012,ML3L012,False,Mineral processing plant design,MM,3.0,3-0-0,offline,UG,,,True,IITBBS_MME_CURRICULUM_2016_17,False,verified
-ML3L001,ML3L001,ML3L001,False,Mineral processing,MM,3.0,3-0-0,offline,UG,,,True,IITBBS_MME_CURRICULUM_2016_17,False,verified
-ML3L002,ML3L002,ML3L002,False,Corrosion and surface engineering,MM,3.0,3-0-0,offline,UG,,,True,IITBBS_MME_CURRICULUM_2016_17,False,verified
-ML3L003,ML3L003,ML3L003,False,Mechanical properties and testing of materials,MM,3.0,3-0-0,offline,UG,,,True,IITBBS_MME_CURRICULUM_2016_17,False,verified
-ML3L004,ML3L004,ML3L004,False,Phase transformation of materials,MM,3.0,3-0-0,offline,UG,,,True,IITBBS_MME_CURRICULUM_2016_17,False,verified
-ML3L005,ML3L005,ML3L005,False,Chemical metallurgy,MM,3.0,3-0-0,offline,UG,,,True,IITBBS_MME_CURRICULUM_2016_17,False,verified
-ML3P001,ML3P001,ML3P001,False,Mechanical testing & working laboratory,MM,2.0,0-0-3,offline,UG,,,True,IITBBS_MME_CURRICULUM_2016_17,False,verified
-ML3L006,ML3L006,ML3L006,False,Materials characterization,MM,3.0,3-0-0,offline,UG,,,True,IITBBS_MME_CURRICULUM_2016_17,False,verified
-ML3L007,ML3L007,ML3L007,False,Iron and Steel making,MM,3.0,3-0-0,offline,UG,,,True,IITBBS_MME_CURRICULUM_2016_17,False,verified
-ML3L008,ML3L008,ML3L008,False,Deformation and mechanical working of materials,MM,3.0,3-0-0,offline,UG,,,True,IITBBS_MME_CURRICULUM_2016_17,False,verified
-ML3L009,ML3L009,ML3L009,False,Introduction to simulation and modeling in materials,MM,3.0,3-0-0,offline,UG,,,True,IITBBS_MME_CURRICULUM_2016_17,False,verified
-ML3P002,ML3P002,ML3P002,False,Materials characterization laboratory – I,MM,2.0,0-0-3,offline,UG,,,True,IITBBS_MME_CURRICULUM_2016_17,False,verified
-ML3P003,ML3P003,ML3P003,False,Simulation and modeling laboratory,MM,2.0,0-0-3,offline,UG,,,True,IITBBS_MME_CURRICULUM_2016_17,False,verified
-ML4L001_CORE,ML4L001,ML4L001,True,Light metals and alloys,MM,3.0,3-0-0,offline,UG,,,True,IITBBS_MME_CURRICULUM_2016_17,False,verified
-ML4L002_CORE,ML4L002,ML4L002,True,Elements of electroceramics,MM,3.0,3-0-0,offline,UG,,,True,IITBBS_MME_CURRICULUM_2016_17,False,verified
-ML4L003_CORE,ML4L003,ML4L003,True,Polymers and nanocomposites,MM,3.0,3-0-0,offline,UG,,,True,IITBBS_MME_CURRICULUM_2016_17,False,verified
-ML4P001,ML4P001,ML4P001,False,Materials characterization laboratory – II,MM,2.0,0-0-3,offline,UG,,,True,IITBBS_MME_CURRICULUM_2016_17,False,verified
-ML4P002,ML4P002,ML4P002,False,Process control and instrumentation laboratory,MM,2.0,0-0-3,offline,UG,,,True,IITBBS_MME_CURRICULUM_2016_17,False,verified
-ML4T001,ML4T001,ML4T001,False,Industrial training defense,MM,2.0,0-0-0,offline,UG,,,True,IITBBS_MME_CURRICULUM_2016_17,False,verified
-ML4D001,ML4D001,ML4D001,False,Project – I,MM,4.0,0-0-6,offline,UG,,,True,IITBBS_MME_CURRICULUM_2016_17,False,verified
-ML4L001_ELEC,ML4L001,ML4L001,True,Joining of metals and alloys,MM,3.0,3-0-0,offline,UG,,,True,IITBBS_MME_CURRICULUM_2016_17,False,verified
-ML4L002_ELEC,ML4L002,ML4L002,True,Solidification of metals and alloys,MM,3.0,3-0-0,offline,UG,,,True,IITBBS_MME_CURRICULUM_2016_17,False,verified
-ML4L003_ELEC,ML4L003,ML4L003,True,Electrochemical methods in metallurgy,MM,3.0,3-0-0,offline,UG,,,True,IITBBS_MME_CURRICULUM_2016_17,False,verified
-ML4L004,ML4L004,ML4L004,False,Powder metallurgy,MM,3.0,3-0-0,offline,UG,,,True,IITBBS_MME_CURRICULUM_2016_17,False,verified
-ML4L005,ML4L005,ML4L005,False,Materials design and selection,MM,3.0,3-0-0,offline,UG,,,True,IITBBS_MME_CURRICULUM_2016_17,False,verified
-ML4L006,ML4L006,ML4L006,False,Energy materials,MM,3.0,3-0-0,offline,UG,,,True,IITBBS_MME_CURRICULUM_2016_17,False,verified
-ML4L007,ML4L007,ML4L007,False,Crystallography and x-ray diffraction,MM,3.0,3-0-0,offline,UG,,,True,IITBBS_MME_CURRICULUM_2016_17,False,verified
-ML4L008,ML4L008,ML4L008,False,Micro Electro Mechanical Systems,MM,3.0,3-0-0,offline,UG,,,True,IITBBS_MME_CURRICULUM_2016_17,False,verified
-ML4L009,ML4L009,ML4L009,False,Physics of materials,MM,3.0,3-0-0,offline,UG,,,True,IITBBS_MME_CURRICULUM_2016_17,False,verified
-ML4L010,ML4L010,ML4L010,False,Science and technology of composite materials,MM,3.0,3-0-0,offline,UG,,,True,IITBBS_MME_CURRICULUM_2016_17,False,verified
-ML4L011,ML4L011,ML4L011,False,Biomaterials,MM,3.0,3-0-0,offline,UG,,,True,IITBBS_MME_CURRICULUM_2016_17,False,verified
-ML4L012,ML4L012,ML4L012,False,Materials in archaeology,MM,3.0,3-0-0,offline,UG,,,True,IITBBS_MME_CURRICULUM_2016_17,False,verified
-ML4L013,ML4L013,ML4L013,False,Mineral process plant design,MM,3.0,3-0-0,offline,UG,,,True,IITBBS_MME_CURRICULUM_2016_17,False,verified
-ML4L014,ML4L014,ML4L014,False,"Fuels, furnaces and refractories",MM,3.0,3-0-0,offline,UG,,,True,IITBBS_MME_CURRICULUM_2016_17,False,verified
-ML4L015,ML4L015,ML4L015,False,Materials recycling and sustainability,MM,3.0,3-0-0,offline,UG,,,True,IITBBS_MME_CURRICULUM_2016_17,False,verified
-ML4D002,ML4D002,ML4D002,False,Project – II,MM,6.0,0-0-9,offline,UG,,,True,IITBBS_MME_CURRICULUM_2016_17,False,verified
+CE1P001,CE1P001,CE1P001,False,Engineering Drawing and Graphics,COMMON,3.0,1-0-3,offline,UG,,,True,INST_EE_CURRICULUM_2016_17,False,verified
+CS1L001,CS1L001,CS1L001,False,Introduction to Programing and Data Structures,CS,4.0,3-1-0,offline,UG,,,True,INST_EE_CURRICULUM_2016_17,False,verified
+CS1P001,CS1P001,CS1P001,False,Introduction to Programing and Data Structures Laboratory,CS,2.0,0-0-3,offline,UG,,,True,INST_EE_CURRICULUM_2016_17,False,verified
+CS4L003,CS4L003,CS4L003,False,Artificial Intelligence,CS,3.0,3-0-0,offline,UG,,,True,INST_EE_CURRICULUM_2016_17,False,verified
+CS6L001,CS6L001,CS6L001,False,Computational Intelligence,CS,3.0,3-0-0,offline,UG,,,True,INST_EE_CURRICULUM_2016_17,False,verified
+CY1L001,CY1L001,CY1L001,False,Chemistry,COMMON,4.0,3-1-0,offline,UG,,,True,INST_EE_CURRICULUM_2016_17,False,verified
+CY1P001,CY1P001,CY1P001,False,Chemistry Laboratory,COMMON,2.0,0-0-3,offline,UG,,,True,INST_EE_CURRICULUM_2016_17,False,verified
+EC2L001,EC2L001,EC2L001,False,Introduction to Electronics,EC,4.0,3-1-0,offline,UG,,,True,INST_EE_CURRICULUM_2016_17,False,verified
+EC2L002,EC2L002,EC2L002,False,Signals and Systems,EC,4.0,3-1-0,offline,UG,,,True,INST_EE_CURRICULUM_2016_17,False,verified
+EC2L005,EC2L005,EC2L005,False,Basic Electronics,EC,4.0,3-1-0,offline,UG,,,True,INST_EE_CURRICULUM_2016_17,False,verified
+EC2L006,EC2L006,EC2L006,False,Digital Electronics and Microprocessor,EC,4.0,3-1-0,offline,UG,,,True,INST_EE_CURRICULUM_2016_17,False,verified
+EC2P001,EC2P001,EC2P001,False,Introduction to Electronics Laboratory,EC,2.0,0-0-3,offline,UG,,,True,INST_EE_CURRICULUM_2016_17,False,verified
+EC2P002,EC2P002,EC2P002,False,Signals and Systems Laboratory,EC,2.0,0-0-3,offline,UG,,,True,INST_EE_CURRICULUM_2016_17,False,verified
+EC2P006,EC2P006,EC2P006,False,Digital Electronics and Microprocessor Laboratory,EC,2.0,0-0-3,offline,UG,,,True,INST_EE_CURRICULUM_2016_17,False,verified
+EC3L003,EC3L003,EC3L003,False,Digital Signal Processing,EC,4.0,3-1-0,offline,UG,,,True,INST_EE_CURRICULUM_2016_17,False,verified
+EC3P002,EC3P002,EC3P002,False,Digital Signal Processing Laboratory,EC,2.0,0-0-3,offline,UG,,,True,INST_EE_CURRICULUM_2016_17,False,verified
+EC4L001,EC4L001,EC4L001,False,Semiconductor Devices,EC,3.0,3-0-0,offline,UG,,,True,INST_EE_CURRICULUM_2016_17,False,verified
+EC4L002,EC4L002,EC4L002,False,Opto-Electronics,EC,3.0,3-0-0,offline,UG,,,True,INST_EE_CURRICULUM_2016_17,False,verified
+EC4L003,EC4L003,EC4L003,False,VLSI Design,EC,3.0,3-0-0,offline,UG,,,True,INST_EE_CURRICULUM_2016_17,False,verified
+EC6L002,EC6L002,EC6L002,False,Image and Video Processing,EC,4.0,3-1-0,offline,UG,,,True,INST_EE_CURRICULUM_2016_17,False,verified
+EC6L004,EC6L004,EC6L004,False,Advanced Digital Signal Processing,EC,3.0,3-0-0,offline,UG,,,False,INST_EE_CURRICULUM_2016_17,False,verified
+EC6L005,EC6L005,EC6L005,False,Statistical Signal Processing,EC,3.0,3-0-0,offline,UG,,,True,INST_EE_CURRICULUM_2016_17,False,verified
+EC6L012,EC6L012,EC6L012,False,Optical Communication,EC,3.0,3-0-0,offline,UG,,,True,INST_EE_CURRICULUM_2016_17,False,verified
+EC6L015,EC6L015,EC6L015,False,Biomedical Signal Processing,EC,3.0,3-0-0,offline,UG,,,True,INST_EE_CURRICULUM_2016_17,False,verified
+EC6L016,EC6L016,EC6L016,False,Computational Electromagnetics,EC,3.0,3-0-0,offline,UG,,,True,INST_EE_CURRICULUM_2016_17,False,verified
+EC6L017,EC6L017,EC6L017,False,Semiconductor Device Modelling,EC,3.0,3-0-0,offline,UG,,,True,INST_EE_CURRICULUM_2016_17,False,verified
+EC6L019,EC6L019,EC6L019,False,Fiber Optic Sensors,EC,3.0,3-0-0,offline,UG,,,True,INST_EE_CURRICULUM_2016_17,False,verified
+EC6L023,EC6L023,EC6L023,False,Adaptive Signal Processing,EC,3.0,3-0-0,offline,UG,,,True,INST_EE_CURRICULUM_2016_17,False,verified
+EC6L024,EC6L024,EC6L024,False,Array Signal Processing,EC,3.0,3-0-0,offline,UG,,,True,INST_EE_CURRICULUM_2016_17,False,verified
+EC6L027,EC6L027,EC6L027,False,Pattern Recognition,EC,3.0,3-0-0,offline,UG,,,True,INST_EE_CURRICULUM_2016_17,False,verified
+EC6L030,EC6L030,EC6L030,False,Embedded Systems,EC,3.0,3-0-0,offline,UG,,,True,INST_EE_CURRICULUM_2016_17,False,verified
+EC6L031,EC6L031,EC6L031,False,Computer Vision,EC,3.0,3-0-0,offline,UG,,,True,INST_EE_CURRICULUM_2016_17,False,verified
+EE1L001,EE1L001,EE1L001,False,Electrical Technology,EE,4.0,3-1-0,offline,UG,,,True,INST_EE_CURRICULUM_2016_17,False,verified
+EE1P001,EE1P001,EE1P001,False,Electrical Technology Laboratory,EE,2.0,0-0-3,offline,UG,,,True,INST_EE_CURRICULUM_2016_17,False,verified
+EE2L001,EE2L001,EE2L001,False,Network Theory,EE,4.0,3-1-0,offline,UG,,,True,INST_EE_CURRICULUM_2016_17,False,verified
+EE2L002,EE2L002,EE2L002,False,"Transducers, Sensors and Measurement",EE,3.0,3-0-0,offline,UG,,,True,INST_EE_CURRICULUM_2016_17,False,verified
+EE2L003,EE2L003,EE2L003,False,Electric Machines,EE,4.0,3-1-0,offline,UG,,,True,INST_EE_CURRICULUM_2016_17,False,verified
+EE2L004,EE2L004,EE2L004,False,Introduction to Electromagnetic Engineering,EE,3.0,3-0-0,offline,UG,,,True,INST_EE_CURRICULUM_2016_17,False,verified
+EE2P003,EE2P003,EE2P003,False,Electric Machines Laboratory,EE,2.0,0-0-3,offline,UG,,,True,INST_EE_CURRICULUM_2016_17,False,verified
+EE2S001,EE2S001,EE2S001,False,Seminar,EE,2.0,0-0-3,offline,UG,,,True,INST_EE_CURRICULUM_2016_17,False,verified
+EE3L003,EE3L003,EE3L003,False,Control Systems,EE,4.0,3-1-0,offline,UG,,,True,INST_EE_CURRICULUM_2016_17,False,verified
+EE3L004,EE3L004,EE3L004,False,Power Electronics,EE,4.0,3-1-0,offline,UG,,,True,INST_EE_CURRICULUM_2016_17,False,verified
+EE3L005,EE3L005,EE3L005,False,Control System Technology,EE,3.0,3-0-0,offline,UG,,,True,INST_EE_CURRICULUM_2016_17,False,verified
+EE3L006,EE3L006,EE3L006,False,Signals and Circuits,EE,3.0,3-0-0,offline,UG,,,True,INST_EE_CURRICULUM_2016_17,False,verified
+EE3L007,EE3L007,EE3L007,False,Electrical Power Transmission and Distribution,EE,4.0,3-1-0,offline,UG,,,True,INST_EE_CURRICULUM_2016_17,False,verified
+EE3L008,EE3L008,EE3L008,False,Soft Computing and Applications,EE,3.0,3-0-0,offline,UG,,,True,INST_EE_CURRICULUM_2016_17,False,verified
+EE3L009,EE3L009,EE3L009,False,Utilization of Electric Power,EE,3.0,3-0-0,offline,UG,,,True,INST_EE_CURRICULUM_2016_17,False,verified
+EE3L010,EE3L010,EE3L010,False,Measurement and Instrumentation,EE,3.0,3-0-0,offline,UG,,,True,INST_EE_CURRICULUM_2016_17,False,verified
+EE3L011,EE3L011,EE3L011,False,Electromagnetic Field Theory,EE,3.0,3-0-0,offline,UG,,,True,INST_EE_CURRICULUM_2016_17,False,verified
+EE3L012,EE3L012,EE3L012,False,Power System Operation and Control,EE,4.0,3-1-0,offline,UG,,,True,INST_EE_CURRICULUM_2016_17,False,verified
+EE3P002,EE3P002,EE3P002,False,Control Systems Laboratory,EE,2.0,0-0-3,offline,UG,,,True,INST_EE_CURRICULUM_2016_17,False,verified
+EE3P004,EE3P004,EE3P004,False,Power Electronics Laboratory,EE,2.0,0-0-3,offline,UG,,,True,INST_EE_CURRICULUM_2016_17,False,verified
+EE3P005,EE3P005,EE3P005,False,Measurement and Instrumentation Laboratory,EE,2.0,0-0-3,offline,UG,,,True,INST_EE_CURRICULUM_2016_17,False,verified
+EE3P006,EE3P006,EE3P006,False,Power Systems Laboratory,EE,2.0,0-0-3,offline,UG,,,True,INST_EE_CURRICULUM_2016_17,False,verified
+EE4D001,EE4D001,EE4D001,False,Project – Part 1,EE,4.0,0-0-6,offline,UG,,,True,INST_EE_CURRICULUM_2016_17,False,verified
+EE4D002,EE4D002,EE4D002,False,Project – Part 2,EE,6.0,0-0-9,offline,UG,,,True,INST_EE_CURRICULUM_2016_17,False,verified
+EE4L003,EE4L003,EE4L003,False,Electric Drives,EE,3.0,3-0-0,offline,UG,,,True,INST_EE_CURRICULUM_2016_17,False,verified
+EE4L004,EE4L004,EE4L004,False,Advanced Electric Machines,EE,3.0,3-0-0,offline,UG,,,True,INST_EE_CURRICULUM_2016_17,False,verified
+EE4L005,EE4L005,EE4L005,False,Digital Control Systems,EE,3.0,3-0-0,offline,UG,,,True,INST_EE_CURRICULUM_2016_17,False,verified
+EE4L006,EE4L006,EE4L006,False,Renewable Energy Systems,EE,3.0,3-0-0,offline,UG,,,True,INST_EE_CURRICULUM_2016_17,False,verified
+EE4P002,EE4P002,EE4P002,False,Renewable Energy Systems Laboratory,EE,2.0,0-0-3,offline,UG,,,True,INST_EE_CURRICULUM_2016_17,False,verified
+EE4T001,EE4T001,EE4T001,False,Industrial Training Defence,EE,2.0,(not given),offline,UG,,,True,INST_EE_CURRICULUM_2016_17,False,verified
+EE6L002,EE6L002,EE6L002,False,Electric Power Quality,EE,3.0,3-0-0,offline,UG,,,True,INST_EE_CURRICULUM_2016_17,False,verified
+EE6L004,EE6L004,EE6L004,False,Power System Protection,EE,4.0,4-0-0,offline,UG,,,True,INST_EE_CURRICULUM_2016_17,False,verified
+EE6L005,EE6L005,EE6L005,False,HVDC and Flexible AC Transmission Systems,EE,3.0,3-0-0,offline,UG,,,True,INST_EE_CURRICULUM_2016_17,False,verified
+EE6L007,EE6L007,EE6L007,False,Industrial Instrumentation,EE,3.0,3-0-0,offline,UG,,,True,INST_EE_CURRICULUM_2016_17,False,verified
+EE6L009,EE6L009,EE6L009,False,High Voltage Engineering,EE,3.0,3-0-0,offline,UG,,,True,INST_EE_CURRICULUM_2016_17,False,verified
+EE6L010,EE6L010,EE6L010,False,Advanced Power Electronics,EE,3.0,3-0-0,offline,UG,,,True,INST_EE_CURRICULUM_2016_17,False,verified
+EE6L011,EE6L011,EE6L011,False,Energy Storage Systems,EE,3.0,3-0-0,offline,UG,,,True,INST_EE_CURRICULUM_2016_17,False,verified
+EE6L014,EE6L014,EE6L014,False,Smart Grid Technology,EE,3.0,3-0-0,offline,UG,,,True,INST_EE_CURRICULUM_2016_17,False,verified
+EE6L015,EE6L015,EE6L015,False,Advanced High Voltage Engineering,EE,3.0,3-0-0,offline,UG,,,True,INST_EE_CURRICULUM_2016_17,False,verified
+EE6L017,EE6L017,EE6L017,False,Distribution System Engineering,EE,3.0,3-0-0,offline,UG,,,True,INST_EE_CURRICULUM_2016_17,False,verified
+EE6L018,EE6L018,EE6L018,False,Power System Planning,EE,3.0,3-0-0,offline,UG,,,True,INST_EE_CURRICULUM_2016_17,False,verified
+HS1L001,HS1L001,HS1L001,False,English for Communications,COMMON,4.0,3-0-2,offline,UG,,,True,INST_EE_CURRICULUM_2016_17,False,verified
+HS1L002,HS1L002,HS1L002,False,Learning English,COMMON,4.0,3-1-0,offline,UG,,,True,INST_EE_CURRICULUM_2016_17,False,verified
+ID1T001,ID1T001,ID1T001,False,Extra Academic Activity – 1,INSTITUTE,1.0,0-0-3,offline,UG,,,True,INST_EE_CURRICULUM_2016_17,False,verified
+ID1T002,ID1T002,ID1T002,False,Extra Academic Activity – 2,INSTITUTE,1.0,0-0-3,offline,UG,,,True,INST_EE_CURRICULUM_2016_17,False,verified
+ID2L001,ID2L001,ID2L001,False,Introduction to Material Science and Engineering,INSTITUTE,2.0,2-0-0,offline,UG,,,True,INST_EE_CURRICULUM_2016_17,False,verified
+ID2L002,ID2L002,ID2L002,False,Introduction to Bio Science and Technology,INSTITUTE,2.0,2-0-0,offline,UG,,,True,INST_EE_CURRICULUM_2016_17,False,verified
+ID2L003,ID2L003,ID2L003,False,"Environmental Science, Technology and Management",INSTITUTE,2.0,2-0-0,offline,UG,,,True,INST_EE_CURRICULUM_2016_17,False,verified
+MA1L001,MA1L001,MA1L001,False,Mathematics – 1,INSTITUTE,4.0,3-1-0,offline,UG,,,True,INST_EE_CURRICULUM_2016_17,False,verified
+MA1L002,MA1L002,MA1L002,False,Mathematics – 2,INSTITUTE,4.0,3-1-0,offline,UG,,,True,INST_EE_CURRICULUM_2016_17,False,verified
+MA2L003,MA2L003,MA2L003,False,Probability Statistics and Stochastic Processes,INSTITUTE,4.0,3-1-0,offline,UG,,,True,INST_EE_CURRICULUM_2016_17,False,verified
+ME1L001,ME1L001,ME1L001,False,Mechanics,COMMON,4.0,3-1-0,offline,UG,,,True,INST_EE_CURRICULUM_2016_17,False,verified
+ME1P001,ME1P001,ME1P001,False,Introduction to Manufacturing Processes,COMMON,2.0,0-0-3,offline,UG,,,True,INST_EE_CURRICULUM_2016_17,False,verified
+PH1L001,PH1L001,PH1L001,False,Physics,COMMON,4.0,3-1-0,offline,UG,,,True,INST_EE_CURRICULUM_2016_17,False,verified
+PH1P001,PH1P001,PH1P001,False,Physics Laboratory,COMMON,2.0,0-0-3,offline,UG,,,True,INST_EE_CURRICULUM_2016_17,False,verified
+MA2L007,MA2L007,MA2L007,False,Numerical Methods,BS,4.0,3-1-0,offline,UG,,,True,INST_MME_CURRICULUM_2016_17,False,verified
+ML2L002,ML2L002,ML2L002,False,Thermodynamics of Materials,MM,3.0,3-0-0,offline,UG,,,True,INST_MME_CURRICULUM_2016_17,False,verified
+EC2P005,EC2P005,EC2P005,False,Basic Electronics Laboratory,EC,2.0,0-0-3,offline,UG,,,True,INST_MME_CURRICULUM_2016_17,False,verified
+ML2P001,ML2P001,ML2P001,False,Introduction to Materials Laboratory,MM,2.0,0-0-3,offline,UG,,,True,INST_MME_CURRICULUM_2016_17,False,verified
+ML2S001,ML2S001,ML2S001,False,Seminar,MM,2.0,0-0-0,offline,UG,,,True,INST_MME_CURRICULUM_2016_17,False,verified
+ML2L003,ML2L003,ML2L003,False,Materials Processing,MM,3.0,3-0-0,offline,UG,,,True,INST_MME_CURRICULUM_2016_17,False,verified
+ML2L004,ML2L004,ML2L004,False,Transport Phenomena and Kinetics of Metallurgical Processes,MM,4.0,3-1-0,offline,UG,,,True,INST_MME_CURRICULUM_2016_17,False,verified
+ML2L005,ML2L005,ML2L005,False,Physical Metallurgy,MM,3.0,3-0-0,offline,UG,,,True,INST_MME_CURRICULUM_2016_17,False,verified
+ML2P002,ML2P002,ML2P002,False,Materials Processing Laboratory,MM,2.0,0-0-3,offline,UG,,,True,INST_MME_CURRICULUM_2016_17,False,verified
+ML2P003,ML2P003,ML2P003,False,Physical Metallurgy Laboratory,MM,2.0,0-0-3,offline,UG,,,True,INST_MME_CURRICULUM_2016_17,False,verified
+ML2P004,ML2P004,ML2P004,False,Thermodynamics of Materials Laboratory,MM,2.0,0-0-3,offline,UG,,,True,INST_MME_CURRICULUM_2016_17,False,verified
+ML2L006,ML2L006,ML2L006,False,Advances in nanoscience and nanotechnology,MM,3.0,3-0-0,offline,UG,,,True,INST_MME_CURRICULUM_2016_17,False,verified
+ML3L011,ML3L011,ML3L011,False,Recent advances in composite materials,MM,3.0,3-0-0,offline,UG,,,True,INST_MME_CURRICULUM_2016_17,False,verified
+ML3L012,ML3L012,ML3L012,False,Mineral processing plant design,MM,3.0,3-0-0,offline,UG,,,True,INST_MME_CURRICULUM_2016_17,False,verified
+ML3L001,ML3L001,ML3L001,False,Mineral processing,MM,3.0,3-0-0,offline,UG,,,True,INST_MME_CURRICULUM_2016_17,False,verified
+ML3L002,ML3L002,ML3L002,False,Corrosion and surface engineering,MM,3.0,3-0-0,offline,UG,,,True,INST_MME_CURRICULUM_2016_17,False,verified
+ML3L003,ML3L003,ML3L003,False,Mechanical properties and testing of materials,MM,3.0,3-0-0,offline,UG,,,True,INST_MME_CURRICULUM_2016_17,False,verified
+ML3L004,ML3L004,ML3L004,False,Phase transformation of materials,MM,3.0,3-0-0,offline,UG,,,True,INST_MME_CURRICULUM_2016_17,False,verified
+ML3L005,ML3L005,ML3L005,False,Chemical metallurgy,MM,3.0,3-0-0,offline,UG,,,True,INST_MME_CURRICULUM_2016_17,False,verified
+ML3P001,ML3P001,ML3P001,False,Mechanical testing & working laboratory,MM,2.0,0-0-3,offline,UG,,,True,INST_MME_CURRICULUM_2016_17,False,verified
+ML3L006,ML3L006,ML3L006,False,Materials characterization,MM,3.0,3-0-0,offline,UG,,,True,INST_MME_CURRICULUM_2016_17,False,verified
+ML3L007,ML3L007,ML3L007,False,Iron and Steel making,MM,3.0,3-0-0,offline,UG,,,True,INST_MME_CURRICULUM_2016_17,False,verified
+ML3L008,ML3L008,ML3L008,False,Deformation and mechanical working of materials,MM,3.0,3-0-0,offline,UG,,,True,INST_MME_CURRICULUM_2016_17,False,verified
+ML3L009,ML3L009,ML3L009,False,Introduction to simulation and modeling in materials,MM,3.0,3-0-0,offline,UG,,,True,INST_MME_CURRICULUM_2016_17,False,verified
+ML3P002,ML3P002,ML3P002,False,Materials characterization laboratory – I,MM,2.0,0-0-3,offline,UG,,,True,INST_MME_CURRICULUM_2016_17,False,verified
+ML3P003,ML3P003,ML3P003,False,Simulation and modeling laboratory,MM,2.0,0-0-3,offline,UG,,,True,INST_MME_CURRICULUM_2016_17,False,verified
+ML4L001_CORE,ML4L001,ML4L001,True,Light metals and alloys,MM,3.0,3-0-0,offline,UG,,,True,INST_MME_CURRICULUM_2016_17,False,verified
+ML4L002_CORE,ML4L002,ML4L002,True,Elements of electroceramics,MM,3.0,3-0-0,offline,UG,,,True,INST_MME_CURRICULUM_2016_17,False,verified
+ML4L003_CORE,ML4L003,ML4L003,True,Polymers and nanocomposites,MM,3.0,3-0-0,offline,UG,,,True,INST_MME_CURRICULUM_2016_17,False,verified
+ML4P001,ML4P001,ML4P001,False,Materials characterization laboratory – II,MM,2.0,0-0-3,offline,UG,,,True,INST_MME_CURRICULUM_2016_17,False,verified
+ML4P002,ML4P002,ML4P002,False,Process control and instrumentation laboratory,MM,2.0,0-0-3,offline,UG,,,True,INST_MME_CURRICULUM_2016_17,False,verified
+ML4T001,ML4T001,ML4T001,False,Industrial training defense,MM,2.0,0-0-0,offline,UG,,,True,INST_MME_CURRICULUM_2016_17,False,verified
+ML4D001,ML4D001,ML4D001,False,Project – I,MM,4.0,0-0-6,offline,UG,,,True,INST_MME_CURRICULUM_2016_17,False,verified
+ML4L001_ELEC,ML4L001,ML4L001,True,Joining of metals and alloys,MM,3.0,3-0-0,offline,UG,,,True,INST_MME_CURRICULUM_2016_17,False,verified
+ML4L002_ELEC,ML4L002,ML4L002,True,Solidification of metals and alloys,MM,3.0,3-0-0,offline,UG,,,True,INST_MME_CURRICULUM_2016_17,False,verified
+ML4L003_ELEC,ML4L003,ML4L003,True,Electrochemical methods in metallurgy,MM,3.0,3-0-0,offline,UG,,,True,INST_MME_CURRICULUM_2016_17,False,verified
+ML4L004,ML4L004,ML4L004,False,Powder metallurgy,MM,3.0,3-0-0,offline,UG,,,True,INST_MME_CURRICULUM_2016_17,False,verified
+ML4L005,ML4L005,ML4L005,False,Materials design and selection,MM,3.0,3-0-0,offline,UG,,,True,INST_MME_CURRICULUM_2016_17,False,verified
+ML4L006,ML4L006,ML4L006,False,Energy materials,MM,3.0,3-0-0,offline,UG,,,True,INST_MME_CURRICULUM_2016_17,False,verified
+ML4L007,ML4L007,ML4L007,False,Crystallography and x-ray diffraction,MM,3.0,3-0-0,offline,UG,,,True,INST_MME_CURRICULUM_2016_17,False,verified
+ML4L008,ML4L008,ML4L008,False,Micro Electro Mechanical Systems,MM,3.0,3-0-0,offline,UG,,,True,INST_MME_CURRICULUM_2016_17,False,verified
+ML4L009,ML4L009,ML4L009,False,Physics of materials,MM,3.0,3-0-0,offline,UG,,,True,INST_MME_CURRICULUM_2016_17,False,verified
+ML4L010,ML4L010,ML4L010,False,Science and technology of composite materials,MM,3.0,3-0-0,offline,UG,,,True,INST_MME_CURRICULUM_2016_17,False,verified
+ML4L011,ML4L011,ML4L011,False,Biomaterials,MM,3.0,3-0-0,offline,UG,,,True,INST_MME_CURRICULUM_2016_17,False,verified
+ML4L012,ML4L012,ML4L012,False,Materials in archaeology,MM,3.0,3-0-0,offline,UG,,,True,INST_MME_CURRICULUM_2016_17,False,verified
+ML4L013,ML4L013,ML4L013,False,Mineral process plant design,MM,3.0,3-0-0,offline,UG,,,True,INST_MME_CURRICULUM_2016_17,False,verified
+ML4L014,ML4L014,ML4L014,False,"Fuels, furnaces and refractories",MM,3.0,3-0-0,offline,UG,,,True,INST_MME_CURRICULUM_2016_17,False,verified
+ML4L015,ML4L015,ML4L015,False,Materials recycling and sustainability,MM,3.0,3-0-0,offline,UG,,,True,INST_MME_CURRICULUM_2016_17,False,verified
+ML4D002,ML4D002,ML4D002,False,Project – II,MM,6.0,0-0-9,offline,UG,,,True,INST_MME_CURRICULUM_2016_17,False,verified

@@ -1,6 +1,6 @@
-# Higher Studies Database: Clueless (IIT Bhubaneswar)
+# Higher Studies Database: Clueless (the Institute)
 
-Higher Studies Database: Clueless (IIT Bhubaneswar)
+Higher Studies Database: Clueless (the Institute)
 
 Seed data for the AI learning buddy's higher-studies guidance: M.Tech, MS (Research), PhD (India and abroad), MS abroad, MBA. Exported from the doc 'Higher Studies Survey and Database', as of 2026-11-14.
 

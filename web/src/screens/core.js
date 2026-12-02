@@ -95,7 +95,7 @@ export function renderCore(container, state) {
         ${gateCard(gate, area.name)}
 
         ${section('Faculty who work in this area', `
-          <div class="alert alert-warning small">Faculty names and areas come from the institute directory, but lab names, e-mail addresses and profile URLs in this dataset follow a generated pattern and are not shown. Confirm details in the official IIT Bhubaneswar faculty directory before writing to anyone.</div>
+          <div class="alert alert-warning small">Faculty names and areas come from the institute directory, but lab names, e-mail addresses and profile URLs in this dataset follow a generated pattern and are not shown. Confirm details in the official Institute faculty directory before writing to anyone.</div>
           ${(fac.matches || []).length ? `<div class="grid-2">${fac.matches.map((m) => facultyCard(m, projectMap[m.faculty_id])).join('')}</div>` : empty('No faculty match for this area.')}`, 'ranked deterministically: area, skill fit, UG availability, publications')}
 
         ${section('Taster tasks', (tasks.tasks || []).length ? tasks.tasks.map((t) => taskCard(t, subs)).join('') : empty(tasks.note || 'No taster task for this area yet.'), 'two scored ≥ 60 are needed')}

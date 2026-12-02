@@ -18,7 +18,7 @@ Generative LLMs are prone to hallucinations, non-deterministic plan generation, 
 
 ## Consequences
 ### Positive
-- Academic plans are 100% compliant with IIT BBS curriculum rules and mathematically sound.
+- Academic plans are 100% compliant with the Institute curriculum rules and mathematically sound.
 - Testing is rapid, deterministic, and free of token expenditures.
 
 ### Negative

@@ -1,7 +1,7 @@
 persona_id: core_higher_studies
 goal_id: GOAL_EE_RES_HIGHER_STUDIES
 display_name: Higher Studies (M.Tech / MS / PhD)
-description: B.Tech EE or MME student at IIT Bhubaneswar aiming for higher studies and research (M.Tech / MS / PhD through GATE or research admission) in their own discipline.
+description: B.Tech EE or MME student at the Institute aiming for higher studies and research (M.Tech / MS / PhD through GATE or research admission) in their own discipline.
 applicable_programmes:
 - BTECH_EE
 - BTECH_MM

@@ -82,7 +82,7 @@ class ApproachService:
             f"Subject: Prospective Undergraduate Research Inquiry - {student.name} ({student.programme_id})\n\n"
             f"Respected Prof. {fac.name},\n\n"
             f"I hope this email finds you well. I am a Semester {student.current_semester} undergraduate student "
-            f"in {student.programme_id.replace('BTECH_', '')} at IIT Bhubaneswar.\n\n"
+            f"in {student.programme_id.replace('BTECH_', '')} at the Institute.\n\n"
             f"I have been closely reading your research in {primary_area}, specifically your paper {paper_citation}. "
             f"I found your approach particularly insightful and would be eager to contribute to ongoing work or a guided project in your group.\n\n"
             f"Through my academic coursework, I have developed verified proficiency in {', '.join(skill_names)}. "
@@ -92,8 +92,8 @@ class ApproachService:
             f"Sincerely,\n"
             f"{student.name}\n"
             f"Roll No / Student ID: {student.student_id}\n"
-            f"Department of {fac.department}, IIT Bhubaneswar\n\n"
-            f"[NOTICE: This is an editable draft prepared by your Learning Buddy. Review, personalize, and send it yourself from your official IIT BBS email. The buddy never contacts faculty on your behalf.]"
+            f"Department of {fac.department}, the Institute\n\n"
+            f"[NOTICE: This is an editable draft prepared by your Learning Buddy. Review, personalize, and send it yourself from your official Institute email. The buddy never contacts faculty on your behalf.]"
         )
 
         draft = ApproachDraft(

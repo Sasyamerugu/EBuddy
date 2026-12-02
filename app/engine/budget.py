@@ -61,7 +61,7 @@ class BudgetEngine:
                 week_start="2026-08-03",
                 week_type="teaching",
                 calendar_factor=1.0,
-                source_url="https://www.iitbbs.ac.in/academic-calendar",
+                source_url="https://www.institute.example/academic-calendar",
                 verified=True
             )
         return week

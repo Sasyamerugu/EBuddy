@@ -10,7 +10,7 @@ from app.personas.btech_upsc.policy import CustomPersonaPolicy as BTechUPSCPolic
 
 class CustomPersonaPolicy(PersonaPolicy):
     """
-    Deterministic persona policy for student_startup (B.Tech EE & MM at IIT Bhubaneswar).
+    Deterministic persona policy for student_startup (B.Tech EE & MM at the Institute).
     Implements rules S1-S7 dynamically reading from policy_rules.yaml,
     institute_calendar.csv, and institute_curriculum_slots.csv.
     Zero hard-coded rule thresholds.
@@ -265,7 +265,7 @@ class CustomPersonaPolicy(PersonaPolicy):
                 "options": ["cut_cost", "pause", "seek_grant_incubation"],
                 "recommended_resources": ["SR08", "SR09"],
                 "resource_links": [
-                    {"resource_id": "SR08", "title": "IIT Bhubaneswar Research and Entrepreneurship Park (REP)", "url": "https://rep.iitbbs.ac.in/", "note": "check the official page"},
+                    {"resource_id": "SR08", "title": "the Institute Research and Entrepreneurship Park (REP)", "url": "https://rep.institute.example/", "note": "check the official page"},
                     {"resource_id": "SR09", "title": "Startup India portal", "url": "https://www.startupindia.gov.in/", "note": "check the official page"}
                 ],
                 "message": rule_cfg.get(
@@ -515,7 +515,7 @@ class CustomPersonaPolicy(PersonaPolicy):
                     compliance_notes.append("NPTEL semester-run verification notice")
 
                 # Hard Rule 3: Official scheme portal rule
-                if "startup india" in title.lower() or "startup odisha" in title.lower() or "rep" in title.lower():
+                if "startup india" in title.lower() or "startup [state]" in title.lower() or "rep" in title.lower():
                     why_res += " — check the official page for scheme terms and incubation forms."
                     compliance_notes.append("Official scheme portal notice (no memorized amounts/fees)")
 

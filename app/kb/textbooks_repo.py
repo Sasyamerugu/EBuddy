@@ -5,7 +5,7 @@ Read-only textbook data for the Learn & practise screen (additive).
    (data/raw/ee/curriculum_semester_table.csv, data/raw/ee/curriculum_syllabus_only.csv,
    data/raw/mme/curriculum_semester_table.csv). Cells that hold only a dash are treated as "no list in the source".
    Any undecodable character (U+FFFD) is shown as a plain quote.
-2. Books and book chapters by IIT BBS authors from the Central Library publications list
+2. Books and book chapters by Institute authors from the Central Library publications list
    (data/raw/library/publications.csv). Journal and conference papers are not included.
 
 Nothing here says whether the library holds a copy: the dataset has no holdings data.

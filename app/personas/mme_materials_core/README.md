@@ -1,7 +1,7 @@
 # MME Materials Core Persona (`mme_materials_core`)
 
 ## Overview
-- **Target Programme:** B.Tech Metallurgical and Materials Engineering (SMMME), IIT Bhubaneswar
+- **Target Programme:** B.Tech Metallurgical and Materials Engineering (SMMME), the Institute
 - **Primary Goal:** `GOAL_MM_ADVANCED_MATERIALS` (Advanced Materials R&D & Physical Metallurgy)
 - **Target Career Roles:** Process/Product Metallurgist, Materials R&D Engineer (Tata Steel, SAIL, JSW, DRDO, DMRL, ISRO).
 

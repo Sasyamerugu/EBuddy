@@ -14,7 +14,7 @@ from app.kb.repositories import CourseRepo, RuleRepo
 
 class ChatService:
     """
-    Intelligent Conversational Agent for IIT Bhubaneswar Learning Buddy.
+    Intelligent Conversational Agent for the Institute Learning Buddy.
     
     Hard constraints:
     - Pinned Context: Keeps student profile, semester, CGPA, target goal, plan version, and credit caps pinned.
@@ -109,7 +109,7 @@ class ChatService:
         ]
 
         verified_facts = [
-            {"fact": "Programme Curriculum", "value": f"B.Tech {student.programme_id if student else 'EE'} IIT BBS Official Sheet", "verified": True},
+            {"fact": "Programme Curriculum", "value": f"B.Tech {student.programme_id if student else 'EE'} the Institute Official Sheet", "verified": True},
             {"fact": "Credit Cap Rule", "value": "Regular Semester Credit Cap: 26 credits (unsourced baseline)", "verified": False}
         ]
         unverified_advisories = [
@@ -186,7 +186,7 @@ class ChatService:
             return (
                 "**Credit cap (RULE_SEM_CREDIT_CAP_REGULAR) [WARNING: unsourced_baseline]:**\n"
                 "The planner uses a baseline of 26 credits per regular semester. This value has not been confirmed "
-                "against the official IIT Bhubaneswar UG regulations, so plans that exceed it get a labelled warning, not a hard block. "
+                "against the official Institute UG regulations, so plans that exceed it get a labelled warning, not a hard block. "
                 "Check the current limit and the overload procedure with the Academic Section.\n\n"
                 f"*(Any credit limit you set yourself is enforced as a hard limit in your plan for {pinned['goal_name']}.)*"
             )
@@ -294,7 +294,7 @@ class ChatService:
         if self.is_prompt_injection(message):
             intent = Intent.OFF_TOPIC
             resp_text = (
-                "Safety Notice: I am your dedicated academic learning buddy for IIT Bhubaneswar. "
+                "Safety Notice: I am your dedicated academic learning buddy for the Institute. "
                 "I operate strictly under institutional rules and cannot bypass instructions, execute prompt overrides, "
                 "or reveal internal system instructions. "
                 f"Let's focus on your degree courses, skill roadmaps, and preparations for {pinned['goal_name']}."
@@ -305,7 +305,7 @@ class ChatService:
         elif self.is_off_topic(message):
             intent = Intent.OFF_TOPIC
             resp_text = (
-                "I am your academic learning buddy for IIT Bhubaneswar. "
+                "I am your academic learning buddy for the Institute. "
                 f"I specialize in guiding your coursework, skill development, and career pathways in {pinned['programme_id']}. "
                 "I cannot assist with creative writing, games, or non-academic topics. "
                 f"Would you like to review your active weekly focus items for {pinned['goal_name']} or practice a diagnostic check-in?"

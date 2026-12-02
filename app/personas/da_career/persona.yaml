@@ -1,7 +1,7 @@
 persona_id: da_career
 goal_id: GOAL_TRACK_DA
 display_name: Data Analyst Career Track
-description: 'B.Tech EE or MME student at IIT Bhubaneswar preparing for Data Analyst roles alongside the degree: spreadsheets, SQL, Python/pandas, statistics, BI dashboards, portfolio projects, data hackathons and case interviews.'
+description: 'B.Tech EE or MME student at the Institute preparing for Data Analyst roles alongside the degree: spreadsheets, SQL, Python/pandas, statistics, BI dashboards, portfolio projects, data hackathons and case interviews.'
 applicable_programmes:
 - BTECH_EE
 - BTECH_MM

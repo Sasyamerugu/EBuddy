@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """
-Deterministic generator for 75 synthetic, anonymised IIT Bhubaneswar student profiles
+Deterministic generator for 75 synthetic, anonymised the Institute student profiles
 (B.Tech EE and B.Tech MME, Years 1-4, all goal families) - Adobe PS Section 4.
 
     python scripts/generate_75_student_profiles.py            # (re)write the seed files

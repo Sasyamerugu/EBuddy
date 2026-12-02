@@ -113,9 +113,9 @@ class GATEInterviewAndReplanEngine:
 
         total_score = round(r1 + r2 + r3 + r4, 1)
 
-        # Link to Core-to-Core faculty if IIT BBS
+        # Link to Core-to-Core faculty if the Institute
         linked_faculty = []
-        if prog and "IITBBS" in prog.institution_id:
+        if prog and "INSTITUTE" in prog.institution_id:
             for fid, fac in core_kb_repo.faculty.items():
                 if any(kw.strip() in fac.department.lower() for kw in dept_keywords):
                     linked_faculty.append(f"{fac.name} ({fac.department}) - Lab: {fac.lab_name or 'Department Lab'}")
@@ -138,7 +138,7 @@ class GATEInterviewAndReplanEngine:
                 "vision_and_motivation": r4
             },
             "suggestions": actionable_suggestions,
-            "linked_iitbbs_faculty": linked_faculty[:3],
+            "linked_institute_faculty": linked_faculty[:3],
             "writing_policy_notice": "In accordance with academic integrity guidelines, EBuddy provides structured review feedback and does not write or ghostwrite admission statements."
         }
 
@@ -207,7 +207,7 @@ class GATEInterviewAndReplanEngine:
                 "kind": "INTERDISCIPLINARY",
                 "title": "Interdisciplinary & Newer IIT/NIT Programmes",
                 "description": "Programmes in Energy Studies, Nanotechnology, and Reliability Engineering traditionally have lower GATE closing scores.",
-                "programmes": ["IIT Bhubaneswar - Power System Eng", "VNIT Nagpur - Power Electronics", "NIT Surathkal - Process Metallurgy"]
+                "programmes": ["the Institute - Power System Eng", "VNIT Nagpur - Power Electronics", "NIT Surathkal - Process Metallurgy"]
             })
             trade_offs.append("Interdisciplinary Trade-off: Broader coursework curriculum, requiring personal initiative for core campus recruitment.")
 

@@ -1,8 +1,8 @@
-# Adobe Personalised Learning Buddy (IIT Bhubaneswar)
+# Adobe Personalised Learning Buddy (the Institute)
 ## Project Summary: Core to Core, Core to MBA & Core to M.Tech Tracks
 
 > **Event:** Inter IIT Tech Meet 15.0 — Adobe Problem Statement (PS)  
-> **Target cohort:** Undergraduates at IIT Bhubaneswar (B.Tech Electrical Engineering and B.Tech Metallurgical and Materials Engineering)  
+> **Target cohort:** Undergraduates at the Institute (B.Tech Electrical Engineering and B.Tech Metallurgical and Materials Engineering)  
 > **Repository:** `SusheelSagar4/EBuddy`  
 > **Pathways:** `core_to_core`, `core_to_mba`, `core_to_mtech` (plus the career tracks and personas described in `README.md`)  
 > **Status (checked on the `mix-of-features` branch: ebuddy-full-upgrade features + updating-model data and quiz accuracy, see `docs/MERGE_NOTES.md`):** The full test suite passes (356 tests, including the PostgreSQL tests on an isolated `ebuddy_test` database). The deterministic planner passes all 16 checks for all 75 synthetic profiles (`scripts/verify_all_75_profiles.py`). Data limits are listed in section 6.

@@ -1,4 +1,4 @@
-# Contributing to Personalised Learning Buddy (IIT Bhubaneswar)
+# Contributing to Personalised Learning Buddy (the Institute)
 
 Welcome! This repository is built for multi-agent and multi-developer collaboration on the Inter IIT Tech Meet 15.0 Personalised Learning Buddy. To ensure zero conflicts and maintain strict regulatory compliance, all contributors must follow these guidelines.
 

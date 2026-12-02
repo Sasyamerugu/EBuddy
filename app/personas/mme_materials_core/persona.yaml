@@ -4,7 +4,7 @@ description: "Undergraduate Metallurgical and Materials Engineering (SMMME) stud
 applicable_programmes:
   - "BTECH_MM"
 target_semester_range: [3, 8]
-eligibility_notes: "Open to B.Tech MME students in regular academic standing at IIT Bhubaneswar."
+eligibility_notes: "Open to B.Tech MME students in regular academic standing at the Institute."
 planner_weights:
   cgpa_protection: 0.65
   skill_acceleration: 0.85

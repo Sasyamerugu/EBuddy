@@ -18,6 +18,6 @@ class Explainer:
             audience="student",
             short_summary=res.get("short_summary", "Recommended to target your priority skill gaps."),
             detailed_rationale=res.get("detailed_rationale", "This item addresses key requirements for your selected goal."),
-            citations=res.get("citations", ["IITBBS Curriculum Records"])
+            citations=res.get("citations", ["Institute Curriculum Records"])
         )
 

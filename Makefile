@@ -1,5 +1,5 @@
 # ==============================================================================
-# Personalised Learning Buddy (IIT Bhubaneswar)
+# Personalised Learning Buddy (the Institute)
 # ==============================================================================
 .PHONY: up down reset reset-local test conformance verify-profiles check-data lint ci profiles tracks new-persona eval status logs
 

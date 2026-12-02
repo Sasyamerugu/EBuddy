@@ -2,7 +2,7 @@
 
 ## 1. Archetype
 - **Goal:** `GOAL_TRACK_SDE`
-- **Who:** B.Tech EE or MME student at IIT Bhubaneswar preparing for Software Development Engineer roles alongside the degree: programming, DSA, CS core subjects, system design, portfolio projects, hackathons and interview readiness.
+- **Who:** B.Tech EE or MME student at the Institute preparing for Software Development Engineer roles alongside the degree: programming, DSA, CS core subjects, system design, portfolio projects, hackathons and interview readiness.
 - **Eligibility:** Open to B.Tech EE/MM students in any year. Degree courses stay mandatory; the track is paced inside the student's weekly-hours cap.
 
 ## 2. What the planner does for this persona

@@ -58,7 +58,7 @@ async function renderWelcome(container, state) {
   container.innerHTML = `
     <section class="hero simple-hero">
       <div style="position:relative;z-index:1;">
-        <div class="eyebrow">Ebuddy · IIT Bhubaneswar</div>
+        <div class="eyebrow">Ebuddy · the Institute</div>
         <h2>Your study buddy for the whole degree.</h2>
         <p class="lead">It checks your level, builds a semester-by-semester plan for your goal, and adjusts it as you learn. Pick a sample student to see it work.</p>
         <div class="hero-actions"><a class="btn btn-primary btn-lg" href="#onboard">Choose a student</a><a class="btn btn-outline btn-lg" href="#reviewers">How it works</a></div>

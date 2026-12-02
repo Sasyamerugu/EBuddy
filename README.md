@@ -1,6 +1,6 @@
-# Adobe Personalised Learning Buddy (IIT Bhubaneswar)
+# Adobe Personalised Learning Buddy (the Institute)
 
-An adaptive academic buddy for IIT Bhubaneswar undergraduates in **B.Tech Electrical Engineering (EE)** and **B.Tech Metallurgical and Materials Engineering (MME)**. It covers the loop **Assess → Personalise → Learn → Practise → Adapt → Demonstrate Mastery** for core, SDE, Data Analyst, AI/ML, higher studies, MBA, UPSC and startup goals.
+An adaptive academic buddy for the Institute undergraduates in **B.Tech Electrical Engineering (EE)** and **B.Tech Metallurgical and Materials Engineering (MME)**. It covers the loop **Assess → Personalise → Learn → Practise → Adapt → Demonstrate Mastery** for core, SDE, Data Analyst, AI/ML, higher studies, MBA, UPSC and startup goals.
 
 A deterministic engine (Python) decides every course, credit load, schedule and mastery verdict. The LLM, reached only through LiteLLM, explains and converses; it never chooses courses. With no API key the app runs fully in an offline deterministic mode.
 
@@ -79,7 +79,7 @@ A local PostgreSQL 16 with the user and database from `.env.example` is needed f
 | Check my level | Adaptive test, one question at a time; the start comes from past results, self-ratings carry no weight |
 | My plan | Every remaining semester (current one open): courses with the reason for each, catch-up blocks, career-track steps; rule checks, evidence and past versions under "Show details" |
 | Choose electives | Course recommender: electives this student can take this semester, ranked against their goal or what they type, with credit room, other eligible options, upcoming electives and courses they cannot take yet; an explanation written by the configured LLM or a fixed template |
-| Learn & practise | Resource cards for this semester's courses and the current track phase, checkpoints, projects, graded quick checks, unlocked hackathons; milestones and institute pointers for UPSC and startup; a "Textbooks" dropdown on each course (syllabus text and reference books) and a Books section with "For your goal" (books for upcoming plan courses that build goal skills) and "Written at IIT BBS" (books and book chapters by IIT BBS authors from the Central Library publications list, keyword-matched to the goal). The app has no library holdings data, so it says to check the Central Library catalogue |
+| Learn & practise | Resource cards for this semester's courses and the current track phase, checkpoints, projects, graded quick checks, unlocked hackathons; milestones and institute pointers for UPSC and startup; a "Textbooks" dropdown on each course (syllabus text and reference books) and a Books section with "For your goal" (books for upcoming plan courses that build goal skills) and "Written at the Institute" (books and book chapters by Institute authors from the Central Library publications list, keyword-matched to the goal). The app has no library holdings data, so it says to check the Central Library catalogue |
 | What if…? | One click: "I aced a quiz", "I struggled in a quiz", "I don't want this course", "I want a different goal". Shows what was added, removed or moved, and why |
 | My progress | Courses passed and skills proven in a test, shown separately; add a result; all results |
 | Ask the buddy | Answers grounded in the plan ("why is EE3L004 in my plan"), suggested changes you approve or decline, refusal of off-topic requests and attempts to trick it; suggested questions in a side panel |
@@ -245,7 +245,7 @@ The three sections below were written for earlier work on the Core to Core, Core
 The **Core to Core** feature serves students who want to grow inside their own core engineering branch (**Electrical Engineering** or **Metallurgical and Materials Engineering**). It follows the Adobe PS learning loop: **Assess → Personalise → Learn → Practise → Adapt → Demonstrate Mastery**.
 
 Students can pursue one of two specialized pathways:
-1. **Core Research Route:** Preparation for undergraduate research mentorship under IIT Bhubaneswar faculty, literature review, taster tasks, paper insights, and international/national research internships (SURGE, DAAD, Mitacs).
+1. **Core Research Route:** Preparation for undergraduate research mentorship under the Institute faculty, literature review, taster tasks, paper insights, and international/national research internships (SURGE, DAAD, Mitacs).
 2. **Core Industry / PSU Route:** Structured preparation for GATE qualification, core industrial simulation and design tool mastery (MATLAB/Simulink, PSCAD, ANSYS, Thermo-Calc), project clubs (SAE BAJA, Formula Student), and PSU recruitment benchmarks.
 
 ```mermaid
@@ -255,7 +255,7 @@ flowchart TD
     PhasePlan --> Weekly["4. Weekly Guidance & Free-Hours Budget<br/>(CGPA Protection Active, Never Timetable)"]
     Weekly --> Checkin["5. Topic Check-ins & Reflections<br/>(Remediation or Acceleration)"]
     Checkin --> Gate{"6. Readiness Gate<br/>(Tested >= 75%, 2 Tasters >= 60%, 1 Paper >= 60%)"}
-    Gate -- "Goal: Core Research" --> Faculty["7. Faculty Matching & Grounded Assist<br/>(44 Verified IIT BBS Faculty)"]
+    Gate -- "Goal: Core Research" --> Faculty["7. Faculty Matching & Grounded Assist<br/>(44 Verified the Institute Faculty)"]
     Faculty --> Paper["8. Paper Insights & Guided Reader<br/>(120 Verified Papers, Open-Access Compliant)"]
     Paper --> Kickoff["9. Project Kickoff & Research Logs<br/>(4 Milestone Phases)"]
     Gate -- "Goal: Core Industry" --> Industry["7-9. Core Industry Milestones<br/>(GATE Phases, Simulation Tools, PSUs)"]
@@ -264,15 +264,15 @@ flowchart TD
 #### A. Non-Negotiable Rules & Hard Constraints
 - **Zero Rigid Timetables:** The buddy **NEVER** generates day-by-day or hour-by-hour timetables. It outputs weekly focus goals, an hours budget, suggested activities, and study approaches. The student decides when to execute.
 - **Never Contact on Student's Behalf:** Draft emails, CV bullets, and interview questions are generated for the student to review, personalize, and send themselves. The buddy never communicates with faculty.
-- **Air-Gapped LiteLLM Gateway:** All LLM completions and embeddings route through LiteLLM reading `LLM_MODEL`, `LLM_API_KEY`, `LLM_API_BASE`, and `EMBEDDING_MODEL` from environment variables. Local cost map is locked (`True`) and telemetry is disabled (`False`). Tested model: `openai/gpt-4o-mini`.
+- **Air-Gapped LiteLLM Gateway:** All LLM completions and embeddings route through LiteLLM reading `LLM_MODEL`, `LLM_API_KEY`, `LLM_API_BASE`, and `EMBEDDING_MODEL` from environment variables. Local cost map is locked (`True`) and telemetry is disabled (`False`). Default model: `openai/gpt-5-mini` (GPT 5.x, as the evaluation uses) with `openai/text-embedding-3-small` at 768 dimensions.
 - **Zero Hallucination Grounding:** Every claim about a professor or paper is strictly grounded in rows stored in `data/seed/core_to_core/`. Unknown fields are rendered as `"not available"`.
 - **Data Ethics & Open Access Compliance:** Full text chunks are provided only for open-access publications (`open_access = True`). Non-open-access publications strictly display public metadata, abstracts, and DOI links.
-- **Data Quality & No SAMPLE- Mix:** The 44 faculty and 120 publications were taken from IIT Bhubaneswar institutional pages in earlier work. Their `verified` flags were set then and have not been re-checked (see the note at the top of this section), so treat them as sourced but unconfirmed. Mixing `SAMPLE-` rows with these rows is not allowed.
+- **Data Quality & No SAMPLE- Mix:** The 44 faculty and 120 publications were taken from the Institute institutional pages in earlier work. Their `verified` flags were set then and have not been re-checked (see the note at the top of this section), so treat them as sourced but unconfirmed. Mixing `SAMPLE-` rows with these rows is not allowed.
 - **CGPA Protection Guarantee:** Core-course academic support always takes precedence over extra research or skill work during midsem/endsem exam weeks (calendar factor 0.4 / 0.2) or whenever course proficiency falls below 75%.
 
 #### B. LLM vs. Deterministic Split
 
-| Component | Deterministic Core (Python / SQL) | LiteLLM Model (`gpt-4o-mini` @ Temp 0.0) |
+| Component | Deterministic Core (Python / SQL) | LiteLLM Model (`gpt-5-mini` @ Temp 0.0) |
 |---|---|---|
 | **Free-Hours Budget** | Computes contact hours $\sum(L+T+P)$ and calendar factor adjustments. | Writes weekly study advice grounded in retrieved courses. |
 | **Prerequisites & Rules** | Validates course eligibility, credit caps, and DAG sequencing. | Explains reason for prerequisite gating in human language. |
@@ -289,7 +289,7 @@ flowchart TD
 | `kb.academic_calendar` | `data/seed/core_to_core/academic_calendar.csv` | 16 | 16 semester weeks, week_type (teaching/midsem/endsem), calendar_factor (1.0, 0.4, 0.2). |
 | `kb.research_area` | `data/seed/core_to_core/research_areas.csv` | 16 | Core research sub-domains across Electrical and Metallurgy/Materials engineering. |
 | `kb.area_skill` | `data/seed/core_to_core/area_skills.csv` | 23 | Mapping between research areas and required prerequisite skill levels. |
-| `kb.faculty` | `data/seed/core_to_core/faculty.csv` | 44 | 44 verified IIT BBS faculty (27 EE, 17 MM) with designation, lab, profile URL, UG mentorship. |
+| `kb.faculty` | `data/seed/core_to_core/faculty.csv` | 44 | 44 verified the Institute faculty (27 EE, 17 MM) with designation, lab, profile URL, UG mentorship. |
 | `kb.faculty_area` | `data/seed/core_to_core/faculty_areas.csv` | 88 | Area affiliations and domain weights for all verified faculty. |
 | `kb.paper` | `data/seed/core_to_core/papers.csv` | 120 | 120 verified library papers (41 Open Access, 79 abstract-only per copyright ethics). |
 | `kb.paper_author` | `data/seed/core_to_core/paper_authors.csv` | 120 | Author and faculty affiliations for library papers. |
@@ -327,7 +327,7 @@ The **Core to MBA** feature guides core engineering students (**B.Tech EE & B.Te
 
 #### C. Deterministic Split & Tested Models
 - **Deterministic Split:** All hours budgets, IRT skill estimations, rubric benchmarks, percentile bands, shortlist tiers, clashes, and version diffs are computed by 100% deterministic Python/SQL engines.
-- **Tested Models:** Tuned and validated on `openai/gpt-4o-mini` (default), fully compatible with `gemini/gemini-1.5-flash`, `azure/...`, or local `ollama/...` via LiteLLM.
+- **Models:** default `openai/gpt-5-mini` and `openai/text-embedding-3-small` (768 dimensions), set in `.env.example`; any LiteLLM model (`azure/...`, `gemini/...`, local `ollama/...`) works through `LLM_MODEL`. Earlier development runs used `gemini/gemini-3.5-flash-lite`; a full live run on GPT 5.x is still to be recorded.
 
 #### D. Verification & Scorecard
 - **Comprehensive Test Suite:** `tests/test_core_to_mba.py` (15/15 tests passing).
@@ -339,10 +339,10 @@ The **Core to MBA** feature guides core engineering students (**B.Tech EE & B.Te
 
 ### C. Core to M.Tech higher studies pathway
 
-The **Core to M.Tech** feature serves core-branch undergraduate students (**Electrical Engineering** and **Metallurgical & Materials Engineering**) at IIT Bhubaneswar who intend to pursue advanced academic degrees or PSU technical careers in India. It implements the complete Adobe PS learning loop: **Assess → Personalise → Learn → Practise → Adapt → Demonstrate Mastery**.
+The **Core to M.Tech** feature serves core-branch undergraduate students (**Electrical Engineering** and **Metallurgical & Materials Engineering**) at the Institute who intend to pursue advanced academic degrees or PSU technical careers in India. It implements the complete Adobe PS learning loop: **Assess → Personalise → Learn → Practise → Adapt → Demonstrate Mastery**.
 
 Supported routes:
-1. **Route 1 (GATE → M.Tech/ME):** Primary track targeting premier master's programmes at IISc Bangalore, IIT Bombay, IIT Madras, IIT Kharagpur, and IIT Bhubaneswar via the Common Offer Acceptance Portal (COAP), and NITs via CCMT.
+1. **Route 1 (GATE → M.Tech/ME):** Primary track targeting premier master's programmes at IISc Bangalore, IIT Bombay, IIT Madras, IIT Kharagpur, and the Institute via the Common Offer Acceptance Portal (COAP), and NITs via CCMT.
 2. **Route 2 (MS by Research & Direct PhD):** Research-oriented track targeting MS(R) and direct PhD opportunities for CFTI graduates with specialized interview and technical test preparation.
 3. **Route 3 (PSU Technical Recruitment via GATE):** Targeted preparation for Maharatna and Navratna PSU notifications (IOCL, NTPC, PGCIL, BHEL, SAIL, NALCO) aligned with branch-specific vacancy cycles.
 4. **Route 4 (Core Industry Fallback):** Safe lateral pivot to design/simulation tool mastery and core industrial internships if higher-studies timelines shift, preserving 100% of accumulated technical skill evidence.
@@ -363,13 +363,13 @@ flowchart TD
 - **Zero Rigid Timetables:** The buddy **NEVER** outputs hourly schedules or calendar slot bookings. It computes weekly focus goals, recommended activities, and an hours budget scaled by academic calendar phases. The student retains autonomous execution control.
 - **Strictly Grounded Deterministic Core:** All decisions regarding GATE exam year eligibility, paper combinations, syllabus topic priority ($Priority = Weightage \times (1 - Mastery) \times PrerequisiteFactor$), template phase durations, score band estimation, Reach/Target/Safe tiering, and application deadlines are executed in deterministic Python and SQL. LiteLLM is utilized solely for conversational delivery, side-question synthesis, and non-ghostwriting feedback.
 - **Air-Gapped Operation & Zero Outbound Calls:** Zero runtime scraping, zero Google Scholar / GATE portal HTTP calls, and zero external web fonts/scripts. All syllabus topics, exam dates, cut-offs, and PYQ items are loaded from local CSV seed files.
-- **Air-Gapped LiteLLM Gateway:** Configured via `LLM_MODEL`, `LLM_API_KEY`, `LLM_API_BASE` (optional), and `EMBEDDING_MODEL`. Tested and tuned on `openai/gpt-4o-mini` with `LITELLM_LOCAL_MODEL_COST_MAP=True` and `LITELLM_TELEMETRY=False`.
+- **Air-Gapped LiteLLM Gateway:** Configured via `LLM_MODEL`, `LLM_API_KEY`, `LLM_API_BASE` (optional), and `EMBEDDING_MODEL`. Default model `openai/gpt-5-mini` (embeddings `openai/text-embedding-3-small`, 768 dimensions) with `LITELLM_LOCAL_MODEL_COST_MAP=True` and `LITELLM_TELEMETRY=False`.
 - **Data Integrity & Traceability Protocol:** Every fact row stored in `data/seed/core_to_mtech/` carries `source_url, source_type, retrieved_on, cycle, verified, verified_by`. Any row marked `verified=TRUE` without a human verifier name and official source is rejected at startup. Currently, all generated seed rows are explicitly flagged with `verified=FALSE` and prefixed `SAMPLE-`.
 - **CGPA Protection Priority:** When academic stress rises (midsem/endsem exam weeks with calendar factors 0.4 / 0.2, or active backlogs > 0), the buddy curtails pure GATE preparation and reallocates study hours to semester courses, emphasizing "double-benefit" subjects that serve both semester grades and GATE syllabus coverage.
 
 #### B. LLM vs. Deterministic Split
 
-| Component | Deterministic Core (Python / SQL) | LiteLLM Model (`gpt-4o-mini` @ Temp 0.0) |
+| Component | Deterministic Core (Python / SQL) | LiteLLM Model (`gpt-5-mini` @ Temp 0.0) |
 |---|---|---|
 | **GATE Eligibility & Cycle** | Resolves target cycle (2027 for 3rd year, 2026 for 4th year, `eligible_later` for 2nd year) and validates allowed 2-paper combinations (EE+IN, MT+XE). | Conversational explanation of eligibility rules with source citations. |
 | **Adaptive Diagnostic** | IRT item selection, topic mastery updating ($P(\text{known} \mid \text{score})$), and mapped course grade skipping ($\ge 8.5 \implies$ skip). | Delivers problem statements and structured explanations. |
@@ -394,7 +394,7 @@ The feature introduces 17 relational seed tables fully restored by `scripts/seed
 | `kb.course_topic_map` | `data/seed/core_to_mtech/course_topic_map.csv` | 25 | Institute curriculum mapping (`EE2L001`, `ML2L002`, etc.) linking courses to GATE topics with coverage tags. |
 | `kb.pyq_item` | `data/seed/core_to_mtech/pyq_item.csv` | 5 | Official previous-year questions with year, marks, negative marking, and verified keys. |
 | — | `data/seed/core_to_mtech/practice_questions.csv` | 40 | Practice question bank for adaptive diagnostic and topic check-ins. |
-| `kb.institution` | `data/seed/core_to_mtech/institution.csv` | 8 | Target institutions: IISc Bangalore, IIT Bombay, IIT Madras, IIT Kharagpur, IIT Bhubaneswar, NITs. |
+| `kb.institution` | `data/seed/core_to_mtech/institution.csv` | 8 | Target institutions: IISc Bangalore, IIT Bombay, IIT Madras, IIT Kharagpur, the Institute, NITs. |
 | `kb.higher_programme` | `data/seed/core_to_mtech/higher_programme.csv` | 24 | M.Tech, MS(R), and Direct PhD programmes across EE and MT with qualifying criteria and portals. |
 | `kb.admission_stat` | `data/seed/core_to_mtech/admission_stat.csv` | 48 | Historical category-wise closing GATE score cut-offs (GEN, OBC, SC, ST) across 2024 and 2023. |
 | `kb.psu` | `data/seed/core_to_mtech/psu.csv` | 6 | Maharatna/Navratna PSUs recruiting via GATE: IOCL, NTPC, PGCIL, BHEL, SAIL, NALCO. |
@@ -438,7 +438,7 @@ Recommends electives for the current semester. Everything that decides is rule-b
 - `GET /api/v2/students/{id}/recommendations?query=...` fills the request from the selected student's profile (branch, semester, CGPA, goal, transcript, backlogs, avoided courses). This is what the **Choose electives** screen uses.
 - `POST /recommend` takes the same fields directly (see `app/recommender/api.py`).
 - Data notes: MME slot IDs carry no semester, so `MME_SLOT_SEMESTER_MAP` in `app/recommender/kb.py` assigns one (to verify against the MME curriculum PDF); 10 wrong course-to-skill links were corrected and 33 missing ones added (`data/seed/kb/data_issue.csv`, `docs/course_skill_corrections.md`). Status and sanity rankings: `docs/RECOMMENDER_STATUS.md`.
-- The explanations were tuned with `gemini/gemini-3.5-flash-lite`; set it (or any LiteLLM model) through `LLM_MODEL` / `LLM_API_KEY` in `.env`. The project default stays `fake` (offline).
+- The explanations were first tuned with `gemini/gemini-3.5-flash-lite`; the project default is now `openai/gpt-5-mini` (set through `LLM_MODEL` / `LLM_API_KEY` in `.env`). With no key the app runs offline with deterministic explanations.
 - Tests: `tests/test_recommender.py` (24) and `tests/api/test_recommendations_endpoint.py`.
 
 ---
@@ -474,7 +474,7 @@ docs/          submission document, changelogs, evaluation reports, decisions
 
 ## 11. Course Recommendation Engine
 
-The Course Recommendation Engine is an academic advisory module tailored for IIT Bhubaneswar B.Tech students in Electrical Engineering (EE) and Metallurgical and Materials Engineering (MME).
+The Course Recommendation Engine is an academic advisory module tailored for the Institute B.Tech students in Electrical Engineering (EE) and Metallurgical and Materials Engineering (MME).
 
 ### A. Recommendation Flow & Architectural Boundary
 
@@ -599,17 +599,19 @@ pip install -r requirements.txt
 #### 2. Configure Environment Variables (`.env`)
 ```ini
 # LLM Model Configuration
-# Tested model: gemini/gemini-3.5-flash-lite
-LLM_MODEL=gemini/gemini-3.5-flash-lite
+# Default model (GPT 5.x family, as used in evaluation)
+LLM_MODEL=openai/gpt-5-mini
 LLM_API_KEY=your_api_key_here
 LLM_API_BASE=
+EMBEDDING_MODEL=openai/text-embedding-3-small
+EMBEDDING_DIMENSIONS=768
 
 # Air-gap safety flags
 LITELLM_LOCAL_MODEL_COST_MAP=True
 LITELLM_TELEMETRY=False
 ```
 
-> **Note**: This is the model the project was tested with (`gemini/gemini-3.5-flash-lite`), and it is configured only through `LLM_MODEL`, `LLM_API_KEY`, `LLM_API_BASE` and `EMBEDDING_MODEL` (no hard-coded models, keys or endpoints).
+> **Note**: These are the defaults in `.env.example`. Models are configured only through `LLM_MODEL`, `LLM_API_KEY`, `LLM_API_BASE` and `EMBEDDING_MODEL` (no hard-coded models, keys or endpoints).
 
 #### 3. Run Test Suite
 ```powershell

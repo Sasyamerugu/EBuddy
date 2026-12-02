@@ -1,6 +1,6 @@
 # Inter IIT Tech Meet - Adobe Personalised Learning Buddy: Master Submission
 
-IIT Bhubaneswar, B.Tech Electrical Engineering (EE) and B.Tech Metallurgical and Materials Engineering (MME).
+The Institute, B.Tech Electrical Engineering (EE) and B.Tech Metallurgical and Materials Engineering (MME).
 
 Every number in this document comes from the repository or from commands recorded in `docs/CHANGELOG_CLAUDE_RUN.md`. Where something could not be confirmed it is marked **unverified**.
 
@@ -155,10 +155,10 @@ Model, key, endpoint and embedding model are read only from `LLM_MODEL`, `LLM_AP
 
 | Source id | What it is |
 |---|---|
-| `IITBBS_EE_CURRICULUM_2016_17` | B.Tech EE curriculum, semester table and syllabus |
-| `IITBBS_MME_CURRICULUM_2016_17` | B.Tech MME curriculum, semesters III to VIII |
-| `IITBBS_EE_PLAYLISTS_2026`, `IITBBS_MME_PLAYLISTS_2026` | NPTEL and open course playlists mapped to courses |
-| `IITBBS_RESEARCH_ALL`, `IITBBS_RESEARCH_V2`, `IITBBS_SMMME_PROJECTS_2026`, `IITBBS_SMMME_FACULTY_2026` | Research projects and faculty |
+| `INST_EE_CURRICULUM_2016_17` | B.Tech EE curriculum, semester table and syllabus |
+| `INST_MME_CURRICULUM_2016_17` | B.Tech MME curriculum, semesters III to VIII |
+| `INST_EE_PLAYLISTS_2026`, `INST_MME_PLAYLISTS_2026` | NPTEL and open course playlists mapped to courses |
+| `INST_RESEARCH_ALL`, `INST_RESEARCH_V2`, `INST_SMMME_PROJECTS_2026`, `INST_SMMME_FACULTY_2026` | Research projects and faculty |
 | `TRACK_SDE_KB`, `TRACK_DA_KB`, `TRACK_AIML_KB` | Career-track workbooks in `sde/data`, `da/data`, `aiml/data` |
 | `UNSOURCED_BASELINE` | Institute rules with no official source (credit caps, minor rule) |
 | `AI_DRAFT`, `UNSOURCED_AI_DRAFT`, `DESIGN_TEAM` | Drafted taxonomy, goals, relevance tags, exercises |

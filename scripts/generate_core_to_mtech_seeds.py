@@ -216,7 +216,7 @@ def generate_course_topic_map():
         "id", "course_code", "topic_id", "coverage", "reviewed_by",
         "source_url", "source_type", "retrieved_on", "cycle", "verified", "verified_by"
     ]
-    # Mapping IIT BBS course codes to syllabus topics
+    # Mapping the Institute course codes to syllabus topics
     mappings = [
         # EE Courses
         ("EE2L001", "SAMPLE-TOPIC-EE-CIRCUITS", "full"),
@@ -245,7 +245,7 @@ def generate_course_topic_map():
     for idx, (ccode, tid, cov) in enumerate(mappings, 1):
         rows.append([
             f"SAMPLE-MAP-{idx}", ccode, tid, cov, "SAMPLE-Curriculum Committee",
-            "https://www.iitbbs.ac.in/academic-curriculum", "official", "2026-11-14", "2027", "FALSE", ""
+            "https://www.institute.example/academic-curriculum", "official", "2026-11-14", "2027", "FALSE", ""
         ])
     write_csv("course_topic_map.csv", headers, rows)
 
@@ -302,7 +302,7 @@ def generate_institutions():
         ("SAMPLE-INST-IITKGP", "SAMPLE-IIT Kharagpur", "IIT", "Kharagpur", "https://www.iitkgp.ac.in"),
         ("SAMPLE-INST-IITR", "SAMPLE-IIT Roorkee", "IIT", "Roorkee", "https://www.iitr.ac.in"),
         ("SAMPLE-INST-IITG", "SAMPLE-IIT Guwahati", "IIT", "Guwahati", "https://www.iitg.ac.in"),
-        ("SAMPLE-INST-IITBBS", "SAMPLE-IIT Bhubaneswar", "IIT", "Bhubaneswar", "https://www.iitbbs.ac.in"),
+        ("SAMPLE-INST-HOME", "SAMPLE-Home Institute", "IIT", "[City]", "https://www.institute.example"),
         ("SAMPLE-INST-NITT", "SAMPLE-NIT Tiruchirappalli", "NIT", "Tiruchirappalli", "https://www.nitt.edu"),
         ("SAMPLE-INST-NITK", "SAMPLE-NIT Surathkal", "NIT", "Surathkal", "https://www.nitk.ac.in"),
         ("SAMPLE-INST-VNIT", "SAMPLE-VNIT Nagpur", "NIT", "Nagpur", "https://vnit.ac.in")
@@ -363,13 +363,13 @@ def generate_programmes():
         ("SAMPLE-PROG-21", "SAMPLE-INST-IITG", "M.Tech", "Electrical and Electronics", "SAMPLE-Power and Control", "GATE", "EE,IN", "BTECH_EE,BTECH_IN", "6.0 CGPA or 60% in B.Tech", "GATE score", "COAP", "2027-04-20", 31500.0, "Rs. 12,400 / month TAship", "Nonlinear control, power conditioning"),
         ("SAMPLE-PROG-22", "SAMPLE-INST-IITG", "M.Tech", "Centre for Nanotechnology", "SAMPLE-Nanotechnology", "GATE", "MT,EE,ME,PH", "BTECH_EE,BTECH_MM", "6.0 CGPA or 60% in B.Tech", "GATE score", "COAP", "2027-04-20", 31500.0, "Rs. 12,400 / month TAship", "Nanoelectronics, nanomaterials synthesis"),
 
-        # IIT Bhubaneswar (Home Institute)
-        ("SAMPLE-PROG-23", "SAMPLE-INST-IITBBS", "M.Tech", "School of Electrical Sciences", "SAMPLE-Power System Engineering", "GATE", "EE", "BTECH_EE", "6.5 CGPA or 60% in B.Tech", "GATE score", "COAP", "2027-04-25", 28000.0, "Rs. 12,400 / month MoE assistantship", "Renewable grid integration, wide area monitoring"),
-        ("SAMPLE-PROG-24", "SAMPLE-INST-IITBBS", "M.Tech", "School of Electrical Sciences", "SAMPLE-Power Electronics and Drives", "GATE", "EE", "BTECH_EE", "6.5 CGPA or 60% in B.Tech", "GATE score", "COAP", "2027-04-25", 28000.0, "Rs. 12,400 / month MoE assistantship", "Multilevel inverters, EV power trains"),
-        ("SAMPLE-PROG-25", "SAMPLE-INST-IITBBS", "M.Tech", "School of Minerals, Metallurgical", "SAMPLE-Metallurgical and Materials Engineering", "GATE", "MT,ME", "BTECH_MM,BTECH_ME", "6.5 CGPA or 60% in B.Tech", "GATE score", "COAP", "2027-04-25", 28000.0, "Rs. 12,400 / month MoE assistantship", "Extractive metallurgy, mineral processing, nanomaterials"),
-        ("SAMPLE-PROG-26", "SAMPLE-INST-IITBBS", "MS(R)", "School of Electrical Sciences", "SAMPLE-Electrical Engineering (Research)", "GATE", "EE", "BTECH_EE", "7.0 CGPA in B.Tech", "Interview", "institute", "2027-04-15", 30000.0, "Rs. 12,400 / month Institute RA", "Smart grids, signal processing"),
-        ("SAMPLE-PROG-27", "SAMPLE-INST-IITBBS", "MS(R)", "School of Minerals, Metallurgical", "SAMPLE-Materials Science (Research)", "GATE", "MT", "BTECH_MM", "7.0 CGPA in B.Tech", "Interview", "institute", "2027-04-15", 30000.0, "Rs. 12,400 / month Institute RA", "High temperature coatings, blast furnace slag utilization"),
-        ("SAMPLE-PROG-28", "SAMPLE-INST-IITBBS", "Direct PhD", "School of Electrical Sciences", "SAMPLE-Electrical Engineering (Direct PhD)", "GATE", "EE", "BTECH_EE", "8.0 CGPA from CFTI", "Interview", "institute", "2027-04-10", 32000.0, "Rs. 37,000 / month Institute Fellowship", "Wide area power grid control"),
+        # the Institute (Home Institute)
+        ("SAMPLE-PROG-23", "SAMPLE-INST-HOME", "M.Tech", "School of Electrical Sciences", "SAMPLE-Power System Engineering", "GATE", "EE", "BTECH_EE", "6.5 CGPA or 60% in B.Tech", "GATE score", "COAP", "2027-04-25", 28000.0, "Rs. 12,400 / month MoE assistantship", "Renewable grid integration, wide area monitoring"),
+        ("SAMPLE-PROG-24", "SAMPLE-INST-HOME", "M.Tech", "School of Electrical Sciences", "SAMPLE-Power Electronics and Drives", "GATE", "EE", "BTECH_EE", "6.5 CGPA or 60% in B.Tech", "GATE score", "COAP", "2027-04-25", 28000.0, "Rs. 12,400 / month MoE assistantship", "Multilevel inverters, EV power trains"),
+        ("SAMPLE-PROG-25", "SAMPLE-INST-HOME", "M.Tech", "School of Minerals, Metallurgical", "SAMPLE-Metallurgical and Materials Engineering", "GATE", "MT,ME", "BTECH_MM,BTECH_ME", "6.5 CGPA or 60% in B.Tech", "GATE score", "COAP", "2027-04-25", 28000.0, "Rs. 12,400 / month MoE assistantship", "Extractive metallurgy, mineral processing, nanomaterials"),
+        ("SAMPLE-PROG-26", "SAMPLE-INST-HOME", "MS(R)", "School of Electrical Sciences", "SAMPLE-Electrical Engineering (Research)", "GATE", "EE", "BTECH_EE", "7.0 CGPA in B.Tech", "Interview", "institute", "2027-04-15", 30000.0, "Rs. 12,400 / month Institute RA", "Smart grids, signal processing"),
+        ("SAMPLE-PROG-27", "SAMPLE-INST-HOME", "MS(R)", "School of Minerals, Metallurgical", "SAMPLE-Materials Science (Research)", "GATE", "MT", "BTECH_MM", "7.0 CGPA in B.Tech", "Interview", "institute", "2027-04-15", 30000.0, "Rs. 12,400 / month Institute RA", "High temperature coatings, blast furnace slag utilization"),
+        ("SAMPLE-PROG-28", "SAMPLE-INST-HOME", "Direct PhD", "School of Electrical Sciences", "SAMPLE-Electrical Engineering (Direct PhD)", "GATE", "EE", "BTECH_EE", "8.0 CGPA from CFTI", "Interview", "institute", "2027-04-10", 32000.0, "Rs. 37,000 / month Institute Fellowship", "Wide area power grid control"),
 
         # NIT Tiruchirappalli
         ("SAMPLE-PROG-29", "SAMPLE-INST-NITT", "M.Tech", "Electrical & Electronics Eng", "SAMPLE-Power Systems", "GATE", "EE", "BTECH_EE", "6.5 CGPA or 60% in B.Tech", "GATE score", "CCMT", "2027-05-15", 42000.0, "Rs. 12,400 / month MHRD TA", "Power system deregulation, FACTS devices"),
@@ -431,9 +431,9 @@ def generate_admission_stats():
         "SAMPLE-PROG-17": 630, # IITKGP Metallurgical
         "SAMPLE-PROG-19": 720, # IITR Drives
         "SAMPLE-PROG-20": 610, # IITR Materials
-        "SAMPLE-PROG-23": 640, # IITBBS Power Systems
-        "SAMPLE-PROG-24": 650, # IITBBS Power Electronics
-        "SAMPLE-PROG-25": 540, # IITBBS Metallurgical
+        "SAMPLE-PROG-23": 640, # Institute Power Systems
+        "SAMPLE-PROG-24": 650, # Institute Power Electronics
+        "SAMPLE-PROG-25": 540, # Institute Metallurgical
         "SAMPLE-PROG-29": 670, # NITT Power Systems
         "SAMPLE-PROG-30": 680, # NITT Power Electronics
         "SAMPLE-PROG-31": 530, # NITT Materials

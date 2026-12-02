@@ -177,7 +177,7 @@ class TestStartupPlanAdjustments(unittest.TestCase):
             self.assertEqual(self.resources_map[rid]["verified"].strip().upper(), "FALSE")
 
         currency_pattern = re.compile(r"(\b(rs\.?|inr|rupees?|lakhs?|crores?)\b|₹)", re.IGNORECASE)
-        scheme_keywords = ["startup india", "startup odisha", "rep", "research and entrepreneurship park"]
+        scheme_keywords = ["startup india", "startup [state]", "rep", "research and entrepreneurship park"]
         deadline_keywords = ["deadline", "due date", "last date", "by 31st", "by 15th"]
 
         # Derive unverified-skill list from data: skills whose resources are ONLY verified=FALSE

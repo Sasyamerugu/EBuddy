@@ -1,7 +1,7 @@
-# Technical Architecture — Personalised Learning Buddy (IIT Bhubaneswar)
+# Technical Architecture — Personalised Learning Buddy (the Institute)
 
 **Phase:** Phase F (Foundation Complete)  
-**Target Institute:** Indian Institute of Technology Bhubaneswar  
+**Target Institute:** the Institute  
 **Programmes:** B.Tech Electrical Engineering (EE) & B.Tech Metallurgical and Materials Engineering (MME)
 
 ---

@@ -16,7 +16,7 @@ const goalBookCard = (r) => `<article class="course-tile">
   ${(r.goal_skills || []).length ? `<div class="small muted">Builds for your goal: ${esc(r.goal_skills.join(', '))}</div>` : ''}
   ${bookList('Text books', r.textbooks || [])}${bookList('Reference books', r.references || [])}
 </article>`;
-const iitbbsBook = (b) => `<li class="iit-book">
+const instituteBook = (b) => `<li class="iit-book">
   <div class="proj-title">${esc(b.title)}</div>
   <div class="small muted">${esc(b.authors)}${b.book_title && b.document_type === 'Book Chapter' ? ` · in <em>${esc(b.book_title)}</em>` : ''}</div>
   <div class="pill-row small" style="margin-top:4px;"><span class="chip">${esc(b.document_type)}</span><span class="chip">${esc(b.school)}</span>${b.doi ? link(b.doi, 'Publisher page') : ''}</div>
@@ -33,9 +33,9 @@ function booksSection(bk) {
       { id: 'goal', label: `For your goal (${later.length})`, html: later.length
         ? `<p class="small muted" style="margin-bottom:8px;">Upcoming courses in your plan that build skills ${esc(bk.goal_name)} needs, with the books their syllabus lists.</p><div class="course-grid">${later.map(goalBookCard).join('')}</div>`
         : empty('No upcoming course for your goal has a textbook list in the syllabus source.') },
-      { id: 'iitbbs', label: `Written at IIT BBS (${bk.written_at_iitbbs.length})`, html: bk.written_at_iitbbs.length
-        ? `<p class="small muted" style="margin-bottom:8px;">Books and book chapters by IIT Bhubaneswar authors whose titles share words with your goal (a keyword match, so check that each one is relevant).</p><ul class="proj-list" style="max-height:none;">${bk.written_at_iitbbs.map(iitbbsBook).join('')}</ul>`
-        : empty('No book or chapter by IIT BBS authors matches your goal.') }
+      { id: 'institute', label: `Written at the Institute (${bk.written_at_institute.length})`, html: bk.written_at_institute.length
+        ? `<p class="small muted" style="margin-bottom:8px;">Books and book chapters by Institute authors whose titles share words with your goal (a keyword match, so check that each one is relevant).</p><ul class="proj-list" style="max-height:none;">${bk.written_at_institute.map(instituteBook).join('')}</ul>`
+        : empty('No book or chapter by Institute authors matches your goal.') }
     ])}`, 'from your course syllabus and the library');
 }
 
@@ -67,7 +67,7 @@ function trackSection(t) {
     ${ph.projects.length ? `<h4 style="margin-top:12px;">Portfolio projects</h4>${ph.projects.map((p) => `<div class="card" style="margin-top:8px;"><strong>${esc(p.title)}</strong><div class="small">${esc(p.why)}</div>${(p.rubric || []).length ? `<div class="small muted">Rubric: ${esc(p.rubric.join('; '))}</div>` : ''}</div>`).join('')}` : ''}`;
   const problems = t.practice_problems.length ? `<ul style="margin-left:18px;">${t.practice_problems.map((p) => `<li class="small" style="margin:4px 0;">${link(p.url, p.title)} ${badge(p.difficulty)} <span class="muted">${esc(p.topic)}</span></li>`).join('')}</ul>` : empty('No practice problems listed for this phase.');
   const events = `<p class="small muted" style="margin-bottom:8px;">${esc(t.events.message || '')} (${t.events.locked_count} more unlock with later phases). Dates are expected windows, not confirmed: check the organiser's page.</p>
-    <div class="grid-2">${t.events.events.map((e) => `<div class="card"><strong>${esc(e.name)}</strong> <div class="pill-row" style="margin:4px 0;">${badge(e.category)} ${e.is_home_campus ? badge('IIT Bhubaneswar', 'success') : ''}</div>
+    <div class="grid-2">${t.events.events.map((e) => `<div class="card"><strong>${esc(e.name)}</strong> <div class="pill-row" style="margin:4px 0;">${badge(e.category)} ${e.is_home_campus ? badge('the Institute', 'success') : ''}</div>
       <div class="small muted">${esc(e.organiser)} · expected ${esc(e.window || 'window not stated')}</div></div>`).join('') || empty('Nothing unlocked yet.')}</div>`;
   const quiz = t.practice_questions.length ? t.practice_questions.map(questionCard).join('') : empty(t.question_bank_note || 'No graded questions for this phase yet.');
 

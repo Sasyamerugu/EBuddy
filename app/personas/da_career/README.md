@@ -2,7 +2,7 @@
 
 ## 1. Archetype
 - **Goal:** `GOAL_TRACK_DA`
-- **Who:** B.Tech EE or MME student at IIT Bhubaneswar preparing for Data Analyst roles alongside the degree: spreadsheets, SQL, Python/pandas, statistics, BI dashboards, portfolio projects, data hackathons and case interviews.
+- **Who:** B.Tech EE or MME student at the Institute preparing for Data Analyst roles alongside the degree: spreadsheets, SQL, Python/pandas, statistics, BI dashboards, portfolio projects, data hackathons and case interviews.
 - **Eligibility:** Open to B.Tech EE/MM students in any year. Degree courses stay mandatory; the track is paced inside the student's weekly-hours cap.
 
 ## 2. What the planner does for this persona

@@ -1,7 +1,7 @@
 persona_id: core_to_mba
 goal_id: GOAL_MBA_CAT
 display_name: MBA / Management Pathway
-description: B.Tech EE or MME student at IIT Bhubaneswar considering a management career (CAT and similar entrances) alongside the degree, building on the engineering foundation.
+description: B.Tech EE or MME student at the Institute considering a management career (CAT and similar entrances) alongside the degree, building on the engineering foundation.
 applicable_programmes:
 - BTECH_EE
 - BTECH_MM

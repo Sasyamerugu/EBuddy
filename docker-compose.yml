@@ -1,5 +1,5 @@
 # ==============================================================================
-# Personalised Learning Buddy (IIT Bhubaneswar) - full stack
+# Personalised Learning Buddy (the Institute) - full stack
 #
 #   docker compose up            # builds the app image on first run, then starts everything
 #
@@ -8,13 +8,12 @@
 #   Adminer   http://localhost:8080           (ADMINER_PORT)  server: db  user/password/database below
 #
 # linux/amd64, CPU only (no GPU). No .env file is required: every value has a default and the
-# app runs in offline deterministic mode until LLM_MODEL / LLM_API_KEY are provided.
+# app runs in offline deterministic mode until LLM_API_KEY is provided (the model defaults to openai/gpt-5-mini).
 # ==============================================================================
 services:
   db:
     image: postgres:16-alpine
     container_name: ebuddy_db
-    platform: linux/amd64
     environment:
       POSTGRES_DB: ${POSTGRES_DB:-ebuddy}
       POSTGRES_USER: ${POSTGRES_USER:-ebuddy_user}
@@ -34,7 +33,6 @@ services:
   adminer:
     image: adminer:4.8.1
     container_name: ebuddy_adminer
-    platform: linux/amd64
     # Published on the loopback interface only: Adminer gives full database access with the default password.
     ports:
       - "127.0.0.1:${ADMINER_PORT:-8080}:8080"
@@ -53,7 +51,6 @@ services:
       dockerfile: docker/Dockerfile
     image: ebuddy-app:latest
     container_name: ebuddy_app
-    platform: linux/amd64
     env_file:
       - path: .env
         required: false
@@ -62,10 +59,11 @@ services:
       POSTGRES_USER: ${POSTGRES_USER:-ebuddy_user}
       POSTGRES_DB: ${POSTGRES_DB:-ebuddy}
       ADMINER_PORT: ${ADMINER_PORT:-8080}
-      LLM_MODEL: ${LLM_MODEL:-fake}
+      LLM_MODEL: ${LLM_MODEL:-openai/gpt-5-mini}
       LLM_API_KEY: ${LLM_API_KEY:-}
       LLM_API_BASE: ${LLM_API_BASE:-}
-      EMBEDDING_MODEL: ${EMBEDDING_MODEL:-}
+      EMBEDDING_MODEL: ${EMBEDDING_MODEL:-openai/text-embedding-3-small}
+      EMBEDDING_DIMENSIONS: ${EMBEDDING_DIMENSIONS:-768}
       ADMIN_TOKEN: ${ADMIN_TOKEN:-}
       LITELLM_LOCAL_MODEL_COST_MAP: "True"
       LITELLM_TELEMETRY: "False"

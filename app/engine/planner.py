@@ -174,15 +174,15 @@ class Planner(IPlanner):
             })
 
         for cid in a_set:
-            add("BTECH_EE", 1, cid, "A", "verified", "IITBBS_EE_CURRICULUM_2016_17")
+            add("BTECH_EE", 1, cid, "A", "verified", "INST_EE_CURRICULUM_2016_17")
         for cid in b_set:
-            add("BTECH_EE", 2, cid, "B", "verified", "IITBBS_EE_CURRICULUM_2016_17")
+            add("BTECH_EE", 2, cid, "B", "verified", "INST_EE_CURRICULUM_2016_17")
         # MME: assumed institute common first year (source document has no Sem I-II table)
         for sem, cids, trk in ((1, ["MA1L001", "ID1T001"] + a_set, "A"), (2, ["MA1L002", "ID1T002"] + b_set, "B")):
             for cid in cids:
                 if cid in self.course_info:
                     fy = trk if cid in track_of else "ALL"
-                    add("BTECH_MM", sem, cid, fy, "assumed_common_first_year", "IITBBS_EE_CURRICULUM_2016_17")
+                    add("BTECH_MM", sem, cid, fy, "assumed_common_first_year", "INST_EE_CURRICULUM_2016_17")
 
     # ======================================================================= requirement helpers
     def requirement_rows(self, prog_id: str, sem: int, fy_track: str = "A") -> List[Dict[str, Any]]:

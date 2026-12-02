@@ -1,7 +1,7 @@
 # Core to Core Engineering Roadmap & Research Track: Executive Summary
 
 > **Branch:** `core_to_core`  
-> **Target Cohort:** Undergraduate Students at IIT Bhubaneswar (Electrical Engineering & Metallurgical/Materials Engineering)  
+> **Target Cohort:** Undergraduate Students at the Institute (Electrical Engineering & Metallurgical/Materials Engineering)  
 > **Problem Statement:** Adobe Personalised Learning Buddy (Inter IIT Tech Meet 15.0)  
 > **Status:** Fully Implemented, Validated, and Benchmarked (100% Pass Rate across 32 Synthetic Student Profiles)
 
@@ -21,14 +21,14 @@ flowchart TD
     FreeHours --> Guidance["5. Weekly Guidance & Focus Goals<br/>(CGPA Protection Active, Mismatch Remediation)"]
     Guidance --> Checkpoints["6. Continuous Checkpoints & Reflections<br/>(Dynamic Pacing, Pacing Adaptation)"]
     Checkpoints --> Gate{"7. Readiness Gate<br/>(Tested >= 75%, 2 Tasters >= 60%, 1 Paper >= 60%)"}
-    Gate -- "Route: Core Research" --> Match["8. Faculty Matching & Grounded Assist<br/>(44 Verified IIT BBS Faculty, Deterministic Ranking)"]
+    Gate -- "Route: Core Research" --> Match["8. Faculty Matching & Grounded Assist<br/>(44 Verified the Institute Faculty, Deterministic Ranking)"]
     Match --> Reader["9. Guided Paper Reader<br/>(120 Verified Papers, Open-Access Compliant Chunks)"]
     Reader --> Kickoff["10. Project Kickoff & Research Log<br/>(4 Milestone Phases, SURGE/DAAD/Mitacs)"]
     Gate -- "Route: Core Industry" --> Industry["8-10. Core Industry Milestones<br/>(GATE Phases, Simulation Tools, Project Clubs, PSUs)"]
 ```
 
 ### Supported Routes
-1. **Core Research Route:** Undergraduate research mentorship under IIT Bhubaneswar professors, literature reviews, exploratory taster tasks, paper comprehension, and national/international research internships (SURGE at IIT Kanpur, DAAD WISE in Germany, Mitacs Globalink in Canada).
+1. **Core Research Route:** Undergraduate research mentorship under the Institute professors, literature reviews, exploratory taster tasks, paper comprehension, and national/international research internships (SURGE at IIT Kanpur, DAAD WISE in Germany, Mitacs Globalink in Canada).
 2. **Core Industry / PSU Route:** Structured pathway covering GATE syllabus foundations, industrial simulation tool mastery (MATLAB/Simulink, PSCAD, ANSYS, Thermo-Calc), project clubs (Formula Student, SAE BAJA), and PSU recruitment standards.
 
 ---
@@ -58,11 +58,11 @@ Before approaching faculty, the student must objectively demonstrate:
 ### D. Grounded Faculty Matching (Zero Hallucination)
 - Ranks faculty using a deterministic multi-factor formula:
   $$\text{Score} = 0.4 \times \text{AreaMatch} + 0.3 \times \text{SkillMatch} + 0.15 \times \text{UGMentorshipHistory} + 0.15 \times \text{PaperRecency}$$
-- Matches against **44 real, verified IIT Bhubaneswar faculty** (27 EE, 17 MM).
+- Matches against **44 real, verified the Institute faculty** (27 EE, 17 MM).
 - Cites specific published papers, ongoing research labs, and profiles.
 
 ### E. Guided Paper Reader (Copyright & Ethics Compliant)
-- Ingested **120 verified research publications** from IIT Bhubaneswar faculty.
+- Ingested **120 verified research publications** from the Institute faculty.
 - Full-text reading chunks are stored **strictly for open-access publications** (`open_access = True`, 41 papers).
 - Non-open-access papers (79 papers) strictly display public metadata, abstracts, and DOI links.
 
@@ -80,7 +80,7 @@ Before approaching faculty, the student must objectively demonstrate:
 | `academic_calendar.csv` | `kb.academic_calendar` | 16 | 16 semester weeks with week types and budget multipliers. |
 | `research_areas.csv` | `kb.research_area` | 16 | Research domains across Electrical and Metallurgy/Materials engineering. |
 | `area_skills.csv` | `kb.area_skill` | 23 | Skill prerequisite requirements per research domain. |
-| `faculty.csv` | `kb.faculty` | 44 | 44 verified IIT BBS faculty with designations, labs, and profile URLs. |
+| `faculty.csv` | `kb.faculty` | 44 | 44 verified the Institute faculty with designations, labs, and profile URLs. |
 | `faculty_areas.csv` | `kb.faculty_area` | 88 | Research area affiliations and domain weights for faculty. |
 | `papers.csv` | `kb.paper` | 120 | 120 verified publications (41 Open Access, 79 abstract-only). |
 | `paper_authors.csv` | `kb.paper_author` | 120 | Faculty affiliations and author mappings for papers. |
@@ -95,7 +95,7 @@ Before approaching faculty, the student must objectively demonstrate:
 
 ### Test Suite (`tests/test_core_to_core.py`)
 - **15 Tests Passing (100%):**
-  - Seed file presence and data hygiene (zero unverified rows, verified IIT BBS URLs).
+  - Seed file presence and data hygiene (zero unverified rows, verified the Institute URLs).
   - Deterministic free-hours budget and CGPA protection load shifting.
   - Absence of rigid timetables across all outputs.
   - BKT Bayesian skill updating and self-declaration cap.

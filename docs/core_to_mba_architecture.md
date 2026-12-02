@@ -1,7 +1,7 @@
 # Core to MBA Architecture & Implementation Plan
 
 > **Branch:** `core_to_mba` (branched from `core_to_core`)  
-> **Target Cohort:** IIT Bhubaneswar Core Branch Undergraduates (EE & MM)  
+> **Target Cohort:** the Institute Core Branch Undergraduates (EE & MM)  
 > **Problem Statement:** Adobe Personalised Learning Buddy (Inter IIT Tech Meet 15.0)  
 > **Author Identity:** `shirii8 <194623831+shirii8@users.noreply.github.com>` (Zero AI/collaborator entries)
 

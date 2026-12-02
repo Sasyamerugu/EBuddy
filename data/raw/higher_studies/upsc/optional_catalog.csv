@@ -1,4 +1,4 @@
-optional,programme_code,iitbbs_overlap,overlap_basis,syllabus_source,verdict,sme_reviewed,note
+optional,programme_code,institute_overlap,overlap_basis,syllabus_source,verdict,sme_reviewed,note
 Electrical Engineering,BTECH_EE,STRONG,Optional is bachelors level (F09); EE core courses cover the subject,https://www.upsc.gov.in/sites/default/files/Notif-CSP-2026-Engl-060226Rev.pdf,Shortlist; lock in by Sem 5 (rule R3),FALSE,Course-to-syllabus-topic mapping not done (D09)
 Electrical Engineering,BTECH_MM,NONE,Only EE1L002 (basic electrical) is taken,,Not recommended unless student self-studies,FALSE,
 Mechanical Engineering,BTECH_EE,PARTIAL,Only first-year ME course,,Unknown,FALSE,Needs SME mapping
@@ -9,13 +9,13 @@ Chemistry,BTECH_MM,PARTIAL,CY1L002 / CY1P001 only,,Candidate,FALSE,
 Physics,BTECH_MM,PARTIAL,PH1L002 / PH1P001 only,,Candidate,FALSE,
 Mathematics,BTECH_EE,PARTIAL,Engineering maths courses,,Candidate,FALSE,
 Mathematics,BTECH_MM,PARTIAL,Engineering maths courses,,Candidate,FALSE,
-Economics,BTECH_EE,PARTIAL,Breadth list has 7 economics courses (F20),https://www.iitbbs.ac.in/index.php/home/academics/list-of-breadth-courses-offered/,Humanities-style optional; breadth courses help,FALSE,
-Economics,BTECH_MM,PARTIAL,Same breadth economics courses (F20),https://www.iitbbs.ac.in/index.php/home/academics/list-of-breadth-courses-offered/,Humanities-style optional,FALSE,
-Philosophy,BTECH_EE,PARTIAL,Breadth list has 7 philosophy courses (F20),https://www.iitbbs.ac.in/index.php/home/academics/list-of-breadth-courses-offered/,Candidate,FALSE,
-Philosophy,BTECH_MM,PARTIAL,Same breadth courses,https://www.iitbbs.ac.in/index.php/home/academics/list-of-breadth-courses-offered/,Candidate,FALSE,
-Psychology,BTECH_EE,PARTIAL,5 breadth courses (F20),https://www.iitbbs.ac.in/index.php/home/academics/list-of-breadth-courses-offered/,Candidate,FALSE,
-Psychology,BTECH_MM,PARTIAL,Same breadth courses,https://www.iitbbs.ac.in/index.php/home/academics/list-of-breadth-courses-offered/,Candidate,FALSE,
-Sociology,BTECH_EE,NONE,No sociology courses at IIT BBS (F20),,Self-study only,FALSE,
+Economics,BTECH_EE,PARTIAL,Breadth list has 7 economics courses (F20),https://www.institute.example/index.php/home/academics/list-of-breadth-courses-offered/,Humanities-style optional; breadth courses help,FALSE,
+Economics,BTECH_MM,PARTIAL,Same breadth economics courses (F20),https://www.institute.example/index.php/home/academics/list-of-breadth-courses-offered/,Humanities-style optional,FALSE,
+Philosophy,BTECH_EE,PARTIAL,Breadth list has 7 philosophy courses (F20),https://www.institute.example/index.php/home/academics/list-of-breadth-courses-offered/,Candidate,FALSE,
+Philosophy,BTECH_MM,PARTIAL,Same breadth courses,https://www.institute.example/index.php/home/academics/list-of-breadth-courses-offered/,Candidate,FALSE,
+Psychology,BTECH_EE,PARTIAL,5 breadth courses (F20),https://www.institute.example/index.php/home/academics/list-of-breadth-courses-offered/,Candidate,FALSE,
+Psychology,BTECH_MM,PARTIAL,Same breadth courses,https://www.institute.example/index.php/home/academics/list-of-breadth-courses-offered/,Candidate,FALSE,
+Sociology,BTECH_EE,NONE,No sociology courses at the Institute (F20),,Self-study only,FALSE,
 Sociology,BTECH_MM,NONE,Same,,Self-study only,FALSE,
 Political Science and International Relations,BTECH_EE,NONE,No political science courses (F20),,Self-study only,FALSE,
 Political Science and International Relations,BTECH_MM,NONE,Same,,Self-study only,FALSE,

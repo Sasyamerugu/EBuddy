@@ -3,7 +3,7 @@
 ## 1. Scope
 - **Persona ID:** `student_startup`
 - **Target Goal:** `GOAL_STARTUP_FOUNDER` (Student Startup Founder)
-- **Applicable Programmes:** `BTECH_EE` (Electrical Engineering) and `BTECH_MM` (Metallurgical and Materials Engineering) at IIT Bhubaneswar
+- **Applicable Programmes:** `BTECH_EE` (Electrical Engineering) and `BTECH_MM` (Metallurgical and Materials Engineering) at the Institute
 - **Target Semesters:** Semesters 1 through 8 (from idea log & customer discovery in Sem 1–3 to MVP in Sem 4, pilot in Sem 6, funding readiness in Sem 7, and traction decision in Sem 8)
 
 ## 2. Files Added or Moved
@@ -37,15 +37,15 @@
 - **S1 (exam_weeks_pause):** If `end_sem_within_14d` OR `mid_sem_within_7d`: pauses new build work; keeps weekly customer calls and 1-hour sprint reviews; shifts milestone windows +1 week (uses dynamic date calculations against shared `institute_calendar.csv`).
 - **S2 (cgpa_guard):** If `cgpa < floor_hard` (6.5) OR `cgpa_drop_last_sem >= 0.3` OR `active_backlog > 0`: caps venture hours at 6 hrs/wk (3 hrs/wk in Sem 1–2); freezes spending; displays departmental core fallback (`GOAL_EE_CORE_POWER` for EE; `GOAL_FALLBACK_MME_CORE` for MM).
 - **S3 (validation_gate):** If `interviews_logged < 10` AND `milestone == startup_team_and_mvp`: blocks MVP spending and feature work; forces `startup_problem_validation` tasks.
-- **S4 (runway_guard):** If `runway_months < 3` AND `monthly_burn > 0`: blocks new expenditures; surfaces cost-cutting, pausing, and incubation/grant options via official portals (`SR08` IIT BBS REP and `SR09` Startup India).
+- **S4 (runway_guard):** If `runway_months < 3` AND `monthly_burn > 0`: blocks new expenditures; surfaces cost-cutting, pausing, and incubation/grant options via official portals (`SR08` the Institute REP and `SR09` Startup India).
 - **S5 (ip_before_disclosure):** If `public_demo_planned` AND `ip_status == unchecked`: inserts IP check task (`SR07`) and institute IP policy review prior to demo date.
 - **S6 (placement_interplay):** If `sem == 7` AND `placement_registered`: preserves 5 hrs/wk venture floor during placement season; mandates written continue / pause / job-first decision in Sem 8 (`startup_traction_decision`).
 - **S7 (project_alignment):** If `sem >= 7` AND `project_topic_unrelated_to_venture`: prompts student to discuss aligning their B.Tech project with the venture prototype with their project guide. Surfaced as a **prompt only**.
 
 ## 5. Key Architecture & Design Decisions
 - **Clean Raw Data Boundaries:** All raw CSV seed files reside strictly in `data/raw/higher_studies/startup/`. The persona directory `app/personas/student_startup/` retains only the 8 standard specification and policy files.
-- **No `facts.csv` Rule (Hard Rule 3):** No `facts.csv` was created for startup. The engine never quotes scheme grant amounts, subsidy figures, eligibility limits, or deadlines for Startup India, Startup Odisha, or IIT BBS REP; it only links official pages (`SR08`, `SR09`) and directs the student to "check the official page".
-- **Unverified Resources Safeguard (Hard Rule 2):** Resources `SR12` (Hisrich textbook), `SR14` (IIT BBS EE/MME textbooks), and `SR15` (Startup India team lessons) have `verified: FALSE` and are strictly forbidden from becoming `resource` plan items. Any mention in plan reasons or exercises explicitly displays `"not confirmed yet"`.
+- **No `facts.csv` Rule (Hard Rule 3):** No `facts.csv` was created for startup. The engine never quotes scheme grant amounts, subsidy figures, eligibility limits, or deadlines for Startup India, Startup [State], or the Institute REP; it only links official pages (`SR08`, `SR09`) and directs the student to "check the official page".
+- **Unverified Resources Safeguard (Hard Rule 2):** Resources `SR12` (Hisrich textbook), `SR14` (the Institute EE/MME textbooks), and `SR15` (Startup India team lessons) have `verified: FALSE` and are strictly forbidden from becoming `resource` plan items. Any mention in plan reasons or exercises explicitly displays `"not confirmed yet"`.
 - **v2 Resource and Metric Enhancements:**
   - Expanded resources to 42 items (`SR01`–`SR42`). New resources `SR16`–`SR42` are all verified (`verified=TRUE`).
   - `SKILL_STARTUP_TEAM_EXECUTION` gained verified resource `SR31` (*Atlassian Agile Coach & Figma Official Crash Courses*).
@@ -59,7 +59,7 @@
 - **Curriculum Track from Admission Year (Extra Rule 9):** Resolved dynamically via the helper: admitted 2025-26 or later $\rightarrow$ NEP track; admitted prior $\rightarrow$ 2016-17 (pre-NEP) track.
 
 ## 6. Known Gaps & Draft Defaults
-- **Draft Defaults:** All requirement levels (70.0–80.0, including `SKILL_STARTUP_PRODUCT_ANALYTICS` at 75.0, importance 0.9) in `requirements.yaml` and mastery thresholds in `mastery.yaml` (min skill level 70.0, 2 project milestones, 2 timed assessments, 65.0 diagnostic score) are draft defaults pending formal validation by startup mentors and IIT BBS REP.
+- **Draft Defaults:** All requirement levels (70.0–80.0, including `SKILL_STARTUP_PRODUCT_ANALYTICS` at 75.0, importance 0.9) in `requirements.yaml` and mastery thresholds in `mastery.yaml` (min skill level 70.0, 2 project milestones, 2 timed assessments, 65.0 diagnostic score) are draft defaults pending formal validation by startup mentors and the Institute REP.
 - **Missing Fallback Graceful Handling:** For `BTECH_MM`, the fallback goal `GOAL_FALLBACK_MME_CORE` refers to an unfulfilled upstream stub (`persona_mme_core_stub.yaml`). The policy handles missing fallback packages gracefully without throwing exceptions.
 - **Diagnostic Bank:** 45 diagnostic items (15 per target skill across difficulties 30.0–58.0) are initial original drafts requiring validation by entrepreneurship educators. Diagnostic blueprint remains focused on 3 core skills (`SKILL_STARTUP_CUSTOMER_DISCOVERY`, `SKILL_STARTUP_UNIT_ECONOMICS_FINANCE`, `SKILL_STARTUP_IP_LEGAL_COMPLIANCE`).
 

@@ -12,7 +12,7 @@ rules:
     if: "cgpa < floor_hard OR cgpa_drop_last_sem >= 0.3 OR active_backlog"
     then: "Cap UPSC hours (6/wk; 3/wk in Sem 1-2); block upsc_summer_intensive_y3 and upsc_prelims_mock_phase until recovered; show the programme fallback card (fallback_goals in persona.yaml)"
     params: {floor_hard: 6.5, floor_soft: 7.0, cap_hours: 6, cap_hours_sem12: 3}
-    note: "floor values are PLACEHOLDERS until IIT BBS placement cut-offs are supplied (data request D01)"
+    note: "floor values are PLACEHOLDERS until the Institute placement cut-offs are supplied (data request D01)"
   - id: R3
     name: optional_gate
     if: "sem >= 5 AND optional == undecided"

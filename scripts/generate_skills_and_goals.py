@@ -1,6 +1,6 @@
 """
 Generate unified skill framework, course-skill associations, career goals, and goal requirements
-for both B.Tech Electrical Engineering and B.Tech Metallurgical and Materials Engineering at IIT Bhubaneswar.
+for both B.Tech Electrical Engineering and B.Tech Metallurgical and Materials Engineering at the Institute.
 All course codes are verified against kb.course before writing.
 """
 

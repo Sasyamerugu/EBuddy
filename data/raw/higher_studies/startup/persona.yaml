@@ -1,6 +1,6 @@
 persona_id: "student_startup"
 goal_id: "GOAL_STARTUP_FOUNDER"
-description: "B.Tech EE or MME student at IIT Bhubaneswar building a venture during the degree (idea to first pilot/revenue), any year Sem 1-8."
+description: "B.Tech EE or MME student at the Institute building a venture during the degree (idea to first pilot/revenue), any year Sem 1-8."
 applicable_programmes: ["BTECH_EE", "BTECH_MM"]
 target_semester_range: [1, 8]
 eligibility_notes: "Open to students in regular academic standing. Check institute IP policy before founding or filing."

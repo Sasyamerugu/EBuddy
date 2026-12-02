@@ -1,7 +1,7 @@
 persona_id: aiml_career
 goal_id: GOAL_TRACK_AIML
 display_name: AI / ML Career Track
-description: 'B.Tech EE or MME student at IIT Bhubaneswar preparing for AI and Machine Learning roles alongside the degree: maths and Python foundations, classical ML, deep learning, projects, specialisation and research exposure.'
+description: 'B.Tech EE or MME student at the Institute preparing for AI and Machine Learning roles alongside the degree: maths and Python foundations, classical ML, deep learning, projects, specialisation and research exposure.'
 applicable_programmes:
 - BTECH_EE
 - BTECH_MM

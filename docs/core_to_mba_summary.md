@@ -1,7 +1,7 @@
 # Core to MBA Management Pathway & Prep Buddy: Executive Summary
 
 > **Branch:** `core_to_mba`  
-> **Target Cohort:** Undergraduate Students at IIT Bhubaneswar (B.Tech Electrical Engineering & Metallurgical and Materials Engineering)  
+> **Target Cohort:** Undergraduate Students at the Institute (B.Tech Electrical Engineering & Metallurgical and Materials Engineering)  
 > **Problem Statement:** Adobe Personalised Learning Buddy (Inter IIT Tech Meet 15.0)  
 > **Author Identity:** `shirii8 <194623831+shirii8@users.noreply.github.com>` (Zero AI / collaborator entries)  
 > **Status:** Fully Implemented, Validated, and Benchmarked (100% Pass Rate across 32 Synthetic Student Profiles)

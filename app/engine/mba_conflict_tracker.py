@@ -17,7 +17,7 @@ class MBAConflictTrackerEngine:
 
     def get_known_academic_clashes(self, semester: int = 7) -> List[Dict[str, Any]]:
         """
-        Returns structured calendar clashes between IIT BBS academic milestones and MBA admission cycles.
+        Returns structured calendar clashes between the Institute academic milestones and MBA admission cycles.
         """
         clashes = [
             {

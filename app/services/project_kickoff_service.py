@@ -71,13 +71,13 @@ class ProjectKickoffService:
                 "category": "Verified Competitive Research Fellowships & Internships",
                 "opportunities": [
                     {
-                        "name": "IIT Bhubaneswar Summer Undergraduate Research Grant for Excellence (SURGE)",
-                        "organizer": "Dean (R&D), IIT Bhubaneswar",
+                        "name": "the Institute Summer Undergraduate Research Grant for Excellence (SURGE)",
+                        "organizer": "Dean (R&D), the Institute",
                         "eligibility": "B.Tech students completing 2nd or 3rd year (Semesters 4 or 6) with CGPA >= 7.5 or top 10% in batch.",
                         "duration": "8 weeks (May–July)",
                         "stipend_and_support": "Fixed research fellowship stipend (~INR 6,000–8,000/month) plus subsidized on-campus hostel accommodation.",
                         "application_window": "February 15 – March 20 annually",
-                        "official_url": "https://www.iitbbs.ac.in/research/internships"
+                        "official_url": "https://www.institute.example/research/internships"
                     },
                     {
                         "name": "DAAD WISE (Working Internships in Science and Engineering) - Germany",
@@ -122,7 +122,7 @@ class ProjectKickoffService:
                         "purpose": "Applications to US, European, and Canadian research universities with graduate assistantships."
                     },
                     {
-                        "pathway": "IIT Bhubaneswar Department Research Electives",
+                        "pathway": "the Institute Department Research Electives",
                         "target_timing": "Semester 7 and Semester 8 Course Preregistration",
                         "purpose": "Enrolling in 600-level PG research electives aligned with your B.Tech thesis (BTP) topic."
                     }

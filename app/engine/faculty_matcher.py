@@ -129,7 +129,7 @@ class FacultyMatcherEngine:
             areas_str = ", ".join(area_names) if area_names else "Core Department Research"
             reason = (
                 f"Specializes in {areas_str}. "
-                f"Published {len(paper_objs)} verified works in the IIT BBS library. "
+                f"Published {len(paper_objs)} verified works in the Institute library. "
                 f"Undergraduate Mentorship: {fac.takes_ug_students.capitalize()}."
             )
 

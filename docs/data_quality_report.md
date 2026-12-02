@@ -1,4 +1,4 @@
-# Data Quality & Integrity Report — IIT Bhubaneswar (EE & MME)
+# Data Quality & Integrity Report — the Institute (EE & MME)
 
 **Automated Audit Run via:** `scripts/check_data.py`
 **Mode:** DEVELOPMENT
@@ -33,7 +33,7 @@
 - **Total Cataloged Issues:** 46
 - **High-Severity Blockers:** 3
   - **ISSUE_MME_CURR_03** [ACKNOWLEDGED] `Duplicate codes ML4L001–ML4L003`: Sem VII core courses (Light metals and alloys, Elements of electroceramics, Polymers and nanocomposites) use the same codes as three Metallurgical electives (Joining of metals and alloys, Solidification of metals and alloys, Electrochemical methods in metallurgy).
-  - **ISSUE_MOD_EE3L002** [ACKNOWLEDGED] `EE3L002`: Course code EE3L002 referenced by modules MOD_EE3L002_01 and MOD_EE3L002_02 not found in IIT BBS curriculum or raw catalogs.
+  - **ISSUE_MOD_EE3L002** [ACKNOWLEDGED] `EE3L002`: Course code EE3L002 referenced by modules MOD_EE3L002_01 and MOD_EE3L002_02 not found in the Institute curriculum or raw catalogs.
   - **ISSUE_MBA_REVIEWER_ATTRIBUTION** [ACKNOWLEDGED] `data/seed/mba & core_to_mba`: Unconfirmed faculty reviewer attributions (Prof. R. Sengupta, Prof. S. R. Samantaray, Prof. P. Bhargava) were set on MBA and Core-to-MBA seed tables, and CAT/XAT aggregator cycle rows were marked verified=TRUE official.
 
 ## 7. Status & Placeholder Audit Across All Tables

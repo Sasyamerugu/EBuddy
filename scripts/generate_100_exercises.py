@@ -659,7 +659,7 @@ with open(out_path, "w", newline="", encoding="utf-8") as f:
     writer.writerow(["exercise_id", "skill_id", "module_id", "kind", "difficulty", "prompt", "options", "answer_key", "rubric", "est_minutes", "source_id"])
     for ex in exercises:
         dp = dept_map.get(ex["skill"], "EE")
-        source = f"IITBBS_{dp}_FACULTY"
+        source = f"INST_{dp}_FACULTY"
         writer.writerow([
             ex["id"],
             ex["skill"],

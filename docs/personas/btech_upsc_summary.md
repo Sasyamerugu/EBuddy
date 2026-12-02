@@ -3,7 +3,7 @@
 ## 1. Scope
 - **Persona ID:** `btech_upsc`
 - **Target Goal:** `GOAL_UPSC_CSE` (UPSC Civil Services Examination)
-- **Applicable Programmes:** `BTECH_EE` (Electrical Engineering) and `BTECH_MM` (Metallurgical and Materials Engineering) at IIT Bhubaneswar
+- **Applicable Programmes:** `BTECH_EE` (Electrical Engineering) and `BTECH_MM` (Metallurgical and Materials Engineering) at the Institute
 - **Target Semesters:** Semesters 1 through 8 (first realistic attempt: Semester 8 or post-graduation)
 
 ## 2. Files Added or Moved

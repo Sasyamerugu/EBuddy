@@ -112,7 +112,7 @@ class WeeklyGuidanceEngine:
                 category="research_skill",
                 target_id="RES_READING",
                 title="Guided Research Paper Reading & Abstract Analysis",
-                activity="Read 1 verified paper from IIT BBS library; outline methodology, assumptions, and key results.",
+                activity="Read 1 verified paper from the Institute library; outline methodology, assumptions, and key results.",
                 suggested_hours=remaining_hours,
                 why="Develop technical literature critique capabilities required for undergraduate research gate."
             ))

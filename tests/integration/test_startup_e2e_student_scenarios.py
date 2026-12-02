@@ -298,7 +298,7 @@ class TestStartupE2EStudentScenarios(unittest.TestCase):
         - Skills without verified resources (SKILL_STARTUP_TECH_DEPTH and SKILL_STARTUP_TEAM_EXECUTION)
           have exercises with 'not confirmed yet'.
         - No plan item text contains a rupee amount (₹, Rs., INR, lakh, crore) or a deadline
-          for Startup India, Startup Odisha, or IIT BBS REP.
+          for Startup India, Startup [State], or the Institute REP.
         """
         # Load resources.csv to audit verification flags
         raw_dir = os.path.abspath(
@@ -325,7 +325,7 @@ class TestStartupE2EStudentScenarios(unittest.TestCase):
 
         import re
         currency_pattern = re.compile(r"(\b(rs\.?|inr|rupees?|lakhs?|crores?)\b|₹)", re.IGNORECASE)
-        scheme_keywords = ["startup india", "startup odisha", "rep", "research and entrepreneurship park", "entrepreneurship park"]
+        scheme_keywords = ["startup india", "startup [state]", "rep", "research and entrepreneurship park", "entrepreneurship park"]
         deadline_keywords = ["deadline", "due date", "last date", "by 31st", "by 15th"]
 
         # Derive unverified skills from data: skills whose resources are ONLY verified=FALSE

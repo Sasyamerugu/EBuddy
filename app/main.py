@@ -33,7 +33,7 @@ from app.recommender.api import router as recommender_router
 
 app = FastAPI(
     title="Adobe Personalised Learning Buddy",
-    description="Adaptive academic planning and mastery buddy for IIT Bhubaneswar (B.Tech EE & B.Tech Metallurgical Engineering)",
+    description="Adaptive academic planning and mastery buddy for the Institute (B.Tech EE & B.Tech Metallurgical Engineering)",
     version="1.0.0",
     docs_url="/docs",
     redoc_url=None,

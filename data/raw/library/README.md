@@ -1,7 +1,7 @@
 # Central Library Publications Catalog — Documentation
 
 **Source:** `media_1794647707354_f8b30e84.xls` (`Library_Books_Data.xls`)  
-**Publisher:** Central Library, IIT Bhubaneswar  
+**Publisher:** Central Library, the Institute  
 **Total Publications:** 3,000 records  
 **Database Status:** **NOT LOADED INTO POSTGRESQL** (Stored in `data/raw/library/` for institutional reference).
 
@@ -15,7 +15,7 @@ The full 3,000-record institutional repository was partitioned into discipline-s
 |---|---|---|---|---|
 | `data/raw/library/publications_electrical.csv` | `"Electrical" in school` | School of Electrical Sciences (SECS) | 765 rows | `keyword` |
 | `data/raw/library/publications_metallurgy.csv` | `"Metallurgical" in school OR "Materials" in school` | School of Minerals, Metallurgical and Materials Engineering (SMMME) | 176 rows | `keyword` |
-| `data/raw/library/publications.csv` | *All records* | All IIT BBS academic schools | 3,000 rows | `unfiltered` |
+| `data/raw/library/publications.csv` | *All records* | All the Institute academic schools | 3,000 rows | `unfiltered` |
 
 ---
 

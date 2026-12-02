@@ -180,7 +180,7 @@ def process_higher_studies_data():
 
     # Generate README.md in data/raw/higher_studies/
     readme_rows = parse_sheet_cells(zf.read('xl/worksheets/sheet1.xml'))
-    readme_lines = ["# Higher Studies Database: Clueless (IIT Bhubaneswar)\n"]
+    readme_lines = ["# Higher Studies Database: Clueless (the Institute)\n"]
     for r in readme_rows:
         if r and r[0].strip():
             readme_lines.append(r[0].strip() + "\n")

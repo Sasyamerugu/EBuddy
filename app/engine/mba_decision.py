@@ -7,7 +7,7 @@ class MBADecisionEngine:
     """
     Deterministic Decision & Option Timeline Engine (§1.1 & §7.1).
     Builds side-by-side comparative timelines and requirements for:
-    1. Stay Core Research (IIT BBS faculty mentorship, international internships)
+    1. Stay Core Research (the Institute faculty mentorship, international internships)
     2. Stay Core Industry (Core simulation tools, PSU benchmarks, campus placement)
     3. Core Higher Studies (GATE -> M.Tech/MS/PhD in India)
     4. MBA Now (CAT/XAT in final year straight after graduation)
@@ -41,7 +41,7 @@ class MBADecisionEngine:
             name="Stay Core: Research Track (Mentorship & Higher Studies)",
             timeline={
                 "current_phase": f"Year {student_year} (Semester {student_sem}): Prerequisite depth & exploratory taster tasks",
-                "next_milestone": "Semester 5-6: Approach IIT BBS faculty mentor with validated research pitch",
+                "next_milestone": "Semester 5-6: Approach the Institute faculty mentor with validated research pitch",
                 "capstone": "Semester 7-8: B.Tech thesis, conference paper submission, and SURGE/DAAD/Mitacs internship applications"
             },
             tradeoffs=(

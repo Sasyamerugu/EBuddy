@@ -25,6 +25,6 @@ Per the workbook's own `README` sheet:
 ## 2. Hard Policy Binding
 
 1. **Zero Database Insertion:** None of these tables are loaded into the PostgreSQL database (`kb`, `student`, `plan`, `ops`).
-2. **Zero Fabrication:** Neither `S-EX1` nor any sample row shall be presented as real student data or survey findings for IIT Bhubaneswar.
+2. **Zero Fabrication:** Neither `S-EX1` nor any sample row shall be presented as real student data or survey findings for the Institute.
 3. **Seed Directory Purged:** `data/seed/higher_studies/` has been permanently deleted from disk.
 

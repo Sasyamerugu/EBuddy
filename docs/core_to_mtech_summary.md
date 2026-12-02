@@ -1,7 +1,7 @@
 # Core to M.Tech Higher Studies & GATE Track: Executive Summary
 
 > **Branch:** `core_to_mtech`  
-> **Target Cohort:** Undergraduate Students at IIT Bhubaneswar (Electrical Engineering & Metallurgical/Materials Engineering)  
+> **Target Cohort:** Undergraduate Students at the Institute (Electrical Engineering & Metallurgical/Materials Engineering)  
 > **Problem Statement:** Adobe Personalised Learning Buddy (Inter IIT Tech Meet 15.0)  
 > **Status:** Fully Implemented, Validated, and Benchmarked (100% Pass Rate across 32 Synthetic Student Profiles)
 
@@ -27,7 +27,7 @@ flowchart TD
 ```
 
 ### Supported Routes
-1. **Route 1: GATE $\to$ M.Tech/ME in India:** Premier master's degree admission at IISc Bangalore, IIT Bombay, IIT Madras, IIT Kharagpur, and IIT Bhubaneswar via COAP, and NITs via CCMT.
+1. **Route 1: GATE $\to$ M.Tech/ME in India:** Premier master's degree admission at IISc Bangalore, IIT Bombay, IIT Madras, IIT Kharagpur, and the Institute via COAP, and NITs via CCMT.
 2. **Route 2: MS (Research) & Direct PhD:** Research-focused higher studies for CFTI B.Tech graduates ($\text{CGPA} \ge 8.0$) with written test and interview preparation.
 3. **Route 3: PSU Technical Recruitment via GATE:** Structured milestones for Maharatna/Navratna recruitment notifications (IOCL, NTPC, PGCIL, BHEL, SAIL, NALCO).
 4. **Route 4: Core Industry Lateral Pivot:** Preserves 100% of accumulated skill evidence and pivots smoothly to core industry simulation tools and internships.
@@ -97,7 +97,7 @@ flowchart TD
 | `course_topic_map.csv` | `kb.course_topic_map` | 25 | Institute curriculum mapping (`EE2L001`, `ML2L002`, etc.). |
 | `pyq_item.csv` | `kb.pyq_item` | 5 | Official PYQ items with marks, penalties, and keys. |
 | `practice_questions.csv` | — | 40 | Question bank for adaptive diagnostics and topic check-ins. |
-| `institution.csv` | `kb.institution` | 8 | Target CFTIs: IISc Bangalore, IITB, IITM, IITKGP, IITBBS, NITs. |
+| `institution.csv` | `kb.institution` | 8 | Target CFTIs: IISc Bangalore, IITB, IITM, IITKGP, INSTITUTE, NITs. |
 | `higher_programme.csv` | `kb.higher_programme` | 24 | M.Tech, MS(R), and Direct PhD programmes with criteria. |
 | `admission_stat.csv` | `kb.admission_stat` | 48 | Category-wise closing GATE cut-offs (GEN, OBC, SC, ST). |
 | `psu.csv` | `kb.psu` | 6 | PSUs recruiting via GATE: IOCL, NTPC, PGCIL, BHEL, SAIL, NALCO. |

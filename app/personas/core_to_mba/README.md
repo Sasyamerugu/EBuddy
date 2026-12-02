@@ -2,7 +2,7 @@
 
 ## 1. Archetype
 - **Goal:** `GOAL_MBA_CAT`
-- **Who:** B.Tech EE or MME student at IIT Bhubaneswar considering a management career (CAT and similar entrances) alongside the degree, building on the engineering foundation.
+- **Who:** B.Tech EE or MME student at the Institute considering a management career (CAT and similar entrances) alongside the degree, building on the engineering foundation.
 - **Eligibility:** Open to B.Tech EE/MM students. The Core-to-MBA module holds the adaptive QA/DILR/VARC diagnostic, profile audit, mock calibration and shortlist; cut-offs are shown only from verified rows.
 
 ## 2. What the planner does for this persona

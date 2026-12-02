@@ -1,3 +1,3 @@
 programme_id,name,department_id,total_credits_required,duration_semesters,curriculum_version,status,source_id
-BTECH_EE,B.Tech in Electrical Engineering,EE,180.0,8,2016-17,verified,IITBBS_EE_CURRICULUM_2016_17
+BTECH_EE,B.Tech in Electrical Engineering,EE,180.0,8,2016-17,verified,INST_EE_CURRICULUM_2016_17
 BTECH_MM,B.Tech in Metallurgical and Materials Engineering,MM,,8,2016-17,unsourced_baseline,UNSOURCED_BASELINE

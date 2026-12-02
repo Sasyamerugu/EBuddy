@@ -2,7 +2,7 @@
 
 ## 1. Archetype
 - **Goal:** `GOAL_EE_RES_HIGHER_STUDIES` (also serves `GOAL_MM_RES_HIGHER_STUDIES`)
-- **Who:** B.Tech EE or MME student at IIT Bhubaneswar aiming for higher studies and research (M.Tech / MS / PhD through GATE or research admission) in their own discipline.
+- **Who:** B.Tech EE or MME student at the Institute aiming for higher studies and research (M.Tech / MS / PhD through GATE or research admission) in their own discipline.
 - **Eligibility:** Open to B.Tech EE/MM students. GATE cycle eligibility, programme cut-offs and deadlines are handled by the Core-to-M.Tech module; unverified dates are shown as 'not confirmed yet'.
 
 ## 2. What the planner does for this persona

@@ -1,6 +1,6 @@
 persona_id: "btech_upsc"
 goal_id: "GOAL_UPSC_CSE"
-description: "B.Tech Electrical (EE) or Metallurgical & Materials (MME) engineering student at IIT Bhubaneswar, any year (Sem 1-8), preparing for UPSC Civil Services (CSE) alongside the degree. First realistic attempt: Sem 8 (current 4th years) or after graduation."
+description: "B.Tech Electrical (EE) or Metallurgical & Materials (MME) engineering student at the Institute, any year (Sem 1-8), preparing for UPSC Civil Services (CSE) alongside the degree. First realistic attempt: Sem 8 (current 4th years) or after graduation."
 applicable_programmes:
   - "BTECH_EE"
   - "BTECH_MM"

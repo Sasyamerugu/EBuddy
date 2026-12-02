@@ -9,7 +9,7 @@ from app.personas.policy import PersonaPolicy
 
 class CustomPersonaPolicy(PersonaPolicy):
     """
-    Deterministic persona policy for btech_upsc (B.Tech EE & MM at IIT Bhubaneswar).
+    Deterministic persona policy for btech_upsc (B.Tech EE & MM at the Institute).
     Implements rules R1-R10 dynamically reading from policy_rules.yaml, facts.csv,
     cutoffs.csv, institute_calendar.csv, institute_curriculum_slots.csv, and optional_catalog.csv.
     """
@@ -505,8 +505,8 @@ class CustomPersonaPolicy(PersonaPolicy):
     def get_optional_recommendations(self, programme: str) -> Dict[str, Any]:
         prog_norm = "BTECH_EE" if "EE" in programme else "BTECH_MM"
         rows = [r for r in self.optional_catalog if r.get("programme_code") == prog_norm]
-        strong = [r for r in rows if r.get("iitbbs_overlap") == "STRONG"]
-        partial = [r for r in rows if r.get("iitbbs_overlap") == "PARTIAL"]
+        strong = [r for r in rows if r.get("institute_overlap") == "STRONG"]
+        partial = [r for r in rows if r.get("institute_overlap") == "PARTIAL"]
 
         return {
             "programme": prog_norm,

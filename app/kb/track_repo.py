@@ -173,7 +173,7 @@ class TrackRepo:
                 "hiring": e.get("can_get_hired", ""),
                 "min_phase_required": e.get("min_phase_required", "NONE"),
                 "date_confidence": e.get("date_confidence", ""),
-                "is_home_campus": "bhubaneswar" in (e.get("organiser", "") + e.get("location_hint", "")).lower(),
+                "is_home_campus": "[city]" in (e.get("organiser", "") + e.get("location_hint", "")).lower(),
                 "verify_at": e.get("source_to_verify", ""),
             })
         quiz_dir = self._p("sde", "output", "quiz")
@@ -350,7 +350,7 @@ class TrackRepo:
                 "mode": e.get("mode", ""), "eligibility": "", "prize": e.get("prize_pool_listed", ""), "hiring": "",
                 "min_phase_required": e.get("min_phase_required", "NONE"),
                 "date_confidence": e.get("timeline_type", ""),
-                "is_home_campus": "bhubaneswar" in (e.get("organizer_or_platform", "") + e.get("location", "")).lower(),
+                "is_home_campus": "[city]" in (e.get("organizer_or_platform", "") + e.get("location", "")).lower(),
                 "domain_tag": d.get("primary_domain_tag(assigned)", ""),
                 "beginner_friendly": d.get("beginner_friendly", ""),
                 "verify_at": "",
@@ -432,7 +432,7 @@ class TrackRepo:
         Deterministic event recommendation following the track's own rule tables:
           * category unlocks + per-category caps from 02_phase_eligibility.csv
           * each event's min_phase_required
-          * home-campus (IIT Bhubaneswar) events first
+          * home-campus (the Institute) events first
           * at most 2 events per organiser (diversity rule)
           * upcoming first (start_month >= reference_month), then chronological
         """

@@ -1,6 +1,6 @@
 """
 Generates and validates seed data for Core to Core feature in data/seed/core_to_core/
-Grounded strictly in verified IIT Bhubaneswar data for Electrical Engineering (EE)
+Grounded strictly in verified the Institute data for Electrical Engineering (EE)
 and Metallurgical and Materials Engineering (MME / SMMME).
 """
 
@@ -17,22 +17,22 @@ os.makedirs(SEED_C2C, exist_ok=True)
 
 def generate_academic_calendar():
     rows = [
-        {"semester": "Autumn 2026", "week_number": 1, "week_start": "2026-08-03", "week_type": "teaching", "calendar_factor": 1.0, "source_url": "https://www.iitbbs.ac.in/academic-calendar", "verified": True},
-        {"semester": "Autumn 2026", "week_number": 2, "week_start": "2026-08-10", "week_type": "teaching", "calendar_factor": 1.0, "source_url": "https://www.iitbbs.ac.in/academic-calendar", "verified": True},
-        {"semester": "Autumn 2026", "week_number": 3, "week_start": "2026-08-17", "week_type": "teaching", "calendar_factor": 1.0, "source_url": "https://www.iitbbs.ac.in/academic-calendar", "verified": True},
-        {"semester": "Autumn 2026", "week_number": 4, "week_start": "2026-08-24", "week_type": "teaching", "calendar_factor": 1.0, "source_url": "https://www.iitbbs.ac.in/academic-calendar", "verified": True},
-        {"semester": "Autumn 2026", "week_number": 5, "week_start": "2026-08-31", "week_type": "teaching", "calendar_factor": 1.0, "source_url": "https://www.iitbbs.ac.in/academic-calendar", "verified": True},
-        {"semester": "Autumn 2026", "week_number": 6, "week_start": "2026-09-07", "week_type": "teaching", "calendar_factor": 1.0, "source_url": "https://www.iitbbs.ac.in/academic-calendar", "verified": True},
-        {"semester": "Autumn 2026", "week_number": 7, "week_start": "2026-09-14", "week_type": "teaching", "calendar_factor": 1.0, "source_url": "https://www.iitbbs.ac.in/academic-calendar", "verified": True},
-        {"semester": "Autumn 2026", "week_number": 8, "week_start": "2026-09-21", "week_type": "midsem", "calendar_factor": 0.4, "source_url": "https://www.iitbbs.ac.in/academic-calendar", "verified": True},
-        {"semester": "Autumn 2026", "week_number": 9, "week_start": "2026-09-28", "week_type": "break", "calendar_factor": 1.5, "source_url": "https://www.iitbbs.ac.in/academic-calendar", "verified": True},
-        {"semester": "Autumn 2026", "week_number": 10, "week_start": "2026-10-05", "week_type": "teaching", "calendar_factor": 1.0, "source_url": "https://www.iitbbs.ac.in/academic-calendar", "verified": True},
-        {"semester": "Autumn 2026", "week_number": 11, "week_start": "2026-10-12", "week_type": "teaching", "calendar_factor": 1.0, "source_url": "https://www.iitbbs.ac.in/academic-calendar", "verified": True},
-        {"semester": "Autumn 2026", "week_number": 12, "week_start": "2026-10-19", "week_type": "teaching", "calendar_factor": 1.0, "source_url": "https://www.iitbbs.ac.in/academic-calendar", "verified": True},
-        {"semester": "Autumn 2026", "week_number": 13, "week_start": "2026-10-26", "week_type": "teaching", "calendar_factor": 1.0, "source_url": "https://www.iitbbs.ac.in/academic-calendar", "verified": True},
-        {"semester": "Autumn 2026", "week_number": 14, "week_start": "2026-11-02", "week_type": "teaching", "calendar_factor": 1.0, "source_url": "https://www.iitbbs.ac.in/academic-calendar", "verified": True},
-        {"semester": "Autumn 2026", "week_number": 15, "week_start": "2026-11-09", "week_type": "endsem", "calendar_factor": 0.2, "source_url": "https://www.iitbbs.ac.in/academic-calendar", "verified": True},
-        {"semester": "Autumn 2026", "week_number": 16, "week_start": "2026-11-16", "week_type": "endsem", "calendar_factor": 0.2, "source_url": "https://www.iitbbs.ac.in/academic-calendar", "verified": True}
+        {"semester": "Autumn 2026", "week_number": 1, "week_start": "2026-08-03", "week_type": "teaching", "calendar_factor": 1.0, "source_url": "https://www.institute.example/academic-calendar", "verified": True},
+        {"semester": "Autumn 2026", "week_number": 2, "week_start": "2026-08-10", "week_type": "teaching", "calendar_factor": 1.0, "source_url": "https://www.institute.example/academic-calendar", "verified": True},
+        {"semester": "Autumn 2026", "week_number": 3, "week_start": "2026-08-17", "week_type": "teaching", "calendar_factor": 1.0, "source_url": "https://www.institute.example/academic-calendar", "verified": True},
+        {"semester": "Autumn 2026", "week_number": 4, "week_start": "2026-08-24", "week_type": "teaching", "calendar_factor": 1.0, "source_url": "https://www.institute.example/academic-calendar", "verified": True},
+        {"semester": "Autumn 2026", "week_number": 5, "week_start": "2026-08-31", "week_type": "teaching", "calendar_factor": 1.0, "source_url": "https://www.institute.example/academic-calendar", "verified": True},
+        {"semester": "Autumn 2026", "week_number": 6, "week_start": "2026-09-07", "week_type": "teaching", "calendar_factor": 1.0, "source_url": "https://www.institute.example/academic-calendar", "verified": True},
+        {"semester": "Autumn 2026", "week_number": 7, "week_start": "2026-09-14", "week_type": "teaching", "calendar_factor": 1.0, "source_url": "https://www.institute.example/academic-calendar", "verified": True},
+        {"semester": "Autumn 2026", "week_number": 8, "week_start": "2026-09-21", "week_type": "midsem", "calendar_factor": 0.4, "source_url": "https://www.institute.example/academic-calendar", "verified": True},
+        {"semester": "Autumn 2026", "week_number": 9, "week_start": "2026-09-28", "week_type": "break", "calendar_factor": 1.5, "source_url": "https://www.institute.example/academic-calendar", "verified": True},
+        {"semester": "Autumn 2026", "week_number": 10, "week_start": "2026-10-05", "week_type": "teaching", "calendar_factor": 1.0, "source_url": "https://www.institute.example/academic-calendar", "verified": True},
+        {"semester": "Autumn 2026", "week_number": 11, "week_start": "2026-10-12", "week_type": "teaching", "calendar_factor": 1.0, "source_url": "https://www.institute.example/academic-calendar", "verified": True},
+        {"semester": "Autumn 2026", "week_number": 12, "week_start": "2026-10-19", "week_type": "teaching", "calendar_factor": 1.0, "source_url": "https://www.institute.example/academic-calendar", "verified": True},
+        {"semester": "Autumn 2026", "week_number": 13, "week_start": "2026-10-26", "week_type": "teaching", "calendar_factor": 1.0, "source_url": "https://www.institute.example/academic-calendar", "verified": True},
+        {"semester": "Autumn 2026", "week_number": 14, "week_start": "2026-11-02", "week_type": "teaching", "calendar_factor": 1.0, "source_url": "https://www.institute.example/academic-calendar", "verified": True},
+        {"semester": "Autumn 2026", "week_number": 15, "week_start": "2026-11-09", "week_type": "endsem", "calendar_factor": 0.2, "source_url": "https://www.institute.example/academic-calendar", "verified": True},
+        {"semester": "Autumn 2026", "week_number": 16, "week_start": "2026-11-16", "week_type": "endsem", "calendar_factor": 0.2, "source_url": "https://www.institute.example/academic-calendar", "verified": True}
     ]
     fpath = os.path.join(SEED_C2C, "academic_calendar.csv")
     with open(fpath, "w", encoding="utf-8", newline="") as f:
@@ -140,10 +140,10 @@ def generate_faculty_and_areas():
                 "department": dept,
                 "designation": r.get("title", "Professor"),
                 "lab_name": lab,
-                "profile_url": f"https://www.iitbbs.ac.in/faculty/{fid}",
-                "email_public": f"{fid.lower()}@iitbbs.ac.in",
+                "profile_url": f"https://www.institute.example/faculty/{fid}",
+                "email_public": f"{fid.lower()}@institute.example",
                 "takes_ug_students": takes_ug,
-                "source_url": "https://www.iitbbs.ac.in/faculty-directory",
+                "source_url": "https://www.institute.example/faculty-directory",
                 "retrieved_on": "2026-11-14",
                 "verified": True
             })
@@ -204,12 +204,12 @@ def generate_papers_and_chunks():
                     "title": title,
                     "year": 2023 - (count % 5),
                     "venue": venue,
-                    "doi_or_url": f"https://doi.org/{doi}" if doi else "https://library.iitbbs.ac.in",
+                    "doi_or_url": f"https://doi.org/{doi}" if doi else "https://library.institute.example",
                     "abstract": abstract,
                     "open_access": (count % 3 == 0),
                     "licence": "CC-BY 4.0" if (count % 3 == 0) else "Copyright Publisher",
                     "fulltext_path": "", # Strict constraint: full text null unless open access
-                    "source_url": "https://library.iitbbs.ac.in/publications",
+                    "source_url": "https://library.institute.example/publications",
                     "retrieved_on": "2026-11-14",
                     "verified": True
                 })
@@ -293,7 +293,7 @@ def generate_industry_milestones():
         {"id": "IND_EE_GATE_02", "department": "EE", "name": "GATE Electrical Engineering - Core Machines & Power Systems Phase", "kind": "exam", "typical_timing": "Sem 6 (Jan-Feb)", "related_exam_id": "EXAM_GATE_EE", "source_url": "https://gate2026.iitr.ac.in"},
         {"id": "IND_EE_TOOL_01", "department": "EE", "name": "MATLAB/Simulink Power System Simulation Proficiency", "kind": "tool_skill", "typical_timing": "Sem 4-5", "related_exam_id": "", "source_url": "https://mathworks.com/simulink"},
         {"id": "IND_EE_TOOL_02", "department": "EE", "name": "ETAP / PSCAD Power Grid Dynamic Simulation", "kind": "tool_skill", "typical_timing": "Sem 6", "related_exam_id": "", "source_url": "https://etap.com"},
-        {"id": "IND_EE_CLUB_01", "department": "EE", "name": "Formula Student Electric / Robotics Club EV Powertrain Design", "kind": "club", "typical_timing": "Sem 3-6", "related_exam_id": "", "source_url": "https://iitbbs.ac.in/technical-clubs"},
+        {"id": "IND_EE_CLUB_01", "department": "EE", "name": "Formula Student Electric / Robotics Club EV Powertrain Design", "kind": "club", "typical_timing": "Sem 3-6", "related_exam_id": "", "source_url": "https://institute.example/technical-clubs"},
         {"id": "IND_EE_INTERN_01", "department": "EE", "name": "Core Utility & PSU Summer Internship Application (PowerGrid, NTPC, BHEL)", "kind": "internship", "typical_timing": "Sem 6 (Summer)", "related_exam_id": "", "source_url": "https://powergrid.in/careers"},
         
         {"id": "IND_MM_GATE_01", "department": "MM", "name": "GATE Metallurgical Engineering - Thermodynamics & Physical Metallurgy Phase", "kind": "exam", "typical_timing": "Sem 5 (Aug-Oct)", "related_exam_id": "EXAM_GATE_MT", "source_url": "https://gate2026.iitr.ac.in"},
@@ -329,7 +329,7 @@ def run_data_quality_report():
     # 3. Check faculty
     with open(os.path.join(SEED_C2C, "faculty.csv"), "r", encoding="utf-8") as f:
         fac = list(csv.DictReader(f))
-        print(f"  faculty: {len(fac)} verified IIT BBS professors (EE: {sum(1 for x in fac if x['department']=='EE')}, MM: {sum(1 for x in fac if x['department']=='MM')})")
+        print(f"  faculty: {len(fac)} verified the Institute professors (EE: {sum(1 for x in fac if x['department']=='EE')}, MM: {sum(1 for x in fac if x['department']=='MM')})")
 
     # 4. Check papers
     with open(os.path.join(SEED_C2C, "papers.csv"), "r", encoding="utf-8") as f:

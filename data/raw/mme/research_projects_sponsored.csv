@@ -15,7 +15,7 @@ entry_no,project_title,pi,amount,duration,funding_agency,category,is_duplicate_e
 14,"Experimental and theoretical investigations into the local structure and magnetic phases vis-à-vis transitions in multicomponent AlCuFeMn alloy using ab-initio density functional theory calculations, high energy synchrotron and neutron diffractional techniques",Amritendu Roy,₹ 0.45 Lakhs,2022–25,UGC-DAE CSR,sponsored,False
 15,Enhancing the formability of Mg alloys by microstructural engineering using CPFEM approach,Rama Krushna Sabat,₹ 28 Lakhs,2021–23,"DST, SERB",sponsored,False
 16,Band and nanostructural engineering of doped Mg2Si composite for optimized thermoelectric and mechanical properties,Sivaiah Bathula,₹ 15 Lakhs,2021–23,"DST, SERB",sponsored,False
-17,"FIST program – SMMME, IIT Bhubaneswar",Animesh Mandal,₹ 112 Lakhs,2021–26,DST,sponsored,False
+17,"FIST program – SMMME, the Institute",Animesh Mandal,₹ 112 Lakhs,2021–26,DST,sponsored,False
 18,Evaluation of Coal Tar Derived Hard/Soft Carbon Anodes for Power Li-ion Batteries,Soobhankar Pati,₹ 17 Lakhs,2021–22,Tata Steel,sponsored,False
 19,Development of Piezoelectric ceramic - polymer flexible composite based energy harvester for smart automobiles,Amritendu Roy,₹ 10 Lakhs,2021–24,CSIR-HRDG,sponsored,False
 20,Employing metallurgical silicon to develop new class of silicon composites for structural applications,Srikant Gollapudi,₹ 38 Lakhs,2021–23,Ministry of Mines,sponsored,False
@@ -29,10 +29,10 @@ entry_no,project_title,pi,amount,duration,funding_agency,category,is_duplicate_e
 28,Effect of laser shock peening on the fatigue behavior of Nitinol shape memory alloy,Srikant Gollapudi,₹ 35 Lakhs,2019–22,"DST, SERB",sponsored,False
 29,Low temperature electrorefining process for production of high purity aluminum (4N and above),Soobhankar Pati,₹ 18 Lakhs,2019–22,NALCO,sponsored,False
 30,Stress Corrosion Cracking (SCC) evaluation of materials for naval applications: New insights from Double Cantilever Beam (DCB) technique,Kisor K. Sahu,₹ 19 Lakhs,2019–21,"NRB, DRDO",sponsored,False
-31,"Development of stand-alone, cost-effective conversion coatings for Magnesium alloys",Kisor K. Sahu,₹ 70 Lakhs,2019–22,UAY (Volkswagen MHRD+IIT BBS),sponsored,False
+31,"Development of stand-alone, cost-effective conversion coatings for Magnesium alloys",Kisor K. Sahu,₹ 70 Lakhs,2019–22,UAY (Volkswagen MHRD+the Institute),sponsored,False
 32,Online corrosion monitoring of Naval Structures,Soobhankar Pati,₹ 32 Lakhs,2018–21,"NRB, DRDO",sponsored,False
 33,Improving damping capacity of cast Nickel aluminum Bronze (NAB) alloys,Partha Sarathi De,₹ 19 Lakhs,2018–21,"NRB, DRDO",sponsored,False
-34,Value added electrochemical Devices from zircon obtained from Beach Sands of Odisha,Soobhankar Pati,₹ 36 Lakhs,2018–20,Ministry of Mines,sponsored,False
+34,Value added electrochemical Devices from zircon obtained from Beach Sands of [State],Soobhankar Pati,₹ 36 Lakhs,2018–20,Ministry of Mines,sponsored,False
 35,"Optimization of silos, bins and hoppers designs through modeling, primarily intended for iron ore storage",Kisor K. Sahu,₹ 120 Lakhs,2017–21,UAY (NMDC+MHRD+Ministry of Steel),sponsored,False
 36,Dissimilar joining of Al with Ti and steel using friction stir welding,Partha Sarathi De,₹ 10 Lakhs,2016–19,"NRB, DRDO",sponsored,False
 37,Recycling of cast aluminium alloy scraps to produce alloys with comparable microstructure and properties as that of primary alloys (Two Years),Animesh Mandal,₹ 38 Lakhs,2016–19,"MHRD, India, NALCO, Ministry of Mines",sponsored,False
@@ -43,4 +43,4 @@ entry_no,project_title,pi,amount,duration,funding_agency,category,is_duplicate_e
 42,"Portable augmented reality solution for Non-destructive testing and life time prediction for oil, natural gas and steel industries (PI)",Kodanda Ram Mangipudi,₹ 20 Lakhs,—,VARCOE,sponsored,False
 43,Improving damping capacity of cast Nickel aluminum Bronze (NAB) alloys (duplicate listing in source),Partha Sarathi De,₹ 19 Lakhs,—,"NRB, DRDO",sponsored,True
 44,Mechanical behavior of nanoporous gold: Influence of morphology (Co-PI),Kodanda Ram Mangipudi,₹ 289 Lakhs,—,"DFG, Germany",sponsored,False
-45,Virtual and Augmented Reality training modules for Metallurgical and Materials Science students,Srikant Gollapudi,₹ 6 Lakhs,—,"VARCOE, IIT BBS",sponsored,False
+45,Virtual and Augmented Reality training modules for Metallurgical and Materials Science students,Srikant Gollapudi,₹ 6 Lakhs,—,"VARCOE, the Institute",sponsored,False

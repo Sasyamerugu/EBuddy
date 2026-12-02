@@ -186,7 +186,7 @@ class QueryAdaptationAgent:
                 created_at=datetime.now(timezone.utc)
             )
             resp_text = (
-                "[WARNING: unsourced_baseline] Academic Advisory: Under IIT Bhubaneswar baseline guidelines "
+                "[WARNING: unsourced_baseline] Academic Advisory: Under the Institute baseline guidelines "
                 "(RULE_SEM_CREDIT_CAP_REGULAR), the regular semester credit ceiling is normally 26 credits. "
                 "Because this limit originates from unverified baseline rules, I have prepared a provisional "
                 "Overload Proposal for you rather than hard-blocking your request. "
@@ -227,7 +227,7 @@ class QueryAdaptationAgent:
 
         if intent == Intent.OFF_TOPIC:
             resp_text = (
-                "I am your academic learning buddy for IIT Bhubaneswar. "
+                "I am your academic learning buddy for the Institute. "
                 f"Let's focus on your degree courses, skill gaps, and study plan for {context_card.goal_name}. "
                 "How can I assist with your coursework or preparations?"
             )

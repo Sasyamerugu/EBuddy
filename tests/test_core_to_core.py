@@ -36,12 +36,12 @@ class TestCoreToCore(unittest.TestCase):
             fpath = os.path.join(seed_dir, fn)
             self.assertTrue(os.path.exists(fpath), f"Seed file missing: {fpath}")
 
-        # Check faculty: exactly 44 verified IIT BBS faculty (27 EE, 17 MM)
+        # Check faculty: exactly 44 verified the Institute faculty (27 EE, 17 MM)
         self.assertEqual(len(core_kb_repo.faculty), 44)
         for fac in core_kb_repo.faculty.values():
             self.assertTrue(fac.verified)
             self.assertFalse(fac.name.startswith("SAMPLE-"), "Verified seed must not contain SAMPLE- faculty")
-            self.assertTrue(fac.profile_url.startswith("https://www.iitbbs.ac.in"))
+            self.assertTrue(fac.profile_url.startswith("https://www.institute.example"))
 
         # Check papers: exactly 120 verified papers, non-OA have empty fulltext_path
         self.assertEqual(len(core_kb_repo.papers), 120)

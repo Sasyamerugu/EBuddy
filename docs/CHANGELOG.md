@@ -92,7 +92,7 @@ All notable changes and phase milestones are documented in this file.
 ## [Phase 2: Knowledge Base Ingestion — Electrical & Metallurgical Engineering] - 2026-11-14
 ### Added
 - **Library Publications Dataset:** Created `data/raw/library/` containing:
-  - `publications.csv`: 3,000 research articles, conference proceedings, book chapters, and books across all 7 academic schools of IIT Bhubaneswar.
+  - `publications.csv`: 3,000 research articles, conference proceedings, book chapters, and books across all 7 academic schools of the Institute.
   - `publications_electrical.csv`: 765 publications from the School of Electrical Sciences.
   - `publications_metallurgy.csv`: 176 publications from the School of Minerals, Metallurgical & Materials Engineering.
   - `publications_summary.csv`: Aggregated breakdown across schools and document types.

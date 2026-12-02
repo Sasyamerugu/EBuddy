@@ -27,7 +27,7 @@ class ContextCard(BaseContract):
     disclaimer: str = (
         "Strict Guardrail: The buddy never states dates, cut-offs, fees or credit limits "
         "unless verified in official institutional records; otherwise it states 'not confirmed yet' "
-        "and directs the student to the official IIT Bhubaneswar administration."
+        "and directs the student to the official Institute administration."
     )
 
 class ChatTurn(BaseContract):

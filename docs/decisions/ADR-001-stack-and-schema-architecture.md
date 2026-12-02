@@ -1,7 +1,7 @@
 # ADR-001: Architecture, Technology Stack & PostgreSQL Schema Partitioning
 
 ## Context
-The Adobe "Personalised Learning Buddy" requires an adaptive, verifiable academic planning platform covering B.Tech Electrical Engineering and B.Tech Metallurgical Engineering at IIT Bhubaneswar. The system must adhere to strict non-negotiable rules:
+The Adobe "Personalised Learning Buddy" requires an adaptive, verifiable academic planning platform covering B.Tech Electrical Engineering and B.Tech Metallurgical Engineering at the Institute. The system must adhere to strict non-negotiable rules:
 - Single-command startup (`docker compose up`) under 5 GB image size on `linux/amd64` without GPU dependencies.
 - Zero secrets or hardcoded models.
 - Air-gap / zero outbound traffic except to the configured model provider.

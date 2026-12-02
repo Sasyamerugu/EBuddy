@@ -1,29 +1,29 @@
 area_id,name,department,description,parent_area_id,source_id,status
-AREA_PWR,Power Systems & Energy,,,,IITBBS_RESEARCH_ALL,verified
-AREA_PED,Power Electronics & Drives,,,,IITBBS_RESEARCH_ALL,verified
-AREA_CSP,Communications & Signal Processing,,,,IITBBS_RESEARCH_ALL,verified
-AREA_RMA,"RF, Microwave & Antennas",,,,IITBBS_RESEARCH_ALL,verified
-AREA_VLS,"VLSI, Devices & Sensors",,,,IITBBS_RESEARCH_ALL,verified
-AREA_CTL,Control Systems,,,,IITBBS_RESEARCH_ALL,verified
-AREA_MM_PROC,Process Metallurgy & Iron/Steelmaking,,,,IITBBS_SMMME_PROJECTS_2026,verified
-AREA_MM_PHYS,"Physical Metallurgy, Thin Films & High Entropy Alloys",,,,IITBBS_SMMME_PROJECTS_2026,verified
-AREA_MM_MECH,Mechanical Metallurgy & Additive Manufacturing,,,,IITBBS_SMMME_PROJECTS_2026,verified
-AREA_MM_BIO,Biomaterials & Tissue Scaffold Engineering,,,,IITBBS_SMMME_PROJECTS_2026,verified
-AREA_MM_ENG,"Energy Materials, Batteries & Thermoelectrics",,,,IITBBS_SMMME_PROJECTS_2026,verified
-AREA_MM_MIN,"Mineral Processing, Recycling & Corrosion",,,,IITBBS_SMMME_PROJECTS_2026,verified
-AREA_EE_POWER_SYS,Smart Grid & Power System Stability,EE,"Dynamic security assessment, renewable grid integration, wide-area monitoring, phasor measurement units.",,IITBBS_RESEARCH_V2,draft_for_review
-AREA_EE_POWER_ELEC,Power Electronic Converters & EV Drives,EE,"High-frequency DC-DC converters, multilevel inverters, wide bandgap GaN/SiC devices, electric vehicle powertrains.",,IITBBS_RESEARCH_V2,draft_for_review
-AREA_EE_RENEWABLES,Microgrids & Clean Energy Systems,EE,"Solar PV MPPT controllers, wind generation systems, battery energy storage management, islanded microgrid stability.",AREA_EE_POWER_SYS,IITBBS_RESEARCH_V2,draft_for_review
-AREA_EE_CONTROL,Nonlinear & Adaptive Control Systems,EE,"Sliding mode control, robust state estimation, networked control systems, aerospace and robotic feedback systems.",,IITBBS_RESEARCH_V2,draft_for_review
-AREA_EE_VLSI,CMOS Analog/Digital VLSI & Edge AI Hardware,EE,"Sub-micron low-power CMOS circuit design, neuromorphic computing accelerators, FPGA-based DSP architectures.",,IITBBS_RESEARCH_V2,draft_for_review
-AREA_EE_HIGH_VOLTAGE,High Voltage Engineering & Dielectrics,EE,"Gas-insulated switchgear, dielectric breakdown modeling, impulse test techniques, lightning surge arresters.",AREA_EE_POWER_SYS,IITBBS_RESEARCH_V2,draft_for_review
-AREA_EE_SIGNAL_PROC,Biomedical & Multirate Signal Processing,EE,"Cardiovascular signal analysis, compressive sensing, adaptive filtering, acoustic and speech enhancement.",,IITBBS_RESEARCH_V2,draft_for_review
-AREA_MM_PHYSICAL_MET,Physical Metallurgy & Phase Transformations,MM,"Kinetics of martensitic and bainitic transformations in advanced high-strength steels, precipitation kinetics.",,IITBBS_SMMME_FACULTY_2026,draft_for_review
-AREA_MM_ALLOY_DESIGN,High-Entropy & Aerospace Structural Alloys,MM,"Compositionally complex alloys, refractory metals, light alloy design (Al-Li, Ti-alloys) for extreme environments.",AREA_MM_PHYSICAL_MET,IITBBS_SMMME_FACULTY_2026,draft_for_review
-AREA_MM_THERMO_EXTR,High-Temperature Process Metallurgy & Thermodynamics,MM,"Slag-metal equilibria, hydrogen direct reduced iron (H2-DRI), computational thermodynamics (CALPHAD).",,IITBBS_SMMME_FACULTY_2026,draft_for_review
-AREA_MM_MECHANICAL,"Fracture Mechanics, Creep & Fatigue",MM,"Dislocation dynamics, fatigue crack growth, high-temperature creep damage mechanisms, instrumented indentation.",,IITBBS_SMMME_FACULTY_2026,draft_for_review
-AREA_MM_CORROSION,Electrochemical Corrosion & Surface Engineering,MM,"Pitting and crevice corrosion, electrochemical impedance spectroscopy (EIS), thermal spray coatings, passivity.",,IITBBS_SMMME_FACULTY_2026,draft_for_review
-AREA_MM_SOLIDIFICATION,Solidification Kinetics & Advanced Casting,MM,"Dendritic microsegregation, continuous casting defect modeling, mold-metal interfacial heat transfer.",AREA_MM_PHYSICAL_MET,IITBBS_SMMME_FACULTY_2026,draft_for_review
-AREA_MM_COMPUTATIONAL,Computational Materials Modeling & Phase-Field,MM,"Phase-field simulations of grain growth, molecular dynamics of interfacial fracture, density functional theory.",,IITBBS_SMMME_FACULTY_2026,draft_for_review
-AREA_MM_ENERGY_MAT,Electrochemical Energy Storage Materials,MM,"Solid-state battery electrolytes, high-capacity conversion anodes, hydrogen storage intermetallics.",AREA_MM_ALLOY_DESIGN,IITBBS_SMMME_FACULTY_2026,draft_for_review
-AREA_MM_MINERAL_PROC,Mineral Beneficiation & Sustainable Extraction,MM,"Froth flotation, bio-leaching of lean ores, tailings valorization, industrial waste recovery.",AREA_MM_THERMO_EXTR,IITBBS_MME_CURRICULUM_2016_17,draft_for_review
+AREA_PWR,Power Systems & Energy,,,,INST_RESEARCH_ALL,verified
+AREA_PED,Power Electronics & Drives,,,,INST_RESEARCH_ALL,verified
+AREA_CSP,Communications & Signal Processing,,,,INST_RESEARCH_ALL,verified
+AREA_RMA,"RF, Microwave & Antennas",,,,INST_RESEARCH_ALL,verified
+AREA_VLS,"VLSI, Devices & Sensors",,,,INST_RESEARCH_ALL,verified
+AREA_CTL,Control Systems,,,,INST_RESEARCH_ALL,verified
+AREA_MM_PROC,Process Metallurgy & Iron/Steelmaking,,,,INST_SMMME_PROJECTS_2026,verified
+AREA_MM_PHYS,"Physical Metallurgy, Thin Films & High Entropy Alloys",,,,INST_SMMME_PROJECTS_2026,verified
+AREA_MM_MECH,Mechanical Metallurgy & Additive Manufacturing,,,,INST_SMMME_PROJECTS_2026,verified
+AREA_MM_BIO,Biomaterials & Tissue Scaffold Engineering,,,,INST_SMMME_PROJECTS_2026,verified
+AREA_MM_ENG,"Energy Materials, Batteries & Thermoelectrics",,,,INST_SMMME_PROJECTS_2026,verified
+AREA_MM_MIN,"Mineral Processing, Recycling & Corrosion",,,,INST_SMMME_PROJECTS_2026,verified
+AREA_EE_POWER_SYS,Smart Grid & Power System Stability,EE,"Dynamic security assessment, renewable grid integration, wide-area monitoring, phasor measurement units.",,INST_RESEARCH_V2,draft_for_review
+AREA_EE_POWER_ELEC,Power Electronic Converters & EV Drives,EE,"High-frequency DC-DC converters, multilevel inverters, wide bandgap GaN/SiC devices, electric vehicle powertrains.",,INST_RESEARCH_V2,draft_for_review
+AREA_EE_RENEWABLES,Microgrids & Clean Energy Systems,EE,"Solar PV MPPT controllers, wind generation systems, battery energy storage management, islanded microgrid stability.",AREA_EE_POWER_SYS,INST_RESEARCH_V2,draft_for_review
+AREA_EE_CONTROL,Nonlinear & Adaptive Control Systems,EE,"Sliding mode control, robust state estimation, networked control systems, aerospace and robotic feedback systems.",,INST_RESEARCH_V2,draft_for_review
+AREA_EE_VLSI,CMOS Analog/Digital VLSI & Edge AI Hardware,EE,"Sub-micron low-power CMOS circuit design, neuromorphic computing accelerators, FPGA-based DSP architectures.",,INST_RESEARCH_V2,draft_for_review
+AREA_EE_HIGH_VOLTAGE,High Voltage Engineering & Dielectrics,EE,"Gas-insulated switchgear, dielectric breakdown modeling, impulse test techniques, lightning surge arresters.",AREA_EE_POWER_SYS,INST_RESEARCH_V2,draft_for_review
+AREA_EE_SIGNAL_PROC,Biomedical & Multirate Signal Processing,EE,"Cardiovascular signal analysis, compressive sensing, adaptive filtering, acoustic and speech enhancement.",,INST_RESEARCH_V2,draft_for_review
+AREA_MM_PHYSICAL_MET,Physical Metallurgy & Phase Transformations,MM,"Kinetics of martensitic and bainitic transformations in advanced high-strength steels, precipitation kinetics.",,INST_SMMME_FACULTY_2026,draft_for_review
+AREA_MM_ALLOY_DESIGN,High-Entropy & Aerospace Structural Alloys,MM,"Compositionally complex alloys, refractory metals, light alloy design (Al-Li, Ti-alloys) for extreme environments.",AREA_MM_PHYSICAL_MET,INST_SMMME_FACULTY_2026,draft_for_review
+AREA_MM_THERMO_EXTR,High-Temperature Process Metallurgy & Thermodynamics,MM,"Slag-metal equilibria, hydrogen direct reduced iron (H2-DRI), computational thermodynamics (CALPHAD).",,INST_SMMME_FACULTY_2026,draft_for_review
+AREA_MM_MECHANICAL,"Fracture Mechanics, Creep & Fatigue",MM,"Dislocation dynamics, fatigue crack growth, high-temperature creep damage mechanisms, instrumented indentation.",,INST_SMMME_FACULTY_2026,draft_for_review
+AREA_MM_CORROSION,Electrochemical Corrosion & Surface Engineering,MM,"Pitting and crevice corrosion, electrochemical impedance spectroscopy (EIS), thermal spray coatings, passivity.",,INST_SMMME_FACULTY_2026,draft_for_review
+AREA_MM_SOLIDIFICATION,Solidification Kinetics & Advanced Casting,MM,"Dendritic microsegregation, continuous casting defect modeling, mold-metal interfacial heat transfer.",AREA_MM_PHYSICAL_MET,INST_SMMME_FACULTY_2026,draft_for_review
+AREA_MM_COMPUTATIONAL,Computational Materials Modeling & Phase-Field,MM,"Phase-field simulations of grain growth, molecular dynamics of interfacial fracture, density functional theory.",,INST_SMMME_FACULTY_2026,draft_for_review
+AREA_MM_ENERGY_MAT,Electrochemical Energy Storage Materials,MM,"Solid-state battery electrolytes, high-capacity conversion anodes, hydrogen storage intermetallics.",AREA_MM_ALLOY_DESIGN,INST_SMMME_FACULTY_2026,draft_for_review
+AREA_MM_MINERAL_PROC,Mineral Beneficiation & Sustainable Extraction,MM,"Froth flotation, bio-leaching of lean ores, tailings valorization, industrial waste recovery.",AREA_MM_THERMO_EXTR,INST_MME_CURRICULUM_2016_17,draft_for_review

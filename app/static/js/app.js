@@ -460,7 +460,7 @@ const EBuddy = {
     };
 
     // Welcome greeting
-    appendMessage("buddy", "Hello! I am your IIT Bhubaneswar academic learning buddy. Ask me questions regarding your course requirements, prerequisites, study schedule adjustments, or workload constraints.");
+    appendMessage("buddy", "Hello! I am your Institute academic learning buddy. Ask me questions regarding your course requirements, prerequisites, study schedule adjustments, or workload constraints.");
 
     const sendMessage = async () => {
       const text = inputEl.value.trim();

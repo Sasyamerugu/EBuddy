@@ -26,7 +26,7 @@ def run_data_checks(release_mode: bool = False) -> bool:
     has_errors = False
     open_issues = []
 
-    report_lines.append("# Data Quality & Integrity Report — IIT Bhubaneswar (EE & MME)")
+    report_lines.append("# Data Quality & Integrity Report — the Institute (EE & MME)")
     report_lines.append("\n**Automated Audit Run via:** `scripts/check_data.py`")
     report_lines.append(f"**Mode:** {'RELEASE (Zero-Placeholder & Zero-Unsourced Enforcement)' if release_mode else 'DEVELOPMENT'}")
     report_lines.append("**Curriculum Batch Currency:** `2016-17` (Warning: Confirm applicability to current target batch)\n")

@@ -60,7 +60,7 @@ class TestUPSCCurriculumSlotWiring(unittest.TestCase):
         self.assertEqual(opt_ee["top_choice"], "Electrical Engineering")
         self.assertEqual(len(opt_ee["strong_overlap"]), 1)
         self.assertEqual(opt_ee["strong_overlap"][0]["optional"], "Electrical Engineering")
-        self.assertEqual(opt_ee["strong_overlap"][0]["iitbbs_overlap"], "STRONG")
+        self.assertEqual(opt_ee["strong_overlap"][0]["institute_overlap"], "STRONG")
 
     def test_05_optional_recommendations_mm(self):
         """Verify optional recommendations for MM flag SME-pending review."""

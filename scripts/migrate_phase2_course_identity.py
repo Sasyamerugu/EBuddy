@@ -63,7 +63,7 @@ def migrate():
                 "syllabus_text": c.get("syllabus_text", ""),
                 "learning_objectives": c.get("learning_objectives", ""),
                 "in_semester_table": c.get("in_semester_table", "true"),
-                "source_id": c.get("source_id", "IITBBS_MME_CURRICULUM_2016_17"),
+                "source_id": c.get("source_id", "INST_MME_CURRICULUM_2016_17"),
                 "is_placeholder": c.get("is_placeholder", "false")
             })
         elif old_code in ["ML4L001", "ML4L002", "ML4L003"]:
@@ -87,7 +87,7 @@ def migrate():
                 "syllabus_text": c.get("syllabus_text", ""),
                 "learning_objectives": c.get("learning_objectives", ""),
                 "in_semester_table": c.get("in_semester_table", "true"),
-                "source_id": c.get("source_id", "IITBBS_MME_CURRICULUM_2016_17"),
+                "source_id": c.get("source_id", "INST_MME_CURRICULUM_2016_17"),
                 "is_placeholder": c.get("is_placeholder", "false")
             })
         else:
@@ -109,7 +109,7 @@ def migrate():
                 "syllabus_text": c.get("syllabus_text", ""),
                 "learning_objectives": c.get("learning_objectives", ""),
                 "in_semester_table": c.get("in_semester_table", "true"),
-                "source_id": c.get("source_id", "IITBBS_EE_CURRICULUM_2016_17"),
+                "source_id": c.get("source_id", "INST_EE_CURRICULUM_2016_17"),
                 "is_placeholder": c.get("is_placeholder", "false")
             })
 
@@ -363,7 +363,7 @@ def migrate():
                 "duration_years": yr_str if yr_str not in ["—", "-"] else "",
                 "start_year": s_yr if s_yr else "",
                 "end_year": e_yr if e_yr else "",
-                "source_id": "IITBBS_SMMME_PROJECTS_2026"
+                "source_id": "INST_SMMME_PROJECTS_2026"
             })
 
     with open(os.path.join(DATA_SEED_KB, "consultancy_engagement.csv"), "w", encoding="utf-8", newline="") as f:
@@ -563,7 +563,7 @@ def migrate():
             "citations_as_of": "2026-11-13",
             "selection_only": "true",
             "doi": "", # No invented DOIs
-            "source_id": "IITBBS_SMMME_FACULTY_2026"
+            "source_id": "INST_SMMME_FACULTY_2026"
         })
 
     with open(os.path.join(DATA_SEED_KB, "publication.csv"), "w", encoding="utf-8", newline="") as f:
@@ -600,7 +600,7 @@ def migrate():
             "entity_type": "research_project",
             "entity_key": "PROJ_MM_SPON_44",
             "severity": "medium",
-            "description": "Suspect project amount: ₹ 289 Lakhs for DFG Germany project. Likely international consortium funding in Euros rather than direct IIT BBS grant.",
+            "description": "Suspect project amount: ₹ 289 Lakhs for DFG Germany project. Likely international consortium funding in Euros rather than direct the Institute grant.",
             "resolution_notes": "Flagged amount_suspect=true. Preserved as printed.",
             "status": "unresolved"
         },

@@ -8,11 +8,11 @@ def generate_base_seeds():
 
     # 1. kb.source
     sources = [
-        ("IITBBS_EE_CURRICULUM_2016_17", "IIT Bhubaneswar B.Tech Electrical Engineering Curriculum 2016-17", "https://www.iitbbs.ac.in/electrical-engineering-curriculum/", "IIT Bhubaneswar", "Public Academic Curriculum", "2026-11-13", "curriculum_pdf", "official", "2016-17", "Official curriculum sheet"),
-        ("IITBBS_EE_PLAYLISTS_2026", "IIT Bhubaneswar EE NPTEL & Open Course Playlists", "https://www.youtube.com/user/nptelhrd", "NPTEL / IITBBS", "CC-BY / Public", "2026-11-13", "oer", "compiled_secondary", "2026", "Search results compiled for NPTEL/OCW"),
-        ("IITBBS_RESEARCH_ALL", "IIT Bhubaneswar SECS Research Projects Directory", "secs.iitbbs.ac.in/index.php/research-projects/", "SECS IIT Bhubaneswar", "Public Institutional Record", "2026-11-13", "course_page", "compiled_secondary", "2026", "138 SECS research projects"),
-        ("IITBBS_RESEARCH_V2", "IIT Bhubaneswar SECS Research Projects Detailed Register v2", "secs.iitbbs.ac.in/index.php/research-projects/", "SECS IIT Bhubaneswar", "Public Institutional Record", "2026-11-13", "course_page", "compiled_secondary", "2026", "68 full projects with grant/scope"),
-        ("PLACEHOLDER", "Unresolved or Pending Ingestion Document", "https://internal.placeholder", "IIT Bhubaneswar", "Internal", "2026-11-13", "rules", "placeholder", "2026", "Placeholder source")
+        ("INST_EE_CURRICULUM_2016_17", "the Institute B.Tech Electrical Engineering Curriculum 2016-17", "https://www.institute.example/electrical-engineering-curriculum/", "the Institute", "Public Academic Curriculum", "2026-11-13", "curriculum_pdf", "official", "2016-17", "Official curriculum sheet"),
+        ("INST_EE_PLAYLISTS_2026", "the Institute EE NPTEL & Open Course Playlists", "https://www.youtube.com/user/nptelhrd", "NPTEL / INSTITUTE", "CC-BY / Public", "2026-11-13", "oer", "compiled_secondary", "2026", "Search results compiled for NPTEL/OCW"),
+        ("INST_RESEARCH_ALL", "the Institute SECS Research Projects Directory", "secs.institute.example/index.php/research-projects/", "SECS the Institute", "Public Institutional Record", "2026-11-13", "course_page", "compiled_secondary", "2026", "138 SECS research projects"),
+        ("INST_RESEARCH_V2", "the Institute SECS Research Projects Detailed Register v2", "secs.institute.example/index.php/research-projects/", "SECS the Institute", "Public Institutional Record", "2026-11-13", "course_page", "compiled_secondary", "2026", "68 full projects with grant/scope"),
+        ("PLACEHOLDER", "Unresolved or Pending Ingestion Document", "https://internal.placeholder", "the Institute", "Internal", "2026-11-13", "rules", "placeholder", "2026", "Placeholder source")
     ]
     with open("data/seed/kb/source.csv", "w", newline="", encoding="utf-8") as f:
         writer = csv.writer(f)
@@ -89,8 +89,8 @@ def generate_base_seeds():
 
     # 6. kb.minor
     minors = [
-        ("MINOR_CSE", "Computer Science and Engineering Minor", "CS", 8.00, 18.0, "IITBBS_EE_CURRICULUM_2016_17"),
-        ("MINOR_DS", "Data Science and Artificial Intelligence Minor", "CS", 8.00, 18.0, "IITBBS_EE_CURRICULUM_2016_17")
+        ("MINOR_CSE", "Computer Science and Engineering Minor", "CS", 8.00, 18.0, "INST_EE_CURRICULUM_2016_17"),
+        ("MINOR_DS", "Data Science and Artificial Intelligence Minor", "CS", 8.00, 18.0, "INST_EE_CURRICULUM_2016_17")
     ]
     with open("data/seed/kb/minor.csv", "w", newline="", encoding="utf-8") as f:
         writer = csv.writer(f)
@@ -105,28 +105,28 @@ def generate_base_seeds():
             "rule_type": "credit_cap",
             "parameters": {"max_credits": 26.0, "min_credits": 16.0, "min_cgpa_for_overload": 8.50, "max_overload_credits": 30.0},
             "human_text": "A student in normal academic standing may register for between 16 and 26 credits per regular semester. Students with CGPA >= 8.50 may overload up to 30 credits with Faculty Advisor approval.",
-            "source_id": "IITBBS_EE_CURRICULUM_2016_17"
+            "source_id": "INST_EE_CURRICULUM_2016_17"
         },
         {
             "rule_id": "RULE_SEM_CREDIT_CAP_PROBATION",
             "rule_type": "credit_cap",
             "parameters": {"max_credits": 18.0, "min_credits": 12.0, "cgpa_threshold": 6.00},
             "human_text": "Students on academic probation or with CGPA below 6.00 are restricted to a reduced credit cap of 18 credits to facilitate backlog clearance.",
-            "source_id": "IITBBS_EE_CURRICULUM_2016_17"
+            "source_id": "INST_EE_CURRICULUM_2016_17"
         },
         {
             "rule_id": "RULE_MINOR_ELIGIBILITY",
             "rule_type": "minor_eligibility",
             "parameters": {"min_cgpa": 8.00, "start_semester": 5, "total_minor_credits": 18.0},
             "human_text": "Students with CGPA >= 8.00 at the end of the 4th semester are eligible to enroll in an academic Minor (18 credits completed between Sem V and Sem VIII).",
-            "source_id": "IITBBS_EE_CURRICULUM_2016_17"
+            "source_id": "INST_EE_CURRICULUM_2016_17"
         },
         {
             "rule_id": "RULE_ONLINE_CREDIT_NPTEL",
             "rule_type": "online_credit",
             "parameters": {"max_online_credits": 12.0, "approved_providers": ["NPTEL", "SWAYAM"], "min_duration_weeks": 8},
             "human_text": "A maximum of 12 credits earned through approved 8-week or 12-week NPTEL/SWAYAM courses may be transferred towards Open / Free Electives upon approval.",
-            "source_id": "IITBBS_EE_CURRICULUM_2016_17"
+            "source_id": "INST_EE_CURRICULUM_2016_17"
         }
     ]
     with open("data/seed/kb/academic_rule.json", "w", encoding="utf-8") as f:

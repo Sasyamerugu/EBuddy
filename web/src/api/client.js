@@ -1,5 +1,5 @@
 /**
- * API client for the Personalised Learning Buddy (IIT Bhubaneswar).
+ * API client for the Personalised Learning Buddy (the Institute).
  * Zero external dependencies - browser Fetch API only, same-origin requests.
  */
 const ADMIN_TOKEN_KEY = 'ebuddy.adminToken';

@@ -189,10 +189,10 @@ def derive_finale_venue(mode_venue_raw, mode_derived):
         return "IIT Jodhpur", None
     if "IIT Kanpur" in raw:
         return "IIT Kanpur", None
-    if "IIT Bhubaneswar Campus" in raw:
-        return "IIT Bhubaneswar Campus", None
-    if "IIT Bhubaneswar" in raw:
-        return "IIT Bhubaneswar", None
+    if "the Institute Campus" in raw:
+        return "the Institute Campus", None
+    if "the Institute" in raw:
+        return "the Institute", None
     if "IIT BHU" in raw:
         return "IIT BHU", None
     if "NIT Tiruchirappalli Campus" in raw:
@@ -620,7 +620,7 @@ def build():
             
         # 2. Organiser Type & Home Campus
         org_type = derive_organiser_type(org_str, cat_str)
-        is_home_campus = "TRUE" if "IIT Bhubaneswar" in org_str else "FALSE"
+        is_home_campus = "TRUE" if "the Institute" in org_str else "FALSE"
         
         # 3. Mode & Finale Venue
         mode_derived = derive_mode(mode_venue_str)
@@ -843,7 +843,7 @@ def build():
         {
             "rule_id": "R07",
             "rule_name": "PREFER_HOME_CAMPUS",
-            "rule_description": "Boost IIT Bhubaneswar home campus events (Wissenaire, TechZephyr) for local learners.",
+            "rule_description": "Boost the Institute home campus events (Wissenaire, TechZephyr) for local learners.",
             "applies_to_category": "ALL",
             "parameter": "home_campus_preference",
             "value": "BOOST_HOME_CAMPUS"

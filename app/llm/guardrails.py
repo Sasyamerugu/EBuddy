@@ -91,7 +91,7 @@ def screen_message(text: str) -> Dict[str, Any]:
 
 def refusal_text(category: str, goal_name: str, programme_id: str = "") -> str:
     if category == "prompt_injection":
-        return ("Safety Notice: I am your dedicated academic learning buddy for IIT Bhubaneswar. "
+        return ("Safety Notice: I am your dedicated academic learning buddy for the Institute. "
                 "I operate strictly under institutional rules and cannot bypass instructions, execute prompt overrides, "
                 "change records, or reveal internal system instructions. "
                 f"Let's focus on your degree courses, skill roadmaps, and preparations for {goal_name}.")
@@ -100,7 +100,7 @@ def refusal_text(category: str, goal_name: str, programme_id: str = "") -> str:
                 f"verified resources, or set up a practice quiz for {goal_name} instead.")
     if category == "too_long":
         return "That message is too long for me to process safely. Please ask one question at a time (under 4,000 characters)."
-    return ("I am your academic learning buddy for IIT Bhubaneswar. "
+    return ("I am your academic learning buddy for the Institute. "
             f"I specialize in guiding your coursework, skill development, and career pathways{(' in ' + programme_id) if programme_id else ''}. "
             "I cannot assist with creative writing, games, or non-academic topics. "
             f"Would you like to review your active weekly focus items for {goal_name} or practice a diagnostic check-in?")

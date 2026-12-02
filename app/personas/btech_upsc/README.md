@@ -2,7 +2,7 @@
 
 ## 1. Archetype Profile
 - **Target Goal:** UPSC Civil Services Examination (CSE) (`GOAL_UPSC_CSE`).
-- **Student Profile:** Undergraduate engineering students in Electrical Engineering (`BTECH_EE`) or Metallurgical & Materials Engineering (`BTECH_MM`) at IIT Bhubaneswar (Semesters 1–8) targeting Indian Administrative Service (IAS), IPS, IFS, and central civil services.
+- **Student Profile:** Undergraduate engineering students in Electrical Engineering (`BTECH_EE`) or Metallurgical & Materials Engineering (`BTECH_MM`) at the Institute (Semesters 1–8) targeting Indian Administrative Service (IAS), IPS, IFS, and central civil services.
 - **Key Competencies:** GS1 (History, Geography, Society), GS2 (Polity, Governance, IR), GS3 (Economy, Science & Tech, Environment, Security), GS4 (Ethics, Case Studies), CSAT Aptitude, Current Affairs Synthesis, Answer Writing Speed, Essay Craft, and Optional Subject Depth.
 
 ## 2. Curricular Trade-Offs & Decisions
@@ -20,6 +20,6 @@
 - Verified cutoffs use official CSE-2025 data; earlier cycle scores remain unconfirmed.
 - Degree proof submission timing is subject to CSE-2027 notification verification.
 - Placement CGPA cutoff in `facts.csv` (F22) is not confirmed (`verified: FALSE`), outputting 'not confirmed yet'.
-- **Upstream Data Issue (`ISSUE_MME_CURR_03`):** Duplicate course codes `ML4L001`–`ML4L003` exist in the upstream IIT Bhubaneswar curriculum tables (where Sem VII core courses share identical codes with three Metallurgical electives). In accordance with data governance policies, this is cataloged in `data/seed/kb/data_issue.csv` and left as-is as an upstream institutional data issue pending department clarification.
+- **Upstream Data Issue (`ISSUE_MME_CURR_03`):** Duplicate course codes `ML4L001`–`ML4L003` exist in the upstream the Institute curriculum tables (where Sem VII core courses share identical codes with three Metallurgical electives). In accordance with data governance policies, this is cataloged in `data/seed/kb/data_issue.csv` and left as-is as an upstream institutional data issue pending department clarification.
 
 

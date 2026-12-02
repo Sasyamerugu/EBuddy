@@ -1,13 +1,13 @@
 entry_no,consultant,amount,year,client,category
 1,Dr. Partha Sarathi De,₹ 1.5 Lakhs,2024,Ratnamani Steels,consultancy
 2,Dr. Rama Krushna Sabat,₹ 5.20 Lakhs,2023,M/s Forge … Ltd,consultancy
-3,Dr. Soobhankar Pati,₹ 4.8 Lakhs,2023,"Chief Engineer, RD & QP (R & B), BBSR",consultancy
+3,Dr. Soobhankar Pati,₹ 4.8 Lakhs,2023,"Chief Engineer, RD & QP (R & B), [City]",consultancy
 4,Dr. Rama Krushna Sabat,₹ 6.2 Lakhs,2022–23,M/s Jindal Stainless Steel Ltd,consultancy
 5,Prof. Brahma Deo,₹ 13 Lakhs,2022,Shri Mahavir Ferro Alloys (P) Ltd,consultancy
 6,Dr. Rama Krushna Sabat,₹ 4.7 Lakhs,2021,M/s The Ramco Cements Ltd,consultancy
 7,Dr. Partha Sarathi De,₹ 3.8 Lakhs,2021–22,M/s Deem Roll Tech Ltd,consultancy
 8,Dr. Rama Krushna Sabat,₹ 2.9 Lakhs,2021,Indian Oil Corporation Ltd,consultancy
-9,Dr. Soobhankar Pati,₹ 4.8 Lakhs,2021,"M/s Rungta Mines Ltd c/o R&D & Q.P. (R&B), Govt. of Odisha",consultancy
+9,Dr. Soobhankar Pati,₹ 4.8 Lakhs,2021,"M/s Rungta Mines Ltd c/o R&D & Q.P. (R&B), Govt. of [State]",consultancy
 10,Prof. Brahma Deo,₹ 31.9 Lakhs,2020–21,Tata Steel Ltd,consultancy
 11,Dr. Rama Krushna Sabat,₹ 4.2 Lakhs,—,—,consultancy
 12,Dr. Partha Sarathi De,₹ 0.6 Lakhs,2020–21,Indian Oil Corporation Ltd,consultancy

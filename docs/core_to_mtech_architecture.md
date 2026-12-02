@@ -1,7 +1,7 @@
 # EBuddy System Architecture & Core to M.Tech Integration Summary
 
 ## 1. Executive Summary
-EBuddy is an AI-powered personalized academic learning buddy tailored for students at the Indian Institute of Technology Bhubaneswar (IIT BBS). It strictly enforces the Adobe Problem Statement learning loop:
+EBuddy is an AI-powered personalized academic learning buddy tailored for students at the Institute (the Institute). It strictly enforces the Adobe Problem Statement learning loop:
 **Assess → Personalise → Learn → Practise → Adapt → Demonstrate Mastery**.
 
 The project currently supports Electrical Engineering (`BTECH_EE`) and Metallurgical & Materials Engineering (`BTECH_MM`), featuring:

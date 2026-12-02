@@ -66,7 +66,7 @@ class TestDBFree(unittest.TestCase):
                             self.assertEqual(len(matches), 0, f"Found hardcoded pattern {pat} in {fpath}")
 
     def test_04_docker_compose_platforms(self):
-        """Verify Hard Rule 4: docker-compose defines app, db, adminer with platform: linux/amd64."""
+        """docker-compose defines app, db, adminer and pins no CPU architecture (evaluation runs on linux/arm64)."""
         self.assertTrue(os.path.exists("docker-compose.yml"), "docker-compose.yml missing")
         with open("docker-compose.yml", encoding="utf-8") as f:
             compose_text = f.read()
@@ -76,9 +76,11 @@ class TestDBFree(unittest.TestCase):
         self.assertIn("adminer:", compose_text)
         self.assertIn("app:", compose_text)
         
-        # Check platform: linux/amd64 occurrences (must be present for all 3 services)
-        platforms = re.findall(r"platform:\s*linux/amd64", compose_text)
-        self.assertGreaterEqual(len(platforms), 3, "linux/amd64 platform must be specified for all 3 services")
+        # No amd64 pin in compose or the Dockerfile: the same files must build natively on linux/arm64.
+        with open(os.path.join("docker", "Dockerfile"), encoding="utf-8") as f:
+            dockerfile = f.read()
+        self.assertNotRegex(compose_text, r"platform:\s*linux/amd64", "compose must not pin linux/amd64")
+        self.assertNotRegex(dockerfile, r"--platform=linux/amd64", "Dockerfile must not pin linux/amd64")
 
     def test_05_litellm_airgap_flags(self):
         """Verify Hard Rule 8: LiteLLM local cost map is True and telemetry is False."""

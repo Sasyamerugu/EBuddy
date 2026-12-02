@@ -231,7 +231,7 @@ def get_plan(student_id: str):
     pointers = []
     if pkg:
         for r in _persona_resources(pkg.spec.persona_id):
-            if any(k in (r.get("title", "") + r.get("provider", "")).lower() for k in ("iit bhubaneswar", "startup india", "startup odisha", "upsc")):
+            if any(k in (r.get("title", "") + r.get("provider", "")).lower() for k in ("the institute", "startup india", "startup [state]", "upsc")):
                 pointers.append({"resource_id": r["resource_id"], "title": r["title"], "provider": r.get("provider"), "url": r.get("url"),
                                  "verified": (r.get("verified", "").upper() == "TRUE"), "note": r.get("note"), "type": r.get("type")})
     return {
@@ -316,7 +316,7 @@ def learn(student_id: str):
                            "note": r.get("note") if r.get("verified", "").upper() == "TRUE" else "not confirmed yet"} for r in res],
             "incubation_and_club_pointers": [
                 {"title": r["title"], "provider": r.get("provider"), "url": r.get("url"), "note": r.get("note")}
-                for r in res if r.get("verified", "").upper() == "TRUE" and "iit bhubaneswar" in (r.get("provider", "")).lower()],
+                for r in res if r.get("verified", "").upper() == "TRUE" and "the institute" in (r.get("provider", "")).lower()],
             "advisories": pkg.policy.get_advisories(st),
         }
     return {"student_id": student_id, "goal_name": goal.name, "current_semester": st.current_semester, "courses": course_cards,
@@ -379,7 +379,7 @@ def student_books(student_id: str):
     Books for the Learn & practise screen (read-only, additive):
       this_semester  textbooks / reference books the official syllabus lists for this semester's courses
       for_your_goal  the same for upcoming plan courses that teach skills the goal needs
-      written_at_iitbbs  books and book chapters by IIT BBS authors whose titles match the goal (keyword match)
+      written_at_institute  books and book chapters by Institute authors whose titles match the goal (keyword match)
     The dataset has no library holdings data, so nothing claims a copy is on the shelf.
     """
     from app.kb.textbooks_repo import books_for_course, faculty_books_matching
@@ -411,9 +411,9 @@ def student_books(student_id: str):
     return {
         "student_id": student_id, "goal_name": goal.name,
         "this_semester": now, "for_your_goal": later,
-        "written_at_iitbbs": faculty_books_matching(keywords, limit=12),
+        "written_at_institute": faculty_books_matching(keywords, limit=12),
         "library_note": ("These are the books your course syllabus lists. The app has no record of which copies the "
-                         "IIT Bhubaneswar Central Library holds: check the library catalogue or ask at the issue desk."),
+                         "Institute Central Library holds: check the library catalogue or ask at the issue desk."),
         "coverage_note": (("The MME syllabus source used here has no textbook list for most courses yet, so many courses "
                            "show none. Ask your course instructor for the prescribed books.") if branch_mme and with_books < len(now + later)
                           else None),

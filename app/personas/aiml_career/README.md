@@ -2,7 +2,7 @@
 
 ## 1. Archetype
 - **Goal:** `GOAL_TRACK_AIML`
-- **Who:** B.Tech EE or MME student at IIT Bhubaneswar preparing for AI and Machine Learning roles alongside the degree: maths and Python foundations, classical ML, deep learning, projects, specialisation and research exposure.
+- **Who:** B.Tech EE or MME student at the Institute preparing for AI and Machine Learning roles alongside the degree: maths and Python foundations, classical ML, deep learning, projects, specialisation and research exposure.
 - **Eligibility:** Open to B.Tech EE/MM students in any year. The full roadmap is long (about 1,600 hours); the planner states honestly how much fits before graduation at the student's weekly-hours cap.
 
 ## 2. What the planner does for this persona

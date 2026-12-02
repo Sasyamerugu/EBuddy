@@ -45,7 +45,7 @@ def normalize_faculty():
                 p = p.replace("SECS_IOT_VLSI_TEAM", "SECS IoT/VLSI Team")
                 p = re.sub(r"\(PI\)", "", p)
                 p = re.sub(r"\(Co-PI\)", "", p)
-                p = re.sub(r"\(IITBBS Lead\)", "", p)
+                p = re.sub(r"\(Institute Lead\)", "", p)
                 p = p.strip()
                 if not p:
                     continue
