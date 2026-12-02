@@ -1,6 +1,7 @@
 import os
 import subprocess
 import logging
+import re
 from pathlib import Path
 from typing import List, Optional, Dict, Any
 from fastapi import APIRouter, HTTPException, Query, Depends
@@ -393,7 +394,13 @@ def handle_chat_message(req: ChatQueryRequest):
         "llm_configured": llm_ready,
         "llm_used": bool(chat_res.get("llm_used")),
         "guardrail": chat_res.get("guardrail", {"blocked": False, "category": "ok"}),
-        "disclaimer": chat_res.get("disclaimer", "Official institutional regulations supersede AI advisories.")
+        "disclaimer": chat_res.get("disclaimer", "Official institutional regulations supersede AI advisories."),
+        # codes that actually appear in this reply and are in the student's plan (cited_kb_codes lists the plan's first items)
+        "mentioned_course_codes": [c for c in dict.fromkeys(re.findall(r"\b[A-Z]{2}\d[A-Z]\d{3}\b", raw_response))
+                                   if plan and any(it.course_id == c for it in plan.items)],
+        # multi-turn conversation fields (see app/agents/conversation.py)
+        **{k: chat_res[k] for k in ("clarification", "side_question", "returned_to_plan", "memory_used",
+                                     "memory_updated", "awaiting_answer") if k in chat_res},
     }
 
 # -----------------------------------------------------------------------------

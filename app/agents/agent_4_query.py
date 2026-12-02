@@ -91,6 +91,138 @@ class QueryAdaptationAgent:
                 return gid
         return None
 
+    # ------------------------------------------------------------------ multi-turn conversation
+    def _goal_proposal(self, student_id: str, message: str, target_goal_id: Optional[str]) -> ChangeProposal:
+        return ChangeProposal(
+            proposal_id=f"PROP_GOAL_{uuid.uuid4().hex[:8]}",
+            student_id=student_id,
+            proposer_agent="agent_4_query",
+            proposal_type="goal_pivot",
+            status="pending_student_approval",
+            reasoning=f"Student requested target goal modification: '{message}'.",
+            proposed_modifications={
+                "requested_query": message,
+                "action": "recalibrate_skill_competencies",
+                "target_goal_id": target_goal_id,
+            },
+            impact_summary="Recalibrates target skill thresholds and generates an aligned curriculum path; completed courses and evidence are kept.",
+            created_at=datetime.now(timezone.utc)
+        )
+
+    @staticmethod
+    def _reply(card: ContextCard, intent: Intent, text: str, **extra) -> Dict[str, Any]:
+        out = {"inferred_intent": intent.value, "response": text, "proposal": None,
+               "guardrail": {"blocked": False, "category": "ok"}, "llm_used": False, "disclaimer": card.disclaimer}
+        out.update(extra)
+        return out
+
+    def _ask_goal_clarification(self, message: str, card: ContextCard, memory, again: bool = False) -> Dict[str, Any]:
+        from app.agents.conversation import conversation
+        options = conversation.goal_options(message, card)
+        if again:  # keep the earlier options unless the new answer narrows them ("something with computers")
+            prev = (memory.pending or {}).get("options") or []
+            if prev and options == conversation.goal_options("", card):
+                options = prev
+        attempts = (memory.pending or {}).get("attempts", 0) + 1 if again else 1
+        memory.pending = {"type": "goal_clarify", "options": options, "attempts": attempts, "asked": message[:120]}
+        return self._reply(card, Intent.CLARIFICATION, conversation.clarify_text(options, again=again),
+                           clarification={"question": "Which goal do you mean?", "options": options, "kind": "goal"},
+                           topic="changing your goal")
+
+    def _resolve_pending_goal(self, student_id: str, message: str, card: ContextCard, memory) -> Optional[Dict[str, Any]]:
+        from app.agents.conversation import conversation
+        pending = memory.pending or {}
+        options = pending.get("options") or []
+        target = conversation.pick_option(message, options) or self.detect_target_goal(message, card.programme_id)
+        if target:
+            memory.pending = None
+            proposal = self._goal_proposal(student_id, f"{pending.get('asked', '')} -> {message}".strip(" ->"), target)
+            name = next((o["name"] for o in options if o["goal_id"] == target), target)
+            return self._reply(card, Intent.GOAL_CHANGE,
+                               f"Got it: **{name}**. I have created a **Goal Recalibration Proposal**. Once approved, Agent 1 "
+                               "will re-plan your electives and prerequisite sequences; completed courses and evidence are kept."
+                               "\n\n👉 *Please confirm if you want to apply this target goal update.*",
+                               proposal=proposal.model_dump(), topic=f"switching to {name}")
+        if pending.get("attempts", 1) >= 2:
+            memory.pending = None
+            return self._reply(card, Intent.CLARIFICATION,
+                               f"No problem - I have not changed anything, and your goal stays {card.goal_name}. When you "
+                               "know more, tell me the role or exam you have in mind (for example \"data analyst\" or "
+                               "\"GATE\") and I will set up a proposal.\n\n" + conversation.focus_line(card))
+        return self._ask_goal_clarification(message, card, memory, again=True)
+
+    def _conversation_step(self, student_id: str, message: str, card: ContextCard, memory) -> Dict[str, Any]:
+        """Returns {"reply": ...} when this layer answers, else {"routing_message": ...} for the normal router."""
+        from app.agents.conversation import conversation, GREETINGS, RECALL, FORGET, FOCUS, PREREQ, COURSE_FACT, _CODE, _PRONOUN
+        from app.services.chat_memory import to_second_person
+        m = message.lower().strip()
+        codes = _CODE.findall(message.upper())
+        det = self.router.deterministic_intent(message)
+
+        if any(k in m for k in FORGET):
+            n = memory.forget_preferences()
+            return {"reply": self._reply(card, Intent.CLARIFICATION,
+                                         f"Done - I cleared {n} stored preference{'s' if n != 1 else ''}. Your plan and evidence are unchanged.",
+                                         memory_used=True)}
+        if any(k in m for k in RECALL):
+            return {"reply": self._reply(card, Intent.CLARIFICATION, conversation.recall_text(memory, card), memory_used=True)}
+        if GREETINGS.match(m):
+            from app.services.onboarding_service import onboarding_service
+            st = onboarding_service.students.get(student_id)
+            first = (getattr(st, "name", "") or "").split(" ")[0] if st else ""
+            return {"reply": self._reply(card, Intent.CLARIFICATION, conversation.greeting_text(memory, card, first),
+                                         memory_used=not memory.is_empty())}
+
+        # An open clarifying question: the next message is read as its answer unless it clearly asks something else.
+        if (memory.pending or {}).get("type") == "goal_clarify":
+            asks_else = bool(codes) or det in (Intent.DIAGNOSTIC_REQUEST, Intent.PROGRESS_CHECK) or any(k in m for k in FOCUS)
+            if asks_else:
+                memory.pending = None
+            else:
+                return {"reply": self._resolve_pending_goal(student_id, message, card, memory)}
+
+        if (det == Intent.GOAL_CHANGE or conversation.is_vague_goal_request(message)) and \
+                self.detect_target_goal(message, card.programme_id) is None and not codes:
+            return {"reply": self._ask_goal_clarification(message, card, memory)}
+
+        # A stated preference on its own ("I prefer video lectures") is acknowledged; it was stored by the caller.
+        learned = getattr(memory, "_learned_now", None) or []
+        if learned and "?" not in m and not codes and det is None:
+            return {"reply": self._reply(card, Intent.CLARIFICATION,
+                                         "Noted - I'll remember that you " + " and ".join(to_second_person(x) for x in learned) + ", also in later sessions. "
+                                         "I use it when I suggest what to study.\n\n" + conversation.focus_line(card),
+                                         memory_used=True, memory_updated=learned)}
+
+        # Follow-up: "what are its prerequisites?" -> the course discussed last
+        routing = message
+        if not codes and memory.last_course and _PRONOUN.search(m):
+            codes = [memory.last_course]
+            routing = f"{message} ({memory.last_course})"
+
+        side = None
+        topic = None
+        if codes and any(k in m for k in PREREQ):
+            side = conversation.prereq_answer(codes[0], card)
+            topic = f"prerequisites of {codes[0]}"
+        elif codes and not re.search(r"\bwhy\b|roadmap|my plan|semester", m) and any(k in m for k in COURSE_FACT):
+            side = conversation.course_fact(codes[0], student_id, card)
+            topic = f"{codes[0]} {conversation.course_title(codes[0])}".strip()
+        elif not codes and any(k in m for k in FOCUS):
+            return {"reply": self._reply(card, Intent.PLAN_QUERY,
+                                         conversation.weekly_focus(message, card, memory.preference_labels()),
+                                         topic="this week's focus", returned_to_plan=True,
+                                         memory_used=bool(memory.preferences))}
+        elif not codes and re.search(r"\b(professors?|prof|faculty|who works|who is working|researchers?|guide|mentor|lab)\b", m):
+            side = conversation.faculty_by_area(message) or conversation.other_side_question(message, student_id, card)
+            topic = "faculty and research areas"
+        elif not codes and det is None:
+            side = conversation.other_side_question(message, student_id, card)
+            topic = "an academic side question" if side else None
+        if side:
+            return {"reply": self._reply(card, Intent.DOMAIN_CONCEPT, side + "\n\n" + conversation.focus_line(card),
+                                         side_question=True, returned_to_plan=True, topic=topic)}
+        return {"routing_message": routing}
+
     @staticmethod
     def _plan_items_for_course(context_card: ContextCard, message: str) -> Optional[Dict[str, Any]]:
         """
@@ -111,7 +243,8 @@ class QueryAdaptationAgent:
         self,
         student_id: str,
         message: str,
-        context_card: ContextCard
+        context_card: ContextCard,
+        memory: Any = None,
     ) -> Dict[str, Any]:
         """
         Processes a student query.
@@ -200,8 +333,17 @@ class QueryAdaptationAgent:
                 "disclaimer": context_card.disclaimer
             }
 
+        # 3b. Multi-turn conversation layer (memory, follow-ups, side questions, clarifying a vague goal).
+        #     Only when the caller passes the student's memory; single-message callers keep the old behaviour.
+        routing_message = message
+        if memory is not None:
+            conv = self._conversation_step(student_id, message, context_card, memory)
+            if conv.get("reply"):
+                return conv["reply"]
+            routing_message = conv.get("routing_message") or message
+
         # 4. Standard Educational / Planning Router
-        intent = self.router.classify_intent(message, context_card)
+        intent = self.router.classify_intent(routing_message, context_card)
         llm_used = False
 
         # Check if student has interest-vs-evidence conflict in their profile/plan
@@ -232,7 +374,7 @@ class QueryAdaptationAgent:
                 "How can I assist with your coursework or preparations?"
             )
         elif intent == Intent.PLAN_QUERY:
-            found = self._plan_items_for_course(context_card, message)
+            found = self._plan_items_for_course(context_card, routing_message)
             if found and found["items"]:
                 # Grounded "why": quoted from the planner's own structured reason (no generation involved)
                 from app.kb.course_notes import course_notes
@@ -271,21 +413,10 @@ class QueryAdaptationAgent:
                     f"{conflict_note}"
                 )
         elif intent == Intent.GOAL_CHANGE:
-            proposal = ChangeProposal(
-                proposal_id=f"PROP_GOAL_{uuid.uuid4().hex[:8]}",
-                student_id=student_id,
-                proposer_agent="agent_4_query",
-                proposal_type="goal_pivot",
-                status="pending_student_approval",
-                reasoning=f"Student requested target goal modification: '{message}'.",
-                proposed_modifications={
-                    "requested_query": message,
-                    "action": "recalibrate_skill_competencies",
-                    "target_goal_id": self.detect_target_goal(message, context_card.programme_id),
-                },
-                impact_summary="Recalibrates target skill thresholds and generates an aligned curriculum path; completed courses and evidence are kept.",
-                created_at=datetime.now(timezone.utc)
-            )
+            target = self.detect_target_goal(message, context_card.programme_id)
+            if target is None and memory is not None:
+                return self._ask_goal_clarification(message, context_card, memory)
+            proposal = self._goal_proposal(student_id, message, target)
             resp_text = (
                 "Understood! I have created a **Goal Recalibration Proposal**. "
                 "Once approved, Agent 1 will re-plan your elective choices and prerequisite sequences.\n\n"
@@ -303,10 +434,13 @@ class QueryAdaptationAgent:
             # only codes that exist nowhere in the knowledge base are stripped from the model's answer.
             valid_ids = {it.get("course_id") for it in context_card.current_plan_items if it.get("course_id")}
             valid_ids |= self.catalogue_course_codes()
-            ans = self.answerer.answer(message, context_card, valid_ids)
+            ans = self.answerer.answer(routing_message, context_card, valid_ids)
             llm_used = not ans["fallback_used"]
             if ans["text"]:
                 resp_text = ans["text"] + conflict_note
+                if memory is not None and intent in (Intent.DOMAIN_CONCEPT, Intent.CLARIFICATION):
+                    from app.agents.conversation import conversation
+                    resp_text += "\n\n" + conversation.focus_line(context_card)
             else:
                 focus = ", ".join(f"{g['skill_id']} ({g.get('estimated_level')})" for g in context_card.skill_gaps[:3]) or "no assessed skills yet"
                 resp_text = (

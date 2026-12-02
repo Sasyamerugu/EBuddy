@@ -54,6 +54,7 @@ class RoadmapOrchestrator:
         self.version_history: Dict[str, List[RoadmapVersionRecord]] = {} # student_id -> [records]
         self.weekly_roadmaps: Dict[str, WeeklyRoadmap] = {} # student_id -> active weekly roadmap
         self.memory_summaries: Dict[str, str] = {} # student_id -> rolling conversation summary
+        self._chat_session_seen: Dict[str, bool] = {}  # students who chatted since this server started
 
     def _load_memory_summary(self, student_id: str) -> Optional[str]:
         return persistence.load_memory_summary(student_id) or self.memory_summaries.get(student_id)
@@ -68,7 +69,7 @@ class RoadmapOrchestrator:
 
     def reset(self):
         self.proposals.clear(); self.student_proposals.clear(); self.version_history.clear()
-        self.weekly_roadmaps.clear(); self.memory_summaries.clear()
+        self.weekly_roadmaps.clear(); self.memory_summaries.clear(); self._chat_session_seen.clear()
 
     def _record_version(self, student_id: str, plan: Plan, reason: str, proposal_id: Optional[str], diff_summary: str):
         rec = RoadmapVersionRecord(
@@ -168,13 +169,19 @@ class RoadmapOrchestrator:
         onboarding_service.ensure_student_onboarded(student_id)
         student = onboarding_service.students.get(student_id)
         goal = onboarding_service.goals.get(student_id)
-        plan = plan_service.get_plan(student_id)
+        plan = plan_service.get_plan(student_id) or plan_service.get_or_create(student_id)  # answer from a real plan, even on first chat
         states = diagnostic_service.skill_states.get(student_id, [])
 
         plan_items = [it.model_dump() for it in plan.items] if plan else []
         skill_gaps = [{"skill_id": s.skill_id, "estimated_level": s.estimated_level} for s in states]
 
-        memory = self._load_memory_summary(student_id)
+        from app.services.chat_memory import chat_memory
+        mem = chat_memory.load(self._load_memory_summary(student_id))
+        if mem.turns == 0 or self._chat_session_seen.get(student_id) is None:
+            mem.sessions += 1  # first turn since this server started (a new session)
+            self._chat_session_seen[student_id] = True
+        mem._learned_now = mem.learn_preferences(message)
+        memory = mem.render() or None
 
         card = ContextCard(
             student_id=student_id,
@@ -195,16 +202,20 @@ class RoadmapOrchestrator:
             ]
         )
 
-        res = self.agent_4.handle_query(student_id, message, card)
+        res = self.agent_4.handle_query(student_id, message, card, memory=mem)
         if "turn_id" not in res:
             res["turn_id"] = f"TURN_{uuid.uuid4().hex[:8]}"
 
-        # Save rolling conversation summary to ops.memory_summary
-        turn_brief = f"Turn: User asked '{message[:40]}' -> Intent: {res.get('inferred_intent', 'general')}. Replied: '{res.get('response', '')[:50]}'."
-        updated_memory = f"{memory} | {turn_brief}" if memory else turn_brief
-        if len(updated_memory) > 400:
-            updated_memory = updated_memory[-400:]
-        self._save_memory_summary(student_id, updated_memory)
+        # Save the structured memory (preferences, last course, open question, topics, rolling turn briefs)
+        # to ops.memory_summary so it survives restarts and new sessions.
+        if res.get("topic"):
+            mem.add_topic(res["topic"])
+        mem.record_turn(message, str(res.get("inferred_intent", "general")), res.get("response", ""))
+        if mem._learned_now:
+            res.setdefault("memory_updated", mem._learned_now)
+        res.pop("topic", None)
+        res["awaiting_answer"] = bool(mem.pending)
+        self._save_memory_summary(student_id, chat_memory.dump(mem))
 
         raw_prop = res.get("proposal")
         if raw_prop:

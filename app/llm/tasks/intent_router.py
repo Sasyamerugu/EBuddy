@@ -47,6 +47,11 @@ class IntentRouter:
         res = llm_client.generate(prompt, schema={"type": "object", "properties": {"intent": {"type": "string"}}}, purpose="intent_router",
                                   student_id=card.student_id)
         raw_intent = str(res.get("intent", "plan_query")).lower()
+        # Off-topic is decided by the deterministic screen above. When the label comes from the offline fallback
+        # (no model, timeout, bad JSON), "off_topic" only means "no keyword matched", so the message is answered
+        # from the plan instead of being refused.
+        if raw_intent == "off_topic" and (res.get("_meta") or {}).get("fallback_used"):
+            return Intent.DOMAIN_CONCEPT
         for member in Intent:
             if member.value == raw_intent:
                 return member
