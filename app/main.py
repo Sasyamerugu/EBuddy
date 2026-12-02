@@ -95,7 +95,13 @@ if os.path.exists(web_dir):
 # -----------------------------------------------------------------------------
 # 7 UI Shell Pages (Plain HTML + Vanilla JS + CSS / Jinja2)
 # -----------------------------------------------------------------------------
-@app.get("/", response_class=HTMLResponse)
+@app.get("/", include_in_schema=False)
+def root_to_web_app():
+    """The site root opens the web app: new visitors meet the 3D landing page, returning students land on Home."""
+    return RedirectResponse(url="/app/", status_code=307)
+
+
+@app.get("/legacy-home", response_class=HTMLResponse)
 def page_home(request: Request):
     """Page 1: Home — Choose synthetic profile from dropdown, show academic summary."""
     return templates.TemplateResponse(

@@ -36,11 +36,11 @@ docker compose up
 
 | What | Where |
 |---|---|
-| Web app | http://localhost:8000/app/ |
+| Web app (the site root http://localhost:8000/ opens it too) | http://localhost:8000/app/ |
 | API docs | http://localhost:8000/docs |
 | Health | http://localhost:8000/health |
 | Adminer | http://localhost:8080, reachable from this machine only (system PostgreSQL, server `db`, user `ebuddy_user`, password `ebuddy_password`, database `ebuddy`) |
-| Older server-rendered pages | http://localhost:8000/ |
+| Older server-rendered pages | http://localhost:8000/legacy-home |
 
 The first start builds the app image (`linux/amd64`, CPU only, about 761 MB), waits for PostgreSQL and seeds it. A database counts as seeded only when `ops.seed_state` says `completed`, so a volume created by an older branch is reseeded once on first start (this replaces its data; back it up first with `docker exec ebuddy_db pg_dump -U ebuddy_user -d ebuddy -Fc > ebuddy.dump` if it holds anything you need). Later restarts do not reseed. No `.env` file is required. To use a live model, copy `.env.example` to `.env` and set `LLM_MODEL` and `LLM_API_KEY` (and `LLM_API_BASE` for a custom endpoint).
 

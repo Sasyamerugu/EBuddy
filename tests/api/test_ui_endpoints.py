@@ -150,9 +150,16 @@ def test_api_admin_endpoints():
 
 def test_html_pages_render_successfully():
     """Verify all 7 UI Shell pages render valid HTML with 200 status."""
-    routes = ["/", "/goals", "/roadmap", "/diagnostic", "/chat", "/approvals", "/admin"]
+    routes = ["/legacy-home", "/goals", "/roadmap", "/diagnostic", "/chat", "/approvals", "/admin"]
     for path in routes:
         res = client.get(path)
         assert res.status_code == 200, f"Page {path} returned status {res.status_code}"
         assert "SYNTHETIC PROFILE" in res.text
         assert "Personalised Learning Buddy" in res.text
+
+
+def test_site_root_opens_web_app():
+    """The site root sends visitors to the web app (landing page for new visitors, Home for returning ones)."""
+    res = client.get("/", follow_redirects=False)
+    assert res.status_code == 307
+    assert res.headers["location"] == "/app/"
