@@ -72,6 +72,7 @@ class ApiClient {
   facultyMatches(id, areaIds) { return this._get(`/api/student/${encodeURIComponent(id)}/faculty-matches${areaIds ? `?area_ids=${encodeURIComponent(areaIds)}` : ''}`); }
   tasterTasks(id, areaId) { return this._get(`/api/student/${encodeURIComponent(id)}/taster-tasks${areaId ? `?area_id=${encodeURIComponent(areaId)}` : ''}`); }
   submitTaster(id, taskId, text) { return this._send('POST', `/api/student/${encodeURIComponent(id)}/taster-tasks/submit`, { task_id: taskId, submission_text: text }); }
+  facultyProjects(id, facultyIds) { return this._get(`/api/student/${encodeURIComponent(id)}/faculty-projects?faculty_ids=${encodeURIComponent(facultyIds.join(','))}`); }
   coreProgress(id) { return this._get(`/api/student/${encodeURIComponent(id)}/core-progress`); }
   papers(id, areaId) { return this._get(`/api/student/${encodeURIComponent(id)}/papers${areaId ? `?area_id=${encodeURIComponent(areaId)}` : ''}`); }
   paper(id, paperId) { return this._get(`/api/student/${encodeURIComponent(id)}/paper/${encodeURIComponent(paperId)}`); }

@@ -26,12 +26,31 @@ function gateCard(g, areaName) {
   </div>`;
 }
 
-const facultyCard = (m) => `<div class="card fac">
+// "Projects" dropdown under a professor (additive): their research projects from the institute project lists.
+const ROLE = { PI: 'Principal investigator', 'Co-PI': 'Co-investigator', team: 'Team member', unspecified: '' };
+const projectsDropdown = (list) => {
+  if (!list || !list.length) return '';
+  return `<details class="fac-projects"><summary>Projects (${list.length})</summary>
+    <ul class="proj-list">${list.map((p) => `<li>
+      <div class="proj-title">${esc(p.title)}</div>
+      <div class="pill-row small" style="margin-top:4px;">
+        ${p.start_year ? `<span class="chip">${p.start_year}${p.end_year && p.end_year !== p.start_year ? `–${p.end_year}` : ''}</span>` : ''}
+        ${ROLE[p.role] ? `<span class="chip">${esc(ROLE[p.role])}</span>` : ''}
+        ${p.funding_agency ? `<span class="chip">${esc(p.funding_agency)}</span>` : ''}
+        ${p.grant_lakhs != null ? `<span class="chip">₹${p.grant_lakhs} lakh${p.amount_suspect ? ' (may be misread)' : ''}</span>` : ''}
+        ${p.source_confidence === 'official_primary' ? badge('institute list', 'info') : badge('compiled, not verified', 'warning')}
+      </div>
+      ${p.summary && p.detail_level !== 'title_only' ? `<details class="small" style="margin-top:4px;"><summary>About this project</summary><p style="margin-top:4px;">${esc(p.summary)}</p></details>` : ''}
+    </li>`).join('')}</ul></details>`;
+};
+
+const facultyCard = (m, projects) => `<div class="card fac">
   <div class="flex-between"><div><strong>${esc(m.name)}</strong><div class="small muted">${esc(m.department)} · ${m.takes_ug_students === 'yes' ? 'takes UG students' : 'UG mentoring not stated'}</div></div>
     <div class="fac-score" title="match score">${pct(m.match_score)}<span>%</span></div></div>
   <div class="pill-row" style="margin:8px 0;">${(m.overlapping_areas || []).map((a) => `<span class="chip">${esc(a.replace('AREA_', '').replace(/_/g, ' ').toLowerCase())}</span>`).join('')}</div>
   <div class="fac-break">${Object.entries(m.score_breakdown || {}).map(([k, v]) => `<div><span>${esc(k.replace(/_/g, ' '))}</span><div class="progress"><span style="width:${pct(v)}%"></span></div></div>`).join('')}</div>
   <p class="small" style="margin-top:8px;">${esc(m.match_reason)}</p>
+  ${projectsDropdown(projects)}
 </div>`;
 
 const taskCard = (t, subs) => {
@@ -63,6 +82,9 @@ export function renderCore(container, state) {
         api.readinessGate(sid, areaId), api.facultyMatches(sid, areaId), api.tasterTasks(sid, areaId), api.coreProgress(sid),
         api.papers(sid, areaId), api.industryRoadmap(sid), api.weeklyFocus(sid).catch(() => null)
       ]);
+      // professors' projects for the "Projects" dropdowns; the screen works without them if this call fails
+      const projectMap = (fac.matches || []).length
+        ? await api.facultyProjects(sid, fac.matches.map((m) => m.faculty_id)).then((r) => r.projects || {}).catch(() => ({})) : {};
       const subs = prog.submissions || [];
       const pending = subs.filter((s) => s.status === 'awaiting_review');
 
@@ -74,7 +96,7 @@ export function renderCore(container, state) {
 
         ${section('Faculty who work in this area', `
           <div class="alert alert-warning small">Faculty names and areas come from the institute directory, but lab names, e-mail addresses and profile URLs in this dataset follow a generated pattern and are not shown. Confirm details in the official IIT Bhubaneswar faculty directory before writing to anyone.</div>
-          ${(fac.matches || []).length ? `<div class="grid-2">${fac.matches.map(facultyCard).join('')}</div>` : empty('No faculty match for this area.')}`, 'ranked deterministically: area, skill fit, UG availability, publications')}
+          ${(fac.matches || []).length ? `<div class="grid-2">${fac.matches.map((m) => facultyCard(m, projectMap[m.faculty_id])).join('')}</div>` : empty('No faculty match for this area.')}`, 'ranked deterministically: area, skill fit, UG availability, publications')}
 
         ${section('Taster tasks', (tasks.tasks || []).length ? tasks.tasks.map((t) => taskCard(t, subs)).join('') : empty(tasks.note || 'No taster task for this area yet.'), 'two scored ≥ 60 are needed')}
 

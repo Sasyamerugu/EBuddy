@@ -632,3 +632,10 @@ details.sem-block[open] > summary .chev { transform: rotate(180deg); }
 
 /* choose electives */
 .ask-card label { font-size: 0.95rem; }
+
+/* professor projects dropdown (Core to Core) */
+.fac-projects { margin-top: 10px; border-top: 1px dashed var(--border-color); padding-top: 8px; }
+.fac-projects > summary { cursor: pointer; font-weight: 600; font-size: 0.88rem; color: var(--color-primary); }
+.proj-list { list-style: none; margin: 8px 0 0; display: grid; gap: 10px; max-height: 360px; overflow-y: auto; }
+.proj-list li { padding: 8px 10px; border-radius: var(--radius-sm); background: var(--bg-sunken); }
+.proj-title { font-size: 0.86rem; font-weight: 600; line-height: 1.35; }

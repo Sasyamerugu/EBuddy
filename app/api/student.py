@@ -716,6 +716,20 @@ def get_faculty_matches(student_id: str, area_ids: Optional[str] = None):
     )
     return {"matches": [m.model_dump() for m in matches]}
 
+@router.get("/{student_id}/faculty-projects")
+def get_faculty_projects(student_id: str, faculty_ids: str = Query(..., max_length=2000)):
+    """
+    Research projects of the given faculty (comma-separated ids), read from the institute project seed data.
+    Read-only and additive: used by the Core-to-Core screen's "Projects" dropdown on each professor.
+    """
+    from app.kb.research_projects_repo import projects_for
+    onboarding_service.ensure_student_onboarded(student_id)
+    ids = [x.strip() for x in faculty_ids.split(",") if x.strip()][:25]
+    return {"projects": projects_for(ids),
+            "note": ("From the institute's research-project lists. Rows marked compiled were gathered from secondary "
+                     "pages and are not verified; confirm details with the professor or the department.")}
+
+
 @router.post("/{student_id}/approach")
 def create_approach_package(student_id: str, req: ApproachCreateRequest):
     student = onboarding_service.students.get(student_id)
