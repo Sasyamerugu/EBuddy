@@ -249,6 +249,21 @@ def get_plan(student_id: str):
     }
 
 
+@router.post("/students/{student_id}/options/{course_id}/accept")
+def accept_optional_course(student_id: str, course_id: str):
+    """The student takes an optional course the planner kept out (e.g. a minor course over the credit cap or hours budget)."""
+    _need(student_id)
+    plan = plan_service.get_or_create(student_id)
+    offered = {p.get("course_id") for p in (plan.optional_overload_proposals or []) if str(p.get("proposal_id", "")).startswith("PROP_OPTIONAL_")}
+    if course_id not in offered:
+        raise HTTPException(status_code=400, detail=f"{course_id} is not an optional course on offer in your current plan.")
+    current = plan_service.planner.parse_constraints(onboarding_service.constraints.get(student_id, []))["include"]
+    onboarding_service.set_constraint(student_id, "include_courses", {"courses": sorted(current | {course_id})})
+    res = plan_service.create_or_update_plan(student_id, trigger="student_opt_in", reasons=[
+        f"You chose to take the optional course {course_id} although it goes over your credit or weekly-hours limit."])
+    return {"version": res["version"], "what_changed_and_why": res["what_changed_and_why"], "validation": res["validation"]}
+
+
 @router.post("/students/{student_id}/replan")
 def replan(student_id: str):
     _need(student_id)

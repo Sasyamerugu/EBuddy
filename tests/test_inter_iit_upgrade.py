@@ -180,8 +180,10 @@ def test_minor_cutoff_is_exact():
         client.post(f"/api/v2/students/{sid}/select")
         plan = client.get(f"/api/v2/students/{sid}/plan").json()
         minor = [i for s in plan["semesters"] for i in s["courses"] if "Minor" in i["reason"]["intent"]]
+        # eligible: planned, or offered as an optional course when it would break the credit cap / hours budget
+        offered = [p for p in plan["proposals"] if str(p.get("proposal_id", "")).startswith("PROP_OPTIONAL_MINOR")]
         explained = [p for p in plan["proposals"] if p["status"] == "ineligible_explanation"]
-        assert bool(minor) == eligible, sid
+        assert bool(minor or offered) == eligible, sid
         assert bool(explained) == (not eligible), sid
 
 

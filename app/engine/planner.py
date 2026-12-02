@@ -41,6 +41,8 @@ logger = logging.getLogger(__name__)
 SELF_STUDY_HOURS_PER_CREDIT = 0.5      # weekly self-study outside class per registered credit
 PRACTICE_HOURS_PER_COURSE = 0.5        # weekly active practice per core/elective course
 REMEDIATION_HOURS_WEEKLY = 2.0         # weekly hours for one remedial prerequisite block
+CATCHUP_RESERVE_HOURS = 2.0            # under a tight weekly cap, catch-up keeps up to this many hours before courses are scaled
+CATCHUP_RESERVE_SHARE = 0.2            # ...but never more than this share of the cap
 DEFAULT_WEEKLY_HOURS = 20.0            # used only when the student states no weekly-hours cap
 TEACHING_WEEKS_PER_SEMESTER = 16
 INSTITUTE_REGULAR_CAP = 26.0           # RULE_SEM_CREDIT_CAP_REGULAR (unsourced_baseline)
@@ -441,7 +443,7 @@ class Planner(IPlanner):
     @staticmethod
     def parse_constraints(constraints: Optional[List[Constraint]]) -> Dict[str, Any]:
         out: Dict[str, Any] = {"credit_cap": None, "headroom": 0.0, "weekly_hours": None,
-                               "avoid": set(), "not_together": []}
+                               "avoid": set(), "not_together": [], "include": set()}
         for c in (constraints or []):
             if not getattr(c, "is_active", True):
                 continue
@@ -466,6 +468,11 @@ class Planner(IPlanner):
                 cids = params.get("courses") or params.get("course_ids")
                 if isinstance(cids, list):
                     out["avoid"].update(str(x).strip() for x in cids)
+            elif ctype in ("include_courses", "opt_in_courses"):
+                # optional courses the student accepted although they go over a cap (e.g. a minor course)
+                cids = params.get("courses") or params.get("course_ids") or []
+                if isinstance(cids, list):
+                    out["include"].update(str(x).strip() for x in cids)
             elif ctype in ("not_together", "mutually_exclusive"):
                 pair = params.get("courses") or params.get("course_ids") or params.get("pair")
                 if isinstance(pair, list):
@@ -918,6 +925,22 @@ class Planner(IPlanner):
                                 extra={"semester_number": sem})
                         elif (not is_current) and (credits + mcr > institute_cap):
                             pass  # future semesters: do not plan an optional minor course beyond the baseline cap
+                        elif credits + mcr > institute_cap and mcid not in cons.get("include", set()):
+                            # the minor is optional: it never pushes the semester over the cap on its own
+                            note_proposal(
+                                "OPTIONAL_MINOR", mcid,
+                                f"Optional minor course. Adding it would take Semester {sem} to {credits + mcr:.1f} credits, above the "
+                                f"{institute_cap:.1f}-credit cap, so it is kept out of the plan. Approve it only if you can carry the extra load.",
+                                extra={"semester_number": sem})
+                        elif (weekly_cap is not None and (credits + mcr) * SELF_STUDY_HOURS_PER_CREDIT > weekly_cap + 1e-9
+                              and mcid not in cons.get("include", set())):
+                            # ...nor squeezes the courses the student must take below their weekly-hours budget
+                            note_proposal(
+                                "OPTIONAL_MINOR", mcid,
+                                f"Optional minor course. With it, self-study for Semester {sem} would need about "
+                                f"{(credits + mcr) * SELF_STUDY_HOURS_PER_CREDIT:.1f} h/week, more than the {weekly_cap:.1f} h you have, "
+                                f"so it is kept out of the plan. Approve it if you can find the time.",
+                                extra={"semester_number": sem})
                         else:
                             exceeds = (credits + mcr > institute_cap)
                             m_why = (f"Student satisfies minor eligibility (Sem {student.current_semester} >= 5, CGPA {student.cgpa} >= 8.0). "
@@ -1278,10 +1301,13 @@ class Planner(IPlanner):
 
         scale_acad = scale_rem = scale_prac = 1.0
         if cap is not None:
-            left = cap
+            # Catch-up is shown as "do this first", so it keeps a small slice of the budget before courses are scaled
+            # (otherwise a tight cap gives it 0 h). Courses still get the rest; nothing mandatory is dropped.
+            reserve = min(need_remed, CATCHUP_RESERVE_HOURS, cap * CATCHUP_RESERVE_SHARE) if need_remed > 0 else 0.0
+            left = cap - reserve
             if need_academic > left and need_academic > 0:
                 scale_acad = left / need_academic
-            left = max(0.0, left - need_academic * scale_acad)
+            left = max(0.0, left - need_academic * scale_acad) + reserve
             if need_remed > left and need_remed > 0:
                 scale_rem = left / need_remed
             left = max(0.0, left - need_remed * scale_rem)

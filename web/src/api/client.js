@@ -43,6 +43,7 @@ class ApiClient {
 
   // Plan, learn, progress
   getPlanV2(id) { return this._get(`/api/v2/students/${encodeURIComponent(id)}/plan`); }
+  acceptOptionalCourse(id, courseId) { return this._send('POST', `/api/v2/students/${encodeURIComponent(id)}/options/${encodeURIComponent(courseId)}/accept`, {}); }
   getLearnV2(id) { return this._get(`/api/v2/students/${encodeURIComponent(id)}/learn`); }
   recommendations(id, query) { return this._get(`/api/v2/students/${encodeURIComponent(id)}/recommendations${query ? `?query=${encodeURIComponent(query)}` : ''}`); }
   books(id) { return this._get(`/api/v2/students/${encodeURIComponent(id)}/books`); }

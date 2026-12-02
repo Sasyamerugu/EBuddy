@@ -24,6 +24,24 @@ ASSESSMENT_SOURCE_TYPES = TIMED_SOURCES
 # Sources whose scores enter the average; self_declaration and course_grade never do
 SCORE_SOURCE_TYPES = TIMED_SOURCES + ("exercise",)
 PROJECT_SOURCES = ("project_rubric",)
+# One-question answers (scored 0 or 100) from the in-app diagnostic and the track question bank. They move the skill
+# level, but count as a test only together: their average, once a skill has at least MIN_SINGLE_ANSWERS of them.
+# Otherwise one lucky answer would read as "best test 100%" and could mark a skill as proven.
+SINGLE_ANSWER_NOTES = ("Diagnostic item", "Track question")
+MIN_SINGLE_ANSWERS = 3
+
+
+def _is_single_answer(e) -> bool:
+    return (getattr(e, "notes", None) or "").startswith(SINGLE_ANSWER_NOTES)
+
+
+def timed_results(evs) -> list:
+    """Test results that can prove a skill: whole tests as they are, single answers folded into one averaged result."""
+    whole = [e.score for e in evs if e.source_type in TIMED_SOURCES and not _is_single_answer(e)]
+    singles = [e.score for e in evs if e.source_type in TIMED_SOURCES and _is_single_answer(e)]
+    if len(singles) >= MIN_SINGLE_ANSWERS:
+        whole.append(round(sum(singles) / len(singles), 1))
+    return whole
 INTERVIEW_SOURCES = ("mock_interview",)
 
 
@@ -57,7 +75,8 @@ class MasteryEvaluator(IMasteryEvaluator):
         avg_score = (sum(quiz_scores) / len(quiz_scores)) if quiz_scores else 0.0
         project_count = sum(1 for e in student_ev if (e.source_type in PROJECT_SOURCES and e.score >= project_thr)
                             or (e.source_type == "exercise" and e.score >= 70.0))
-        assessment_count = sum(1 for e in student_ev if e.source_type in ASSESSMENT_SOURCE_TYPES)
+        assessment_count = sum(len(timed_results([e for e in student_ev if e.skill_id == s]))
+                               for s in {e.skill_id for e in student_ev})
         interview_count = sum(1 for e in student_ev if e.source_type in INTERVIEW_SOURCES and e.score >= interview_thr)
         passed_score = avg_score >= min_skill_level
         passed_projects = project_count >= req_projects
@@ -95,7 +114,9 @@ class MasteryEvaluator(IMasteryEvaluator):
                 vals = [e.score for e in evs if e.source_type in sources]
                 return max(vals) if vals else None
 
-            timed_best, proj_best, int_best = best(TIMED_SOURCES), best(PROJECT_SOURCES), best(INTERVIEW_SOURCES)
+            timed = timed_results(evs)
+            timed_best = max(timed) if timed else None
+            proj_best, int_best = best(PROJECT_SOURCES), best(INTERVIEW_SOURCES)
             grade_best = best(("course_grade",))
             self_best = best(("self_declaration",))
             st = states.get(sid)

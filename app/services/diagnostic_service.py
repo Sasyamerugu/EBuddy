@@ -77,7 +77,8 @@ class DiagnosticService:
             score=score,
             reliability=1.0,
             attempts=1,
-            recorded_at=datetime.now(timezone.utc)
+            recorded_at=datetime.now(timezone.utc),
+            notes=f"Diagnostic item {exercise.exercise_id}",  # one answer: moves the level, proves nothing on its own
         )
         self.evidence_ledger.setdefault(student_id, []).append(evidence)
 

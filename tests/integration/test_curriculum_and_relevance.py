@@ -381,7 +381,12 @@ def test_11_student_constraints_hard_while_institute_rules_are_warnings():
     course_items_b = [it for it in plan_baseline.items if it.item_type == "course"]
     assert len(course_items_b) >= 7, "Under baseline rules alone, courses are not dropped"
     warning_items = [it for it in course_items_b if any("unsourced_baseline" in w for w in it.reason.rule_compliance)]
-    assert len(warning_items) > 0, "Overload item must carry [WARNING: unsourced_baseline] label"
+    # An optional course that would break the baseline cap is offered for approval instead of planned
+    # (planner rule since the walkthrough fixes); a planned overload still carries the warning label.
+    optional_offers = [p for p in plan_baseline.optional_overload_proposals if str(p.get("proposal_id", "")).startswith("PROP_OPTIONAL_")]
+    assert warning_items or optional_offers, "Overload must be labelled [WARNING: unsourced_baseline] or offered as optional"
+    sem5 = sum(it.credits or 0 for it in course_items_b if it.semester_number == 5)
+    assert warning_items or sem5 <= 26.0, "Without a labelled overload, the semester stays within the baseline cap"
     report_b = validator.validate_plan(plan_baseline, student, completed_course_ids=["MA1L001", "MA1L002", "EE1L001", "CS1L001", "EC2L001", "EC2L002", "EE2L001"])
     assert report_b.passed is True, "Unsourced baseline warning must not hard-fail validation"
 

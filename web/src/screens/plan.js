@@ -70,7 +70,8 @@ export function renderPlan(container, state) {
           <td class="small">${esc(x.summary)}${(x.reasons || []).length ? '<br/><em>' + esc(x.reasons.join(' ')) + '</em>' : ''}</td></tr>`).join('')}</tbody></table>`;
       const pointersHtml = p.official_pointers.length ? `<div class="grid-2">${p.official_pointers.map((r) => `<div class="card"><strong>${esc(r.title)}</strong><div class="small muted">${esc(r.provider || '')}</div>
           <div>${r.verified ? link(r.url, 'Open official page') : '<span class="muted small">not confirmed yet</span>'}</div><div class="small">${esc(r.note || '')}</div></div>`).join('')}</div>` : '';
-      const proposalsHtml = (p.proposals || []).map((x) => `<div class="alert ${x.status.includes('explanation') ? 'alert-info' : 'alert-warning'}"><strong>${esc(x.course_id || x.title || 'Note')}</strong> ${x.title && x.course_id ? esc(x.title) : ''} ${badge(x.status.replace(/_/g, ' '))}<br/>${esc(x.reason)}</div>`).join('');
+      const proposalsHtml = (p.proposals || []).map((x) => `<div class="alert ${x.status.includes('explanation') ? 'alert-info' : 'alert-warning'}"><strong>${esc(x.course_id || x.title || 'Note')}</strong> ${x.title && x.course_id ? esc(x.title) : ''} ${badge(x.status.replace(/_/g, ' '))}<br/>${esc(x.reason)}
+        ${String(x.proposal_id || '').startsWith('PROP_OPTIONAL_') && x.course_id ? `<div class="filters" style="margin-top:6px;"><button class="btn btn-outline btn-sm" data-optin="${esc(x.course_id)}">Add it anyway</button></div>` : ''}</div>`).join('');
 
       body.className = '';
       body.innerHTML = `
@@ -116,6 +117,12 @@ export function renderPlan(container, state) {
         e.preventDefault();
         const el = document.getElementById(`sem-${a.dataset.sem}`);
         if (el) { const dt = el.querySelector('details'); if (dt) dt.open = true; el.scrollIntoView({ behavior: 'smooth', block: 'start' }); }
+      }));
+
+      body.querySelectorAll('[data-optin]').forEach((b) => b.addEventListener('click', async () => {
+        b.disabled = true; b.textContent = 'Adding…';
+        try { await api.acceptOptionalCourse(state.studentId, b.dataset.optin); load(); }
+        catch (err) { b.insertAdjacentHTML('afterend', errorBox(err)); b.disabled = false; b.textContent = 'Add it anyway'; }
       }));
 
       const pb = document.getElementById('prop-box');
