@@ -5,7 +5,7 @@ const courseCard = (c, kind) => `<article class="course-tile">
   <div class="pill-row"><span class="code">${esc(c.course_code || c.course_id)}</span>${c.credits != null ? `<span class="chip">${c.credits} credits</span>` : ''}
     ${c.semester ? `<span class="chip">Semester ${c.semester}</span>` : ''}${kind === 'rec' ? badge('good fit', 'success') : ''}</div>
   <h4>${esc(c.title)}</h4>
-  ${(c.matched_skills || []).length || (c.matched_terms || []).length ? `<div class="small muted">Matches your goal: ${esc([...(c.matched_skills || []), ...(c.matched_terms || [])].slice(0, 5).join(', '))}</div>` : ''}
+  ${(c.matched_skills || []).length || (c.matched_terms || []).length ? `<div class="small muted">Matches: ${esc([...(c.matched_skills || []), ...(c.matched_terms || [])].slice(0, 5).join(', '))}</div>` : ''}
   ${(c.missing_prerequisites || []).length ? `<div class="small" style="color:var(--color-warning);">Needs first: ${esc(c.missing_prerequisites.join(', '))}</div>` : ''}
   ${c.primary_resource && c.primary_resource.url ? `<div class="res">${link(c.primary_resource.url, c.primary_resource.title)}<div class="small muted">${esc(c.primary_resource.provider || '')}</div></div>` : ''}
 </article>`;
@@ -54,8 +54,9 @@ export function renderElectives(container, state) {
         </details>`;
       document.getElementById('el-form').addEventListener('submit', (e) => {
         e.preventDefault();
+        const q = document.getElementById('el-q').value.trim();  // read before the screen is replaced
         container.innerHTML = '<div class="screen-card"><div class="loading-state">Finding electives that fit you…</div></div>';
-        load(document.getElementById('el-q').value.trim());
+        load(q);
       });
     } catch (err) { container.innerHTML = errorBox(err); }
   }
