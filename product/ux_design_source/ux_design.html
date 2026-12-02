@@ -1,0 +1,415 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Ebuddy UX design · Team 0000</title>
+<style>
+  @page { size: A4; margin: 16mm 15mm 16mm 15mm; }
+  :root {
+    --ink: #1b2430; --muted: #5b6673; --line: #e3e0d8; --paper: #ffffff; --wash: #f6f4ef;
+    --brand: #24518a; --brand-soft: #e8eef7; --amber: #9a6a12; --amber-soft: #f7efdc;
+    --green: #2f7d5b; --green-soft: #e6f2ec; --red: #a33a3a; --red-soft: #f6e5e5;
+  }
+  * { box-sizing: border-box; }
+  html { -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+  body { margin: 0; color: var(--ink); background: var(--paper); font: 10pt/1.5 "Segoe UI", system-ui, -apple-system, Arial, sans-serif; }
+  h1, h2, h3 { font-family: Georgia, "Times New Roman", serif; font-weight: 700; color: var(--ink); line-height: 1.2; }
+  h2 { font-size: 19pt; margin: 0 0 4pt; }
+  h3 { font-size: 12pt; margin: 10pt 0 3pt; }
+  p { margin: 0 0 7pt; }
+  ul { margin: 0 0 8pt 16pt; padding: 0; }
+  li { margin: 0 0 3pt; }
+  strong { font-weight: 650; }
+  code { font: 8.6pt Consolas, "Courier New", monospace; background: var(--wash); padding: 0 3px; border-radius: 3px; }
+  .eyebrow { font: 700 8pt "Segoe UI", sans-serif; letter-spacing: .14em; text-transform: uppercase; color: var(--brand); margin-bottom: 4pt; }
+  .lead { font-size: 11pt; color: var(--muted); margin-bottom: 10pt; }
+  section { break-before: page; }
+  section.first { break-before: auto; }
+  .keep { break-inside: avoid; }
+
+  /* cover */
+  .cover { height: 252mm; display: flex; flex-direction: column; justify-content: space-between; padding: 6mm 2mm; }
+  .cover .mark { display: flex; align-items: center; gap: 10pt; font: 700 14pt Georgia, serif; }
+  .cover .logo { width: 30pt; height: 30pt; border-radius: 7pt; background: var(--brand); color: #fff; display: grid; place-items: center; font: 700 15pt Georgia, serif; }
+  .cover h1 { font-size: 38pt; margin: 0 0 8pt; letter-spacing: -.01em; }
+  .cover .sub { font-size: 13pt; color: var(--muted); max-width: 135mm; }
+  .cover .hero { width: 100%; border-radius: 10pt; border: 1px solid var(--line); box-shadow: 0 6pt 18pt rgba(20,30,50,.10); }
+  .meta { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8pt; font-size: 9pt; color: var(--muted); border-top: 1px solid var(--line); padding-top: 8pt; }
+  .meta strong { display: block; color: var(--ink); font-size: 10pt; }
+
+  /* figures */
+  figure { margin: 6pt 0 10pt; break-inside: avoid; }
+  figure img { display: block; width: 100%; border: 1px solid var(--line); border-radius: 6pt; box-shadow: 0 3pt 10pt rgba(20,30,50,.08); }
+  figcaption { font-size: 8.5pt; color: var(--muted); margin-top: 4pt; }
+  figcaption b { color: var(--ink); }
+  .grid2 { display: grid; grid-template-columns: 1fr 1fr; gap: 9pt; }
+  .grid3 { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 9pt; }
+  .phones { display: grid; grid-template-columns: repeat(3, 1fr); gap: 12pt; }
+  .phones img { max-height: 118mm; object-fit: cover; object-position: left top; }
+  .crop img { height: 64mm; object-fit: cover; object-position: left top; }
+  .crop-s img { height: 50mm; object-fit: cover; object-position: left top; }
+
+  /* callouts and tables */
+  .why { border-left: 3pt solid var(--brand); background: var(--brand-soft); padding: 7pt 10pt; border-radius: 0 6pt 6pt 0; margin: 6pt 0 10pt; break-inside: avoid; }
+  .why h4 { margin: 0 0 3pt; font: 700 8pt "Segoe UI", sans-serif; letter-spacing: .12em; text-transform: uppercase; color: var(--brand); }
+  .why ul { margin-bottom: 0; }
+  .note { border-left: 3pt solid var(--amber); background: var(--amber-soft); padding: 7pt 10pt; border-radius: 0 6pt 6pt 0; margin: 6pt 0 10pt; break-inside: avoid; }
+  table { width: 100%; border-collapse: collapse; font-size: 9pt; margin: 4pt 0 10pt; break-inside: avoid; }
+  th { text-align: left; font-weight: 650; border-bottom: 1.5px solid var(--ink); padding: 4pt 6pt; }
+  td { border-bottom: 1px solid var(--line); padding: 3pt 6pt; vertical-align: top; }
+  td:first-child { font-weight: 600; white-space: nowrap; }
+
+  /* journey */
+  .journey { display: grid; grid-template-columns: repeat(7, 1fr); gap: 0; margin: 8pt 0 6pt; }
+  .step { position: relative; text-align: center; padding: 0 3pt; }
+  .step .dot { width: 24pt; height: 24pt; margin: 0 auto 5pt; border-radius: 50%; background: var(--brand); color: #fff; display: grid; place-items: center; font: 700 10pt "Segoe UI", sans-serif; position: relative; z-index: 1; }
+  .step::before { content: ""; position: absolute; top: 12pt; left: -50%; width: 100%; height: 2px; background: #c9d3e2; }
+  .step:first-child::before { display: none; }
+  .step b { display: block; font-size: 9pt; }
+  .step span { display: block; font-size: 7.8pt; color: var(--muted); line-height: 1.35; margin-top: 2pt; }
+  .loop { display: flex; align-items: stretch; gap: 0; margin: 8pt 0 10pt; break-inside: avoid; }
+  .loop div { flex: 1; background: var(--wash); border: 1px solid var(--line); padding: 6pt 7pt; font-size: 8.5pt; border-radius: 6pt; }
+  .loop div b { display: block; font-size: 9pt; margin-bottom: 2pt; }
+  .loop i { align-self: center; padding: 0 4pt; color: var(--muted); font-style: normal; font-size: 12pt; }
+  .toc { columns: 2; column-gap: 16pt; font-size: 10pt; margin: 0; padding: 0; list-style: none; }
+  .toc li { break-inside: avoid; padding: 3pt 0; border-bottom: 1px dotted var(--line); }
+  .toc span { color: var(--muted); font-size: 8.5pt; display: block; }
+</style>
+</head>
+<body>
+
+<!-- ============================================================ cover -->
+<div class="cover">
+  <div>
+    <div class="mark"><div class="logo">E</div>Ebuddy</div>
+  </div>
+  <div>
+    <div class="eyebrow">UX design · Team 0000</div>
+    <h1>A buddy that plans with you, and shows its working.</h1>
+    <p class="sub">How a B.Tech student meets Ebuddy, finds their level, gets a plan for every remaining semester, learns, proves skills, and sees exactly why the plan changes.</p>
+  </div>
+  <img class="hero" src="shots/01_landing_hero.jpg" alt="Ebuddy landing page with the 3D eBuddy mascot">
+  <div class="meta">
+    <div><strong>Programmes</strong>B.Tech Electrical (EE) and Metallurgical &amp; Materials (MME)</div>
+    <div><strong>Career paths</strong>Core, AI/ML, Data analyst, SDE, Higher studies, MBA, Startup, Civil services</div>
+    <div><strong>Screens shown</strong>The working app, captured from a test instance with synthetic students</div>
+  </div>
+</div>
+
+<!-- ============================================================ contents + principles -->
+<section>
+  <div class="eyebrow">Contents</div>
+  <h2>What this document covers</h2>
+  <ol class="toc">
+    <li>1. Who it is for, and what we hold to <span>personas, design principles</span></li>
+    <li>2. The journey at a glance <span>seven stages, one loop</span></li>
+    <li>3. Onboarding <span>landing page and five-step sign-up</span></li>
+    <li>4. The diagnostic <span>“Check my level”</span></li>
+    <li>5. The plan <span>every semester left, each item explained</span></li>
+    <li>6. Learn and practise <span>what to study now, electives</span></li>
+    <li>7. Progress <span>courses passed vs skills proven</span></li>
+    <li>8. Feedback <span>answers, suggestions, the buddy chat</span></li>
+    <li>9. Why recommendations change <span>the adaptation loop, made visible</span></li>
+    <li>10. Phones, dark mode, accessibility</li>
+    <li>11. Known gaps and next steps</li>
+    <li>Appendix. Screen inventory</li>
+  </ol>
+
+  <h3>1. Who it is for</h3>
+  <p>An engineering undergraduate who wants a plan that fits their degree <em>and</em> where they want to go after it. The same student often has three problems at once: a full core load, a goal outside the branch, and no clear view of what to do this week. The personas below are design hypotheses built from the problem statement and the curriculum; the survey instrument is ready and its responses will be used to check them.</p>
+  <table>
+    <tr><th>Persona</th><th>What they need from the buddy</th></tr>
+    <tr><td>Core engineer (EE power, MME materials)</td><td>Depth in the branch; clarity on electives, prerequisites and which course unlocks what.</td></tr>
+    <tr><td>Non-core career (SDE, Data analyst, AI/ML)</td><td>Preparation alongside a full core load, with honest pacing instead of an impossible list.</td></tr>
+    <tr><td>Higher studies (M.Tech / MS / PhD)</td><td>Protect the CGPA first, then exam preparation timed around semesters.</td></tr>
+    <tr><td>MBA</td><td>A neutral comparison of routes; CAT hours that respect exam weeks; profile gaps early.</td></tr>
+    <tr><td>Civil services</td><td>A long horizon with little curriculum overlap; steady habits rather than bursts.</td></tr>
+    <tr><td>Student founder</td><td>Milestones and campus support, without losing the degree.</td></tr>
+  </table>
+
+</section>
+
+<section>
+  <div class="eyebrow">1 · Principles</div>
+  <h2>Design principles</h2>
+  <p class="lead">Six rules we used to settle design arguments. Each section of this document points back to them.</p>
+  <table>
+    <tr><th>Principle</th><th>What it means on screen</th></tr>
+    <tr><td>Every change has a reason</td><td>Each plan item has “Why this is here”; each new plan version says what changed and which rule caused it.</td></tr>
+    <tr><td>Passing is not proving</td><td>Progress keeps two separate ledgers. Only a timed test proves a skill; a self-rating is shown but never counted.</td></tr>
+    <tr><td>Honest over encouraging</td><td>If something does not fit, the plan says what it squeezed. Unverified links and draft data are labelled, not hidden.</td></tr>
+    <tr><td>The student decides</td><td>Agent suggestions wait for Approve or Reject. “What if…?” previews outcomes before anything is saved.</td></tr>
+    <tr><td>Plain words</td><td>“Check my level”, “Catch-up”, “Skills proven” rather than system terms. Course codes stay visible because students use them.</td></tr>
+    <tr><td>Works anywhere</td><td>No external CDN or fonts; the 3D mascot library ships with the app; phone and dark mode are first-class.</td></tr>
+  </table>
+</section>
+
+<!-- ============================================================ journey -->
+<section>
+  <div class="eyebrow">2 · Journey</div>
+  <h2>The journey at a glance</h2>
+  <p class="lead">The left navigation numbers the four core steps; Home always shows the single next step that matters most.</p>
+  <div class="journey keep">
+    <div class="step"><div class="dot">→</div><b>Meet</b><span>3D landing page, eight career paths</span></div>
+    <div class="step"><div class="dot">✎</div><b>Sign up</b><span>five short steps, about two minutes</span></div>
+    <div class="step"><div class="dot">1</div><b>Check my level</b><span>5–8 adaptive questions</span></div>
+    <div class="step"><div class="dot">2</div><b>My plan</b><span>every semester left, explained</span></div>
+    <div class="step"><div class="dot">3</div><b>Learn &amp; practise</b><span>this semester’s study list</span></div>
+    <div class="step"><div class="dot">4</div><b>My progress</b><span>passed vs proven</span></div>
+    <div class="step"><div class="dot">↻</div><b>Adapt</b><span>results, choices and “What if…?” change the plan</span></div>
+  </div>
+  <figure>
+    <img src="shots/09_home.jpg" alt="Home screen">
+    <figcaption><b>Home.</b> One “next step” card chosen from the student’s state (here: prove a skill already studied), three summary cards that each lead to their screen, and a heads-up when interests and results disagree. “How does Ebuddy decide?” explains the method in two paragraphs.</figcaption>
+  </figure>
+  <div class="why">
+    <h4>Why it is shaped this way</h4>
+    <ul>
+      <li>The problem statement’s loop (assess → personalise → learn → practise → adapt → demonstrate) maps one-to-one onto the numbered navigation, so a student always knows where they are.</li>
+      <li>A single next step beats a dashboard of equal-weight widgets for a student opening the app between classes.</li>
+      <li>The profile switcher (top right, <code>Ctrl+K</code>) and the “Sample students” badge make it clear when the data shown is synthetic.</li>
+    </ul>
+  </div>
+</section>
+
+<!-- ============================================================ onboarding -->
+<section>
+  <div class="eyebrow">3 · Onboarding</div>
+  <h2>First visit: meet the buddy</h2>
+  <p class="lead">A new visitor lands on an interactive page built around the eBuddy mascot. Scrolling turns the robot; each career path gives it its own colours, pose and three concrete promises.</p>
+  <div class="grid2">
+    <figure><img src="shots/02_landing_mba.jpg" alt="Landing page, MBA section"><figcaption><b>MBA section.</b> Coral look; the goal chips are the real goals the app offers for that path.</figcaption></figure>
+    <figure><img src="shots/03_landing_upsc.jpg" alt="Landing page, civil services section"><figcaption><b>Civil services section.</b> Green look. The rail on the right jumps between all eight paths.</figcaption></figure>
+  </div>
+  <div class="why">
+    <h4>Design decisions</h4>
+    <ul>
+      <li><b>Show the destination first.</b> Students think in careers, not course codes, so the first screen is about where they want to go. “Start on this path” carries the choice into sign-up and pre-selects that goal.</li>
+      <li><b>A friendly guide, not a chatbot window.</b> The mascot waves, cheers when tapped and can be dragged to spin. Motion stops for users who ask their system for reduced motion, and the page falls back to a still layout without WebGL.</li>
+      <li><b>Two clear exits.</b> “Get started” for a new student, “Explore a sample student” for a judge or a curious visitor. Returning students skip this page and go straight to Home.</li>
+    </ul>
+  </div>
+</section>
+
+<section>
+  <div class="eyebrow">3 · Onboarding</div>
+  <h2>Sign-up in five short steps</h2>
+  <p class="lead">About you → your record → your goal → your time → check and start. Each step fits on one screen and every answer can be edited from the final check.</p>
+  <div class="grid2">
+    <figure class="crop"><img src="shots/04_signup_about.jpg" alt="Sign-up step 1"><figcaption><b>Step 1, about you.</b> Name, branch, semester as large buttons, not drop-downs.</figcaption></figure>
+    <figure class="crop"><img src="shots/05_signup_record.jpg" alt="Sign-up step 2"><figcaption><b>Step 2, your record.</b> Compulsory courses of earlier semesters come pre-ticked; unticking one makes it a backlog to clear. CGPA is optional.</figcaption></figure>
+    <figure class="crop"><img src="shots/06_signup_goal.jpg" alt="Sign-up step 3"><figcaption><b>Step 3, your goal.</b> Goals grouped by family, with “I’m not sure yet” for students who have not decided.</figcaption></figure>
+    <figure class="crop"><img src="shots/08_signup_review.jpg" alt="Sign-up step 5"><figcaption><b>Step 5, check and start.</b> Every answer in one list with an Edit link; then “Build my plan”.</figcaption></figure>
+  </div>
+  <div class="why">
+    <h4>Design decisions</h4>
+    <ul>
+      <li><b>Ask only what changes the plan.</b> Weekly hours, an optional credit limit and a learning style are asked because the planner uses them; nothing else is collected.</li>
+      <li><b>Default to the common case.</b> Most students have passed their earlier compulsory courses, so they are ticked already; the student only marks exceptions.</li>
+      <li><b>Optional is truly optional.</b> A missing CGPA never blocks a plan; rules that need it show “CGPA not provided yet” instead of failing.</li>
+      <li><b>Errors are polite and go away.</b> A message appears next to the field and clears as soon as the student edits anything.</li>
+    </ul>
+  </div>
+</section>
+
+<!-- ============================================================ diagnostic -->
+<section>
+  <div class="eyebrow">4 · Diagnostic</div>
+  <h2>Check my level</h2>
+  <p class="lead">Five to eight short questions, one at a time. A right answer makes the next one a little harder, a wrong one a little easier. Results the student already has (course grades, earlier tests) set the starting point, so nobody is quizzed on what is already known.</p>
+  <div class="grid2">
+    <figure class="crop"><img src="shots/10_diagnostic_question.jpg" alt="Diagnostic question"><figcaption><b>One question at a time,</b> tagged with the skill it tests. “Where does it start, and why?” explains the starting difficulty.</figcaption></figure>
+    <figure class="crop"><img src="shots/11_diagnostic_feedback.jpg" alt="Diagnostic feedback"><figcaption><b>Instant feedback:</b> “Correct — the next question is harder.” The progress bar shows how far along the student is.</figcaption></figure>
+  </div>
+  <figure><img src="shots/12_diagnostic_result.jpg" alt="Diagnostic result"><figcaption><b>The result is a changed plan, not a score.</b> The plan moves to a new version and the screen says what changed (a catch-up block added) and why (the new assessed level for each skill).</figcaption></figure>
+  <div class="why">
+    <h4>Design decisions</h4>
+    <ul>
+      <li><b>Short and adaptive</b> keeps it under five minutes, which matters on a phone between classes.</li>
+      <li><b>Grading is deterministic</b>: multiple-choice and numeric answers are checked by code, never by the language model, so a result can be trusted and reproduced.</li>
+      <li><b>Close the loop immediately.</b> The diagnostic exists to improve the plan, so it ends by showing the plan change and links to “See my plan” and “My progress”.</li>
+    </ul>
+  </div>
+</section>
+
+<!-- ============================================================ plan -->
+<section>
+  <div class="eyebrow">5 · Plan</div>
+  <h2>My plan: every semester left</h2>
+  <p class="lead">Built from the transcript, results, goal and time budget. Three cards answer the first questions a student has (how much this semester, how much time, is it valid), and a bar shows where the weekly hours go.</p>
+  <figure class="crop"><img src="shots/13_plan_top.jpg" alt="Plan summary"><figcaption><b>Plan summary.</b> “15.9 h — you have 16 h · squeezed to fit” tells the student the plan respected their limit and had to compress. “All good — every rule satisfied” is the validator’s result in plain words. “Basics first” warns that interests and results disagree, with a “Why?” that opens the reasoning.</figcaption></figure>
+  <figure class="crop"><img src="shots/14_plan_item_why.jpg" alt="A plan item opened"><figcaption><b>Tap any item to see why it is there.</b> A semester strip gives the whole degree at a glance; each item opens to its reason, the skills it builds, what it unlocks and the rules it follows.</figcaption></figure>
+  <div class="why">
+    <h4>Design decisions</h4>
+    <ul>
+      <li><b>Whole degree, current semester open.</b> The present is expanded; future semesters are one tap away, so the page is long only when the student wants it to be.</li>
+      <li><b>Catch-up first, visibly.</b> Remedial blocks sit at the top of the semester under “Catch up first”, so the order of study is unambiguous.</li>
+      <li><b>Unknowns are left open, not guessed.</b> A breadth slot with no data shows “open slot — choose from the institute breadth pool” and a “check this” badge instead of an invented course.</li>
+      <li><b>Course codes stay visible</b> next to plain titles because students and faculty talk in codes; where the official curriculum reuses a code for two courses, the app says so.</li>
+    </ul>
+  </div>
+</section>
+
+<!-- ============================================================ learn -->
+<section>
+  <div class="eyebrow">6 · Learn and practise</div>
+  <h2>What to study this semester</h2>
+  <p class="lead">The plan turned into a study list: catch-up work first, then one card per course with the best lecture series, alternatives and textbooks, then goal resources, checkpoints and practice.</p>
+  <figure class="crop"><img src="shots/18_learn_top.jpg" alt="Learn and practise"><figcaption><b>“Do this first”</b> cards repeat the plan’s catch-up blocks with their reasons and a direct link to the lectures. Course cards show credits, weekly hours, the skills taught and how well the linked resource covers the course (“Playlist found”, “Partial / related only”, “Not confirmed”).</figcaption></figure>
+  <figure class="crop-s"><img src="shots/17_electives.jpg" alt="Choose electives"><figcaption><b>Choose electives.</b> Suggestions ranked against the goal, with credit and time totals so the student can see the effect of a choice before making it.</figcaption></figure>
+  <div class="why">
+    <h4>Design decisions</h4>
+    <ul>
+      <li><b>Coverage labels are honest.</b> A link that only partly matches a course says so; students are not sent to a playlist that looks right but is not.</li>
+      <li><b>Hours per week on every card</b> connect the study list back to the time budget the student gave.</li>
+      <li><b>Goal work sits beside coursework</b>, not on a separate app, because the hardest part for non-core students is fitting both in.</li>
+    </ul>
+  </div>
+</section>
+
+<!-- ============================================================ progress -->
+<section>
+  <div class="eyebrow">7 · Progress</div>
+  <h2>Courses passed, skills proven</h2>
+  <p class="lead">Two different things, shown side by side and never merged: the courses that matter for the goal, and the skills the student has demonstrated in a test.</p>
+  <figure class="crop"><img src="shots/19_progress.jpg" alt="My progress"><figcaption><b>Two ledgers.</b> Left: courses that matter for the goal and whether they are passed. Right: skills proven, with the goal’s requirements (timed tests, rubric-scored projects, mock interviews) and how many are done.</figcaption></figure>
+  <div class="grid2">
+    <div>
+      <h3>How a skill counts as proven</h3>
+      <ul>
+        <li>A timed test at 70% or more, <b>and</b> an evidence-weighted level at or above what the goal needs.</li>
+        <li>A passed course with no qualifying test shows <b>“Passed, not proven yet”</b>, with a link to practise.</li>
+        <li>A self-rating is displayed (“self-rated 88 — not counted”) so the student feels heard, but it cannot prove anything.</li>
+      </ul>
+    </div>
+    <div>
+      <h3>Reading the skill bars</h3>
+      <ul>
+        <li>The bar is the student’s current level; a red mark is the level the goal needs.</li>
+        <li>Each row lists where the level comes from: best test, course grade, self-rating.</li>
+        <li>“Add a result or see all results” opens the full evidence list.</li>
+      </ul>
+    </div>
+  </div>
+  <div class="why">
+    <h4>Why two ledgers</h4>
+    <ul><li>A grade says a course was completed; it does not say the student can still do it. Keeping them apart stops a passed course from hiding a gap, which is exactly the case the interest-versus-evidence students fall into.</li></ul>
+  </div>
+</section>
+
+<!-- ============================================================ feedback -->
+<section>
+  <div class="eyebrow">8 · Feedback</div>
+  <h2>Feedback both ways</h2>
+  <p class="lead">The buddy gives feedback on every answer and every change; the student gives feedback by approving or rejecting suggestions, rejecting courses, and talking to the buddy.</p>
+  <figure class="crop"><img src="shots/15_plan_suggestions.jpg" alt="Suggested changes"><figcaption><b>Suggested changes wait for the student.</b> The assessment and learning agents may propose a change (here: extra practice after a weak result). “Nothing changes until you approve.” Each suggestion states its reason and its effect.</figcaption></figure>
+  <figure class="crop"><img src="shots/25_chat_answers.jpg" alt="Ask the buddy"><figcaption><b>Ask the buddy.</b> Answers are grounded in the student’s plan and cite the course codes they rely on. A prompt-injection attempt is refused and tagged as a guardrail. Suggested prompts on the right show what the buddy can do: explain, change, remember, refuse. (Captured with the model switched off, so the banner says so.)</figcaption></figure>
+  <table>
+    <tr><th>Where</th><th>Feedback to the student</th><th>Feedback from the student</th></tr>
+    <tr><td>Check my level</td><td>Right or wrong after every answer, with the effect on the next question</td><td>Answers become assessed evidence</td></tr>
+    <tr><td>My plan</td><td>“Why this is here” on every item; plan check in plain words</td><td>Approve or reject each suggested change</td></tr>
+    <tr><td>Choose electives / What if…?</td><td>Effect on credits and hours before saving</td><td>“I don’t want this course”: the next-best option replaces it</td></tr>
+    <tr><td>Ask the buddy</td><td>Grounded answers with course codes; clear refusals</td><td>Preferences it remembers (e.g. “I prefer video lectures”); requests to reduce workload or change goal become suggestions</td></tr>
+  </table>
+</section>
+
+<!-- ============================================================ why recommendations change -->
+<section>
+  <div class="eyebrow">9 · Why recommendations change</div>
+  <h2>The plan changes, and says why</h2>
+  <p class="lead">Every change follows the same visible path. No language-model call is on it: the rules are code, so the same inputs always give the same plan.</p>
+  <div class="loop">
+    <div><b>Something happens</b>a quiz result, a diagnostic, a rejected course, a goal switch, a profile edit</div><i>→</i>
+    <div><b>Evidence is recorded</b>with its source and how much it can be trusted</div><i>→</i>
+    <div><b>Skill levels update</b>evidence-weighted; self-ratings carry little weight</div><i>→</i>
+    <div><b>The planner rebuilds</b>all remaining semesters within time and credit limits</div><i>→</i>
+    <div><b>The validator checks</b>prerequisites, offerings, limits, core coverage</div><i>→</i>
+    <div><b>New version + reasons</b>what was added, removed, re-timed, and the rule behind it</div>
+  </div>
+  <figure class="crop"><img src="shots/21_adapt_compare.jpg" alt="Strong vs weak quiz comparison"><figcaption><b>“What if…?” preview.</b> The same skill with a 92% and a 28% quiz, side by side: level change, hours, and each plan change with its reason. Nothing is saved until the student chooses “Apply this result for real”. Degree courses never change because of one quiz.</figcaption></figure>
+  <figure><img src="shots/22_adapt_struggled.jpg" alt="Applied weak quiz"><figcaption><b>After applying a result.</b> The plan moves from one version to the next with counts (added, removed, re-timed), the rule that fired (“latest assessed score &lt; 40% → a catch-up block before dependent items”) and the level change.</figcaption></figure>
+  <div class="why">
+    <h4>Design decisions</h4>
+    <ul>
+      <li><b>Preview before commit</b> lets a student explore consequences without fear of breaking their plan.</li>
+      <li><b>Reasons quote the rule</b> so a student, a parent or a faculty advisor can check the logic, not just trust it.</li>
+      <li><b>History is kept.</b> “What changed last time, and why” stays on the plan page, and earlier versions are listed under “Show details”.</li>
+    </ul>
+  </div>
+</section>
+
+<!-- ============================================================ responsive / a11y -->
+<section>
+  <div class="eyebrow">10 · Everywhere</div>
+  <h2>Phones, dark mode and accessibility</h2>
+  <p class="lead">Many students will open Ebuddy on a phone. Every screen works at phone width without sideways scrolling; the navigation becomes a menu and the landing page’s career rail becomes a strip at the bottom.</p>
+  <div class="phones">
+    <figure><img src="shots/26_phone_landing.jpg" alt="Landing on a phone"><figcaption><b>Landing</b> on a phone.</figcaption></figure>
+    <figure><img src="shots/27_phone_home.jpg" alt="Home on a phone"><figcaption><b>Home:</b> the next step first.</figcaption></figure>
+    <figure><img src="shots/28_phone_plan.jpg" alt="Plan on a phone"><figcaption><b>My plan:</b> cards stack.</figcaption></figure>
+  </div>
+  <div class="grid2">
+    <figure class="crop-s"><img src="shots/29_dark_progress.jpg" alt="Dark mode"><figcaption><b>Dark mode</b> follows the system setting, with a toggle that remembers the choice.</figcaption></figure>
+    <div>
+      <h3>Accessibility in the build</h3>
+      <ul>
+        <li>Navigation marks the current page and journey step for screen readers (<code>aria-current</code>).</li>
+        <li>Keyboard: <code>Ctrl+K</code> opens the profile switcher, <code>Esc</code> closes menus; all actions are real buttons and links.</li>
+        <li>The 3D mascot has a text description, and motion stops when the system asks for reduced motion.</li>
+        <li>Status badges carry words, not only colour (“Passed, not proven yet”, “check this”, “now”).</li>
+        <li>No external fonts or scripts, so pages load on slow or filtered campus networks.</li>
+      </ul>
+    </div>
+  </div>
+</section>
+
+<!-- ============================================================ gaps -->
+<section>
+  <div class="eyebrow">11 · Honest status</div>
+  <h2>Known gaps and next steps</h2>
+  <p class="lead">What we saw while capturing these screens, and what we have not yet been able to test.</p>
+  <table>
+    <tr><th>Gap</th><th>Where</th><th>Next step</th></tr>
+    <tr><td>Some system wording leaks through</td><td>Suggestion and catch-up texts show internal skill ids (e.g. <code>SKILL_DATABASES_SQL</code>) and third-person phrasing (“Student scored …”)</td><td>Map ids to skill names and rewrite these templates in the second person</td></tr>
+    <tr><td>A removed item can show its internal id</td><td>“What if…?” comparison, when a catch-up block is removed</td><td>Show the item’s title, as the plan page already does</td></tr>
+    <tr><td>Long remedial titles</td><td>Plan and Learn cards</td><td>Shorten to the skill name, keep the course code as a chip</td></tr>
+    <tr><td>No usability test with real students yet</td><td>Whole product</td><td>Five-student hallway test of sign-up → plan → progress; time on task and where they hesitate</td></tr>
+    <tr><td>Personas not yet checked against survey data</td><td>Section 1</td><td>Run the survey; adjust defaults (hours, goals offered first) to the responses</td></tr>
+    <tr><td>Colour contrast not measured</td><td>Both themes</td><td>Automated contrast audit of every screen</td></tr>
+  </table>
+
+  <h3>How we will measure the UX</h3>
+  <table>
+    <tr><th>Question</th><th>Signal</th></tr>
+    <tr><td>Can a new student get a plan quickly?</td><td>Time from landing to first plan; drop-off by sign-up step</td></tr>
+    <tr><td>Do students trust the plan?</td><td>Share of suggestions approved; how often “Why?” is opened before approving</td></tr>
+    <tr><td>Does the loop work?</td><td>Skills moving from “passed, not proven” to “proven” over a semester</td></tr>
+    <tr><td>Is the buddy useful?</td><td>Chat questions answered without a refusal; follow-up questions per session</td></tr>
+  </table>
+</section>
+
+<!-- ============================================================ appendix -->
+<section>
+  <div class="eyebrow">Appendix</div>
+  <h2>Screen inventory</h2>
+  <table>
+    <tr><th>Screen</th><th>Route</th><th>Job</th></tr>
+    <tr><td>Welcome</td><td><code>#welcome</code></td><td>Meet the buddy; pick a career path; start or explore a sample</td></tr>
+    <tr><td>Get started</td><td><code>#start</code></td><td>Five-step sign-up that builds the first plan</td></tr>
+    <tr><td>Home</td><td><code>#home</code></td><td>The single next step, this semester at a glance</td></tr>
+    <tr><td>Check my level</td><td><code>#diagnostic</code></td><td>Adaptive diagnostic; updates the plan</td></tr>
+    <tr><td>My plan</td><td><code>#plan</code></td><td>Every semester left, reasons, suggestions, history</td></tr>
+    <tr><td>Choose electives</td><td><code>#electives</code></td><td>Ranked elective options with their effect</td></tr>
+    <tr><td>Learn &amp; practise</td><td><code>#learn</code></td><td>This semester’s study list, resources, checkpoints, practice</td></tr>
+    <tr><td>My progress</td><td><code>#progress</code></td><td>Courses passed vs skills proven; add results</td></tr>
+    <tr><td>What if…?</td><td><code>#adapt</code></td><td>Preview and apply events; see the plan change and why</td></tr>
+    <tr><td>Ask the buddy</td><td><code>#chat</code></td><td>Grounded questions, change requests, memory, guardrails</td></tr>
+    <tr><td>Career pathways</td><td><code>#pathways</code></td><td>Deeper views for core, higher studies, MBA, civil services and startup routes</td></tr>
+    <tr><td>Switch student</td><td><code>#onboard</code></td><td>Pick one of the 75 synthetic profiles</td></tr>
+  </table>
+  <figure class="crop-s"><img src="shots/24_pathways.jpg" alt="Career pathways"><figcaption><b>Career pathways.</b> Entry point to the path-specific screens.</figcaption></figure>
+  <p style="font-size:8.5pt;color:var(--muted);">Screens were captured automatically with <code>product/ux_design_source/capture.py</code> from a test instance of the app (synthetic student “Omkar Panda”, EE semester 3, SDE goal, interest-versus-evidence case; language model off). This document is <code>product/ux_design_source/ux_design.html</code>, printed to PDF with <code>render.py</code>.</p>
+</section>
+
+</body>
+</html>
