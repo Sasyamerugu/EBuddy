@@ -1,7 +1,45 @@
 import { api } from '../api/client.js';
 import { esc, badge, skill, needStudent, errorBox, link, md, codeWarning, courseNotes, pageHeader, section, tabs, wireTabs, empty, ring } from '../ui.js';
 
-const courseTile = (c) => `<article class="course-tile">
+// Books the official syllabus lists for a course (additive). No holdings data exists, so nothing claims "in the library".
+const bookList = (title, list) => list.length ? `<div class="small muted" style="margin-top:6px;">${title}</div>
+  <ol class="book-list">${list.map((b) => `<li>${esc(b)}</li>`).join('')}</ol>` : '';
+const textbooksDropdown = (b) => {
+  if (!b) return '';
+  const n = (b.textbooks || []).length + (b.references || []).length;
+  if (!n) return '<div class="small muted" style="margin-top:6px;">No textbook list for this course in the syllabus source.</div>';
+  return `<details class="books-dd"><summary>Textbooks (${n})</summary>${bookList('Text books', b.textbooks || [])}${bookList('Reference books', b.references || [])}</details>`;
+};
+const goalBookCard = (r) => `<article class="course-tile">
+  <div class="pill-row"><span class="code">${esc(r.course_code)}</span>${r.semester ? `<span class="chip">Semester ${r.semester}</span>` : ''}</div>
+  <h4>${esc(r.title)}</h4>
+  ${(r.goal_skills || []).length ? `<div class="small muted">Builds for your goal: ${esc(r.goal_skills.join(', '))}</div>` : ''}
+  ${bookList('Text books', r.textbooks || [])}${bookList('Reference books', r.references || [])}
+</article>`;
+const iitbbsBook = (b) => `<li class="iit-book">
+  <div class="proj-title">${esc(b.title)}</div>
+  <div class="small muted">${esc(b.authors)}${b.book_title && b.document_type === 'Book Chapter' ? ` · in <em>${esc(b.book_title)}</em>` : ''}</div>
+  <div class="pill-row small" style="margin-top:4px;"><span class="chip">${esc(b.document_type)}</span><span class="chip">${esc(b.school)}</span>${b.doi ? link(b.doi, 'Publisher page') : ''}</div>
+  <div class="small muted" style="margin-top:2px;">Matched words: ${esc((b.matched_words || []).join(', '))}</div></li>`;
+
+function booksSection(bk) {
+  if (!bk) return '';
+  const later = bk.for_your_goal.filter((r) => r.textbooks.length || r.references.length);
+  return section('Books', `
+    <div class="alert alert-info small"><strong>Where to find them:</strong> ${esc(bk.library_note)}</div>
+    ${bk.coverage_note ? `<div class="alert alert-warning small">${esc(bk.coverage_note)}</div>` : ''}
+    <p class="small muted" style="margin-bottom:8px;">Books for this semester's courses are under each course above (<strong>Textbooks</strong>).</p>
+    ${tabs('books', [
+      { id: 'goal', label: `For your goal (${later.length})`, html: later.length
+        ? `<p class="small muted" style="margin-bottom:8px;">Upcoming courses in your plan that build skills ${esc(bk.goal_name)} needs, with the books their syllabus lists.</p><div class="course-grid">${later.map(goalBookCard).join('')}</div>`
+        : empty('No upcoming course for your goal has a textbook list in the syllabus source.') },
+      { id: 'iitbbs', label: `Written at IIT BBS (${bk.written_at_iitbbs.length})`, html: bk.written_at_iitbbs.length
+        ? `<p class="small muted" style="margin-bottom:8px;">Books and book chapters by IIT Bhubaneswar authors whose titles share words with your goal (a keyword match, so check that each one is relevant).</p><ul class="proj-list" style="max-height:none;">${bk.written_at_iitbbs.map(iitbbsBook).join('')}</ul>`
+        : empty('No book or chapter by IIT BBS authors matches your goal.') }
+    ])}`, 'from your course syllabus and the library');
+}
+
+const courseTile = (c, books) => `<article class="course-tile">
   <div class="pill-row"><span class="code">${esc(c.display_code || c.course_id || '')}</span>${c.credits != null ? `<span class="chip">${c.credits} cr</span>` : ''}${c.weekly_hours != null ? `<span class="chip">${c.weekly_hours} h/wk</span>` : ''}</div>
   <h4>${esc(c.title || '')}</h4>
   ${codeWarning(c.course_notes)}${courseNotes(c.course_notes)}
@@ -9,7 +47,8 @@ const courseTile = (c) => `<article class="course-tile">
   <div class="res">${c.primary
     ? `<div>${link(c.primary.url, c.primary.title)}</div><div class="small muted">${esc(c.primary.provider)} · ${esc(c.primary.coverage_status)}</div>`
     : '<span class="small muted">No lecture resource in the knowledge base for this course.</span>'}
-    ${c.backups.length ? `<details style="margin-top:6px;"><summary class="small">Alternative resources (${c.backups.length})</summary>${c.backups.map((b) => `<div class="small" style="margin-top:4px;">${link(b.url, b.title)}</div>`).join('')}</details>` : ''}</div>
+    ${c.backups.length ? `<details style="margin-top:6px;"><summary class="small">Alternative resources (${c.backups.length})</summary>${c.backups.map((b) => `<div class="small" style="margin-top:4px;">${link(b.url, b.title)}</div>`).join('')}</details>` : ''}
+    ${books !== undefined ? textbooksDropdown(books) : ''}</div>
 </article>`;
 
 const questionCard = (q) => `<div class="q-card" id="q-${esc(q.question_id)}">
@@ -67,7 +106,10 @@ export function renderLearn(container, state) {
   async function load() {
     const body = document.getElementById('learn-body');
     try {
-      const d = await api.getLearnV2(state.studentId);
+      // books are extra: the screen still works if this call fails
+      const [d, bk] = await Promise.all([api.getLearnV2(state.studentId), api.books(state.studentId).catch(() => null)]);
+      const booksByCourse = {};
+      if (bk) bk.this_semester.forEach((r) => { booksByCourse[r.course_id] = r; });
       body.className = '';
       body.innerHTML = `
         ${pageHeader({
@@ -80,8 +122,9 @@ export function renderLearn(container, state) {
           <div><div class="eyebrow" style="color:var(--color-error);">Do this first</div><strong>${esc(r.title)}</strong><div class="small" style="margin-top:4px;">${esc(r.reason.why_this)}</div>
           ${r.url ? `<div style="margin-top:6px;">${link(r.url, 'Open the course lectures')}</div>` : ''}</div></div>`).join('')}</div>` : ''}
 
-        ${section("This semester's courses", d.courses.length ? `<div class="course-grid">${d.courses.map(courseTile).join('')}</div>` : empty('No courses this semester.'), `${d.courses.length} course(s)`)}
+        ${section("This semester's courses", d.courses.length ? `<div class="course-grid">${d.courses.map((c) => courseTile(c, bk ? (booksByCourse[c.course_id] || { textbooks: [], references: [] }) : undefined)).join('')}</div>` : empty('No courses this semester.'), `${d.courses.length} course(s)`)}
         <p class="small muted" style="margin-top:8px;">${esc(d.disclaimer)}</p>
+        ${booksSection(bk)}
         ${d.track ? trackSection(d.track) : ''}
         ${d.persona ? personaSection(d.persona) : ''}`;
 

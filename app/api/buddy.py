@@ -373,6 +373,53 @@ def course_recommendations(student_id: str, query: Optional[str] = None, overloa
             "llm_used": llm_used, "llm_error": llm_error, "data": result}
 
 
+@router.get("/students/{student_id}/books")
+def student_books(student_id: str):
+    """
+    Books for the Learn & practise screen (read-only, additive):
+      this_semester  textbooks / reference books the official syllabus lists for this semester's courses
+      for_your_goal  the same for upcoming plan courses that teach skills the goal needs
+      written_at_iitbbs  books and book chapters by IIT BBS authors whose titles match the goal (keyword match)
+    The dataset has no library holdings data, so nothing claims a copy is on the shelf.
+    """
+    from app.kb.textbooks_repo import books_for_course, faculty_books_matching
+    st = _need(student_id)
+    goal = onboarding_service.goals[student_id]
+    plan = plan_service.get_or_create(student_id)
+    planner = plan_service.planner
+    goal_skills = {r.skill_id for r in plan_service.requirements_for(goal.goal_id)}
+
+    def row(it, skills=None):
+        code = course_notes.display_code(it.course_id) or it.course_id
+        b = books_for_course(code)
+        return {"course_id": it.course_id, "course_code": code, "title": it.title or planner.course_info.get(it.course_id, {}).get("title", code),
+                "semester": it.semester_number, "goal_skills": [planner.skill_names.get(s, s) for s in (skills or [])],
+                "textbooks": b["textbooks"], "references": b["references"]}
+
+    courses = [it for it in plan.items if it.item_type == "course" and it.course_id]
+    now = [row(it) for it in courses if (it.semester_number or 0) == st.current_semester]
+    later = []
+    for it in sorted(courses, key=lambda x: (x.semester_number or 99, x.course_id)):
+        if (it.semester_number or 0) <= st.current_semester:
+            continue
+        hit = [s for s in planner.course_skills.get(it.course_id, []) if s in goal_skills]
+        if hit:
+            later.append(row(it, hit))
+    keywords = [goal.name, goal.description or ""] + [planner.skill_names.get(s, s) for s in goal_skills]
+    branch_mme = "EE" not in st.programme_id
+    with_books = sum(1 for r in now + later if r["textbooks"] or r["references"])
+    return {
+        "student_id": student_id, "goal_name": goal.name,
+        "this_semester": now, "for_your_goal": later,
+        "written_at_iitbbs": faculty_books_matching(keywords, limit=12),
+        "library_note": ("These are the books your course syllabus lists. The app has no record of which copies the "
+                         "IIT Bhubaneswar Central Library holds: check the library catalogue or ask at the issue desk."),
+        "coverage_note": (("The MME syllabus source used here has no textbook list for most courses yet, so many courses "
+                           "show none. Ask your course instructor for the prescribed books.") if branch_mme and with_books < len(now + later)
+                          else None),
+    }
+
+
 @router.get("/students/{student_id}/progress")
 def progress(student_id: str):
     _need(student_id)

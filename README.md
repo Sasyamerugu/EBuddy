@@ -24,7 +24,7 @@ All features of `ebuddy-full-upgrade` with the data and quiz accuracy work of `u
 | Core to MBA | Aptitude check no longer hangs at the end and no longer shows an inverted range; unverified-data notice on every tab |
 | Web app | Student-first and plain-language: short sidebar, Home with one next step, technical detail behind "Show details", Career pathways hub, light and dark themes, works on phones; files are served with `Cache-Control: no-cache` so updates show without a hard refresh |
 
-Verified on this branch: 396 tests pass locally (including the course recommender's), `scripts/ci.sh` passes, and all 75 profiles pass the 16 planner checks. The suite also passed inside the Docker image (356 tests at the time of that check).
+Verified on this branch: 400 tests pass locally (including the course recommender's), `scripts/ci.sh` passes, and all 75 profiles pass the 16 planner checks. The suite also passed inside the Docker image (356 tests at the time of that check).
 
 ---
 
@@ -79,7 +79,7 @@ A local PostgreSQL 16 with the user and database from `.env.example` is needed f
 | Check my level | Adaptive test, one question at a time; the start comes from past results, self-ratings carry no weight |
 | My plan | Every remaining semester (current one open): courses with the reason for each, catch-up blocks, career-track steps; rule checks, evidence and past versions under "Show details" |
 | Choose electives | Course recommender: electives this student can take this semester, ranked against their goal or what they type, with credit room, other eligible options, upcoming electives and courses they cannot take yet; an explanation written by the configured LLM or a fixed template |
-| Learn & practise | Resource cards for this semester's courses and the current track phase, checkpoints, projects, graded quick checks, unlocked hackathons; milestones and institute pointers for UPSC and startup |
+| Learn & practise | Resource cards for this semester's courses and the current track phase, checkpoints, projects, graded quick checks, unlocked hackathons; milestones and institute pointers for UPSC and startup; a "Textbooks" dropdown on each course (syllabus text and reference books) and a Books section with "For your goal" (books for upcoming plan courses that build goal skills) and "Written at IIT BBS" (books and book chapters by IIT BBS authors from the Central Library publications list, keyword-matched to the goal). The app has no library holdings data, so it says to check the Central Library catalogue |
 | What if…? | One click: "I aced a quiz", "I struggled in a quiz", "I don't want this course", "I want a different goal". Shows what was added, removed or moved, and why |
 | My progress | Courses passed and skills proven in a test, shown separately; add a result; all results |
 | Ask the buddy | Answers grounded in the plan ("why is EE3L004 in my plan"), suggested changes you approve or decline, refusal of off-topic requests and attempts to trick it; suggested questions in a side panel |
@@ -232,7 +232,7 @@ Run the suite inside the Docker image (it uses `ebuddy_test` on the compose data
 docker exec ebuddy_app python -m pytest tests -q
 ```
 
-Last results on this branch: 396 tests passed (765 subtests) locally (356 also passed inside the Docker image at an earlier commit); `scripts/ci.sh` passed; 75/75 profiles passed all 16 checks (`docs/evaluation/verify_75_profiles_report.md`); `scripts/check_data.py` reports 56 logged issues, 3 of them acknowledged high-severity (the ML4L001-ML4L003 code clash, the EE3L002 orphan module, the removed MBA reviewer attributions).
+Last results on this branch: 400 tests passed (765 subtests) locally (356 also passed inside the Docker image at an earlier commit); `scripts/ci.sh` passed; 75/75 profiles passed all 16 checks (`docs/evaluation/verify_75_profiles_report.md`); `scripts/check_data.py` reports 56 logged issues, 3 of them acknowledged high-severity (the ML4L001-ML4L003 code clash, the EE3L002 orphan module, the removed MBA reviewer attributions).
 
 ---
 

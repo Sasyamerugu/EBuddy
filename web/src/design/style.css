@@ -639,3 +639,9 @@ details.sem-block[open] > summary .chev { transform: rotate(180deg); }
 .proj-list { list-style: none; margin: 8px 0 0; display: grid; gap: 10px; max-height: 360px; overflow-y: auto; }
 .proj-list li { padding: 8px 10px; border-radius: var(--radius-sm); background: var(--bg-sunken); }
 .proj-title { font-size: 0.86rem; font-weight: 600; line-height: 1.35; }
+
+/* textbooks (Learn & practise) */
+.books-dd { margin-top: 8px; }
+.books-dd > summary { cursor: pointer; font-weight: 600; font-size: 0.85rem; color: var(--color-primary); }
+.book-list { margin: 4px 0 0 18px; display: grid; gap: 4px; font-size: 0.82rem; }
+.iit-book { min-width: 0; overflow-wrap: anywhere; padding: 8px 10px; border-radius: var(--radius-sm); background: var(--bg-sunken); }
