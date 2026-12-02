@@ -50,7 +50,7 @@
   },
   "evidence_rows_by_reliability_tier": {
     "medium": 13,
-    "strong": 1027,
+    "strong": 1042,
     "weak": 41
   },
   "rows": {
@@ -58,7 +58,7 @@
     "completed": 1972,
     "goal": 84,
     "interest": 158,
-    "evidence": 1081,
+    "evidence": 1096,
     "constraint": 81,
     "preference": 75
   },

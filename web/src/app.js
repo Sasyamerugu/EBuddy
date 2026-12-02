@@ -11,6 +11,7 @@ import { renderMBA } from './screens/mba.js';
 import { renderMTechScreen } from './screens/mtech.js';
 import { renderPathways } from './screens/pathways.js';
 import { renderCore } from './screens/core.js';
+import { renderElectives } from './screens/electives.js';
 import { api } from './api/client.js';
 import { store, esc, badge, TAG_LABELS, STAGES } from './ui.js';
 
@@ -21,6 +22,7 @@ const routes = {
   '#onboard': { title: 'Switch student', render: renderOnboarding },
   '#diagnostic': { title: 'Check my level', render: renderDiagnostic },
   '#plan': { title: 'My plan', render: renderPlan },
+  '#electives': { title: 'Choose electives', render: renderElectives },
   '#learn': { title: 'Learn & practise', render: renderLearn },
   '#adapt': { title: 'What if…?', render: renderAdapt },
   '#progress': { title: 'My progress', render: renderProgress },

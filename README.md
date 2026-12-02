@@ -24,7 +24,7 @@ All features of `ebuddy-full-upgrade` with the data and quiz accuracy work of `u
 | Core to MBA | Aptitude check no longer hangs at the end and no longer shows an inverted range; unverified-data notice on every tab |
 | Web app | Student-first and plain-language: short sidebar, Home with one next step, technical detail behind "Show details", Career pathways hub, light and dark themes, works on phones; files are served with `Cache-Control: no-cache` so updates show without a hard refresh |
 
-Verified on this branch: 367 tests pass locally, `scripts/ci.sh` passes, and all 75 profiles pass the 16 planner checks. The suite also passed inside the Docker image (356 tests at the time of that check).
+Verified on this branch: 393 tests pass locally (including the course recommender's), `scripts/ci.sh` passes, and all 75 profiles pass the 16 planner checks. The suite also passed inside the Docker image (356 tests at the time of that check).
 
 ---
 
@@ -78,6 +78,7 @@ A local PostgreSQL 16 with the user and database from `.env.example` is needed f
 | Switch student | Pick one of 75 sample students (filters for branch, year, goal, edge case), switch goal, or add a new student. Also in the top bar (Ctrl+K) |
 | Check my level | Adaptive test, one question at a time; the start comes from past results, self-ratings carry no weight |
 | My plan | Every remaining semester (current one open): courses with the reason for each, catch-up blocks, career-track steps; rule checks, evidence and past versions under "Show details" |
+| Choose electives | Course recommender: electives this student can take this semester, ranked against their goal or what they type, with credit room, other eligible options, upcoming electives and courses they cannot take yet; an explanation written by the configured LLM or a fixed template |
 | Learn & practise | Resource cards for this semester's courses and the current track phase, checkpoints, projects, graded quick checks, unlocked hackathons; milestones and institute pointers for UPSC and startup |
 | What if…? | One click: "I aced a quiz", "I struggled in a quiz", "I don't want this course", "I want a different goal". Shows what was added, removed or moved, and why |
 | My progress | Courses passed and skills proven in a test, shown separately; add a result; all results |
@@ -231,7 +232,7 @@ Run the suite inside the Docker image (it uses `ebuddy_test` on the compose data
 docker exec ebuddy_app python -m pytest tests -q
 ```
 
-Last results on this branch: 367 tests passed (765 subtests) locally (356 also passed inside the Docker image at an earlier commit); `scripts/ci.sh` passed; 75/75 profiles passed all 16 checks (`docs/evaluation/verify_75_profiles_report.md`); `scripts/check_data.py` reports 46 logged issues, 3 of them acknowledged high-severity (the ML4L001-ML4L003 code clash, the EE3L002 orphan module, the removed MBA reviewer attributions).
+Last results on this branch: 393 tests passed (765 subtests) locally (356 also passed inside the Docker image at an earlier commit); `scripts/ci.sh` passed; 75/75 profiles passed all 16 checks (`docs/evaluation/verify_75_profiles_report.md`); `scripts/check_data.py` reports 56 logged issues, 3 of them acknowledged high-severity (the ML4L001-ML4L003 code clash, the EE3L002 orphan module, the removed MBA reviewer attributions).
 
 ---
 
@@ -430,7 +431,19 @@ Four dedicated endpoints allow instant end-to-end testing of dynamic adaptation 
 
 ---
 
-## 10. Repository layout
+## 10. Course recommender (`app/recommender/`, merged from `main`)
+
+Recommends electives for the current semester. Everything that decides is rule-based: the credit limit (`academic_rule.json`), core credits and open slots, prerequisites, odd/even offering, completed courses minus active backlogs, the avoid list, and the ranking (70% skill match + 30% title/keyword match; below 0.20 a course is listed as "other eligible", not recommended). The LLM only writes the explanation from the validated shortlist; a guard checks every course code it cites and falls back to a fixed template if one is not in the shortlist. With no model configured the template is always used.
+
+- `GET /api/v2/students/{id}/recommendations?query=...` fills the request from the selected student's profile (branch, semester, CGPA, goal, transcript, backlogs, avoided courses). This is what the **Choose electives** screen uses.
+- `POST /recommend` takes the same fields directly (see `app/recommender/api.py`).
+- Data notes: MME slot IDs carry no semester, so `MME_SLOT_SEMESTER_MAP` in `app/recommender/kb.py` assigns one (to verify against the MME curriculum PDF); 10 wrong course-to-skill links were corrected and 33 missing ones added (`data/seed/kb/data_issue.csv`, `docs/course_skill_corrections.md`). Status and sanity rankings: `docs/RECOMMENDER_STATUS.md`.
+- The explanations were tuned with `gemini/gemini-3.5-flash-lite`; set it (or any LiteLLM model) through `LLM_MODEL` / `LLM_API_KEY` in `.env`. The project default stays `fake` (offline).
+- Tests: `tests/test_recommender.py` (24) and `tests/api/test_recommendations_endpoint.py`.
+
+---
+
+## 11. Repository layout
 
 ```
 app/
@@ -444,6 +457,7 @@ app/
   kb/          read-only repositories, including track_repo.py and mba_items.py (CAT items as exercises)
   llm/         LiteLLM gateway, guardrails, prompts, tasks
   personas/    nine persona packages
+  recommender/ course recommender: credits, eligibility, retrieval and scoring, explanation with hallucination guard
   services/    plan, adapt, mastery, reprocess, onboarding, diagnostic, chat, orchestrator, core_progress (mentor reviews)
   templates/, static/   older server-rendered pages
 web/           web app (vanilla JS modules, no build step): src/screens/*.js, src/design/{tokens,style}.css
@@ -455,3 +469,173 @@ scripts/       seed loader, generators, verifiers, ingestion
 tests/         unit, integration, conformance, API and upgrade tests
 docs/          submission document, changelogs, evaluation reports, decisions
 ```
+
+---
+
+## 11. Course Recommendation Engine
+
+The Course Recommendation Engine is an academic advisory module tailored for IIT Bhubaneswar B.Tech students in Electrical Engineering (EE) and Metallurgical and Materials Engineering (MME).
+
+### A. Recommendation Flow & Architectural Boundary
+
+```mermaid
+flowchart TD
+    Req["Student Request<br/>(branch, semester, cgpa, query, goal, completed, backlogs, avoid)"] --> Intent["1. Intent Determination<br/>(Query topics; if none, fall back to profile goal)"]
+    Intent --> Credits["2. Deterministic Credit Math<br/>(Core credits, limit from academic rules, remaining headroom)"]
+    Credits --> Eligibility["3. Deterministic Eligibility Filters<br/>(Prerequisites, semester parity, completed union, avoid list, headroom check)"]
+    Eligibility --> Retrieval["4. Scoring & Partitioning<br/>(70% skill + 30% title/unstemmed text overlap; score >= 0.20 -> recommendations, rest -> other_eligible)"]
+    Retrieval --> Shortlist["5. Validated Shortlist Payload<br/>(recommendations, other_eligible, future_options, credit_budget)"]
+    Shortlist --> LLM["6. LLM Explanation Gateway<br/>(Explains why courses fit; hallucination guard verifies cited codes)"]
+    LLM --> Response["Response<br/>(answer, llm_used, llm_error, structured data)"]
+```
+
+#### Deterministic Code vs. LLM Split
+- **Deterministic Python Core (100% code)**: Intent topic extraction, credit limit calculation (regular 26, overload 30, probation 18), core course deduction, slot headroom calculation, prerequisite verification DAG, semester parity offering checks, completed course inference minus backlogs, avoid filtering, relevance scoring, and partition between `recommendations` and `other_eligible`. The LLM has zero authority over course eligibility or credit limits.
+- **LLM Explanation Gateway**: The LLM receives **only** the validated shortlist. It writes the natural-language explanation and explains why each recommended course fits the student's goal. It must never invent courses, credits, or prerequisites.
+- **Hallucination Guard**: A regex parser verifies all course codes cited in the LLM response against the allowed identifiers (`recommendations`, `other_eligible`, `future_options`, `rejected`). If any uncited or hallucinated code appears, the system immediately discards the reply and falls back to a clean deterministic template.
+
+### B. Module Files (`app/recommender/`)
+
+| File | Description |
+|---|---|
+| `app/recommender/__init__.py` | Module package initialization for the course recommendation system. |
+| `app/recommender/api.py` | FastAPI router exposing `POST /recommend` with Pydantic request/response validation. |
+| `app/recommender/credits.py` | Deterministic credit limits, core course parsing, and open slot headroom budgeting. |
+| `app/recommender/engine.py` | Core recommendation orchestrator for intent fallback, candidate filtering, scoring, partitioning, and future options. |
+| `app/recommender/explain.py` | Explanation generation via LiteLLM with deterministic template fallback and strict hallucination guard. |
+| `app/recommender/kb.py` | Cached loaders and accessors for courses, prerequisites, offerings, skills, and slot mappings. |
+| `app/recommender/retrieval.py` | Rule-based tokenizer, stoplist filter, goal expansion, unstemmer, and hybrid course scoring. |
+
+### C. API Contract: `POST /recommend`
+
+#### Request Payload (`RecommendRequest`)
+```json
+{
+  "branch": "EE",
+  "semester": 7,
+  "cgpa": 8.0,
+  "goal": "Software engineering role",
+  "query": "what course should I take this semester",
+  "completed": ["EE1L001"],
+  "avoid": [],
+  "backlogs": [],
+  "overload_approved": false
+}
+```
+
+- `branch` *(str, required)*: Academic branch (`"EE"` or `"MME"`).
+- `semester` *(int, required)*: Current semester number (`1` to `8`).
+- `cgpa` *(float, required)*: Cumulative Grade Point Average (`0.0` to `10.0`).
+- `goal` *(str, optional)*: Long-term career or academic goal from student profile.
+- `query` *(str, optional)*: User prompt query; if omitted or generic, falls back to `goal`.
+- `completed` *(list[str], optional)*: Explicit list of completed courses.
+- `avoid` *(list[str], optional)*: Courses the student prefers to avoid.
+- `backlogs` *(list[str], optional)*: Uncleared core courses excluded from inferred completion.
+- `overload_approved` *(bool, optional)*: Whether Faculty Advisor overload approval is granted.
+
+#### Response Payload (`RecommendResponse`)
+- `answer` *(str)*: Natural language explanation formatted with course codes, titles, credits, reasons, and resources.
+- `llm_used` *(bool)*: `true` if generated by an LLM; `false` if generated by the deterministic template.
+- `llm_error` *(str, optional)*: Short description if template fallback was used (e.g. `"LLM_MODEL not configured"`).
+- `data` *(dict)*: Full structured payload containing `intent`, `credit_budget`, `recommendations`, `other_eligible`, `future_options`, and `rejected`.
+
+### D. Data Repositories & Locations
+
+| Entity | File Path | Records / Notes |
+|---|---|---|
+| Course Catalog | `data/seed/kb/course.csv` | 136 courses across EE, MME, Basic Sciences, and HSS. |
+| Course Offerings | `data/seed/kb/course_offering.csv` | Semester numbers and odd/even semester offering parity. |
+| Prerequisites | `data/seed/kb/course_prerequisite.csv` | Required and prerequisite relations between courses. |
+| Course-Skill Mappings | `data/seed/kb/course_skill.csv` | Course-to-skill mappings with proficiency weights. |
+| Skill Taxonomy | `data/seed/kb/skill.csv` | Canonical skill definitions, domains, and descriptions. |
+| Slot Options | `data/seed/kb/slot_option.csv` | Curriculum elective slot option mappings. |
+| Learning Resources | `data/seed/kb/resource.csv` | Curated NPTEL and video lecture resources. |
+| Course-Resource Links | `data/seed/kb/resource_course.csv` | Primary resource associations per course. |
+| Academic Rules | `data/seed/kb/academic_rule.json` | Baseline credit limits, probation, overload, and minor caps. |
+| Data Discrepancy Log | `data/seed/kb/data_issue.csv` | Audit tracking of verified and resolved data issues. |
+| Raw EE Curriculum | `data/raw/ee/curriculum_semester_table.csv` | Official B.Tech Electrical Engineering semester table. |
+| Raw MME Curriculum | `data/raw/mme/curriculum_semester_table.csv` | Official B.Tech Metallurgical & Materials Engg semester table. |
+
+### E. Academic Rules & Baseline Status
+
+All academic rules in `data/seed/kb/academic_rule.json` are designated with `status: "unsourced_baseline"` (`source_id: "UNSOURCED_BASELINE"`).
+
+- **Regular Credit Cap (`RULE_SEM_CREDIT_CAP_REGULAR`)**: Standard maximum of 26.0 credits (minimum 16.0 credits). Students with CGPA >= 8.50 may register for up to 30.0 credits with Faculty Advisor approval (`overload_approved=true`).
+- **Probation Credit Cap (`RULE_SEM_CREDIT_CAP_PROBATION`)**: Students on academic probation or with CGPA < 6.00 are restricted to a reduced cap of 18.0 credits.
+- **Minor Eligibility (`RULE_MINOR_ELIGIBILITY`)**: CGPA >= 8.00 at end of Sem IV enables 18-credit Minor enrollment across Sem V–VIII.
+- **Online Transfer Cap (`RULE_ONLINE_CREDIT_NPTEL`)**: Maximum 12.0 credits transferred from approved 8/12-week NPTEL/SWAYAM courses.
+
+### F. Assumptions & Known Data Quirks
+
+1. **MME Slot-to-Semester Mapping**: MME slot IDs in `slot_option.csv` (`MM_LATERAL_1`..`3`, `MM_ELECTIVE_1`..`5`) do not encode semester numbers. The engine establishes an explicit mapping in `app/recommender/kb.py` (`MME_SLOT_SEMESTER_MAP`):
+   - `MM_LATERAL_1` -> Semester 4
+   - `MM_LATERAL_2` -> Semester 5
+   - `MM_LATERAL_3` -> Semester 6
+   - `MM_ELECTIVE_1`, `MM_ELECTIVE_2` -> Semester 7
+   - `MM_ELECTIVE_3`, `MM_ELECTIVE_4`, `MM_ELECTIVE_5` -> Semester 8
+2. **Duplicate Course Codes in MME**: `ML4L001`, `ML4L002`, and `ML4L003` appear twice in seed data (as both core courses in Semester VII and slot options). Handled by resolving IDs with `_CORE` and `_ELEC` suffixes while presenting clean base codes to students.
+3. **Skill-Mapping Coverage & Corrections**: Seed data initially omitted skill rows for 34 slot-candidate courses and contained 10 mapping anomalies (e.g. *Soft Computing* mapped to *Power Electronics*). Approved mappings were added and anomalies were corrected and logged in `data_issue.csv` (see [docs/course_skill_corrections.md](file:///c:/Users/sasya/Downloads/EBuddy/docs/course_skill_corrections.md)).
+4. **Title-Based Matching (No Syllabus Text)**: In the seed dataset, `syllabus_text` and `learning_objectives` are empty for slot electives; retrieval relies on course titles, unstemmed tokens, and curated skill mappings.
+
+### G. How We Checked Data Quality
+
+Data quality and algorithmic correctness were verified through automated test suites and strict audit gates:
+1. **45 Pytest Suites**: Full regression test suite passing 100% green (`tests/test_recommender.py`, `tests/unit/test_import_boundaries.py`, `tests/test_db_free.py`, `tests/conformance/test_persona_conformance.py`, `tests/integration/test_walking_skeleton.py`).
+2. **Deterministic Verification**: Tested identical input runs producing strictly identical JSON responses and rankings.
+3. **Credit Arithmetic Bounds**: Verified `core_credits + headroom == limit` across Semesters 3 through 8 for both EE and MME.
+4. **Prerequisite DAG Integrity**: Tested that missing core prerequisites or active backlogs strictly reject candidate electives.
+5. **Skill Mapping Consistency**: Verified that all added skill IDs strictly exist in `skill.csv`, with before/after corrections tracked in `data/seed/kb/data_issue.csv`.
+6. **Air-Gap Egress Verification**: Confirmed zero outbound HTTP/network requests during test execution via `LITELLM_LOCAL_MODEL_COST_MAP=True` and test fixtures.
+
+### H. PowerShell Setup & Execution Guide
+
+#### 1. Setup Virtual Environment
+```powershell
+python -m venv .venv
+.\.venv\Scripts\Activate.ps1
+pip install -r requirements.txt
+```
+
+#### 2. Configure Environment Variables (`.env`)
+```ini
+# LLM Model Configuration
+# Tested model: gemini/gemini-3.5-flash-lite
+LLM_MODEL=gemini/gemini-3.5-flash-lite
+LLM_API_KEY=your_api_key_here
+LLM_API_BASE=
+
+# Air-gap safety flags
+LITELLM_LOCAL_MODEL_COST_MAP=True
+LITELLM_TELEMETRY=False
+```
+
+> **Note**: This is the model the project was tested with (`gemini/gemini-3.5-flash-lite`), and it is configured only through `LLM_MODEL`, `LLM_API_KEY`, `LLM_API_BASE` and `EMBEDDING_MODEL` (no hard-coded models, keys or endpoints).
+
+#### 3. Run Test Suite
+```powershell
+python -m pytest tests/test_recommender.py tests/unit/test_import_boundaries.py -v
+```
+
+#### 4. Start Local Backend
+```powershell
+uvicorn app.main:app --reload --port 8000
+```
+
+#### 5. Sample PowerShell API Request
+```powershell
+$body = @{
+    branch = "EE"
+    semester = 7
+    cgpa = 8.0
+    goal = "Software engineering role"
+    query = "what course should I take this semester"
+    completed = @("EE1L001")
+    avoid = @()
+    backlogs = @()
+    overload_approved = $false
+} | ConvertTo-Json
+
+$response = Invoke-RestMethod -Uri "http://127.0.0.1:8000/recommend" -Method Post -ContentType "application/json" -Body $body
+$response | ConvertTo-Json -Depth 5
+```
+

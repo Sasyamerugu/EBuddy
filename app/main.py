@@ -29,6 +29,7 @@ async def lifespan(_app: FastAPI):
     finally:
         reprocess_service.stop_worker()
 
+from app.recommender.api import router as recommender_router
 
 app = FastAPI(
     title="Adobe Personalised Learning Buddy",
@@ -62,6 +63,7 @@ app.include_router(simulator_router)
 app.include_router(admin_router)
 app.include_router(mba_router)
 app.include_router(buddy_router)
+app.include_router(recommender_router)
 
 # Ensure static directory exists and mount
 static_dir = os.path.join(os.path.dirname(__file__), "static")

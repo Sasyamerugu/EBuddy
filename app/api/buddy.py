@@ -343,6 +343,36 @@ def practice(student_id: str, req: PracticeRequest):
             "what_changed_and_why": res["what_changed_and_why"]}
 
 
+@router.get("/students/{student_id}/recommendations")
+def course_recommendations(student_id: str, query: Optional[str] = None, overload_approved: bool = False):
+    """
+    Elective recommendations for this semester from the course recommender (app/recommender), filled in from the
+    student's own profile: branch, semester, CGPA, goal, transcript, active backlogs and courses they chose to avoid.
+    Eligibility, credits and ranking are rule-based; the LLM (when configured) only writes the explanation, and a
+    hallucination guard falls back to a fixed template if it cites a course that is not in the shortlist.
+    """
+    from app.recommender.engine import recommend
+    from app.recommender.explain import explain
+    st = _need(student_id)
+    goal = onboarding_service.goals[student_id]
+    cons = plan_service.planner.parse_constraints(onboarding_service.constraints.get(student_id, []))
+    student = {
+        "branch": "EE" if "EE" in st.programme_id else "MME",
+        "semester": st.current_semester,
+        "cgpa": st.cgpa if st.cgpa is not None else 0.0,
+        "goal": goal.name,
+        "completed": list(onboarding_service.completed_courses.get(student_id, [])),
+        "avoid": sorted(cons["avoid"]),
+        "backlogs": list(onboarding_service.backlog_courses.get(student_id, [])),
+        "overload_approved": overload_approved,
+    }
+    q = (query or "").strip()[:500] or None
+    result = recommend(student=student, query=q)
+    answer, llm_used, llm_error = explain(result=result, student=student)
+    return {"student_id": student_id, "inputs": {**student, "query": q}, "answer": answer,
+            "llm_used": llm_used, "llm_error": llm_error, "data": result}
+
+
 @router.get("/students/{student_id}/progress")
 def progress(student_id: str):
     _need(student_id)

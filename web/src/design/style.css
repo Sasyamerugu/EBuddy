@@ -629,3 +629,6 @@ details.sem-block > summary .chev { display: inline-block; transition: transform
 details.sem-block[open] > summary .chev { transform: rotate(180deg); }
 .details-card { margin-top: 24px; }
 .details-card > summary { cursor: pointer; }
+
+/* choose electives */
+.ask-card label { font-size: 0.95rem; }
