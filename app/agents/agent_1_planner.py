@@ -246,6 +246,7 @@ class RoadmapPlannerAgent:
             new_items.append(PlanItem(
                 item_id=f"ITEM_REM_{_det_hex(f'{proposal.proposal_id}:rem:{n}:{ex_info.get('exercise_id') or ex_info.get('skill_id')}')}",
                 item_type="remediation",
+                title=f"Extra practice: {self.planner_engine.skill_names.get(ex_info.get('skill_id'), ex_info.get('skill_id') or 'catch-up')}",
                 course_id=ex_info.get("course_id"),
                 exercise_id=ex_info.get("exercise_id"),
                 semester_number=proposal.target_semester or student.current_semester,

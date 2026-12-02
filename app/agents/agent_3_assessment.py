@@ -10,6 +10,27 @@ from app.engine.skill_state import SkillStateUpdater
 from app.llm.tasks.grader import Grader
 from app.llm.tasks.question_gen import QuestionGenerator
 
+_SKILL_NAMES: Optional[Dict[str, str]] = None
+
+
+def _skill_name(skill_id: str) -> str:
+    """Readable skill name for student-facing text (falls back to the id)."""
+    global _SKILL_NAMES
+    if _SKILL_NAMES is None:
+        import csv, os
+        root = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
+        path = os.path.join(root, "data", "seed", "kb", "skill.csv")
+        try:
+            with open(path, encoding="utf-8-sig", newline="") as fh:
+                _SKILL_NAMES = {r["skill_id"]: r.get("name") or r["skill_id"] for r in csv.DictReader(fh)}
+        except OSError:
+            _SKILL_NAMES = {}
+    return _SKILL_NAMES.get(skill_id, skill_id)
+
+
+def _pct(score: float) -> str:
+    return f"{score:.0f}%" if float(score).is_integer() else f"{score:.1f}%"
+
 class AssessmentMasteryAgent:
     """
     AGENT 3 — ASSESSMENT / QUIZ / ASSIGNMENT AGENT
@@ -103,7 +124,8 @@ class AssessmentMasteryAgent:
             proposer_agent="agent_3_assessment",
             proposal_type="remediation_insertion",
             status="pending_student_approval",
-            reasoning=f"Student scored {score}% on {skill_id} (below 75% mastery threshold). Targeted reinforcement recommended.",
+            reasoning=(f"You scored {_pct(score)} in {_skill_name(skill_id)}, below the 75% this skill needs. "
+                       "Some extra practice now will make the next topics easier."),
             target_week=target_week,
             proposed_modifications={
                 "add_exercises": [
@@ -115,9 +137,9 @@ class AssessmentMasteryAgent:
                         "type": "remediation_practice"
                     }
                 ],
-                "recommended_focus": f"Concept review and formula drill on {skill_id}"
+                "recommended_focus": f"Concept review and formula drill on {_skill_name(skill_id)}"
             },
-            impact_summary=f"Adds 2 hours of targeted remediation practice for {skill_id} to ensure mastery before advancing.",
+            impact_summary=f"Adds 2 hours of practice in {_skill_name(skill_id)} before you move on.",
             created_at=datetime.now(timezone.utc)
         )
 

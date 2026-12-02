@@ -370,8 +370,8 @@
   <p class="lead">What we saw while capturing these screens, and what we have not yet been able to test.</p>
   <table>
     <tr><th>Gap</th><th>Where</th><th>Next step</th></tr>
-    <tr><td>Some system wording leaks through</td><td>Suggestion and catch-up texts show internal skill ids (e.g. <code>SKILL_DATABASES_SQL</code>) and third-person phrasing (“Student scored …”)</td><td>Map ids to skill names and rewrite these templates in the second person</td></tr>
-    <tr><td>A removed item can show its internal id</td><td>“What if…?” comparison, when a catch-up block is removed</td><td>Show the item’s title, as the plan page already does</td></tr>
+    <tr><td>Repeated suggestions</td><td>Each wrong answer in “Check my level” raises its own “Extra practice” suggestion, so one skill can appear more than once</td><td>Merge suggestions for the same skill, keeping the latest score</td></tr>
+    <tr><td>Approved extra practice is not carried forward</td><td>A later re-plan drops an approved extra-practice block; the change list says so and names the skill</td><td>Carry approved blocks into re-plans until the skill reaches the catch-up threshold</td></tr>
     <tr><td>Long remedial titles</td><td>Plan and Learn cards</td><td>Shorten to the skill name, keep the course code as a chip</td></tr>
     <tr><td>No usability test with real students yet</td><td>Whole product</td><td>Five-student hallway test of sign-up → plan → progress; time on task and where they hesitate</td></tr>
     <tr><td>Personas not yet checked against survey data</td><td>Section 1</td><td>Run the survey; adjust defaults (hours, goals offered first) to the responses</td></tr>

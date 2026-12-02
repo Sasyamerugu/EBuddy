@@ -164,9 +164,9 @@ class PlanService:
         for sid in sorted(set(old["skills"]) | set(new["skills"])):
             a, b = old["skills"].get(sid), new["skills"].get(sid)
             if a is None and b is not None:
-                out.append(f"New assessed evidence for {sid}: level {b:.1f}.")
+                out.append(f"New test result for {self.planner.skill_names.get(sid, sid)}: level {b:.1f}.")
             elif a is not None and b is not None and abs(a - b) >= 1.0:
-                out.append(f"Evidence-weighted level for {sid} moved from {a:.1f} to {b:.1f}.")
+                out.append(f"Your level in {self.planner.skill_names.get(sid, sid)} moved from {a:.1f} to {b:.1f}.")
         return out
 
     def _generate_explanation(self, old_plan: Optional[Plan], new_plan: Plan, diff: PlanDiff, mismatch: Optional[Dict[str, Any]]) -> str:

@@ -14,17 +14,31 @@ from datetime import datetime, timezone
 from app.contracts.student import EvidenceItem
 from app.contracts.plan import PlanDiff, Plan
 from app.engine.skill_state import SkillStateUpdater
+from app.engine.planner import WEAK_REMEDIATION_LEVEL
 from app.services.onboarding_service import onboarding_service
 from app.services.diagnostic_service import diagnostic_service
 from app.services.plan_service import plan_service, item_label
 from app.llm.tasks.explainer import Explainer
 from app.db import persistence
 
+
+def removed_catch_up_why(it, plan: Plan, states) -> str:
+    """Why a catch-up or approved extra-practice block left the plan, named by skill and true to what happened."""
+    r_sid = next(iter(it.reason.target_skills or []), None)
+    r_name = plan_service.planner.skill_names.get(r_sid, r_sid) if r_sid else "this skill"
+    r_state = next((x for x in states if x.skill_id == r_sid), None)
+    if r_sid and any(x.item_type == "remediation" and r_sid in (x.reason.target_skills or []) for x in plan.items):
+        return f"Folded into the catch-up block for {r_name} in the rebuilt plan."
+    if r_state is not None and r_state.estimated_level >= WEAK_REMEDIATION_LEVEL:
+        return (f"Extra practice in {r_name} is no longer needed: its level ({r_state.estimated_level:.1f}) "
+                f"is above the catch-up threshold ({WEAK_REMEDIATION_LEVEL:.0f}).")
+    return f"Dropped when the plan was rebuilt. If you still want extra practice in {r_name}, approve the suggestion again."
+
 PRESETS = {
-    "strong_quiz": "Strong Quiz (>= 85%)",
-    "weak_quiz": "Weak Quiz (< 40%) + Remedial Prerequisite Injection",
-    "course_rejection": "Course Rejection",
-    "goal_switch": "Goal Switch",
+    "strong_quiz": "Strong quiz result (85% or more)",
+    "weak_quiz": "Weak quiz result (below 40%): catch-up added",
+    "course_rejection": "You turn down a course",
+    "goal_switch": "You switch your goal",
 }
 
 
@@ -65,15 +79,15 @@ class AdaptService:
         name = self._skill_name(skill_id)
         if score >= 85.0:
             ok = st is not None and st.estimated_level >= 70.0
-            return (f"Timed quiz on {name}: {score:.0f}% (strong, assessed evidence). Rule: latest assessed score >= 85% and "
-                    f"evidence-weighted level >= 70 (now {lvl}) -> "
-                    + ("practice for this skill is tested out and pacing is accelerated; you are not made to repeat what you have shown."
-                       if ok else "not yet tested out because earlier results keep the overall level below 70; one more strong result will do it."))
+            return (f"You scored {score:.0f}% on a timed quiz in {name}. With 85% or more and an overall level of at least 70 "
+                    f"(yours is now {lvl}), "
+                    + ("you skip the practice for this skill and move ahead faster; you are not made to repeat what you have shown."
+                       if ok else "you could skip the practice, but earlier results keep your overall level below 70; one more strong result will do it."))
         if score < 40.0:
-            return (f"Timed quiz on {name}: {score:.0f}% (strong, assessed evidence). Rule: latest assessed score < 40% -> "
-                    f"a remedial prerequisite block for {name} is injected before dependent items (evidence-weighted level now {lvl}).")
-        return (f"Timed quiz on {name}: {score:.0f}% (strong, assessed evidence). Between 40% and 85% -> standard pacing; "
-                f"evidence-weighted level now {lvl}.")
+            return (f"You scored {score:.0f}% on a timed quiz in {name}. Below 40% means a catch-up (remedial) block for {name} "
+                    f"comes first, before the topics that build on it (your level is now {lvl}).")
+        return (f"You scored {score:.0f}% on a timed quiz in {name}. Between 40% and 85% your pace stays the same; "
+                f"your level is now {lvl}.")
 
     def _pick_strong_skill(self, student_id: str, plan: Plan) -> str:
         goal = onboarding_service.goals[student_id]
@@ -167,7 +181,7 @@ class AdaptService:
                         why = ("The interest-versus-evidence catch-up block moves to the skill with the weaker assessed "
                                "result; the planner schedules one block of this kind at a time.")
                     elif it.item_type == "remediation":
-                        why = "Catch-up no longer needed: the assessed level is now above the weak-result threshold."
+                        why = removed_catch_up_why(it, plan, res["states"])
                     elif it.track_phase_id:
                         why = "Track phase demonstrated on the quiz result, or re-paced."
                     else:
@@ -277,6 +291,8 @@ class AdaptService:
                 w = "Rejected by you (hard constraint)."
             elif it.item_type == "exercise":
                 w = "Practice set tested out: assessed evidence already meets the bar for this skill."
+            elif it.item_type == "remediation":
+                w = removed_catch_up_why(it, after, diagnostic_service.skill_states.get(student_id, []))
             elif it.track_phase_id:
                 w = "Track phase demonstrated on assessed evidence, or re-paced for the new goal."
             elif preset == "goal_switch":

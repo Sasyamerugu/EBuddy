@@ -638,16 +638,16 @@ class Planner(IPlanner):
 
         if mismatch:
             ms = mismatch["missing_prerequisite"]
-            add_remediation(ms, mismatch["explanation"], f"[{p1_label}] Address Interest vs. Evidence Gap in {ms}")
+            add_remediation(ms, mismatch["explanation"], f"[{p1_label}] Address Interest vs. Evidence Gap in {self.skill_names.get(ms, ms)}")
         for sid in weak_skills:
             if sid in gap_skill_ids or not gaps:
                 lvl = min(assessed_level(sid), latest_score(sid) if latest_score(sid) is not None else 100.0)
                 add_remediation(
                     sid,
-                    (f"REMEDIAL PREREQUISITE INJECTED: assessed evidence puts {self.skill_names.get(sid, sid)} at {lvl:.1f}% "
-                     f"(< {WEAK_REMEDIATION_LEVEL:.0f}%). A foundation block is scheduled first; advanced items that depend on it keep "
+                    (f"Catch-up first: your assessed results put {self.skill_names.get(sid, sid)} at {lvl:.1f}% "
+                     f"(below {WEAK_REMEDIATION_LEVEL:.0f}%). A foundation block is scheduled first; advanced items that depend on it keep "
                      f"their place but are paced after this block."),
-                    f"[{p1_label}] Weak assessed result: remedial prerequisite for {sid}",
+                    f"[{p1_label}] Weak assessed result: catch-up for {self.skill_names.get(sid, sid)}",
                 )
 
         # ------------------------------------------------------------------ semester loop

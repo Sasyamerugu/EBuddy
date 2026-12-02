@@ -9,7 +9,7 @@ export const store = {
 export const esc = (v) => String(v ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 export const plural = (n, one, many = one + 's') => `${n} ${Number(n) === 1 ? one : many}`;
 const PROPOSAL_LABEL = { goal_pivot: 'Change your goal', workload_reduction: 'Lighter week', credit_overload: 'Extra credits',
-  schedule_adjustment: 'Schedule change', resource_swap: 'Different resource' };
+  schedule_adjustment: 'Schedule change', resource_swap: 'Different resource', remediation_insertion: 'Extra practice' };
 export const proposalLabel = (p) => PROPOSAL_LABEL[p && p.proposal_type] || String((p && p.proposal_type) || 'Change').replace(/_/g, ' ');
 // the reasoning is written for the audit log ("Student requested ..."); show the student's own words instead
 export const proposalWhy = (p) => String((p && p.reasoning) || '')
