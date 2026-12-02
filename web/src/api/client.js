@@ -94,6 +94,7 @@ class ApiClient {
   chat(id, message) { return this._send('POST', '/api/chat', { student_id: id, message }); }
 
   // Adaptation simulator
+  compareQuiz(id, body = {}) { return this._send('POST', `/api/sim/${encodeURIComponent(id)}/compare/quiz`, body); }
   runPreset(id, preset, body = {}) { return this._send('POST', `/api/sim/${encodeURIComponent(id)}/preset/${preset}`, body); }
 
   // Admin

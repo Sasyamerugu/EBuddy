@@ -116,6 +116,101 @@ class AdaptService:
             return core
         return "GOAL_TRACK_SDE"
 
+    # ------------------------------------------------------------------ strong vs weak comparison (dry run)
+    def compare_quiz(self, student_id: str, skill_id: Optional[str] = None, strong_score: float = 92.0,
+                     weak_score: float = 28.0) -> Dict[str, Any]:
+        """The same student, the same skill, two mid-semester quiz outcomes, side by side.
+
+        Both branches start from the current plan and are previews: no evidence is saved, no plan version is created,
+        nothing is written to the database. Applying one for real is the strong_quiz / weak_quiz preset.
+        """
+        if not (85.0 <= strong_score <= 100.0) or not (0.0 <= weak_score < 40.0):
+            raise ValueError("Use a strong score of 85-100 and a weak score below 40.")
+        onboarding_service.ensure_student_onboarded(student_id)
+        before = plan_service.get_or_create(student_id)
+        student = onboarding_service.students[student_id]
+        sid = skill_id or self._pick_strong_skill(student_id, before)
+        if sid not in plan_service.planner.skill_names:
+            raise ValueError(f"Unknown skill '{sid}'.")
+        base_ev = list(diagnostic_service.evidence_ledger.get(student_id, []))
+        prev = next((s for s in diagnostic_service.skill_states.get(student_id, []) if s.skill_id == sid), None)
+        goal = onboarding_service.goals[student_id]
+        req = next((r for r in plan_service.requirements_for(goal.goal_id) if r.skill_id == sid), None)
+        sem = student.current_semester
+
+        def load(plan: Plan) -> Dict[str, Any]:
+            items = [it for it in plan.items if (it.semester_number or 0) == sem]
+            extra = [it for it in items if it.item_type != "course"]
+            return {"items": len(items), "credits": round(sum((it.credits or 0.0) for it in items if it.item_type == "course"), 1),
+                    "practice_items": sum(1 for it in extra if it.item_type in ("exercise", "remediation")),
+                    "extra_study_hours": round(sum((it.estimated_hours or 0.0) for it in extra), 1)}
+
+        def branch(kind: str, score: float) -> Dict[str, Any]:
+            ev = EvidenceItem(evidence_id=f"EV_PREVIEW_{uuid.uuid4().hex[:8]}", student_id=student_id, skill_id=sid,
+                              source_type="timed_quiz", score=float(score), reliability=1.0, attempts=1,
+                              recorded_at=datetime.now(timezone.utc), reliability_tier="strong",
+                              notes=f"Preview only: {kind} mid-semester quiz")
+            reason = self._quiz_reason(student_id, sid, score)
+            res = plan_service.preview_plan(student_id, base_ev + [ev], trigger=f"preview:{kind}_quiz", reasons=[reason])
+            plan, gaps = res["plan"], res["gaps"]
+            st = next((x for x in res["states"] if x.skill_id == sid), None)
+            gap = next((g for g in gaps if g["skill_id"] == sid), None)
+            diff = plan.plan_diff
+            def rows(items, change):
+                out = []
+                for it in items[:10]:
+                    if change == "added":
+                        why = it.reason.why_this
+                    elif it.item_type == "exercise":
+                        why = "Practice set tested out: the quiz result already meets the bar for this skill."
+                    elif it.item_type == "remediation" and "Interest vs. Evidence" in (it.reason.intent or ""):
+                        why = ("The interest-versus-evidence catch-up block moves to the skill with the weaker assessed "
+                               "result; the planner schedules one block of this kind at a time.")
+                    elif it.item_type == "remediation":
+                        why = "Catch-up no longer needed: the assessed level is now above the weak-result threshold."
+                    elif it.track_phase_id:
+                        why = "Track phase demonstrated on the quiz result, or re-paced."
+                    else:
+                        why = "No longer required after re-planning."
+                    out.append({"item": item_label(it), "item_type": it.item_type, "semester": it.semester_number, "why": why})
+                return out
+            return {
+                "kind": kind, "score": score,
+                "level_after": round(st.estimated_level, 1) if st else None,
+                "gap_after": gap["gap"] if gap else 0.0,
+                "needs_remediation": bool(gap and gap["needs_remediation"]),
+                "meets_target": bool(req and st and st.estimated_level >= req.required_level),
+                "added": rows(diff.added_items if diff else [], "added"),
+                "removed": rows(diff.removed_items if diff else [], "removed"),
+                "moved": len(diff.modified_items) if diff else 0,
+                "this_semester": load(plan),
+                "validation_passed": bool(plan.validation_report.passed) if plan.validation_report else None,
+                "reason": reason,
+                "_labels": {item_label(it) for it in plan.items},
+            }
+
+        strong, weak = branch("strong", strong_score), branch("weak", weak_score)
+        strong_labels, weak_labels = strong.pop("_labels"), weak.pop("_labels")
+        only_strong, only_weak = sorted(strong_labels - weak_labels), sorted(weak_labels - strong_labels)
+        name = self._skill_name(sid)
+        ss, ws = strong["this_semester"], weak["this_semester"]
+        summary = (f"{strong_score:.0f}% in {name}: {len(strong['removed'])} item(s) dropped, "
+                   f"{ss['extra_study_hours']} h of practice and catch-up this semester. "
+                   f"{weak_score:.0f}% in {name}: {len(weak['added'])} item(s) added"
+                   + (" (a catch-up block before the harder topics)" if weak["needs_remediation"] else "")
+                   + f", {ws['extra_study_hours']} h of practice and catch-up this semester. Course credits stay at "
+                   f"{ss['credits']:g} in both: degree courses never change because of one quiz.")
+        return {
+            "student_id": student_id, "skill_id": sid, "skill_name": name, "semester": sem,
+            "level_before": round(prev.estimated_level, 1) if prev else None,
+            "target_level": req.required_level if req else None,
+            "current_version": before.version, "current_this_semester": load(before),
+            "strong": strong, "weak": weak,
+            "only_in_strong": only_strong, "only_in_weak": only_weak,
+            "summary": summary, "stored": False,
+            "note": "Preview only: nothing was saved. Use 'I aced a quiz' or 'I struggled in a quiz' to apply one for real.",
+        }
+
     # ------------------------------------------------------------------ presets
     def run_preset(self, student_id: str, preset: str, skill_id: Optional[str] = None, score: Optional[float] = None,
                    course_id: Optional[str] = None, goal_id: Optional[str] = None) -> Dict[str, Any]:

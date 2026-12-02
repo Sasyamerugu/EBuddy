@@ -196,6 +196,15 @@ class PlanService:
             return self._create_or_update_plan(student_id, trigger, reasons, horizon)
 
     def _create_or_update_plan(self, student_id: str, trigger: str, reasons: Optional[List[str]], horizon: str) -> Dict[str, Any]:
+        final_plan, gaps, new_snap = self._build_candidate(student_id, trigger, reasons, horizon)
+        return self.commit(student_id, final_plan, trigger, gaps=gaps, snapshot=new_snap)
+
+    def _build_candidate(self, student_id: str, trigger: str, reasons: Optional[List[str]], horizon: str,
+                         evidence_override: Optional[List[Any]] = None):
+        """Builds, diffs, explains and validates the next version without storing it.
+
+        evidence_override lets a preview plan with hypothetical evidence (e.g. a simulated quiz) that is never saved.
+        """
         student = onboarding_service.students.get(student_id)
         if not student:
             raise ValueError(f"Student {student_id} not onboarded")
@@ -204,8 +213,12 @@ class PlanService:
         constraints = onboarding_service.constraints.get(student_id, [])
         preferences = onboarding_service.preferences.get(student_id, [])
         interests = onboarding_service.interests.get(student_id, [])
-        evidence = diagnostic_service.evidence_ledger.get(student_id, [])
-        states = diagnostic_service.skill_states.get(student_id, [])
+        if evidence_override is None:
+            evidence = diagnostic_service.evidence_ledger.get(student_id, [])
+            states = diagnostic_service.skill_states.get(student_id, [])
+        else:
+            evidence = list(evidence_override)
+            states = diagnostic_service.state_updater.update_states(student_id, evidence)
 
         old_plan = self.get_plan(student_id)  # restores the stored version after a restart, so numbering continues
         new_version = (old_plan.version + 1) if old_plan else 1
@@ -218,8 +231,11 @@ class PlanService:
             aims_text=onboarding_service.aims_and_aspirations.get(student_id) or student.aims,
             version=new_version, horizon=horizon, evidence=evidence, interests=interests)
 
-        new_snap = self._snapshot(student_id)
-        auto_reasons = self._explain_input_changes(self.input_snapshots.get(student_id), new_snap)
+        if evidence_override is None:
+            new_snap = self._snapshot(student_id)
+            auto_reasons = self._explain_input_changes(self.input_snapshots.get(student_id), new_snap)
+        else:
+            new_snap, auto_reasons = None, []
         all_reasons = list(dict.fromkeys(list(reasons or []) + auto_reasons))
         diff = self._compute_plan_diff(old_plan, candidate, trigger=trigger, reasons=all_reasons)
         what_changed = self._generate_explanation(old_plan, candidate, diff, candidate.mismatch_warning)
@@ -232,7 +248,15 @@ class PlanService:
                             "Failed checks: " + ("; ".join(errors) or "see the validation report") + "\n\n" + (what_changed or ""))
 
         final_plan = candidate.model_copy(update={"validation_report": report, "plan_diff": diff, "what_changed_and_why": what_changed})
-        return self.commit(student_id, final_plan, trigger, gaps=gaps, snapshot=new_snap)
+        return final_plan, gaps, new_snap
+
+    def preview_plan(self, student_id: str, evidence_override: List[Any], trigger: str, reasons: Optional[List[str]] = None,
+                     horizon: str = "degree") -> Dict[str, Any]:
+        """What the next version WOULD be with this evidence. Nothing is stored: no evidence, no version, no database write."""
+        with self._lock:
+            plan, gaps, _ = self._build_candidate(student_id, trigger, reasons, horizon, evidence_override=evidence_override)
+            states = diagnostic_service.state_updater.update_states(student_id, list(evidence_override))
+            return {"plan": plan, "gaps": gaps, "states": states}
 
     def commit(self, student_id: str, final_plan: Plan, trigger: str, gaps: Optional[List[Dict[str, Any]]] = None,
                snapshot: Optional[Dict[str, Any]] = None) -> Dict[str, Any]:

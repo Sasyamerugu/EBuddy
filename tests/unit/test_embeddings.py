@@ -74,7 +74,24 @@ def test_vectors_from_another_model_are_never_compared(tmp_path, monkeypatch, li
     idx = ei.EmbeddingIndex(path=str(out))
     ok, why = idx.compatible()
     assert not ok and "different models" in why
-    assert idx.search("power electronics")["method"] == "keyword"
+    # the shipped vectors are discarded and everything is re-embedded with the configured model before use
+    res = idx.search("power electronics")
+    assert res["method"] == "embedding" and idx.meta["model"] == "gemini/text-embedding-004"
+    assert "in memory" in idx.status()["source"]
+
+
+def test_no_shipped_file_but_live_model_builds_in_memory(tmp_path, monkeypatch, live):
+    idx = ei.EmbeddingIndex(path=str(tmp_path / "none.jsonl"))
+    assert idx.search("renewable energy microgrid")["method"] == "embedding"
+    assert idx.status()["vectors"] == len(ei.kb_texts()) and not (tmp_path / "none.jsonl").exists()
+
+
+def test_failed_in_memory_build_falls_back_to_keywords(tmp_path, monkeypatch, live):
+    def broken(self, texts, strict=False):
+        raise RuntimeError("rate limited")
+    monkeypatch.setattr(type(llm_client), "embed", broken)
+    idx = ei.EmbeddingIndex(path=str(tmp_path / "none.jsonl"))
+    assert idx.search("renewable energy microgrid")["method"] == "keyword"
 
 
 def test_changed_text_is_marked_stale(tmp_path, monkeypatch, live):

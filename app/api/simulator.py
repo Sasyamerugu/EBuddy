@@ -41,6 +41,19 @@ def run_simulation_preset(student_id: str, preset: str, req: PresetRequest = Pre
     except ValueError as e:
         raise HTTPException(status_code=400, detail=str(e))
 
+class CompareQuizRequest(BaseModel):
+    skill_id: Optional[str] = None
+    strong_score: float = 92.0
+    weak_score: float = 28.0
+
+@router.post("/{student_id}/compare/quiz")
+def compare_strong_vs_weak_quiz(student_id: str, req: CompareQuizRequest = CompareQuizRequest()):
+    """Same student, same skill: the plan after a strong vs a weak mid-semester quiz, side by side. Preview only (nothing stored)."""
+    try:
+        return adapt_service.compare_quiz(student_id, skill_id=req.skill_id, strong_score=req.strong_score, weak_score=req.weak_score)
+    except ValueError as e:
+        raise HTTPException(status_code=400, detail=str(e))
+
 class MidsemStressSimulationRequest(BaseModel):
     week_number: int = 9   # first mid-semester week of the official Autumn 2026 calendar
     simulated_quiz_score: float = 45.0

@@ -6,6 +6,8 @@ Precomputed embeddings for courses, skills and learning resources.
   Nothing is rebuilt at startup.
 * Each item stores a hash of the exact text that was embedded. An item whose text has changed since the build is
   treated as stale and is not used.
+* If no matching file is shipped but a live embedding model is configured, the items are embedded in memory on
+  first use (ensure_ready); nothing is written to disk.
 * The file is used only when its model and dimensions match the configured EMBEDDING_MODEL /
   EMBEDDING_DIMENSIONS and a live model is available to embed the query; vectors from different models live in
   different spaces and must never be compared. Otherwise search falls back to keyword overlap and says so.
@@ -135,6 +137,42 @@ class EmbeddingIndex:
             self.missing = [k for k in current if k not in self.vectors and k not in self.stale]
 
     # -- compatibility with the configured model
+    def ensure_ready(self) -> None:
+        """Safety net: when a live embedding model is configured but the shipped file is missing, from another model,
+        or has stale/missing items, embed what is needed in memory on first use (one batched pass, a few seconds).
+        Nothing is written to disk; a failure falls back to keyword search and is retried after a cool-down."""
+        import time
+        from app.llm.client import llm_client
+        if not llm_client.is_live() or not llm_client.embedding_model or time.time() < getattr(self, "_retry_after", 0):
+            return
+        with self._lock:
+            want_model, want_dim = llm_client.embedding_model, llm_client.embedding_dimensions
+            same = (_norm_model(self.meta.get("model", "")) == _norm_model(want_model)
+                    and int(self.meta.get("dimensions") or 0) == want_dim and bool(self.vectors))
+            todo = [k for k in self.items if k not in self.vectors] if same else list(self.items)
+            if not todo:
+                return
+            try:
+                fresh: Dict[Tuple[str, str], List[float]] = {}
+                for i in range(0, len(todo), 96):
+                    chunk = todo[i:i + 96]
+                    vecs = llm_client.embed([self.items[k]["text"] for k in chunk], strict=True)
+                    if any(len(v) != want_dim for v in vecs):
+                        raise RuntimeError(f"model returned {len(vecs[0])} dimensions, expected {want_dim}")
+                    fresh.update(zip(chunk, vecs))
+            except Exception as e:
+                self._retry_after = time.time() + 600
+                self.load_error = None
+                logger.warning("In-memory embedding build failed (%s); keyword search is used.", str(e)[:160])
+                return
+            if not same:
+                self.vectors = {}
+                self.meta = {"model": want_model, "dimensions": want_dim, "built_at": None,
+                             "generator": "built in memory at first use (no matching shipped file)"}
+            self.vectors.update(fresh)
+            self.stale, self.missing = [], []
+            logger.info("Embedded %d item(s) in memory with %s @ %d.", len(fresh), want_model, want_dim)
+
     def compatible(self) -> Tuple[bool, str]:
         from app.llm.client import llm_client
         if not self.vectors:
@@ -153,6 +191,7 @@ class EmbeddingIndex:
     def status(self) -> Dict[str, Any]:
         ok, why = self.compatible()
         return {"file": os.path.relpath(self.path, ROOT).replace(os.sep, "/"), "model": self.meta.get("model"), "dimensions": self.meta.get("dimensions"),
+                "source": self.meta.get("generator", "shipped file" if self.meta else None),
                 "built_at": self.meta.get("built_at"), "vectors": len(self.vectors), "items": len(self.items),
                 "stale": len(self.stale), "missing": len(self.missing), "in_use": ok, "reason": why}
 
@@ -170,6 +209,7 @@ class EmbeddingIndex:
     def search(self, query: str, kinds: Optional[List[str]] = None, k: int = 8) -> Dict[str, Any]:
         """Semantic search when the shipped vectors can be used; keyword overlap otherwise (the response says which)."""
         kinds = kinds or ["course", "skill", "resource"]
+        self.ensure_ready()
         ok, why = self.compatible()
         if ok:
             from app.llm.client import llm_client
@@ -194,6 +234,7 @@ class EmbeddingIndex:
 
     def similar_skills(self, vec: List[float], k: int = 4, min_score: float = 0.5) -> List[Tuple[str, float]]:
         """Skills closest to a real (live) embedding. Callers pass only vectors produced by the live model."""
+        self.ensure_ready()
         if not self.compatible()[0] or not vec or len(vec) != int(self.meta.get("dimensions") or 0):
             return []
         scored = [(key[1], cosine(vec, v)) for key, v in self.vectors.items() if key[0] == "skill"]
