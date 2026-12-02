@@ -24,7 +24,7 @@ All features of `ebuddy-full-upgrade` with the data and quiz accuracy work of `u
 | Core to MBA | Aptitude check no longer hangs at the end and no longer shows an inverted range; unverified-data notice on every tab |
 | Web app | Student-first and plain-language: short sidebar, Home with one next step, technical detail behind "Show details", Career pathways hub, light and dark themes, works on phones; files are served with `Cache-Control: no-cache` so updates show without a hard refresh |
 
-Verified on this branch: 400 tests pass locally (including the course recommender's), `scripts/ci.sh` passes, and all 75 profiles pass the 16 planner checks. The suite also passed inside the Docker image (356 tests at the time of that check).
+Verified on this branch: 412 tests pass locally (including the course recommender's), `scripts/ci.sh` passes, and all 75 profiles pass the 16 planner checks. The suite also passed inside the Docker image (356 tests at the time of that check).
 
 ---
 
@@ -87,7 +87,7 @@ A local PostgreSQL 16 with the user and database from `.env.example` is needed f
 | Core to Core | Research route: readiness gate per research area, deterministic faculty ranking, taster tasks and paper summaries scored by a named mentor (only reviewed scores count), guided paper reader with a self-check. Each professor card has a **Projects** dropdown listing their research projects (title, role, funder, grant, years) from the institute project lists, each labelled "institute list" or "compiled, not verified". Industry route: GATE phases, design tools, core internships and PSUs. This week: budget and focus from the official calendar, CGPA protection in exam weeks |
 | Core to M.Tech | Computed from the student's profile: GATE eligibility and five post-degree routes, weeks to the exam from the published dates, phased plan and topic priorities, this week's guidance with CGPA protection, mock logging with a score band (2+ mocks) and an honest readiness checklist, a tiered shortlist with excluded programmes explained, milestones, branch-specific interview practice and the after-result re-plan. All M.Tech seed data is SAMPLE and labelled |
 | Core to MBA | Five routes compared, career map, aptitude self-check and profile audit, weekly guidance, story builder, mocks and shortlist, interview and WAT practice, re-plan and pivot. MBA data is unverified and labelled |
-| Admin | Edit profiles, scores, course data and rules with immediate re-processing; reset; re-processing log; link to Adminer; mentor reviews of Core-to-Core work (API) |
+| Admin | Edit profiles, scores, course data and rules with immediate re-processing; **add a new course** (`POST /api/admin/courses`): only that course is processed: tagged against the skill list from its title and syllabus (keyword overlap; an LLM, if configured, may only suggest skills that code then checks), linked to prerequisites, an elective slot and goal relevance, embedded, and only affected students are re-planned. A course that fits no skill is stored as **unmapped**, listed, and never recommended; the admin can extend the skill list instead; reset; re-processing log; link to Adminer; mentor reviews of Core-to-Core work (API) |
 | For reviewers | Six-minute walkthrough, how the buddy decides, and the data caveats |
 
 Navigation is a short sidebar in learning order (Home, Check my level, My plan, Learn & practise, My progress, What if…?, Ask the buddy, Career pathways) with Switch student, Admin and For reviewers in its footer. Screens use plain language and keep technical detail (rule checks, evidence weights, past versions) behind "Show details". There is a student quick-switcher in the top bar (Ctrl+K), light and dark themes (follows the system, toggle in the top bar) and a mobile navigation drawer. The UI uses no CDN, web font or external script.
@@ -232,7 +232,7 @@ Run the suite inside the Docker image (it uses `ebuddy_test` on the compose data
 docker exec ebuddy_app python -m pytest tests -q
 ```
 
-Last results on this branch: 400 tests passed (765 subtests) locally (356 also passed inside the Docker image at an earlier commit); `scripts/ci.sh` passed; 75/75 profiles passed all 16 checks (`docs/evaluation/verify_75_profiles_report.md`); `scripts/check_data.py` reports 56 logged issues, 3 of them acknowledged high-severity (the ML4L001-ML4L003 code clash, the EE3L002 orphan module, the removed MBA reviewer attributions).
+Last results on this branch: 412 tests passed (765 subtests) locally (356 also passed inside the Docker image at an earlier commit); `scripts/ci.sh` passed; 75/75 profiles passed all 16 checks (`docs/evaluation/verify_75_profiles_report.md`); `scripts/check_data.py` reports 56 logged issues, 3 of them acknowledged high-severity (the ML4L001-ML4L003 code clash, the EE3L002 orphan module, the removed MBA reviewer attributions).
 
 ---
 

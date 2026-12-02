@@ -104,6 +104,10 @@ class ApiClient {
   adminCourses(q) { return this._get(`/api/admin/courses?q=${encodeURIComponent(q || '')}`); }
   adminEditCourse(courseId, data) { return this._send('PATCH', `/api/admin/courses/${encodeURIComponent(courseId)}`, data); }
   adminRules() { return this._get('/api/admin/rules'); }
+  adminAddCourse(data) { return this._send('POST', '/api/admin/courses', data); }
+  adminPreviewCourseTags(data) { return this._send('POST', '/api/admin/courses/tag-preview', data); }
+  adminAddedCourses() { return this._get('/api/admin/courses/added'); }
+  adminSlots() { return this._get('/api/admin/slots'); }
   adminEditRule(ruleId, parameters) { return this._send('PATCH', `/api/admin/rules/${encodeURIComponent(ruleId)}`, { parameters }); }
   adminReset() { return this._send('POST', '/api/admin/reset', {}); }
   adminReprocessLog() { return this._get('/api/admin/reprocess-log'); }

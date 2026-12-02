@@ -217,6 +217,31 @@ def write_course(course_id: str, fields: Dict[str, Any]) -> bool:
     return bool(_run(q, False))
 
 
+def insert_course(course_id: str, title: str, credits: float, department_id: str, syllabus: str, objectives: str,
+                  status: str, skills: List[Dict[str, Any]], prereqs: List[str], slot_id: Optional[str],
+                  new_skill: Optional[Dict[str, Any]]) -> bool:
+    """Mirrors an admin-added course (and its skill links, prerequisites, slot and any new skill) to PostgreSQL."""
+    def q(cur):
+        if new_skill:
+            cur.execute("""INSERT INTO kb.skill (skill_id, name, domain, description, status) VALUES (%s,%s,%s,%s,%s)
+                           ON CONFLICT (skill_id) DO NOTHING""",
+                        (new_skill["skill_id"], new_skill["name"], new_skill["domain"], new_skill["description"], new_skill["status"]))
+        cur.execute("""INSERT INTO kb.course (course_id, course_code, display_code, title, department_id, credits,
+                       syllabus_text, learning_objectives, in_semester_table, status)
+                       VALUES (%s,%s,%s,%s,%s,%s,%s,%s,FALSE,%s) ON CONFLICT (course_id) DO NOTHING""",
+                    (course_id, course_id, course_id, title, department_id, credits, syllabus or None, objectives or None, status))
+        for s in skills:
+            cur.execute("""INSERT INTO kb.course_skill (course_id, skill_id, level_taught, weight, mapping_method, status)
+                           VALUES (%s,%s,%s,%s,%s,'draft_for_review') ON CONFLICT DO NOTHING""",
+                        (course_id, s["skill_id"], 50.0, 1.0, s.get("method", "keyword_overlap")[:50]))
+        for p in prereqs:
+            cur.execute("INSERT INTO kb.course_prerequisite (course_id, prereq_id) VALUES (%s,%s) ON CONFLICT DO NOTHING", (course_id, p))
+        if slot_id:
+            cur.execute("INSERT INTO kb.slot_option (slot_id, course_id) VALUES (%s,%s) ON CONFLICT DO NOTHING", (slot_id, course_id))
+        return True
+    return bool(_run(q, False))
+
+
 def write_rule_parameters(rule_id: str, parameters: Dict[str, Any]) -> bool:
     def q(cur):
         cur.execute("UPDATE kb.academic_rule SET parameters=%s WHERE rule_id=%s", (json.dumps(parameters), rule_id))

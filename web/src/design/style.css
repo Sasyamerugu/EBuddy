@@ -645,3 +645,8 @@ details.sem-block[open] > summary .chev { transform: rotate(180deg); }
 .books-dd > summary { cursor: pointer; font-weight: 600; font-size: 0.85rem; color: var(--color-primary); }
 .book-list { margin: 4px 0 0 18px; display: grid; gap: 4px; font-size: 0.82rem; }
 .iit-book { min-width: 0; overflow-wrap: anywhere; padding: 8px 10px; border-radius: var(--radius-sm); background: var(--bg-sunken); }
+
+/* Admin: add a new course */
+.add-course label { display: grid; gap: 4px; font-size: 0.82rem; font-weight: 600; margin-bottom: 8px; }
+.add-course textarea, .add-course select, .add-course input { width: 100%; box-sizing: border-box; font-weight: 400; }
+.add-course-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(180px, 1fr)); gap: 8px 12px; }

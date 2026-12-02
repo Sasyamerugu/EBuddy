@@ -144,8 +144,14 @@ class ReprocessService:
             from app.services.mtech_progress_service import mtech_progress_service
             mtech_progress_service.clear_all()
             plan_service.reset()
+            plan_service.planner.skill_names.clear()          # drops skills an admin added
             plan_service.planner._load_knowledge_base()
             plan_service.validator._load_knowledge_base()
+            rel = plan_service.planner.relevance_engine        # drops goal relevance / skills of admin-added courses
+            rel.relevance_map.clear(); rel.course_skills.clear(); rel._load()
+            plan_service.planner.rule_engine.prereqs.clear(); plan_service.planner.rule_engine._load_prereqs()
+            from app.services.course_intake_service import course_intake_service
+            course_intake_service.reset()
             if hasattr(plan_service.planner.rule_engine, "_rules_cache"):
                 del plan_service.planner.rule_engine._rules_cache
             plan_service._load_requirements()

@@ -309,6 +309,48 @@ def edit_course(course_id: str, req: CourseEditRequest):
         persistence.write_course(course_id, fields)
     return {"status": "success", **res}
 
+class NewSkillRequest(BaseModel):
+    name: str
+    domain: Optional[str] = None
+    description: Optional[str] = None
+
+class NewCourseRequest(BaseModel):
+    course_id: str = Field(..., description="e.g. EE4L021")
+    title: str
+    credits: float
+    department_id: Optional[str] = None
+    syllabus: Optional[str] = ""
+    learning_objectives: Optional[str] = ""
+    prerequisites: List[str] = []
+    elective_slot: Optional[str] = Field(None, description="Elective slot the course is offered in, e.g. SLOT_SEM7_ELECTIVE_1")
+    new_skill: Optional[NewSkillRequest] = Field(None, description="Extend the taxonomy: create this skill and map the course to it")
+
+@router.post("/courses")
+def add_course(req: NewCourseRequest):
+    """Adds a new course and processes only that course: skill tagging (or UNMAPPED), links, embedding, affected re-plans."""
+    from app.services.course_intake_service import course_intake_service
+    try:
+        return course_intake_service.add_course(req.model_dump())
+    except ValueError as e:
+        raise HTTPException(status_code=400, detail=str(e))
+
+@router.post("/courses/tag-preview")
+def preview_course_tags(req: NewCourseRequest):
+    """Shows the skills a course would be tagged to, without adding it."""
+    from app.services.course_intake_service import course_intake_service
+    return course_intake_service.tag(req.title, req.syllabus or "", req.learning_objectives or "")
+
+@router.get("/courses/added")
+def added_courses():
+    """Courses added through the admin page since the last reset, with the unmapped ones listed separately."""
+    from app.services.course_intake_service import course_intake_service
+    return {"added": list(course_intake_service.added.values()), "unmapped": course_intake_service.unmapped()}
+
+@router.get("/slots")
+def list_elective_slots():
+    planner = plan_service.planner
+    return {"slots": [{"slot_id": k, "options": len(v)} for k, v in sorted(planner.slot_options.items())]}
+
 @router.get("/rules")
 def list_rules():
     return {"rules": list(plan_service.validator.academic_rules.values())}

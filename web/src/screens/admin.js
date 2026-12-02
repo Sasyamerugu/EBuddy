@@ -21,6 +21,27 @@ export function renderAdmin(container, state) {
       <div class="filters"><input id="ad-course-q" class="inline-input" placeholder="Search course code or title" /><button class="btn btn-outline" id="ad-course-search">Search</button></div>
       <div id="ad-courses"></div>
 
+      <h3 style="margin-top:16px;">Add a new course</h3>
+      <p class="small muted">Only this course is processed: it is tagged against the skill list from its title and syllabus, linked to its prerequisites and elective slot, embedded, and the plans of students it can affect are rebuilt. A course that fits no skill is kept as <strong>unmapped</strong> and is never recommended until a skill is added for it. Reset removes added courses.</p>
+      <div class="card add-course">
+        <div class="add-course-grid">
+          <label>Course code<input id="nc-id" class="inline-input" placeholder="EE4L091" /></label>
+          <label>Title<input id="nc-title" class="inline-input" placeholder="Electric Vehicle Powertrains" /></label>
+          <label>Credits<input id="nc-credits" type="number" min="0.5" max="12" step="0.5" value="3" class="inline-input" /></label>
+          <label>Prerequisites (codes, comma separated)<input id="nc-prereq" class="inline-input" placeholder="EE2L003" /></label>
+          <label>Offered in elective slot<select id="nc-slot"><option value="">Not in an elective slot</option></select></label>
+        </div>
+        <label>Syllabus<textarea id="nc-syllabus" rows="3" class="inline-input" placeholder="Topics the course covers"></textarea></label>
+        <label>Learning objectives (optional)<textarea id="nc-obj" rows="2" class="inline-input"></textarea></label>
+        <details id="nc-skill-box"><summary class="small">No skill fits? Extend the skill list</summary>
+          <div class="add-course-grid"><label>New skill name<input id="nc-skill-name" class="inline-input" placeholder="Music Appreciation" /></label>
+          <label>Area<input id="nc-skill-domain" class="inline-input" placeholder="Humanities" /></label>
+          <label>Description<input id="nc-skill-desc" class="inline-input" /></label></div></details>
+        <div class="filters"><button class="btn btn-outline" id="nc-preview">Preview skill tags</button><button class="btn btn-primary" id="nc-add">Add and process</button></div>
+        <div id="nc-result"></div>
+      </div>
+      <div id="nc-added"></div>
+
       <h3 style="margin-top:16px;">Academic rules (unsourced baselines)</h3>
       <div id="ad-rules"></div>
 
@@ -106,6 +127,58 @@ export function renderAdmin(container, state) {
     } catch (err) { box.innerHTML = errorBox(err); }
   }
 
+  const skillChips = (skills) => skills.map((k) => `<span class="badge badge-info" title="${esc((k.matched_words || []).join(', '))}">${esc(k.skill_id.replace('SKILL_', '').replace(/_/g, ' ').toLowerCase())}</span>`).join(' ');
+  const courseForm = () => {
+    const skillName = $('nc-skill-name').value.trim();
+    return {
+      course_id: $('nc-id').value.trim().toUpperCase(), title: $('nc-title').value.trim(), credits: parseFloat($('nc-credits').value),
+      prerequisites: $('nc-prereq').value.split(',').map((x) => x.trim()).filter(Boolean),
+      elective_slot: $('nc-slot').value || null, syllabus: $('nc-syllabus').value, learning_objectives: $('nc-obj').value,
+      new_skill: skillName ? { name: skillName, domain: $('nc-skill-domain').value.trim() || null, description: $('nc-skill-desc').value.trim() || null } : null,
+    };
+  };
+
+  async function slots() {
+    try {
+      const d = await api.adminSlots();
+      $('nc-slot').insertAdjacentHTML('beforeend', d.slots.map((x) => `<option value="${esc(x.slot_id)}">${esc(x.slot_id)} (${x.options} options)</option>`).join(''));
+    } catch (err) { /* the form still works without a slot */ }
+  }
+
+  async function added() {
+    try {
+      const d = await api.adminAddedCourses();
+      $('nc-added').innerHTML = d.added.length ? `<div style="overflow-x:auto;"><table class="table"><tr><th>Added course</th><th>Status</th><th>Skills</th><th>Slot</th></tr>
+        ${d.added.map((c) => `<tr><td>${esc(c.course_id)} ${esc(c.title)}</td><td>${c.status === 'unmapped' ? badge('unmapped', 'warning') : badge('mapped', 'success')}</td><td>${skillChips(c.skills) || '<span class="muted small">none</span>'}</td><td class="small">${esc(c.elective_slot || '-')}</td></tr>`).join('')}</table></div>` : '';
+    } catch (err) { $('nc-added').innerHTML = errorBox(err); }
+  }
+
+  $('nc-preview').addEventListener('click', async () => {
+    const box = $('nc-result');
+    try {
+      const r = await api.adminPreviewCourseTags(courseForm());
+      box.innerHTML = r.skills.length
+        ? `<div class="alert alert-info"><strong>Would be tagged to:</strong> ${skillChips(r.skills)}<div class="small muted">Hover a tag to see the words that matched.</div></div>`
+        : `<div class="alert alert-warning"><strong>No skill matches this course.</strong> Adding it now stores it as unmapped. Add syllabus text that names what it teaches, or open "Extend the skill list".</div>`;
+      if (!r.skills.length) $('nc-skill-box').open = true;
+    } catch (err) { box.innerHTML = errorBox(err); }
+  });
+
+  $('nc-add').addEventListener('click', async () => {
+    const box = $('nc-result');
+    box.innerHTML = '<div class="loading-state">Processing the course...</div>';
+    try {
+      const r = await api.adminAddCourse(courseForm());
+      const kind = r.status === 'unmapped' ? 'alert-warning' : 'alert-success';
+      box.innerHTML = `<div class="alert ${kind}"><strong>${esc(r.course_id)}: ${r.status === 'unmapped' ? 'unmapped' : 'added'}.</strong> ${esc(r.message)}
+        ${r.skills.length ? `<div style="margin-top:6px;">${skillChips(r.skills)}</div>` : ''}
+        ${r.affected.map((a) => `<div class="small">${esc(a.student_id)}: plan v${a.old_version} → v${a.new_version}. ${esc(a.summary || '')}</div>`).join('')}
+        <details><summary class="small">Show details</summary><div class="small muted">Embedding: ${r.embedding.dimensions} dimensions, ${esc(r.embedding.model)}. ${esc(r.llm.note || (r.llm.used ? `LLM suggestions kept: ${r.llm.accepted.length}, rejected: ${r.llm.rejected.length}` : ''))}</div>
+          <div class="small muted">Goal relevance (0-3): ${Object.entries(r.goal_relevance || {}).filter(([, v]) => v > 0).map(([g, v]) => `${esc(g)} ${v}`).join(' • ') || 'none'}</div></details></div>`;
+      added(); log(); status();
+    } catch (err) { box.innerHTML = errorBox(err); }
+  });
+
   async function rules(msg = '') {
     const box = $('ad-rules');
     try {
@@ -143,9 +216,9 @@ export function renderAdmin(container, state) {
       const r = await api.adminReset();
       state.profile = null;
       $('ad-reset-msg').innerHTML = `<div class="alert alert-success"><strong>Reset complete.</strong> ${r.students_in_seed} seed profiles available. Database: ${esc(r.database.detail)}</div>`;
-      status(); students().then(() => { $('ad-student-body').innerHTML = ''; }); courses(); rules(); log();
+      status(); students().then(() => { $('ad-student-body').innerHTML = ''; }); courses(); rules(); log(); added();
     } catch (err) { $('ad-reset-msg').innerHTML = errorBox(err); }
   });
 
-  status(); students().then(() => { if (state.studentId) loadStudent(); }); courses(); rules(); log();
+  status(); students().then(() => { if (state.studentId) loadStudent(); }); courses(); rules(); log(); slots(); added();
 }
