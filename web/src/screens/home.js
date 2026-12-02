@@ -1,5 +1,5 @@
 import { api } from '../api/client.js';
-import { esc, badge, TAG_LABELS, errorBox, ring, pageHeader, section } from '../ui.js';
+import { plural, esc, badge, TAG_LABELS, errorBox, ring, pageHeader, section } from '../ui.js';
 
 const branchName = (p) => (p === 'BTECH_EE' ? 'Electrical Engineering' : 'Metallurgical & Materials Engineering');
 const first = (name) => String(name || '').split(/\s+/)[0] || 'there';
@@ -38,11 +38,11 @@ function featuredProfiles(students) {
 function nextStep(prog, plan, proposals) {
   const tested = (prog.evidence || []).filter((e) => ['diagnostic', 'timed_quiz', 'quiz', 'topic_test', 'full_mock'].includes(e.source_type)).length;
   const pf = prog.proficiency || {};
-  if (proposals.length) return { title: 'Review a suggested change to your plan', why: 'The buddy suggested a change. Nothing changes until you say yes.', href: '#plan', cta: 'Review it' };
+  if (proposals.length) return { title: 'Review a suggested change to your plan', why: 'The buddy suggested a change. Nothing changes until you say yes.', href: '#plan', cta: 'Review it', focus: 'changes' };
   if (tested === 0) return { title: 'Take a 5-minute level check', why: 'We only know your course grades so far. A short test makes your plan fit you better.', href: '#diagnostic', cta: 'Start the check' };
   if (plan && plan.validation && !plan.validation.passed) return { title: 'Look at your plan', why: 'Something in the latest version needs attention.', href: '#plan', cta: 'Open my plan' };
-  if ((pf.completed_but_not_demonstrated || []).length) return { title: 'Prove a skill you have studied', why: `You passed the course for ${pf.completed_but_not_demonstrated.length} skill(s) but have not shown it in a test yet.`, href: '#learn', cta: 'Practise now' };
-  if ((pf.skills_demonstrated || 0) < (pf.skills_total || 0)) return { title: "Continue this semester's learning", why: `${(pf.skills_total || 0) - (pf.skills_demonstrated || 0)} skill(s) for your goal still to prove.`, href: '#learn', cta: 'Learn & practise' };
+  if ((pf.completed_but_not_demonstrated || []).length) return { title: 'Prove a skill you have studied', why: `You passed the course for ${plural(pf.completed_but_not_demonstrated.length, 'skill')} but have not shown it in a test yet.`, href: '#learn', cta: 'Practise now' };
+  if ((pf.skills_demonstrated || 0) < (pf.skills_total || 0)) return { title: "Continue this semester's learning", why: `${plural((pf.skills_total || 0) - (pf.skills_demonstrated || 0), 'skill')} for your goal still to prove.`, href: '#learn', cta: 'Learn & practise' };
   return { title: 'You are on track', why: 'Every skill for your goal is proven. See how the plan would react to a change.', href: '#adapt', cta: 'Try "What if…?"' };
 }
 
@@ -86,7 +86,7 @@ async function renderStudent(container, state) {
         <p class="subtitle">Semester ${ov.current_semester}, ${esc(branchName(ov.programme_id))} · Goal: <strong>${esc(ov.goal_name)}</strong></p>
       </div>
 
-      <a class="next-card" href="${next.href}">
+      <a class="next-card" href="${next.href}"${next.focus ? ` data-focus="${esc(next.focus)}"` : ''}>
         <div><div class="eyebrow">Your next step</div><h3>${esc(next.title)}</h3><p class="small muted">${esc(next.why)}</p></div>
         <span class="btn btn-primary">${esc(next.cta)} →</span>
       </a>
@@ -95,7 +95,7 @@ async function renderStudent(container, state) {
         <a class="home-card" href="#plan">
           <div class="label">This semester</div>
           <div class="value">${cur ? cur.courses.length : 0} courses</div>
-          <div class="sub">${cur ? `${cur.credits} credits` : ''}${cur && cur.remediation.length ? ` · ${cur.remediation.length} catch-up block(s)` : ''}</div>
+          <div class="sub">${cur ? `${cur.credits} credits` : ''}${cur && cur.remediation.length ? ` · ${plural(cur.remediation.length, 'catch-up block')}` : ''}</div>
           <span class="go">See my plan →</span>
         </a>
         <a class="home-card" href="#learn">
@@ -115,6 +115,9 @@ async function renderStudent(container, state) {
       <details class="card how-card"><summary><strong>How does Ebuddy decide?</strong></summary>
         <div class="principles" style="margin-top:10px;">${PRINCIPLES.map(([ico, t, d]) => `<div class="principle"><span class="ico" aria-hidden="true">${ico}</span><div><strong>${esc(t)}</strong><div class="small muted">${esc(d)}</div></div></div>`).join('')}</div>
       </details>`;
+    container.querySelectorAll('[data-focus]').forEach((a) => a.addEventListener('click', () => {
+      try { sessionStorage.setItem('ebuddy_focus', a.dataset.focus); } catch (e) { /* storage blocked: plain link */ }
+    }));
   } catch (err) { container.innerHTML = errorBox(err); }
 }
 

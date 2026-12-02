@@ -65,7 +65,7 @@ export function renderProgress(container, state) {
             <div><h3>Skills proven</h3>
               <div class="small">${pf.skills_demonstrated} of ${pf.skills_total} skills for your goal ${pf.goal_demonstrated ? badge('goal reached', 'success') : ''}</div>
               <p class="small muted" style="margin-top:6px;">A skill counts as proven when you score ${th.timed_quiz}% or more in a timed test and reach the level your goal needs.</p></div></div>
-            <div class="criteria" style="margin-top:12px;">${pf.goal_level.map((g) => `<div class="criterion"><span>${esc(g.name)}</span><span>${g.achieved} / ${g.required} ${g.met ? badge('met', 'success') : badge('open', 'warning')}</span></div>`).join('')}</div>
+            <div class="criteria" style="margin-top:12px;">${pf.goal_level.map((g) => `<div class="criterion"><span>${esc(g.name)}</span><span>${g.achieved} done, ${g.required} needed ${g.met ? badge('met', 'success') : badge('open', 'warning')}</span></div>`).join('')}</div>
             ${pf.completed_but_not_demonstrated.length ? `<div class="alert alert-warning small"><strong>Passed but not proven yet:</strong> ${pf.completed_but_not_demonstrated.map(skill).join(', ')}. Take a test in Learn &amp; practise to prove them.</div>` : ''}</div>
         </div>
 

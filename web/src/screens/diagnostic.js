@@ -12,6 +12,9 @@ export function renderDiagnostic(container, state) {
     </div>`;
   const body = document.getElementById('dg-body');
   document.getElementById('dg-start').addEventListener('click', async () => {
+    const btn = document.getElementById('dg-start');
+    btn.textContent = 'Start again';  // a restart is possible, but no longer the main action
+    btn.className = 'btn btn-outline btn-sm';
     try { await api.startDiagnostic(state.studentId); next(); } catch (err) { body.innerHTML = errorBox(err); }
   });
 

@@ -1,5 +1,5 @@
 import { api } from '../api/client.js';
-import { esc, needStudent, pageHeader } from '../ui.js';
+import { esc, needStudent, pageHeader, proposalLabel, proposalWhy } from '../ui.js';
 
 const SUGGESTIONS = [
   ['Explain', 'Why is the first course of this semester on my roadmap?'],
@@ -91,8 +91,8 @@ export function renderChat(container, state) {
     el.innerHTML = `<div class="msg-bubble">
       <span class="sender-name">${esc(sender)}${opts.blocked ? ' · guardrail' : ''}</span>
       ${text === null ? '<span class="typing" aria-label="Buddy is typing"><i></i><i></i><i></i></span>' : `<p>${esc(text)}</p>`}
-      ${prop ? `<div class="msg-proposal"><strong>Proposed change (${esc(prop.proposal_type)})</strong>
-          <div class="small" style="margin-top:4px;">${esc(prop.reasoning)}</div>
+      ${prop ? `<div class="msg-proposal"><strong>Proposed change: ${esc(proposalLabel(prop))}</strong>
+          <div class="small" style="margin-top:4px;">${esc(proposalWhy(prop))}</div>
           <div class="small" style="margin-top:4px;"><strong>Effect:</strong> ${esc(prop.impact_summary)}</div>
           <div class="filters" data-actions><button class="btn btn-primary btn-sm" data-decide="1">Yes, change my plan</button><button class="btn btn-outline btn-sm" data-decide="0">No thanks</button></div>
           <div class="small" data-status></div></div>` : ''}

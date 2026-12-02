@@ -1,5 +1,5 @@
 import { api } from '../api/client.js';
-import { esc, badge, skill, needStudent, errorBox, md, link, codeWarning, courseNotes, pageHeader, section, stat, stackBar, tabs, wireTabs, empty } from '../ui.js';
+import { plural, proposalLabel, proposalWhy, esc, badge, skill, needStudent, errorBox, md, link, codeWarning, courseNotes, pageHeader, section, stat, stackBar, tabs, wireTabs, empty } from '../ui.js';
 
 const TYPE_LABEL = { course: 'Course', remediation: 'Catch-up', exercise: 'Practice', resource: 'Resource', milestone: 'Milestone', track_phase: 'Track step' };
 
@@ -29,11 +29,11 @@ function semesterBlock(s) {
   return `<div class="tl-sem${s.is_current ? ' current' : ''}" id="sem-${s.semester_number}">
     <details class="sem-block ${s.is_current ? 'current' : ''}" ${s.is_current ? 'open' : ''}>
       <summary class="sem-head"><h4>Semester ${s.semester_number} ${s.is_current ? badge('now', 'info') : ''}</h4>
-        <span class="small muted">${s.courses.length} courses · ${s.credits} credits${s.goal_items.length ? ` · ${s.goal_items.length} goal steps` : ''} <span class="chev" aria-hidden="true">▾</span></span></summary>
+        <span class="small muted">${plural(s.courses.length, 'course')} · ${s.credits} credits${s.goal_items.length ? ` · ${plural(s.goal_items.length, 'goal step')}` : ''} <span class="chev" aria-hidden="true">▾</span></span></summary>
       ${s.remediation.length ? `<div class="group-label">Catch up first</div>${s.remediation.map(itemRow).join('')}` : ''}
       ${s.courses.length ? `<div class="group-label">Courses</div>${s.courses.map(itemRow).join('')}` : ''}
       ${s.goal_items.length ? `<div class="group-label">For your goal</div>${s.goal_items.map(itemRow).join('')}` : ''}
-      ${s.practice.length ? `<details class="item-row"><summary><span class="lhs"><span class="type-dot practice"></span><span class="chip">Practice</span> <strong>${s.practice.length} practice set(s)</strong></span><span class="rhs"><span class="chev">▾</span></span></summary>${s.practice.map(itemRow).join('')}</details>` : ''}
+      ${s.practice.length ? `<details class="item-row"><summary><span class="lhs"><span class="type-dot practice"></span><span class="chip">Practice</span> <strong>${plural(s.practice.length, 'practice set')}</strong></span><span class="rhs"><span class="chev">▾</span></span></summary>${s.practice.map(itemRow).join('')}</details>` : ''}
     </details></div>`;
 }
 
@@ -83,7 +83,7 @@ export function renderPlan(container, state) {
         <div class="stat-row" style="margin-top:0;">
           ${stat('This semester', `${cur ? cur.courses.length : 0} courses`, `${cur ? cur.credits : 0} credits`)}
           ${stat('Study time per week', `${wb.allocated_hours ?? '—'} h`, wb.cap_hours ? `you have ${wb.cap_hours} h${wb.compressed ? ' · squeezed to fit' : ''}` : 'no limit set')}
-          ${stat('Plan check', !v.passed ? 'Needs attention' : (warnings ? 'OK' : 'All good'), !v.passed ? 'see Show details below' : (warnings ? `${warnings} note(s) in Show details below` : 'every rule satisfied'))}
+          ${stat('Plan check', !v.passed ? 'Needs attention' : (warnings ? 'OK' : 'All good'), !v.passed ? 'see Show details below' : (warnings ? `${plural(warnings, 'note')} under Show details` : 'every rule satisfied'))}
         </div>
         ${wb.allocated_hours != null ? `<div class="card" style="margin-top:12px;"><div class="small muted">How your weekly study time is split</div>
           ${stackBar([{ label: 'Courses', value: wb.academic_hours, cls: 's1' }, { label: 'Practice', value: wb.practice_hours, cls: 's2' },
@@ -91,7 +91,7 @@ export function renderPlan(container, state) {
 
         ${p.mismatch_warning ? `<div class="alert alert-warning"><strong>Basics first.</strong> Your interests and your results so far point in different directions, so the plan builds the missing basics before the advanced topics.
           <details style="margin-top:6px;"><summary class="small">Why?</summary><p class="small" style="margin-top:4px;">${esc(p.mismatch_warning.explanation)}</p><p class="small"><strong>Trade-off:</strong> ${esc(p.mismatch_warning.tradeoff)}</p></details></div>` : ''}
-        ${(p.advisories || []).length ? `<details class="alert alert-info"><summary><strong>${p.advisories.length} note(s) about your plan</strong></summary>${p.advisories.map((a) => `<p class="small" style="margin-top:6px;">${esc(a)}</p>`).join('')}</details>` : ''}
+        ${(p.advisories || []).length ? `<details class="alert alert-info"><summary><strong>${plural(p.advisories.length, 'note')} about your plan</strong></summary>${p.advisories.map((a) => `<p class="small" style="margin-top:6px;">${esc(a)}</p>`).join('')}</details>` : ''}
         ${p.version > 1 && p.what_changed_and_why ? `<div class="alert alert-success"><strong>What changed last time, and why</strong><br/>${md(p.what_changed_and_why)}</div>` : ''}
         <div id="prop-box"></div>
 
@@ -121,13 +121,16 @@ export function renderPlan(container, state) {
       const pb = document.getElementById('prop-box');
       if ((props.proposals || []).length) {
         pb.innerHTML = `<div class="alert alert-warning"><strong>Suggested changes (${props.proposals.length})</strong>. Nothing changes until you approve.
-          ${props.proposals.map((x) => `<div class="card" style="margin-top:8px;"><div class="pill-row">${badge(x.proposer_agent)} ${badge(x.proposal_type)}</div><div class="small" style="margin-top:6px;">${esc(x.reasoning)}</div>
+          ${props.proposals.map((x) => `<div class="card" style="margin-top:8px;"><div class="pill-row">${badge(proposalLabel(x), 'info')}</div><div class="small" style="margin-top:6px;">${esc(proposalWhy(x))}</div>
             <div class="small"><strong>Effect:</strong> ${esc(x.impact_summary)}</div><div class="filters"><button class="btn btn-primary btn-sm" data-p="${esc(x.proposal_id)}" data-a="1">Approve</button><button class="btn btn-outline btn-sm" data-p="${esc(x.proposal_id)}" data-a="0">Reject</button></div></div>`).join('')}</div>`;
         pb.querySelectorAll('button[data-p]').forEach((b) => b.addEventListener('click', async () => {
           b.disabled = true;
           try { await api.decideProposal(state.studentId, b.dataset.p, b.dataset.a === '1', 'Decided on the roadmap screen'); load(); }
           catch (err) { pb.insertAdjacentHTML('beforeend', errorBox(err)); }
         }));
+        // arriving from Home's "Review it": jump straight to the suggestions
+        let focus = null; try { focus = sessionStorage.getItem('ebuddy_focus'); sessionStorage.removeItem('ebuddy_focus'); } catch (e) { /* storage blocked */ }
+        if (focus === 'changes') { pb.style.scrollMarginTop = '72px'; pb.scrollIntoView({ behavior: 'smooth', block: 'start' }); }
       }
     } catch (err) { body.className = ''; body.innerHTML = errorBox(err); }
   }

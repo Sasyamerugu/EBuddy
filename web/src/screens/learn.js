@@ -1,5 +1,5 @@
 import { api } from '../api/client.js';
-import { esc, badge, skill, needStudent, errorBox, link, md, codeWarning, courseNotes, pageHeader, section, tabs, wireTabs, empty, ring } from '../ui.js';
+import { plural, esc, badge, skill, needStudent, errorBox, link, md, codeWarning, courseNotes, pageHeader, section, tabs, wireTabs, empty, ring } from '../ui.js';
 
 // Books the official syllabus lists for a course (additive). No holdings data exists, so nothing claims "in the library".
 const bookList = (title, list) => list.length ? `<div class="small muted" style="margin-top:6px;">${title}</div>
@@ -122,7 +122,7 @@ export function renderLearn(container, state) {
           <div><div class="eyebrow" style="color:var(--color-error);">Do this first</div><strong>${esc(r.title)}</strong><div class="small" style="margin-top:4px;">${esc(r.reason.why_this)}</div>
           ${r.url ? `<div style="margin-top:6px;">${link(r.url, 'Open the course lectures')}</div>` : ''}</div></div>`).join('')}</div>` : ''}
 
-        ${section("This semester's courses", d.courses.length ? `<div class="course-grid">${d.courses.map((c) => courseTile(c, bk ? (booksByCourse[c.course_id] || { textbooks: [], references: [] }) : undefined)).join('')}</div>` : empty('No courses this semester.'), `${d.courses.length} course(s)`)}
+        ${section("This semester's courses", d.courses.length ? `<div class="course-grid">${d.courses.map((c) => courseTile(c, bk ? (booksByCourse[c.course_id] || { textbooks: [], references: [] }) : undefined)).join('')}</div>` : empty('No courses this semester.'), plural(d.courses.length, 'course'))}
         <p class="small muted" style="margin-top:8px;">${esc(d.disclaimer)}</p>
         ${booksSection(bk)}
         ${d.track ? trackSection(d.track) : ''}

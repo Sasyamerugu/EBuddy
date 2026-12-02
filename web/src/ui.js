@@ -7,6 +7,14 @@ export const store = {
   remove(key) { try { localStorage.removeItem(key); } catch (e) { /* storage unavailable */ } },
 };
 export const esc = (v) => String(v ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+export const plural = (n, one, many = one + 's') => `${n} ${Number(n) === 1 ? one : many}`;
+const PROPOSAL_LABEL = { goal_pivot: 'Change your goal', workload_reduction: 'Lighter week', credit_overload: 'Extra credits',
+  schedule_adjustment: 'Schedule change', resource_swap: 'Different resource' };
+export const proposalLabel = (p) => PROPOSAL_LABEL[p && p.proposal_type] || String((p && p.proposal_type) || 'Change').replace(/_/g, ' ');
+// the reasoning is written for the audit log ("Student requested ..."); show the student's own words instead
+export const proposalWhy = (p) => String((p && p.reasoning) || '')
+  .replace(/^Student requested target goal modification: '(.*)'\.?$/s, (m, q) => `You asked: "${q.replace(/ -> /g, ' → ')}"`)
+  .replace(/^Student requested workload reduction due to examination\/time constraints \('(.*)'\)\.?$/s, (m, q) => `You asked: "${q}"`);
 export const skill = (s) => esc(String(s || '').replace('SKILL_', '').replace(/_/g, ' ').toLowerCase());
 export const badge = (text, kind = 'neutral') => `<span class="badge badge-${kind}">${esc(text)}</span>`;
 export const TAG_LABELS = {

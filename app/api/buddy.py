@@ -321,7 +321,7 @@ def learn(student_id: str):
         }
     return {"student_id": student_id, "goal_name": goal.name, "current_semester": st.current_semester, "courses": course_cards,
             "remediation": remediation, "track": track_block, "persona": persona_block,
-            "disclaimer": "Every link comes from a knowledge-base row. Links are not yet health-checked (link_verified = false) unless marked."}
+            "disclaimer": "Every link comes from a knowledge-base row. Links have not been checked automatically yet unless marked as checked."}
 
 
 @router.post("/students/{student_id}/practice")
