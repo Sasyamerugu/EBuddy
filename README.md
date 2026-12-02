@@ -24,7 +24,7 @@ All features of `ebuddy-full-upgrade` with the data and quiz accuracy work of `u
 | Core to MBA | Aptitude check no longer hangs at the end and no longer shows an inverted range; unverified-data notice on every tab |
 | Web app | Student-first and plain-language: short sidebar, Home with one next step, technical detail behind "Show details", Career pathways hub, light and dark themes, works on phones; files are served with `Cache-Control: no-cache` so updates show without a hard refresh |
 
-Verified on this branch: 412 tests pass locally (including the course recommender's), `scripts/ci.sh` passes, and all 75 profiles pass the 16 planner checks. The suite also passed inside the Docker image (356 tests at the time of that check).
+Verified on this branch: 420 tests pass locally (including the course recommender's), `scripts/ci.sh` passes, and all 75 profiles pass the 16 planner checks. The suite also passed inside the Docker image (356 tests at the time of that check).
 
 ---
 
@@ -155,6 +155,7 @@ Behaviour API clients should know:
 |---|---|
 | `data/raw/` | Source material: EE and MME curricula, playlists, research projects, library publications, higher-studies, UPSC and startup tables |
 | `data/seed/kb/` | Knowledge base seeds: 136 courses, 65 prerequisite edges, 319 resources, 60 exercises (plus 42 CAT items mapped from `data/seed/mba/` at seed time), 66 skills, 17 goals, 2,312 relevance tags, 46 logged data issues |
+| `data/seed/embeddings/kb_embeddings.jsonl` | Precomputed embeddings for every course, skill and learning resource (521 items), built by `scripts/build_embeddings.py` through LiteLLM with `EMBEDDING_MODEL` (default `openai/text-embedding-3-small`, 768 dimensions). **Not shipped yet:** it needs an OpenAI key; until it exists, search and course tagging use keyword overlap (Admin shows which) |
 | `data/seed/student/` | 75 synthetic profiles: transcript with grades, goals, declared interests, evidence with reliability tier, constraints |
 | `data/seed/personas/<id>/students.csv` | Per-persona rosters used by the conformance tests |
 | `data/seed/core_to_core`, `mba`, `core_to_mba`, `core_to_mtech` | Feature-module seeds from earlier work |
@@ -178,6 +179,19 @@ make profiles
 ```
 
 Known data limits are listed in `docs/DATA_GAPS.md` and in section 10 of `docs/CHANGELOG_CLAUDE_RUN.md`.
+
+### Embeddings
+
+- Build once, with the model used in evaluation (nothing is rebuilt at startup):
+
+```bash
+LLM_API_KEY=<openai key> EMBEDDING_MODEL=openai/text-embedding-3-small EMBEDDING_DIMENSIONS=768 python scripts/build_embeddings.py
+```
+
+- `--only-changed` re-embeds only items whose text changed. The script refuses to write placeholder vectors.
+- Each vector stores a hash of the text it was made from; an item whose text has since changed is marked stale and not used.
+- Vectors are used only when the file's model and dimensions match `EMBEDDING_MODEL` / `EMBEDDING_DIMENSIONS` and a live model can embed the query; vectors from different models are never compared.
+- Used by `GET /api/v2/search?q=...` (courses, skills, resources) and by new-course tagging (similarity to skill vectors as an extra signal). A course added through Admin is embedded on its own and added to the index; reset removes it.
 
 ---
 
@@ -232,7 +246,7 @@ Run the suite inside the Docker image (it uses `ebuddy_test` on the compose data
 docker exec ebuddy_app python -m pytest tests -q
 ```
 
-Last results on this branch: 412 tests passed (765 subtests) locally (356 also passed inside the Docker image at an earlier commit); `scripts/ci.sh` passed; 75/75 profiles passed all 16 checks (`docs/evaluation/verify_75_profiles_report.md`); `scripts/check_data.py` reports 56 logged issues, 3 of them acknowledged high-severity (the ML4L001-ML4L003 code clash, the EE3L002 orphan module, the removed MBA reviewer attributions).
+Last results on this branch: 420 tests passed (765 subtests) locally (356 also passed inside the Docker image at an earlier commit); `scripts/ci.sh` passed; 75/75 profiles passed all 16 checks (`docs/evaluation/verify_75_profiles_report.md`); `scripts/check_data.py` reports 56 logged issues, 3 of them acknowledged high-severity (the ML4L001-ML4L003 code clash, the EE3L002 orphan module, the removed MBA reviewer attributions).
 
 ---
 

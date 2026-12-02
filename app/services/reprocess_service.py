@@ -152,6 +152,8 @@ class ReprocessService:
             plan_service.planner.rule_engine.prereqs.clear(); plan_service.planner.rule_engine._load_prereqs()
             from app.services.course_intake_service import course_intake_service
             course_intake_service.reset()
+            from app.services.embedding_index import embedding_index
+            embedding_index.load()                              # drops runtime-added vectors
             if hasattr(plan_service.planner.rule_engine, "_rules_cache"):
                 del plan_service.planner.rule_engine._rules_cache
             plan_service._load_requirements()

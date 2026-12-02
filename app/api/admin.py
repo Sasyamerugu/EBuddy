@@ -403,6 +403,7 @@ def admin_overview():
         "tracks": track_repo.stats(),
         "profiles": manifest,
         "memory": {"students_loaded": len(onboarding_service.students), "plans": len(plan_service.plans)},
+        "embeddings": __import__("app.services.embedding_index", fromlist=["embedding_index"]).embedding_index.status(),
     }
 
 # =============================================================

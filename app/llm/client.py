@@ -183,6 +183,7 @@ class LLMClient:
         self.breaker_cooldown_s = float(_env("LLM_BREAKER_COOLDOWN_SECONDS", "60") or 60)
         self._failures = 0
         self._open_until = 0.0
+        self.last_embed_live = False
         self._lock = threading.Lock()
         self.last_call: Dict[str, Any] = {}
         self._prompt_cache: Dict[str, str] = {}
@@ -436,10 +437,17 @@ class LLMClient:
 
 
     # ------------------------------------------------------------------ embeddings
-    def embed(self, texts: List[str]) -> List[List[float]]:
-        """Embeds text through LiteLLM using EMBEDDING_MODEL; deterministic hash vectors when offline or on failure."""
+    def embed(self, texts: List[str], strict: bool = False) -> List[List[float]]:
+        """Embeds text through LiteLLM using EMBEDDING_MODEL; deterministic hash vectors when offline or on failure.
+
+        `last_embed_live` tells callers whether the vectors just returned are real (never compare placeholder vectors
+        with real ones). strict=True raises instead of falling back (used by scripts/build_embeddings.py).
+        """
         emb_model = self.embedding_model
+        self.last_embed_live = False
         if (not self.is_live()) or emb_model.lower() in _FAKE_NAMES or time.time() < self._open_until:
+            if strict:
+                raise RuntimeError("No live embedding model (check EMBEDDING_MODEL and LLM_API_KEY).")
             return [self._deterministic_vector(t, self.embedding_dimensions) for t in texts]
         try:
             import litellm
@@ -452,8 +460,12 @@ class LLMClient:
             if key_is_configured(self.api_key):
                 kwargs["api_key"] = self.api_key
             resp = litellm.embedding(**kwargs)
-            return [item["embedding"] for item in resp.data]
+            vecs = [item["embedding"] for item in resp.data]
+            self.last_embed_live = True
+            return vecs
         except Exception as e:
+            if strict:
+                raise
             logger.warning("LiteLLM embedding failed (%s), using deterministic fallback vectors.", str(e)[:160])
             return [self._deterministic_vector(t, self.embedding_dimensions) for t in texts]
 

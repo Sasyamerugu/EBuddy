@@ -18,7 +18,6 @@ Nothing is written back to the seed files, so the reset command restores the ori
 """
 import csv
 import logging
-import math
 import os
 import re
 import threading
@@ -34,6 +33,7 @@ _STOP = {"and", "the", "for", "with", "from", "into", "using", "based", "via", "
          "various", "different", "methods", "method", "techniques", "technique", "advanced", "general", "part"}
 MAX_SKILLS = 4
 MIN_SCORE = 2.0
+EMBED_MIN_SIM = 0.5   # cosine floor for text-embedding-3; re-check when the shipped vectors are rebuilt
 COURSE_ID_RE = re.compile(r"^[A-Z]{2}[0-9][A-Z][0-9]{3}$")
 
 
@@ -54,12 +54,6 @@ def _stem(w: str) -> str:
 
 def tokens(text: str) -> Set[str]:
     return {_stem(w) for w in re.findall(r"[a-z]{3,}", (text or "").lower()) if w not in _STOP}
-
-
-def _cosine(a: List[float], b: List[float]) -> float:
-    num = sum(x * y for x, y in zip(a, b))
-    den = math.sqrt(sum(x * x for x in a)) * math.sqrt(sum(y * y for y in b))
-    return num / den if den else 0.0
 
 
 class CourseIntakeService:
@@ -155,19 +149,20 @@ class CourseIntakeService:
         return {"used": True, "accepted": accepted, "rejected": rejected}
 
     # ------------------------------------------------------------------ embeddings
-    def _embed_course(self, course_id: str, text: str, skill_ids: List[str]) -> Dict[str, Any]:
+    def _embed_course(self, course_id: str, label: str, text: str) -> Tuple[Optional[List[float]], Dict[str, Any]]:
+        """Embeds only this course. The vector joins the shipped index only if it is real and from the same model."""
         from app.llm.client import llm_client
-        from app.services.plan_service import plan_service
+        from app.services.embedding_index import embedding_index
         vec = llm_client.embed([text])[0]
+        live = bool(getattr(llm_client, "last_embed_live", False))
         self.embeddings[course_id] = vec
-        live = llm_client.is_live() and bool(llm_client.embedding_model)
-        out = {"dimensions": len(vec), "model": llm_client.embedding_model if live else "deterministic placeholder (offline)",
-               "updated": [course_id]}
-        if live and skill_ids:
-            names = plan_service.planner.skill_names
-            svecs = llm_client.embed([names.get(s, s) for s in skill_ids])
-            out["similarity_to_tagged_skills"] = {s: round(_cosine(vec, v), 3) for s, v in zip(skill_ids, svecs)}
-        return out
+        usable, why = embedding_index.compatible()
+        embedding_index.add("course", course_id, label, text, vec if (live and usable) else None)
+        return (vec if live else None), {
+            "dimensions": len(vec), "model": llm_client.embedding_model if live else "deterministic placeholder (offline)",
+            "updated": [course_id], "added_to_search_index": bool(live and usable),
+            "note": "embedded with the live model and added to the search index" if (live and usable)
+                    else f"not added to the semantic index: {why}"}
 
     # ------------------------------------------------------------------ main entry
     def add_course(self, req: Dict[str, Any], source: str = "api") -> Dict[str, Any]:
@@ -202,6 +197,14 @@ class CourseIntakeService:
             skills = tagged["skills"]
             llm = self._llm_suggestions(title, syllabus, objectives, skills)
             skills += llm.get("accepted", [])[: max(0, MAX_SKILLS - len(skills))]
+            # embedding similarity to the shipped skill vectors (only with real vectors from the same model)
+            vec, embedding = self._embed_course(cid, f"{cid} {title}", f"{title}. {syllabus} {objectives}".strip())
+            from app.services.embedding_index import embedding_index
+            have = {s["skill_id"] for s in skills}
+            for sid, sim in embedding_index.similar_skills(vec or [], k=MAX_SKILLS, min_score=EMBED_MIN_SIM):
+                if sid not in have and len(skills) < MAX_SKILLS:
+                    skills.append({"skill_id": sid, "score": sim, "matched_words": [], "confidence": "medium",
+                                   "method": "embedding_similarity"})
 
             # 3. extend the taxonomy if asked and nothing fitted (or always, if the admin names a new skill)
             new_skill = None
@@ -254,7 +257,6 @@ class CourseIntakeService:
                 except Exception:
                     logger.debug("course repo %s not updated for %s", type(repo).__name__, cid, exc_info=True)
 
-            embedding = self._embed_course(cid, f"{title}. {syllabus} {objectives}", [s["skill_id"] for s in skills])
             self._persist(cid, title, credits, info["department_id"], syllabus, objectives, status, skills, prereqs, slot_id, new_skill)
 
             # 5. re-plan only the affected students

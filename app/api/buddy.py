@@ -373,6 +373,19 @@ def course_recommendations(student_id: str, query: Optional[str] = None, overloa
             "llm_used": llm_used, "llm_error": llm_error, "data": result}
 
 
+@router.get("/search")
+def search_kb(q: str, kinds: str = "course,skill,resource", k: int = 8):
+    """Finds courses, skills and learning resources for a free-text query. Uses the precomputed embeddings when they
+    match the configured embedding model and a live model can embed the query; keyword overlap otherwise
+    (the response's `method` says which)."""
+    from app.services.embedding_index import embedding_index
+    q = (q or "").strip()
+    if not q or len(q) > 300:
+        raise HTTPException(status_code=400, detail="q must be 1-300 characters.")
+    wanted = [x for x in (p.strip() for p in kinds.split(",")) if x in ("course", "skill", "resource")] or ["course", "skill", "resource"]
+    return {"query": q, **embedding_index.search(q, kinds=wanted, k=max(1, min(k, 25)))}
+
+
 @router.get("/students/{student_id}/books")
 def student_books(student_id: str):
     """

@@ -65,7 +65,9 @@ export function renderAdmin(container, state) {
         <div class="card"><div class="muted small">Knowledge base</div><div class="small">${o.kb.courses} courses • ${o.kb.skills} skills • ${o.kb.goals} goals • ${o.kb.personas} personas</div>
           <div class="small muted">${Object.entries(o.tracks).map(([k, v]) => `${esc(k)}: ${v.phases} phases, ${v.resources} resources, ${v.events} events`).join(' • ')}</div></div>
         <div class="card"><div class="muted small">Profiles</div><div class="small">${o.profiles.total_profiles || '-'} synthetic • loaded in memory ${o.memory.students_loaded} • plans ${o.memory.plans}</div>
-          <div class="small muted">${Object.entries(o.profiles.edge_case_counts || {}).map(([k, v]) => `${esc(k)}: ${v}`).join(' • ')}</div></div></div>`;
+          <div class="small muted">${Object.entries(o.profiles.edge_case_counts || {}).map(([k, v]) => `${esc(k)}: ${v}`).join(' • ')}</div></div>
+        <div class="card"><div class="muted small">Embeddings (search and course tagging)</div><div>${o.embeddings && o.embeddings.in_use ? badge(`in use: ${o.embeddings.model} @ ${o.embeddings.dimensions}`, 'success') : badge('keyword fallback', 'warning')}</div>
+          <div class="small muted">${o.embeddings ? `${o.embeddings.vectors}/${o.embeddings.items} items embedded${o.embeddings.stale ? ` • ${o.embeddings.stale} stale` : ''}${o.embeddings.built_at ? ` • built ${esc(o.embeddings.built_at.slice(0, 10))}` : ''} • ${esc(o.embeddings.reason)}` : ''}</div></div></div>`;
     } catch (err) { $('ad-status').innerHTML = errorBox(err); }
   }
 
