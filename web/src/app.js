@@ -13,12 +13,14 @@ import { renderPathways } from './screens/pathways.js';
 import { renderCore } from './screens/core.js';
 import { renderElectives } from './screens/electives.js';
 import { renderSignup } from './screens/signup.js';
+import { renderLanding } from './screens/landing.js';
 import { api } from './api/client.js';
 import { store, esc, badge, TAG_LABELS, STAGES } from './ui.js';
 
 const state = { studentId: store.get('ebuddy_student_id') || null, profile: null, activeRoute: '#home' };
 
 const routes = {
+  '#welcome': { title: 'Welcome', render: renderLanding, bare: true },
   '#home': { title: 'Home', render: renderHome },
   '#start': { title: 'Get started', render: renderSignup },
   '#onboard': { title: 'Switch student', render: renderOnboarding },
@@ -148,6 +150,8 @@ function wireChrome() {
 // ------------------------------------------------------------------ router
 async function handleRoute() {
   const hash = routes[window.location.hash] ? window.location.hash : '#home';
+  // a new visitor with no profile meets the 3D landing page first; returning students go straight Home
+  if (hash === '#home' && !state.studentId) { window.location.replace('#welcome'); return; }
   const route = routes[hash];
   state.activeRoute = hash;
   const navHash = route.nav || hash;
@@ -159,6 +163,7 @@ async function handleRoute() {
   document.getElementById('screen-title').textContent = route.title;
   document.title = `${route.title} · Ebuddy`;
   renderJourney(null);
+  document.body.classList.toggle('landing-mode', !!route.bare);
   if (state.studentId && !state.profile) {
     try { state.profile = await api.selectStudent(state.studentId); }
     catch (e) { state.studentId = null; store.remove('ebuddy_student_id'); }

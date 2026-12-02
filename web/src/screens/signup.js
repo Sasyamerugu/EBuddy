@@ -152,6 +152,13 @@ export function renderSignup(container, state, navigate) {
       } catch (e) { body.innerHTML = errorBox(e); return; }
     }
     const families = [...new Set(goals.list.map((g) => g.family))];
+    // "Start on this path" on the landing page preselects the first goal of that career family
+    if (!f.goal_id) {
+      let fam = null;
+      try { fam = sessionStorage.getItem('ebuddy_signup_family'); sessionStorage.removeItem('ebuddy_signup_family'); } catch (e) { /* storage blocked */ }
+      const pick = fam && goals.list.find((g) => g.family === fam);
+      if (pick) f.goal_id = pick.goal_id;
+    }
     body.innerHTML = `
       <h3>Your goal</h3>
       <p class="su-help">Where do you want to be after your B.Tech? Pick the closest one; you can switch later and keep everything you have done.</p>
