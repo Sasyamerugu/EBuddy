@@ -662,3 +662,60 @@ details.sem-block[open] > summary .chev { transform: rotate(180deg); }
 .cmp-stats { display: grid; gap: 6px; margin-top: 6px; }
 .cmp-stats strong { white-space: nowrap; text-align: right; }
 .cmp-stats > div { display: flex; justify-content: space-between; align-items: baseline; gap: 8px; border-bottom: 1px solid var(--border-color); padding-bottom: 4px; }
+
+/* ---------------------------------------------------------------- sign-up (first screen without a profile) */
+.signup { max-width: 760px; margin: 0 auto; }
+.signup-head h2 { font-family: var(--font-serif); font-size: 1.9rem; margin: 4px 0 6px; }
+.signup-steps { list-style: none; display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 6px; margin: var(--space-lg) 0 var(--space-md); padding: 0; }
+.signup-steps li { display: flex; gap: 8px; align-items: flex-start; padding: 8px; border-radius: var(--radius-sm); border-top: 3px solid var(--border-color); color: var(--text-muted); min-width: 0; }
+.signup-steps li strong { display: block; font-size: 0.85rem; color: inherit; }
+.signup-steps li small { display: block; font-size: 0.74rem; color: var(--text-faint); overflow-wrap: anywhere; }
+.signup-steps li .n { flex: none; width: 22px; height: 22px; border-radius: 50%; display: grid; place-items: center; font-size: 0.75rem; background: var(--bg-subtle); }
+.signup-steps li.active { border-top-color: var(--color-primary); color: var(--text-main); }
+.signup-steps li.active .n { background: var(--color-primary); color: var(--on-accent); }
+.signup-steps li.done { border-top-color: var(--color-success); }
+.signup-steps li.done .n { background: var(--success-soft); color: var(--color-success); }
+.signup-card { padding: var(--space-lg); }
+.signup-card h3 { margin: 0 0 var(--space-md); }
+.su-field { display: grid; gap: 6px; margin: 0 0 var(--space-md); font-weight: 600; font-size: 0.9rem; border: 0; padding: 0; min-width: 0; }
+.su-field legend { font-weight: 600; font-size: 0.9rem; margin-bottom: 6px; padding: 0; }
+.su-field input:not([type=range]), .su-field select { width: 100%; box-sizing: border-box; font-weight: 400; }
+.su-field.narrow { max-width: 260px; }
+.su-field input[type=range] { width: 100%; accent-color: var(--color-primary); }
+.su-help { color: var(--text-muted); font-size: 0.88rem; margin: 0 0 var(--space-md); }
+.choice-row { display: flex; flex-wrap: wrap; gap: 8px; }
+.choice { display: grid; gap: 2px; text-align: left; padding: 10px 14px; border-radius: var(--radius-md); border: 1px solid var(--border-color);
+  background: var(--bg-surface); color: var(--text-main); cursor: pointer; font: inherit; min-width: 0; }
+.choice span { font-size: 0.8rem; color: var(--text-muted); }
+.choice:hover { border-color: var(--border-strong); }
+.choice.on { border-color: var(--color-primary); box-shadow: inset 0 0 0 1px var(--color-primary); background: var(--color-primary-light); }
+.choice-row .choice { flex: 1 1 200px; }
+.choice-row.compact .choice.sem { flex: 0 0 48px; text-align: center; justify-items: center; font-weight: 600; }
+.su-family { margin-bottom: var(--space-md); }
+.su-family-name { font-size: 0.75rem; text-transform: uppercase; letter-spacing: 0.06em; color: var(--text-faint); margin-bottom: 6px; }
+.goal-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(220px, 1fr)); gap: 8px; }
+.choice.goal strong { overflow-wrap: anywhere; }
+.choice.not-sure { width: 100%; margin-bottom: var(--space-md); border-style: dashed; }
+.su-count { margin-bottom: 8px; }
+.su-sem { border: 1px solid var(--border-color); border-radius: var(--radius-md); padding: 8px 12px; margin: 0 0 10px; min-width: 0; }
+.su-sem legend { font-size: 0.8rem; font-weight: 600; color: var(--text-muted); padding: 0 4px; }
+.su-course { display: flex; gap: 8px; align-items: center; padding: 5px 0; font-size: 0.9rem; cursor: pointer; min-width: 0; }
+.su-course .t { flex: 1; min-width: 0; overflow-wrap: anywhere; }
+.su-course input { flex: none; accent-color: var(--color-primary); width: 16px; height: 16px; }
+.su-review { display: grid; gap: 0; margin: 0 0 var(--space-md); }
+.su-review > div { display: grid; grid-template-columns: 170px 1fr; gap: 12px; padding: 8px 0; border-bottom: 1px solid var(--border-color); }
+.su-review dt { color: var(--text-muted); font-size: 0.88rem; }
+.su-review dd { margin: 0; overflow-wrap: anywhere; }
+.link-btn { background: none; border: 0; padding: 0 0 0 6px; color: var(--color-primary); cursor: pointer; font: inherit; font-size: 0.82rem; text-decoration: underline; }
+.signup-actions { display: flex; justify-content: space-between; gap: 8px; margin-top: var(--space-md); }
+.signup-actions .btn-primary { margin-left: auto; }
+.signup-alt { text-align: center; margin-top: var(--space-md); }
+.signup-samples { max-width: 960px; margin: var(--space-xl) auto 0; }
+@media (max-width: 640px) {
+  .signup-steps { grid-template-columns: repeat(5, minmax(0, 1fr)); }
+  .signup-steps li { flex-direction: column; align-items: center; text-align: center; padding: 6px 2px; }
+  .signup-steps li small { display: none; }
+  .signup-steps li strong { font-size: 0.7rem; }
+  .su-review > div { grid-template-columns: 1fr; gap: 2px; }
+  .signup-card { padding: var(--space-md); }
+}

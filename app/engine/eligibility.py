@@ -171,7 +171,7 @@ class EligibilityEngine:
 
         # 4. Minimum Qualifying Criteria / CGPA check
         # Direct PhD check (requires 8.0 CGPA from CFTIs)
-        if prog.degree == "Direct PhD" and student_cgpa < 8.0:
+        if prog.degree == "Direct PhD" and student_cgpa is not None and student_cgpa < 8.0:
             return EligibilityResult(
                 is_eligible=False,
                 status="ineligible",
@@ -191,7 +191,7 @@ class EligibilityEngine:
         elif "7.0" in (prog.min_qualifying_criteria or ""):
             min_cgpa_req = 7.0
 
-        if student_cgpa < min_cgpa_req:
+        if student_cgpa is not None and student_cgpa < min_cgpa_req:
             return EligibilityResult(
                 is_eligible=False,
                 status="ineligible",
@@ -211,7 +211,8 @@ class EligibilityEngine:
             rule_text="Student meets all qualifying branch, CGPA, and GATE paper requirements.",
             rule_source=prog.source_url or "https://coap.iitm.ac.in/",
             reasons=[
-                f"CGPA {student_cgpa:.2f} satisfies criteria",
+                (f"CGPA {student_cgpa:.2f} satisfies criteria" if student_cgpa is not None
+                 else f"CGPA not provided yet; check it meets the {min_cgpa_req:.2f} minimum"),
                 f"B.Tech {student_branch} is eligible",
                 f"GATE {paper_code} is accepted"
             ],
@@ -234,7 +235,7 @@ class EligibilityEngine:
         route_clean = target_route.upper().strip()
 
         if route_clean in ["ROUTE_PHD_INDIA", "DIRECT PHD"]:
-            if cgpa < 8.0:
+            if cgpa is not None and cgpa < 8.0:
                 return EligibilityResult(
                     is_eligible=False,
                     status="ineligible",
@@ -246,7 +247,7 @@ class EligibilityEngine:
                 )
 
         if route_clean in ["ROUTE_PSU_GATE", "PSU VIA GATE"]:
-            if cgpa < 6.5:
+            if cgpa is not None and cgpa < 6.5:
                 return EligibilityResult(
                     is_eligible=False,
                     status="ineligible",

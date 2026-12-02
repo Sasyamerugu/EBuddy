@@ -1,5 +1,6 @@
 import { api } from '../api/client.js';
-import { plural, esc, badge, TAG_LABELS, errorBox, ring, pageHeader, section } from '../ui.js';
+import { renderSignup } from './signup.js';
+import { plural, esc, badge, TAG_LABELS, errorBox, ring, pageHeader, section, store } from '../ui.js';
 
 const branchName = (p) => (p === 'BTECH_EE' ? 'Electrical Engineering' : 'Metallurgical & Materials Engineering');
 const first = (name) => String(name || '').split(/\s+/)[0] || 'there';
@@ -46,31 +47,30 @@ function nextStep(prog, plan, proposals) {
   return { title: 'You are on track', why: 'Every skill for your goal is proven. See how the plan would react to a change.', href: '#adapt', cta: 'Try "What if…?"' };
 }
 
-export function renderHome(container, state) {
+export function renderHome(container, state, navigate) {
   container.innerHTML = '<div class="screen-card"><div class="loading-state">Loading…</div></div>';
-  if (!state.studentId) return renderWelcome(container, state);
+  if (!state.studentId) return renderWelcome(container, state, navigate);
   renderStudent(container, state);
 }
 
-async function renderWelcome(container, state) {
+// No profile yet: the sign-up comes first; the sample students stay one click away for reviewers.
+async function renderWelcome(container, state, navigate) {
+  renderSignup(container, state, navigate || ((h) => { window.location.hash = h; }));
   let students = [];
-  try { students = (await api.listStudents()).students; } catch (err) { container.innerHTML = errorBox(err); return; }
-  container.innerHTML = `
-    <section class="hero simple-hero">
-      <div style="position:relative;z-index:1;">
-        <div class="eyebrow">Ebuddy · the Institute</div>
-        <h2>Your study buddy for the whole degree.</h2>
-        <p class="lead">It checks your level, builds a semester-by-semester plan for your goal, and adjusts it as you learn. Pick a sample student to see it work.</p>
-        <div class="hero-actions"><a class="btn btn-primary btn-lg" href="#onboard">Choose a student</a><a class="btn btn-outline btn-lg" href="#reviewers">How it works</a></div>
-      </div>
-    </section>
-    ${section('Or start with one of these', `<div class="featured">${featuredProfiles(students).map(([s, why]) => `<button data-id="${esc(s.student_id)}">
-        <div class="pill-row" style="margin-bottom:6px;">${badge(why, 'info')}</div><strong>${esc(s.name)}</strong>
-        <div class="small muted">${s.programme_id === 'BTECH_EE' ? 'EE' : 'MME'} · Semester ${s.current_semester}</div><div class="small">${esc(s.goal_name)}</div></button>`).join('')}</div>`)}`;
-  container.querySelectorAll('.featured button').forEach((b) => b.addEventListener('click', () => state.selectProfile(b.dataset.id)));
+  try { students = (await api.listStudents()).students; } catch (err) { return; }  // the sign-up works without them
+  const box = document.createElement('div');
+  box.className = 'signup-samples';
+  box.innerHTML = section('Or explore a sample student', `<div class="featured">${featuredProfiles(students).map(([s, why]) => `<button data-id="${esc(s.student_id)}">
+      <div class="pill-row" style="margin-bottom:6px;">${badge(why, 'info')}</div><strong>${esc(s.name)}</strong>
+      <div class="small muted">${s.programme_id === 'BTECH_EE' ? 'EE' : 'MME'} · Semester ${s.current_semester}</div><div class="small">${esc(s.goal_name)}</div></button>`).join('')}</div>`,
+    '75 made-up profiles with different goals and edge cases');
+  container.appendChild(box);
+  box.querySelectorAll('.featured button').forEach((b) => b.addEventListener('click', () => state.selectProfile(b.dataset.id)));
 }
 
 async function renderStudent(container, state) {
+  const fresh = store.get('ebuddy_just_signed_up') === '1';
+  store.remove('ebuddy_just_signed_up');
   try {
     const [ov, prog, plan, props] = await Promise.all([
       api.getOverview(state.studentId), api.getProgress(state.studentId), api.getPlanV2(state.studentId),
@@ -86,6 +86,8 @@ async function renderStudent(container, state) {
         <p class="subtitle">Semester ${ov.current_semester}, ${esc(branchName(ov.programme_id))} · Goal: <strong>${esc(ov.goal_name)}</strong></p>
       </div>
 
+      ${fresh ? `<div class="alert alert-success"><strong>Your plan is ready.</strong> It is built from what you told us. Start with
+        <a href="#diagnostic">Check my level</a> so the plan uses your real level, not just your course list.</div>` : ''}
       <a class="next-card" href="${next.href}"${next.focus ? ` data-focus="${esc(next.focus)}"` : ''}>
         <div><div class="eyebrow">Your next step</div><h3>${esc(next.title)}</h3><p class="small muted">${esc(next.why)}</p></div>
         <span class="btn btn-primary">${esc(next.cta)} →</span>

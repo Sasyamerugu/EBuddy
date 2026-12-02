@@ -12,6 +12,7 @@ import { renderMTechScreen } from './screens/mtech.js';
 import { renderPathways } from './screens/pathways.js';
 import { renderCore } from './screens/core.js';
 import { renderElectives } from './screens/electives.js';
+import { renderSignup } from './screens/signup.js';
 import { api } from './api/client.js';
 import { store, esc, badge, TAG_LABELS, STAGES } from './ui.js';
 
@@ -19,6 +20,7 @@ const state = { studentId: store.get('ebuddy_student_id') || null, profile: null
 
 const routes = {
   '#home': { title: 'Home', render: renderHome },
+  '#start': { title: 'Get started', render: renderSignup },
   '#onboard': { title: 'Switch student', render: renderOnboarding },
   '#diagnostic': { title: 'Check my level', render: renderDiagnostic },
   '#plan': { title: 'My plan', render: renderPlan },
@@ -38,7 +40,8 @@ const routes = {
   '#admin': { title: 'Admin', render: renderAdmin }
 };
 
-function navigate(hash) { window.location.hash = hash; }
+// going to the route already on screen (e.g. sign-up on #home → #home) fires no hashchange, so draw it again directly
+function navigate(hash) { if (window.location.hash === hash) handleRoute(); else window.location.hash = hash; }
 
 // ------------------------------------------------------------------ journey stepper
 function renderJourney(stage) {
@@ -63,7 +66,7 @@ export function refreshPill() {
   document.getElementById('sw-name').textContent = p ? p.name : (state.studentId || 'Choose a profile');
   document.getElementById('sw-meta').textContent = p
     ? `${branch(p.programme_id)} · Sem ${p.current_semester} · ${p.goal_family}`
-    : '75 sample students';
+    : 'Sign up or try a sample';
 }
 state.refreshPill = refreshPill;
 

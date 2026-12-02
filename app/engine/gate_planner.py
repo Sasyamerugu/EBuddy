@@ -183,7 +183,7 @@ class GATEPlannerEngine:
 
         # CGPA Protection Policy (§4)
         is_exam_week = cal_week.week_type.lower() in ["midsem", "endsem", "exam"]
-        is_at_risk = cgpa < 7.0 or backlogs > 0
+        is_at_risk = (cgpa is not None and cgpa < 7.0) or backlogs > 0
 
         cgpa_protection_active = False
         trade_off_explanation = None
@@ -201,7 +201,7 @@ class GATEPlannerEngine:
             gate_share = 0.45
             cgpa_protection_active = True
             trade_off_explanation = (
-                f"CGPA Protection Activated: Current CGPA ({cgpa:.2f}) or active backlogs ({backlogs}) require academic safeguarding. "
+                f"CGPA Protection Activated: Current CGPA ({f'{cgpa:.2f}' if cgpa is not None else 'not provided'}) or active backlogs ({backlogs}) require academic safeguarding. "
                 "Core-course support prioritized before extra GATE preparation."
             )
         else:

@@ -47,6 +47,11 @@ class NewStudentRequest(BaseModel):
     credit_cap: Optional[float] = None
     completed_course_ids: Optional[List[str]] = None
     interests: Optional[List[str]] = None
+    learning_style: Optional[str] = None  # "video" | "reading" | "practice": remembered by the chat buddy
+
+
+LEARNING_STYLES = {"video": "prefers video lectures", "reading": "prefers reading (books, notes)",
+                   "practice": "prefers hands-on practice and projects"}
 
 
 class PracticeRequest(BaseModel):
@@ -150,6 +155,37 @@ def select_student(student_id: str, req: SelectRequest = SelectRequest()):
     return overview(student_id)
 
 
+@router.get("/programmes/{programme_id}/earlier-courses")
+def earlier_courses(programme_id: str, semester: int):
+    """Compulsory courses of the semesters before `semester`, for the sign-up's "which have you passed?" step."""
+    from app.api.validation import PROGRAMMES
+    if programme_id not in PROGRAMMES:
+        raise HTTPException(status_code=400, detail=f"programme_id must be one of {sorted(PROGRAMMES)}")
+    if not 1 <= semester <= 8:
+        raise HTTPException(status_code=400, detail="semester must be between 1 and 8")
+    planner = plan_service.planner
+    out = []
+    for s in range(1, semester):
+        seen, courses = set(), []
+        for r in planner.requirement_rows(programme_id, s, "A"):
+            cid = (r.get("course_id") or "").strip()
+            if not cid or cid in seen or (r.get("status") or "verified") == "assumed_common_first_year":
+                continue
+            seen.add(cid)
+            info = planner.course_info.get(cid, {})
+            courses.append({"course_id": cid, "display_code": course_notes.display_code(cid),
+                            "title": info.get("title") or cid, "credits": info.get("credits")})
+        if courses:
+            out.append({"semester": s, "courses": courses})
+    return {"programme_id": programme_id, "semester": semester, "semesters": out,
+            "note": "First-year courses follow group A; students from group B can untick and add courses later in Admin."}
+
+
+@router.get("/students/{student_id}/available")
+def student_id_available(student_id: str):
+    return {"student_id": student_id, "available": not onboarding_service.student_exists(student_id)}
+
+
 @router.post("/students")
 def create_student(req: NewStudentRequest):
     sid = validate_new_profile(req.student_id, req.name, req.programme_id, req.current_semester, req.cgpa, req.backlogs,
@@ -172,6 +208,13 @@ def create_student(req: NewStudentRequest):
                                     current_semester=req.current_semester, cgpa=req.cgpa or 0.0, persona_tag="manual", name=req.name,
                                     backlogs=req.backlogs, first_year_track="A", edge_case_tags="", aims=req.aims))
     plan_service.create_or_update_plan(req.student_id, trigger="initial")
+    if req.learning_style in LEARNING_STYLES:  # the chat buddy remembers how this student likes to learn
+        from app.services.roadmap_orchestrator import roadmap_orchestrator
+        from app.services.chat_memory import StudentMemory
+        mem = StudentMemory()
+        mem.preferences["learning_style"] = {"value": req.learning_style, "label": LEARNING_STYLES[req.learning_style],
+                                             "said": "Chosen at sign-up", "at": datetime.now(timezone.utc).isoformat(timespec="seconds")}
+        roadmap_orchestrator._save_memory_summary(req.student_id, mem.dump())
     return overview(req.student_id)
 
 

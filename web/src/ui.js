@@ -24,8 +24,8 @@ export const TAG_LABELS = {
 };
 export const tagBadges = (tags) => (tags || []).map((t) => badge(TAG_LABELS[t] || t, 'warning')).join(' ');
 export const needStudent = (container) => {
-  container.innerHTML = `<div class="screen-card"><h3>Pick a student first</h3><p class="muted" style="margin-top:4px;">Choose one of the sample students to see their plan.</p>
-    <p style="margin-top:12px;"><a class="btn btn-primary" href="#onboard">Choose a student</a></p></div>`;
+  container.innerHTML = `<div class="screen-card"><h3>Tell us about yourself first</h3><p class="muted" style="margin-top:4px;">This screen needs a profile. Sign up in a few steps, or explore one of the sample students.</p>
+    <p class="filters" style="margin-top:12px;"><a class="btn btn-primary" href="#start">Create my profile</a><a class="btn btn-outline" href="#onboard">Explore a sample student</a></p></div>`;
 };
 export const link = (url, label) => url ? `<a href="${esc(url)}" target="_blank" rel="noopener noreferrer">${esc(label)} ↗</a>` : `<span class="text-muted">${esc(label)} (no link in knowledge base)</span>`;
 export const errorBox = (err) => `<div class="alert alert-error"><p>${esc(err.message || err)}</p></div>`;
