@@ -198,6 +198,43 @@ class PlanService:
         return "\n".join(lines)
 
     # ------------------------------------------------------------------ build
+    WEEKLY_HOUR_TYPES = {"weekly_hours", "max_weekly_hours", "study_hours", "weekly_study_hours", "max_hours_per_week"}
+
+    def preview_weekly_hours(self, student_id: str, hours: float) -> Dict[str, Any]:
+        """What the career track would look like at a different weekly study time. Nothing is stored or versioned:
+        the plan is built in memory with the hours swapped, and only the parts the slider shows are returned."""
+        from app.contracts.student import Constraint
+        student = onboarding_service.students.get(student_id)
+        if not student:
+            raise ValueError(f"Student {student_id} not onboarded")
+        goal = onboarding_service.goals.get(student_id)
+        completed = onboarding_service.completed_courses.get(student_id, [])
+        constraints = [c for c in onboarding_service.constraints.get(student_id, [])
+                       if (c.constraint_type or "").lower() not in self.WEEKLY_HOUR_TYPES]
+        constraints.append(Constraint(constraint_id=f"C_{student_id}_weekly_hours_preview", student_id=student_id,
+                                      constraint_type="weekly_hours", parameters={"max_hours": float(hours)}))
+        evidence = diagnostic_service.evidence_ledger.get(student_id, [])
+        states = diagnostic_service.skill_states.get(student_id, [])
+        gaps = self.gap_analyzer.analyze_gaps(goal, self.requirements_for(goal.goal_id), states, evidence=evidence)
+        cand = self.agent_1.build_roadmap(
+            student=student, goal=goal, gaps=gaps, constraints=constraints,
+            preferences=onboarding_service.preferences.get(student_id, []), completed_course_ids=completed, skill_states=states,
+            aims_text=onboarding_service.aims_and_aspirations.get(student_id) or student.aims,
+            version=0, horizon="degree", evidence=evidence, interests=onboarding_service.interests.get(student_id, []))
+        h = cand.horizon or {}
+        track = h.get("track") or {}
+        sched = [{"phase_id": x.get("phase_id"), "name": x.get("name"), "est_hours": x.get("est_hours"), "status": x.get("status"),
+                  "start_semester": x.get("start_semester"), "end_semester": x.get("end_semester")} for x in track.get("schedule", [])]
+        done = {p.get("phase_id") for p in track.get("phase_status", []) if p.get("status") == "demonstrated"}
+        for x in sched:
+            x["done"] = x["phase_id"] in done
+        open_steps = [x for x in sched if not x["done"]]
+        fits = [x for x in open_steps if x["status"] != "beyond_horizon"]
+        return {"weekly_hours": float(hours), "track_name": track.get("track_name"), "schedule": sched,
+                "steps_open": len(open_steps), "steps_fit": len(fits),
+                "weekly_budget": h.get("weekly_budget") or {},
+                "weekly_goal_hours_by_semester": track.get("weekly_goal_hours_by_semester") or {}}
+
     def create_or_update_plan(self, student_id: str, trigger: str = "manual_regen", reasons: Optional[List[str]] = None,
                               horizon: str = "degree") -> Dict[str, Any]:
         # FastAPI runs sync endpoints on a thread pool: without this, two concurrent edits could both read

@@ -1,6 +1,7 @@
 import { api } from '../api/client.js';
 import { renderSignup } from './signup.js';
-import { plural, esc, badge, TAG_LABELS, errorBox, ring, pageHeader, section, store } from '../ui.js';
+import { buddy, play, celebrateNewlyProven, celebrateClearedCatchUps } from '../buddy.js';
+import { plural, esc, badge, TAG_LABELS, errorBox, ring, pageHeader, section, store, skillName } from '../ui.js';
 
 const branchName = (p) => (p === 'BTECH_EE' ? 'Electrical Engineering' : 'Metallurgical & Materials Engineering');
 const first = (name) => String(name || '').split(/\s+/)[0] || 'there';
@@ -81,9 +82,10 @@ async function renderStudent(container, state) {
     const cur = (plan.semesters || []).find((s) => s.is_current);
     const pf = prog.proficiency || {};
     container.innerHTML = `
-      <div class="home-greeting">
-        <h2>Hi ${esc(first(ov.name))}</h2>
-        <p class="subtitle">Semester ${ov.current_semester}, ${esc(branchName(ov.programme_id))} · Goal: <strong>${esc(ov.goal_name)}</strong></p>
+      <div class="home-greeting with-buddy">
+        ${buddy('wave', 58, 'eBuddy waving hello')}
+        <div><h2>Hi ${esc(first(ov.name))}</h2>
+        <p class="subtitle">Semester ${ov.current_semester}, ${esc(branchName(ov.programme_id))} · Goal: <strong>${esc(ov.goal_name)}</strong></p></div>
       </div>
 
       ${fresh ? `<div class="alert alert-success"><strong>Your plan is ready.</strong> It is built from what you told us. Start with
@@ -117,6 +119,9 @@ async function renderStudent(container, state) {
       <details class="card how-card"><summary><strong>How does Ebuddy decide?</strong></summary>
         <div class="principles" style="margin-top:10px;">${PRINCIPLES.map(([ico, t, d]) => `<div class="principle"><span class="ico" aria-hidden="true">${ico}</span><div><strong>${esc(t)}</strong><div class="small muted">${esc(d)}</div></div></div>`).join('')}</div>
       </details>`;
+    if (!celebrateNewlyProven(state.studentId, pf.skills)) celebrateClearedCatchUps(state.studentId, plan, skillName);
+    const hb = container.querySelector('.home-greeting .buddy');
+    if (hb) hb.addEventListener('click', () => play(hb, 'cheer', 2400));
     container.querySelectorAll('[data-focus]').forEach((a) => a.addEventListener('click', () => {
       try { sessionStorage.setItem('ebuddy_focus', a.dataset.focus); } catch (e) { /* storage blocked: plain link */ }
     }));

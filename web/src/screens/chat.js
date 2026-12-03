@@ -1,5 +1,6 @@
 import { api } from '../api/client.js';
 import { esc, needStudent, pageHeader, proposalLabel, proposalWhy } from '../ui.js';
+import { buddy } from '../buddy.js';
 
 const SUGGESTIONS = [
   ['Explain', 'Why is the first course of this semester on my roadmap?'],
@@ -86,9 +87,10 @@ export function renderChat(container, state) {
 
   function append(who, sender, text, opts = {}) {
     const el = document.createElement('div');
-    el.className = `chat-msg ${who === 'user' ? 'msg-user' : 'msg-assistant'}`;
+    const withBuddy = who !== 'user' && sender === 'Buddy';
+    el.className = `chat-msg ${who === 'user' ? 'msg-user' : 'msg-assistant'}${withBuddy ? ' has-buddy' : ''}`;
     const prop = opts.proposal;
-    el.innerHTML = `<div class="msg-bubble">
+    el.innerHTML = `${withBuddy ? buddy(text === null ? 'think' : 'idle', 34) : ''}<div class="msg-bubble">
       <span class="sender-name">${esc(sender)}${opts.blocked ? ' · guardrail' : ''}</span>
       ${text === null ? '<span class="typing" aria-label="Buddy is typing"><i></i><i></i><i></i></span>' : `<p>${esc(text)}</p>`}
       ${prop ? `<div class="msg-proposal"><strong>Proposed change: ${esc(proposalLabel(prop))}</strong>

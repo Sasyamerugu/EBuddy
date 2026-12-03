@@ -1,5 +1,6 @@
 import { api } from '../api/client.js';
-import { plainText, intentLabel, plural, proposalLabel, proposalWhy, esc, badge, skill, needStudent, errorBox, md, link, codeWarning, courseNotes, pageHeader, section, stat, stackBar, tabs, wireTabs, empty } from '../ui.js';
+import { celebrateClearedCatchUps } from '../buddy.js';
+import { skillName, plainText, intentLabel, plural, proposalLabel, proposalWhy, esc, badge, skill, needStudent, errorBox, md, link, codeWarning, courseNotes, pageHeader, section, stat, stackBar, tabs, wireTabs, empty } from '../ui.js';
 
 const PROPOSAL_STATUS = { ineligible_explanation: 'not open yet', pending_student_approval: 'your choice' };
 const TYPE_LABEL = { course: 'Course', remediation: 'Catch-up', exercise: 'Practice', resource: 'Resource', milestone: 'Milestone', track_phase: 'Track step' };
@@ -36,6 +37,65 @@ function semesterBlock(s) {
       ${s.goal_items.length ? `<div class="group-label">For your goal</div>${s.goal_items.map(itemRow).join('')}` : ''}
       ${s.practice.length ? `<details class="item-row"><summary><span class="lhs"><span class="type-dot practice"></span><span class="chip">Practice</span> <strong>${plural(s.practice.length, 'practice set')}</strong></span><span class="rhs"><span class="chev">▾</span></span></summary>${s.practice.map(itemRow).join('')}</details>` : ''}
     </details></div>`;
+}
+
+// ------------------------------------------------------------------ "what if I had more time?" slider
+// Drag to see how much of the career track fits before graduation. Previews are built in memory; nothing is saved
+// until the student presses "Use … h a week".
+const savedHours = (h) => (h.weekly_hours_cap != null ? Number(h.weekly_hours_cap) : null);
+function hoursTryHtml(tr, h) {
+  const start = Math.round(savedHours(h) ?? 15);
+  return `<div class="card hours-try" id="hours-try">
+    <div class="flex-between"><label for="hrs" class="hrs-label">What if I had more time? <span class="muted small">Drag to try, nothing is saved</span></label>
+      <strong class="hrs-val" id="hrs-val">${start} h a week</strong></div>
+    <input type="range" id="hrs" min="2" max="60" step="1" value="${start}" aria-valuetext="${start} hours a week">
+    <div class="hrs-scale small muted" aria-hidden="true"><span>2 h</span><span>20 h</span><span>40 h</span><span>60 h</span></div>
+    <div id="hrs-out" aria-live="polite"><div class="small muted">Working it out…</div></div>
+    <div class="filters" id="hrs-actions" hidden></div>
+  </div>`;
+}
+function hoursResult(r) {
+  if (!r.steps_open) return `<p class="small">Every step of this track is already proven. Nice work.</p>`;
+  const all = r.steps_fit === r.steps_open;
+  const pct = Math.round((100 * r.steps_fit) / r.steps_open);
+  return `<p class="hrs-head"><strong>${all ? 'Everything fits' : `${r.steps_fit} of ${r.steps_open} steps fit`}</strong> before you graduate at ${r.weekly_hours} h a week.</p>
+    <div class="progress hrs-meter" aria-hidden="true"><span style="width:${pct}%"></span></div>
+    <div class="hrs-steps">${r.schedule.filter((x) => !x.done).map((x) => {
+      const fits = x.status !== 'beyond_horizon';
+      const when = fits ? `Sem ${x.start_semester}${x.end_semester && x.end_semester !== x.start_semester ? '-' + x.end_semester : ''}` : 'after Sem 8';
+      return `<span class="hrs-step ${fits ? 'fits' : 'no'}"><b>${fits ? '✓' : '·'}</b> ${esc(x.name)} <small>${when}</small></span>`; }).join('')}</div>
+    <p class="small muted" style="margin-top:6px;">Your courses always come first; the hours left over go to your goal.</p>`;
+}
+function wireHoursTry(body, state, h, reload) {
+  const range = body.querySelector('#hrs'); if (!range) return;
+  const out = body.querySelector('#hrs-out'), val = body.querySelector('#hrs-val'), act = body.querySelector('#hrs-actions');
+  const saved = savedHours(h);
+  let seq = 0, timer = 0;
+  const run = async () => {
+    const hours = Number(range.value), my = ++seq;
+    try {
+      const r = await api.previewWeeklyHours(state.studentId, hours);
+      if (my !== seq) return;  // a newer drag position already asked
+      out.innerHTML = hoursResult(r);
+    } catch (err) { if (my === seq) out.innerHTML = errorBox(err); }
+    const changed = saved == null || Math.round(saved) !== hours;
+    act.hidden = !changed;
+    act.innerHTML = changed ? `<button class="btn btn-primary btn-sm" id="hrs-save">Use ${hours} h a week</button>
+      ${saved != null ? `<button class="btn btn-outline btn-sm" id="hrs-reset">Back to ${Math.round(saved)} h</button>` : ''}` : '';
+    const sv = act.querySelector('#hrs-save'), rs = act.querySelector('#hrs-reset');
+    if (sv) sv.addEventListener('click', async () => {
+      sv.disabled = true; sv.textContent = 'Updating your plan…';
+      try { await api.setWeeklyHours(state.studentId, hours); reload(); } catch (err) { act.insertAdjacentHTML('beforeend', errorBox(err)); sv.disabled = false; }
+    });
+    if (rs) rs.addEventListener('click', () => { range.value = Math.round(saved); range.dispatchEvent(new Event('input')); });
+  };
+  range.addEventListener('input', () => {
+    val.textContent = `${range.value} h a week`;
+    range.setAttribute('aria-valuetext', `${range.value} hours a week`);
+    range.style.setProperty('--fill', `${((range.value - range.min) / (range.max - range.min)) * 100}%`);
+    clearTimeout(timer); timer = setTimeout(run, 120);
+  });
+  range.dispatchEvent(new Event('input'));
 }
 
 export function renderPlan(container, state) {
@@ -93,7 +153,7 @@ export function renderPlan(container, state) {
 
         ${p.mismatch_warning ? `<div class="alert alert-warning"><strong>Basics first.</strong> Your interests and your results so far point in different directions, so the plan builds the missing basics before the advanced topics.
           <details style="margin-top:6px;"><summary class="small">Why?</summary><p class="small" style="margin-top:4px;">${esc(p.mismatch_warning.explanation)}</p><p class="small"><strong>Trade-off:</strong> ${esc(p.mismatch_warning.tradeoff)}</p></details></div>` : ''}
-        ${(p.advisories || []).length ? `<details class="alert alert-info"${p.advisories.some((a) => /do not fit|does not fit/.test(a)) ? ' open' : ''}><summary><strong>${plural(p.advisories.length, 'note')} about your plan</strong></summary>${p.advisories.map((a) => `<p class="small" style="margin-top:6px;">${esc(plainText(a.replace(/^Honest pacing note:\s*(.)/, (m, c) => c.toUpperCase())))}</p>`).join('')}</details>` : ''}
+        ${(p.advisories || []).length ? `<details class="alert alert-info"${p.advisories.some((a) => /do not fit|does not fit/.test(a)) ? ' open' : ''}><summary><strong>${plural(p.advisories.length, 'note')} about your plan</strong></summary>${p.advisories.map((a) => `<p class="small" style="margin-top:6px;">${esc(plainText(a.replace(/^Honest pacing note:\s*(.)/, (m, c) => c.toUpperCase())))}</p>`).join('')}${tr && p.advisories.some((a) => /do not fit|does not fit/.test(a)) ? '<p style="margin-top:8px;"><a href="#plan" class="btn btn-outline btn-sm" data-jump-hours>Try more hours a week →</a></p>' : ''}</details>` : ''}
         ${p.version > 1 && p.what_changed_and_why ? `<div class="alert alert-success"><strong>What changed last time, and why</strong><br/>${md(p.what_changed_and_why)}</div>` : ''}
         <div id="prop-box"></div>
 
@@ -102,7 +162,7 @@ export function renderPlan(container, state) {
             <div class="t">Semester ${s.semester_number}${s.is_current ? ' · now' : ''}</div><div class="v">${s.courses.length} courses</div><div class="s">${s.credits} credits${s.remediation.length ? ` · ${s.remediation.length} catch-up` : ''}</div></a>`).join('')}</div>
           <div class="timeline">${p.semesters.map(semesterBlock).join('')}</div>`, 'tap a semester to open it')}
 
-        ${tr ? section(`${esc(tr.track_name)} track`, trackHtml, 'steps of your career track') : ''}
+        ${tr ? section(`${esc(tr.track_name)} track`, hoursTryHtml(tr, h) + trackHtml, 'steps of your career track') : ''}
         ${proposalsHtml ? section('Options for you to decide', proposalsHtml) : ''}
         ${pointersHtml ? section('Useful official links', pointersHtml) : ''}
 
@@ -114,6 +174,13 @@ export function renderPlan(container, state) {
         ])}</div></details>`;
 
       wireTabs(body);
+      if (tr) wireHoursTry(body, state, h, load);
+      celebrateClearedCatchUps(state.studentId, p, skillName);
+      body.querySelectorAll('[data-jump-hours]').forEach((x) => x.addEventListener('click', (e) => {
+        e.preventDefault();
+        const box = document.getElementById('hours-try');
+        if (box) { box.scrollIntoView({ behavior: 'smooth', block: 'center' }); setTimeout(() => box.querySelector('#hrs').focus({ preventScroll: true }), 400); }
+      }));
       body.querySelectorAll('.sem-chip').forEach((a) => a.addEventListener('click', (e) => {
         e.preventDefault();
         const el = document.getElementById(`sem-${a.dataset.sem}`);

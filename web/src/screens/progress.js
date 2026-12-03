@@ -1,4 +1,5 @@
 import { api } from '../api/client.js';
+import { celebrateNewlyProven } from '../buddy.js';
 import { esc, badge, skill, needStudent, errorBox, tierBadge, md, pageHeader, section, ring, stackBar, tabs, wireTabs, empty } from '../ui.js';
 
 const STATUS = {
@@ -87,6 +88,7 @@ export function renderProgress(container, state) {
         ])}</div></details>`;
 
       wireTabs(body);
+      celebrateNewlyProven(state.studentId, pf.skills);
       const btn = document.getElementById('ev-add');
       if (btn) btn.addEventListener('click', async () => {
         const msg = document.getElementById('ev-msg');

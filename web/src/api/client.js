@@ -38,6 +38,8 @@ class ApiClient {
   listGoals(programmeId) { return this._get(`/api/v2/goals${programmeId ? `?programme_id=${encodeURIComponent(programmeId)}` : ''}`); }
   listTracks() { return this._get('/api/v2/tracks'); }
   skillNames() { return this._get('/api/v2/skills'); }
+  previewWeeklyHours(id, hours) { return this._send('POST', `/api/v2/students/${encodeURIComponent(id)}/preview/weekly-hours`, { weekly_hours: hours }); }
+  setWeeklyHours(id, hours) { return this._send('POST', `/api/v2/students/${encodeURIComponent(id)}/weekly-hours`, { weekly_hours: hours }); }
   selectStudent(id, goalId = null) { return this._send('POST', `/api/v2/students/${encodeURIComponent(id)}/select`, { goal_id: goalId }); }
   createStudent(data) { return this._send('POST', '/api/v2/students', data); }
   earlierCourses(prog, sem) { return this._get(`/api/v2/programmes/${encodeURIComponent(prog)}/earlier-courses?semester=${sem}`); }

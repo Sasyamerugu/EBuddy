@@ -1,3 +1,4 @@
+import { buddy } from './buddy.js';
 // Small shared rendering helpers (no dependencies).
 
 // Browser storage can be blocked (private windows, strict settings): never let that stop the app from loading.
@@ -18,7 +19,8 @@ export const proposalWhy = (p) => String((p && p.reasoning) || '')
 let SKILL_NAMES = {};
 export const setSkillNames = (m) => { SKILL_NAMES = m || {}; };
 // real name when known (loaded once at start-up), otherwise a readable form of the id
-export const skill = (s) => esc(SKILL_NAMES[s] || String(s || '').replace('SKILL_', '').replace(/_/g, ' ').toLowerCase());
+export const skillName = (s) => SKILL_NAMES[s] || String(s || '').replace('SKILL_', '').replace(/_/g, ' ').toLowerCase();
+export const skill = (s) => esc(skillName(s));
 // Engine labels and reasons are kept as they are (tests and the audit trail use them); this only makes them readable.
 const PROG_NAMES = { BTECH_EE: 'B.Tech EE', BTECH_MM: 'B.Tech MME' };
 export const plainText = (t) => String(t || '')
@@ -90,7 +92,7 @@ export const section = (title, body, sub = '') => `
 
 export const stat = (label, value, sub = '') => `<div class="stat"><div class="label">${label}</div><div class="value">${value}</div>${sub ? `<div class="sub">${sub}</div>` : ''}</div>`;
 
-export const empty = (text) => `<div class="empty">${esc(text)}</div>`;
+export const empty = (text) => `<div class="empty with-buddy">${buddy('idle', 40)}<span>${esc(text)}</span></div>`;
 
 // Progress ring (SVG). pct 0-100; colours come from CSS variables through the style attribute.
 export const ring = (pct, label = '', size = 96) => {

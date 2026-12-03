@@ -302,6 +302,35 @@ def get_plan(student_id: str):
     }
 
 
+class WeeklyHoursRequest(BaseModel):
+    weekly_hours: float
+
+
+def _check_hours(h: float) -> float:
+    if not 1 <= h <= 80:
+        raise HTTPException(status_code=400, detail="weekly_hours must be between 1 and 80")
+    return float(h)
+
+
+@router.post("/students/{student_id}/preview/weekly-hours")
+def preview_weekly_hours(student_id: str, req: WeeklyHoursRequest):
+    """Slider preview: how much of the career track fits at this many hours a week. Nothing is saved."""
+    _need(student_id)
+    plan_service.get_or_create(student_id)
+    return plan_service.preview_weekly_hours(student_id, _check_hours(req.weekly_hours))
+
+
+@router.post("/students/{student_id}/weekly-hours")
+def set_weekly_hours(student_id: str, req: WeeklyHoursRequest):
+    """The student keeps a new weekly study time: saved as their limit and the plan is rebuilt (new version)."""
+    _need(student_id)
+    hours = _check_hours(req.weekly_hours)
+    onboarding_service.set_constraint(student_id, "weekly_hours", {"max_hours": hours})
+    out = plan_service.create_or_update_plan(student_id, trigger="weekly_hours_change",
+                                             reasons=[f"You set your weekly study time to {hours:g} h."])
+    return {"version": out["version"], "what_changed_and_why": out["what_changed_and_why"]}
+
+
 @router.post("/students/{student_id}/options/{course_id}/accept")
 def accept_optional_course(student_id: str, course_id: str):
     """The student takes an optional course the planner kept out (e.g. a minor course over the credit cap or hours budget)."""

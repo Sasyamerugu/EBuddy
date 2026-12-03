@@ -1,3 +1,4 @@
+import { celebrateNewlyProven } from '../buddy.js';
 import { api } from '../api/client.js';
 import { plural, esc, badge, skill, needStudent, errorBox, link, md, codeWarning, courseNotes, pageHeader, section, tabs, wireTabs, empty, ring } from '../ui.js';
 
@@ -138,6 +139,7 @@ export function renderLearn(container, state) {
           const r = await api.submitPractice(state.studentId, qid, sel.value);
           fb.innerHTML = `<div class="alert ${r.is_correct ? 'alert-success' : 'alert-error'}"><strong>${r.is_correct ? 'Correct.' : `Not quite. Answer: ${esc(r.correct_answer)}.`}</strong> ${esc(r.explanation || '')}
             <div style="margin-top:6px;" class="small">Your plan was updated.</div>${r.what_changed_and_why ? `<div class="small" style="margin-top:4px;">${md(r.what_changed_and_why)}</div>` : ''}</div>`;
+          if (r.is_correct) api.getProgress(state.studentId).then((pg) => celebrateNewlyProven(state.studentId, pg.proficiency.skills)).catch(() => {});
         } catch (err) { fb.innerHTML = errorBox(err); b.disabled = false; }
       }));
     } catch (err) { body.className = ''; body.innerHTML = errorBox(err); }
