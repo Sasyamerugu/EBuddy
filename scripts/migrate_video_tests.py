@@ -90,11 +90,15 @@ def main() -> int:
 
     try:
         if args.up:
-            apply_sql_file(conn, os.path.join(MIGRATIONS_DIR, "001_video_mcq_tests_up.sql"))
-            print("[OK] Applied 001_video_mcq_tests_up.sql")
+            up_files = sorted(f for f in os.listdir(MIGRATIONS_DIR) if f.endswith("_up.sql"))
+            for fname in up_files:
+                apply_sql_file(conn, os.path.join(MIGRATIONS_DIR, fname))
+                print(f"[OK] Applied {fname}")
         elif args.down:
-            apply_sql_file(conn, os.path.join(MIGRATIONS_DIR, "001_video_mcq_tests_down.sql"))
-            print("[OK] Rolled back 001_video_mcq_tests_down.sql")
+            down_files = sorted((f for f in os.listdir(MIGRATIONS_DIR) if f.endswith("_down.sql")), reverse=True)
+            for fname in down_files:
+                apply_sql_file(conn, os.path.join(MIGRATIONS_DIR, fname))
+                print(f"[OK] Rolled back {fname}")
         else:
             status = check_status(conn)
             for tbl, info in status.items():

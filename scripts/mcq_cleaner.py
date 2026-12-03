@@ -32,6 +32,7 @@ _IMAGE_DEPENDENT_RE = re.compile(
     r"\b(?:following\s+(?:figure|diagram|image|picture|graph|chart|flowchart|table\s+below)|"
     r"shown\s+in\s+the\s+(?:figure|diagram|image|picture)|"
     r"figure\s+below|diagram\s+below|image\s+above|picture\s+below|"
+    r"still\s+image\s+of\s+the\s+concept\s+map|actual\s+concept\s+map|"
     r"in\s+the\s+above\s+(?:figure|diagram|image))\b",
     re.IGNORECASE,
 )
@@ -198,27 +199,53 @@ def normalize_difficulty(raw_diff: Any, stem: str = "", explanation: str = "") -
     return "medium"
 
 
-_CONCEPT_MATCHERS: Dict[str, Tuple[Optional[re.Pattern], List[str]]] = {}
+_CONCEPT_MATCHERS: Dict[str, Tuple[Optional[re.Pattern], List[re.Pattern], Optional[re.Pattern], List[re.Pattern]]] = {}
 
 
-def _get_concept_matcher(c: Dict[str, Any]) -> Tuple[Optional[re.Pattern], List[str]]:
+def _compile_kw_group(keywords: List[str]) -> Tuple[Optional[re.Pattern], List[re.Pattern]]:
+    alnum_kws: List[str] = []
+    sym_pats: List[re.Pattern] = []
+    for kw in keywords:
+        kw_l = kw.strip().lower()
+        if not kw_l:
+            continue
+        if re.fullmatch(r"[a-z0-9 ]+", kw_l):
+            alnum_kws.append(kw_l)
+        else:
+            # Enforce left/right boundaries where kw begins/ends with word chars
+            prefix = r"(?<!\w)" if kw_l[0].isalnum() else ""
+            suffix = r"(?!\w)" if kw_l[-1].isalnum() else ""
+            sym_pats.append(re.compile(prefix + re.escape(kw_l) + suffix))
+    alnum_kws.sort(key=len, reverse=True)
+    pat = re.compile(r"\b(?:" + "|".join(re.escape(k) for k in alnum_kws) + r")\b") if alnum_kws else None
+    return pat, sym_pats
+
+
+def _get_concept_matcher(c: Dict[str, Any]) -> Tuple[Optional[re.Pattern], List[re.Pattern], Optional[re.Pattern], List[re.Pattern]]:
     cid = c["concept_id"]
     cached = _CONCEPT_MATCHERS.get(cid)
     if cached is not None:
         return cached
-    alnum_kws: List[str] = []
-    sym_kws: List[str] = []
-    for kw in c.get("keywords", []):
-        kw_l = kw.lower()
-        if re.fullmatch(r"[a-z0-9 ]+", kw_l):
-            alnum_kws.append(kw_l)
-        else:
-            sym_kws.append(kw_l)
-    # Sort longest-first so multi-word keywords match cleanly
-    alnum_kws.sort(key=len, reverse=True)
-    pat = re.compile(r"\b(?:" + "|".join(re.escape(k) for k in alnum_kws) + r")\b") if alnum_kws else None
-    _CONCEPT_MATCHERS[cid] = (pat, sym_kws)
-    return pat, sym_kws
+    pos_pat, pos_sym = _compile_kw_group(c.get("keywords", []))
+    neg_pat, neg_sym = _compile_kw_group(c.get("negative_keywords", []))
+    entry = (pos_pat, pos_sym, neg_pat, neg_sym)
+    _CONCEPT_MATCHERS[cid] = entry
+    return entry
+
+
+def has_cross_domain_marker(text: str, markers: List[str]) -> Optional[str]:
+    """Return the first matching cross-domain marker on word/symbol boundaries, else None."""
+    t = (text or "").lower()
+    alnum_pat, sym_pats = _compile_kw_group(markers)
+    if alnum_pat is not None:
+        m = alnum_pat.search(t)
+        if m:
+            return m.group(0)
+    for sp in sym_pats:
+        m = sp.search(t)
+        if m:
+            return m.group(0)
+    return None
 
 
 def classify_concepts(
@@ -227,34 +254,42 @@ def classify_concepts(
     source_hint: str,
     concepts: List[Dict[str, Any]],
     max_tags: int = 3,
+    min_score: float = 3.0,
 ) -> List[str]:
     """
-    Match a cleaned MCQ against canonical concepts using keyword/phrase scoring.
-    source_hint can carry upstream topic/subdomain metadata (e.g. 'Data Structure and Algorithm | Tree').
+    Rule-based candidate classifier with strict word/symbol boundary matching
+    and concept negative exclusions (no substring bleed).
     """
     stem_l = (stem or "").lower()
     exp_l = (explanation or "").lower()
     hint_l = (source_hint or "").lower()
+    combined_l = f"{hint_l}\n{stem_l}\n{exp_l}"
     scored: List[Tuple[float, str]] = []
 
     for c in concepts:
+        pos_pat, pos_sym, neg_pat, neg_sym = _get_concept_matcher(c)
+        # Hard exclusion check on combined text
+        if neg_pat is not None and neg_pat.search(combined_l):
+            continue
+        if any(sp.search(combined_l) for sp in neg_sym):
+            continue
+
         score = 0.0
-        pat, sym_kws = _get_concept_matcher(c)
-        if pat is not None:
+        if pos_pat is not None:
             if hint_l:
-                score += 4.0 * len(set(pat.findall(hint_l)))
+                score += 4.0 * len(set(pos_pat.findall(hint_l)))
             if stem_l:
-                score += 3.0 * len(set(pat.findall(stem_l)))
+                score += 3.0 * len(set(pos_pat.findall(stem_l)))
             if exp_l:
-                score += 1.5 * len(set(pat.findall(exp_l)))
-        for kw_l in sym_kws:
-            if kw_l in hint_l:
+                score += 1.5 * len(set(pos_pat.findall(exp_l)))
+        for sp in pos_sym:
+            if hint_l and sp.search(hint_l):
                 score += 4.0
-            if kw_l in stem_l:
+            if stem_l and sp.search(stem_l):
                 score += 3.0
-            if kw_l in exp_l:
+            if exp_l and sp.search(exp_l):
                 score += 1.5
-        if score > 0:
+        if score >= min_score:
             scored.append((score, c["concept_id"]))
 
     scored.sort(key=lambda x: (-x[0], x[1]))
@@ -314,7 +349,13 @@ def validate_and_normalize_mcq(raw: Dict[str, Any]) -> Tuple[Optional[Dict[str, 
         "source_url": source_url,
         "licence": licence,
         "content_hash": chash,
+        "generated": bool(raw.get("generated", False)),
+        "generation_model": raw.get("generation_model"),
+        "generated_at": raw.get("generated_at"),
+        "verification_method": raw.get("verification_method") or "source_key",
+        "verified_by": raw.get("verified_by") or "rule_and_llm",
         "concept_ids": concept_ids,
+        "concept_scores": raw.get("concept_scores") or {cid: 1.0 for cid in concept_ids},
         "options": [
             {"option_order": idx + 1, "text": txt, "is_correct": (idx == correct_idx)}
             for idx, txt in enumerate(norm_opts)

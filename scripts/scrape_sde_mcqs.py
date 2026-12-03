@@ -2,14 +2,17 @@
 Ethical, re-runnable, idempotent MCQ scraper & cleaning pipeline for SDE concepts.
 
 Driven by scripts/sde_concepts.py (the 35 SDE roadmap concepts).
-Sources (all openly licensed / permissive public OER & datasets):
-  1. lmms-lab-encoder/CSBench_MCQ (HuggingFace Datasets Server, CC BY-NC 4.0)
+Sources (all permissive / clearly licensed open datasets & verified LLM gap generation):
+  1. OpenDSA/OpenDSA Exercises (GitHub raw HTML, MIT)
   2. tuandunghcmut/coding-mcq-reasoning (HuggingFace Datasets Server, MIT)
-  3. OpenDSA/OpenDSA Exercises (GitHub raw HTML, MIT)
-  4. cais/mmlu (college_computer_science, high_school_computer_science, computer_security; MIT)
-  5. gabrieljimenez/epfl-computer-science-mcqa (HuggingFace Datasets Server, EPFL OER)
-  6. Ebazhanov/linkedin-skill-assessments-quizzes (GitHub raw Markdown; AGPL-3.0)
-  7. Open Trivia Database Category 18: Science: Computers (CC BY-SA 4.0)
+  3. cais/mmlu (college_computer_science, high_school_computer_science, computer_security; MIT)
+  4. gabrieljimenez/epfl-computer-science-mcqa (HuggingFace Datasets Server, CC BY 4.0)
+  5. Open Trivia Database Category 18: Science: Computers (CC BY-SA 4.0)
+  6. lmms-lab-encoder/CSBench_MCQ (HuggingFace Datasets Server, CC BY-NC 4.0)
+  7. EBuddy Concept Assessment Bank (generated=True for thin concepts, verified via Python execution + dual-LLM blind consensus)
+
+Removed:
+  - Ebazhanov/linkedin-skill-assessments-quizzes (AGPL-3.0 / unclear upstream LinkedIn copyright)
 
 Politeness & safety:
   - Checks robots.txt per host before requesting.
@@ -318,106 +321,6 @@ def fetch_mmlu_cs(client: PoliteHttpClient) -> List[Dict[str, Any]]:
     return items
 
 
-_GH_QUIZZES = [
-    ("git/git-quiz.md", "git github version control branch merge", "easy"),
-    ("python/python-quiz.md", "python programming language syntax collections", ""),
-    ("c++/c++-quiz.md", "c++ programming stl pointers oop", ""),
-    ("java/java-quiz.md", "java programming oop collections", ""),
-    ("object-oriented-programming/object-oriented-programming-quiz.md", "object-oriented oop solid design pattern", ""),
-    ("mysql/mysql-quiz.md", "sql mysql dbms joins indexing", ""),
-    ("t-sql/t-sql-quiz.md", "sql t-sql window function group by", ""),
-    ("nosql/nosql-quiz.md", "dbms nosql sharding replication cap theorem", ""),
-    ("mongodb/mongodb-quiz.md", "dbms nosql indexing database", ""),
-    ("linux/linux-quiz.md", "operating system process thread file system shell", ""),
-    ("rest-api/rest-api-quiz.md", "rest api http status auth backend", ""),
-    ("aws/aws-quiz.md", "system design load balancer caching scaling distributed", "hard"),
-    ("cybersecurity/cybersecurity-quiz.md", "network security https tls authentication xss", ""),
-    ("agile-methodologies/agile-methodologies-quiz.md", "agile scrum sprint engineering interview", "easy"),
-]
-
-
-def _parse_markdown_quiz(md_text: str, source_url: str, hint: str, default_diff: str) -> List[Dict[str, Any]]:
-    """Parse #### Q... blocks with - [ ] / - [x] options and optional **Explanation:**."""
-    blocks = re.split(r"\n(?=####\s+Q?\d+)", md_text)
-    parsed: List[Dict[str, Any]] = []
-    for blk in blocks:
-        blk = blk.strip()
-        if not blk.startswith("####"):
-            continue
-        lines = blk.splitlines()
-        # Header line: #### Q12. Stem text...
-        first_line = re.sub(r"^####\s*(?:Q\d+[\.\:]?\s*)?", "", lines[0]).strip()
-        stem_lines = [first_line] if first_line else []
-        options: List[str] = []
-        correct_indices: List[int] = []
-        exp_lines: List[str] = []
-        in_code = False
-        in_exp = False
-
-        for ln in lines[1:]:
-            stripped = ln.strip()
-            if stripped.startswith("```"):
-                in_code = not in_code
-            if not in_code and not in_exp:
-                m_opt = re.match(r"^-\s*\[([ xX])\]\s*(.+)$", stripped)
-                if m_opt:
-                    mark, opt_txt = m_opt.group(1), m_opt.group(2).strip()
-                    if mark.lower() == "x":
-                        correct_indices.append(len(options))
-                    options.append(opt_txt)
-                    continue
-                if stripped.startswith("**Explanation") or stripped.startswith("Explanation:"):
-                    in_exp = True
-                    rest = re.sub(r"^\*\*Explanation:?\*\*\s*|^Explanation:\s*", "", stripped).strip()
-                    if rest:
-                        exp_lines.append(rest)
-                    continue
-                if stripped.startswith("[Reference") or stripped.startswith("Reference:") or stripped.startswith("1. ["):
-                    continue
-                if not options:
-                    stem_lines.append(ln)
-            elif in_exp:
-                if stripped.startswith("[Reference") or stripped.startswith("---"):
-                    break
-                exp_lines.append(ln)
-            else:
-                if not options:
-                    stem_lines.append(ln)
-
-        if len(options) != 4 or len(correct_indices) != 1:
-            continue
-        stem = "\n".join(stem_lines).strip()
-        explanation = "\n".join(exp_lines).strip()
-        parsed.append({
-            "stem": stem,
-            "options": options,
-            "correct_index": correct_indices[0],
-            "difficulty": default_diff,
-            "explanation": explanation,
-            "explanation_generated": not bool(explanation),
-            "source_name": "LinkedIn Skill Assessments Quizzes (GitHub)",
-            "source_url": source_url,
-            "licence": "AGPL-3.0",
-            "source_hint": hint,
-        })
-    return parsed
-
-
-def fetch_github_quizzes(client: PoliteHttpClient) -> List[Dict[str, Any]]:
-    """Fetch open-source Markdown quizzes from GitHub."""
-    items: List[Dict[str, Any]] = []
-    base = "https://raw.githubusercontent.com/Ebazhanov/linkedin-skill-assessments-quizzes/main"
-    for rel_path, hint, diff in _GH_QUIZZES:
-        url = f"{base}/{rel_path}"
-        md = client.get_text(url)
-        if not md:
-            continue
-        q_list = _parse_markdown_quiz(md, url, hint, diff)
-        items.extend(q_list)
-    logger.info("GitHub Markdown quizzes fetched %d raw 4-choice MCQs", len(items))
-    return items
-
-
 def fetch_opentdb_cs(client: PoliteHttpClient) -> List[Dict[str, Any]]:
     """Fetch CC BY-SA 4.0 Computer Science MCQs from Open Trivia Database."""
     items: List[Dict[str, Any]] = []
@@ -635,30 +538,36 @@ def run_ingestion(
 
     client = PoliteHttpClient(delay_s=delay_s, refresh=refresh)
     raw_pool: List[Dict[str, Any]] = []
-    raw_pool.extend(fetch_csbench_mcq(client))
     raw_pool.extend(fetch_opendsa_mcqs(client))
-    raw_pool.extend(fetch_github_quizzes(client))
-    raw_pool.extend(fetch_mmlu_cs(client))
     raw_pool.extend(fetch_coding_mcq_reasoning(client))
+    raw_pool.extend(fetch_mmlu_cs(client))
     raw_pool.extend(fetch_epfl_cs_mcqa(client))
     raw_pool.extend(fetch_opentdb_cs(client))
+    raw_pool.extend(fetch_csbench_mcq(client))
 
-    # Prefer items with native explanations first, then items needing explanation generation
-    raw_pool.sort(key=lambda r: (1 if not (r.get("explanation") or "").strip() else 0, r.get("source_name", "")))
+    # Prefer permissive MIT/CC-BY sources with native explanations before CC BY-NC / generated explanations
+    def _source_rank(r: Dict[str, Any]) -> Tuple[int, int, str]:
+        lic = str(r.get("licence") or "")
+        lic_rank = 0 if lic in ("MIT", "CC BY 4.0", "CC BY-SA 4.0") else 1
+        exp_rank = 1 if not (r.get("explanation") or "").strip() else 0
+        return (exp_rank, lic_rank, r.get("source_name", ""))
 
-    stats = {
+    raw_pool.sort(key=_source_rank)
+
+    stats: Dict[str, Any] = {
         "fetched_total": len(raw_pool),
         "existing_before": len(existing),
         "inserted": 0,
         "skipped_duplicate": 0,
         "skipped_concept_cap": 0,
         "rejected": Counter(),
+        "gen_stats": {},
     }
 
     next_seq = len(existing) + 1
     accepted: List[Dict[str, Any]] = list(existing)
     llm_calls_used = 0
-    max_llm_calls = 40 if use_llm else 0
+    max_llm_calls = 30 if use_llm else 0
 
     seen_tokens_by_concept: Dict[str, List[Set[str]]] = defaultdict(list)
     for eq in existing:
@@ -666,8 +575,9 @@ def run_ingestion(
         for cid in eq.get("concept_ids", []):
             seen_tokens_by_concept[cid].append(toks)
 
-    # Pre-filter, validate static structure, and classify concepts ONCE before multi-pass selection
-    candidates: List[Dict[str, Any]] = []
+    # Step 3a: Pre-filter, validate static structure, and run strict word-boundary + exclusion rules
+    pre_candidates: List[Dict[str, Any]] = []
+    per_concept_queued: Counter = Counter()
     for raw in raw_pool:
         stem_preview = normalize_code_blocks(raw.get("stem") or "")
         if not is_self_contained_stem(stem_preview):
@@ -691,12 +601,18 @@ def run_ingestion(
             continue
 
         raw_exp = normalize_code_blocks(raw.get("explanation") or "")
-        cids = classify_concepts(stem_preview, raw_exp, raw.get("source_hint", ""), SDE_CONCEPTS, max_tags=2)
+        cids = classify_concepts(stem_preview, raw_exp, raw.get("source_hint", ""), SDE_CONCEPTS, max_tags=2, min_score=3.0)
         if not cids:
             stats["rejected"]["no_concept_tag"] += 1
             continue
 
-        candidates.append({
+        # Queue up to 24 candidates per concept so LLM verification stays fast & well within budget
+        if not any(per_concept_queued[cid] < 24 for cid in cids):
+            continue
+        for cid in cids:
+            per_concept_queued[cid] += 1
+
+        pre_candidates.append({
             "raw": raw,
             "stem_preview": stem_preview,
             "norm_opts_preview": norm_opts_preview,
@@ -707,8 +623,27 @@ def run_ingestion(
             "tokens": stem_tokens(stem_preview),
         })
 
-    # Multi-pass selection: pass 1 fills concepts up to 10 (ensuring breadth),
-    # pass 2 fills up to max_per_concept.
+    # Step 3b: Two-step batched LLM relevance verification (cached by content hash)
+    from scripts.mcq_llm_pipeline import generate_verified_mcqs_for_concept, verify_candidate_tags_concurrently
+
+    verified_scores = (
+        verify_candidate_tags_concurrently(pre_candidates, min_score=0.78, batch_size=30, max_workers=2)
+        if use_llm
+        else {i: {cid: 0.85 for cid in it["cids"]} for i, it in enumerate(pre_candidates)}
+    )
+
+    candidates: List[Dict[str, Any]] = []
+    for idx, item in enumerate(pre_candidates):
+        vdict = verified_scores.get(idx) or {}
+        verified_cids = [cid for cid in item["cids"] if cid in vdict]
+        if not verified_cids:
+            stats["rejected"]["llm_relevance_rejected"] += 1
+            continue
+        item["cids"] = verified_cids
+        item["concept_scores"] = vdict
+        candidates.append(item)
+
+    # Multi-pass selection: pass 1 fills concepts up to 10, pass 2 fills up to max_per_concept.
     for cap in (min(10, max_per_concept), max_per_concept):
         for item in candidates:
             chash_preview = item["chash"]
@@ -719,7 +654,6 @@ def run_ingestion(
                 continue
 
             stem_preview = item["stem_preview"]
-            # Check near-duplicate within overlapping concept buckets (fast O(bucket))
             bucket_sets: List[Set[str]] = []
             for cid in cids:
                 bucket_sets.extend(seen_tokens_by_concept[cid])
@@ -730,6 +664,8 @@ def run_ingestion(
 
             cand = dict(item["raw"])
             cand["concept_ids"] = cids
+            cand["concept_scores"] = item["concept_scores"]
+            cand["verified_by"] = "rule_and_llm" if use_llm else "rule_only"
             raw_exp = item["raw_exp"]
             norm_opts_preview = item["norm_opts_preview"]
             cidx = item["cidx"]
@@ -759,8 +695,8 @@ def run_ingestion(
             qid = f"MCQ_SDE_{next_seq:04d}"
             next_seq += 1
             cleaned["question_id"] = qid
-            for idx, opt in enumerate(cleaned["options"], start=1):
-                opt["option_id"] = f"{qid}__OPT_{idx}"
+            for oidx, opt in enumerate(cleaned["options"], start=1):
+                opt["option_id"] = f"{qid}__OPT_{oidx}"
 
             accepted.append(cleaned)
             seen_hashes.add(cleaned["content_hash"])
@@ -770,6 +706,70 @@ def run_ingestion(
                 concept_counts[cid] += 1
                 seen_tokens_by_concept[cid].append(toks)
             stats["inserted"] += 1
+
+    # Step 2: Gap-driven verified LLM generation (targets 12 per teachable concept, 40/40/20 E/M/H)
+    skip_gen_concepts = {"CONCEPT_SDE_INTERVIEW_PATTERNS", "CONCEPT_SDE_INTERVIEW_READINESS"}
+    target_per_concept = min(12, max_per_concept)
+    if use_llm:
+        from concurrent.futures import ThreadPoolExecutor
+
+        def _fill_one(c: Dict[str, Any]) -> Tuple[str, List[Dict[str, Any]], Dict[str, int]]:
+            cid = c["concept_id"]
+            existing_for_c = [q for q in accepted if cid in q.get("concept_ids", [])]
+            cur_n = len(existing_for_c)
+            if cur_n >= target_per_concept:
+                return cid, [], {"generated_raw": 0, "accepted": 0}
+            gap = target_per_concept - cur_n
+            # Request a bounded buffer (<= 11 items per call) so output JSON never truncates
+            want = min(11, gap + 3)
+            have_e = sum(1 for q in existing_for_c if q["difficulty"] == "easy")
+            have_m = sum(1 for q in existing_for_c if q["difficulty"] == "medium")
+            have_h = sum(1 for q in existing_for_c if q["difficulty"] == "hard")
+            need_e = max(1, round(target_per_concept * 0.40) - have_e)
+            need_m = max(1, round(target_per_concept * 0.40) - have_m)
+            need_h = max(1, round(target_per_concept * 0.20) - have_h)
+            scale = want / max(1, need_e + need_m + need_h)
+            e_n = max(1, round(need_e * scale))
+            m_n = max(1, round(need_m * scale))
+            h_n = max(1, want - e_n - m_n)
+            gen_raws, gstats = generate_verified_mcqs_for_concept(
+                c, e_n, m_n, h_n, [q["stem"] for q in existing_for_c]
+            )
+            return cid, gen_raws, gstats
+
+        deficient = [
+            c for c in SDE_CONCEPTS
+            if c["concept_id"] not in skip_gen_concepts and concept_counts[c["concept_id"]] < target_per_concept
+        ]
+        if deficient:
+            logger.info("Generating & verifying original MCQs for %d short concepts...", len(deficient))
+            with ThreadPoolExecutor(max_workers=2) as pool:
+                for cid, gen_raws, gstats in pool.map(_fill_one, deficient):
+                    stats["gen_stats"][cid] = gstats
+                    for cand in gen_raws:
+                        if concept_counts[cid] >= max_per_concept:
+                            break
+                        cleaned, err = validate_and_normalize_mcq(cand)
+                        if err:
+                            stats["rejected"][err] += 1
+                            continue
+                        if cleaned["content_hash"] in seen_hashes or is_near_duplicate(
+                            cleaned["stem"], seen_tokens_by_concept[cid], threshold=0.82
+                        ):
+                            stats["skipped_duplicate"] += 1
+                            continue
+                        qid = f"MCQ_SDE_{next_seq:04d}"
+                        next_seq += 1
+                        cleaned["question_id"] = qid
+                        for oidx, opt in enumerate(cleaned["options"], start=1):
+                            opt["option_id"] = f"{qid}__OPT_{oidx}"
+                        accepted.append(cleaned)
+                        seen_hashes.add(cleaned["content_hash"])
+                        toks = stem_tokens(cleaned["stem"])
+                        seen_token_sets.append(toks)
+                        seen_tokens_by_concept[cid].append(toks)
+                        concept_counts[cid] += 1
+                        stats["inserted"] += 1
 
     with open(questions_path, "w", encoding="utf-8") as f:
         json.dump(accepted, f, indent=2, ensure_ascii=False)
@@ -788,27 +788,32 @@ def run_ingestion(
 
 def _write_ingestion_report(questions: List[Dict[str, Any]], stats: Dict[str, Any], out_path: str) -> None:
     per_concept_diff: Dict[str, Counter] = defaultdict(Counter)
+    per_concept_src: Dict[str, Counter] = defaultdict(Counter)
     per_source: Counter = Counter()
     gen_count = 0
+    exp_gen_count = 0
     for q in questions:
         per_source[f"{q['source_name']} ({q['licence']})"] += 1
-        if q.get("explanation_generated"):
+        if q.get("generated"):
             gen_count += 1
+        if q.get("explanation_generated"):
+            exp_gen_count += 1
         for cid in q.get("concept_ids", []):
             per_concept_diff[cid][q["difficulty"]] += 1
+            per_concept_src[cid]["generated" if q.get("generated") else "sourced"] += 1
 
     lines = [
-        "# SDE Video MCQ Ingestion & Cleaning Report",
+        "# SDE Video MCQ Ingestion & Verification Report",
         "",
         f"*Generated at {datetime.now(timezone.utc).isoformat(timespec='seconds')} by `scripts/scrape_sde_mcqs.py`.*",
         "",
         "## 1. Pipeline Run Summary",
-        f"- **Raw questions fetched/inspected:** {stats['fetched_total']}",
+        f"- **Raw questions fetched/inspected (cached permissive sources):** {stats['fetched_total']}",
         f"- **Questions existing before run:** {stats['existing_before']}",
-        f"- **Newly inserted (cleaned & deduplicated):** {stats['inserted']}",
-        f"- **Skipped duplicates (exact hash + near-dup >= 0.85 Jaccard):** {stats['skipped_duplicate']}",
-        f"- **Rejected invalid/ambiguous/untagged:** {sum(stats['rejected'].values())}",
-        f"- **Total active SDE MCQs stored:** {len(questions)} (`explanation_generated=true`: {gen_count})",
+        f"- **Newly inserted (cleaned, verified & deduplicated):** {stats['inserted']}",
+        f"- **Skipped duplicates (exact hash + near-dup):** {stats['skipped_duplicate']}",
+        f"- **Rejected invalid/untagged/relevance-failed:** {sum(stats['rejected'].values())}",
+        f"- **Total active SDE MCQs stored:** {len(questions)} (sourced: {len(questions) - gen_count}, verified generated: {gen_count}, `explanation_generated=true`: {exp_gen_count})",
         "",
         "### Rejection Breakdown",
     ]
@@ -821,15 +826,23 @@ def _write_ingestion_report(questions: List[Dict[str, Any]], stats: Dict[str, An
 
     lines.extend([
         "",
-        "## 3. Counts per Concept & Difficulty",
-        "| Concept ID | Concept Name | Easy | Medium | Hard | Total |",
-        "|---|---|---|---|---|---|",
+        "## 3. Counts per Concept, Difficulty & Provenance",
+        "| Concept ID | Concept Name | Easy | Medium | Hard | Sourced | Generated | Total |",
+        "|---|---|---|---|---|---|---|---|",
     ])
     for c in SDE_CONCEPTS:
         cid = c["concept_id"]
         d = per_concept_diff[cid]
+        ps = per_concept_src[cid]
         tot = d["easy"] + d["medium"] + d["hard"]
-        lines.append(f"| `{cid}` | {c['name']} | {d['easy']} | {d['medium']} | {d['hard']} | **{tot}** |")
+        lines.append(
+            f"| `{cid}` | {c['name']} | {d['easy']} | {d['medium']} | {d['hard']} | {ps['sourced']} | {ps['generated']} | **{tot}** |"
+        )
+
+    if stats.get("gen_stats"):
+        lines.extend(["", "## 4. LLM Generation Verification Summary", "| Concept ID | Raw Generated | Rejected Shape | Rejected Exec | Rejected Blind Consensus | Accepted |", "|---|---|---|---|---|---|"])
+        for cid, gs in sorted(stats["gen_stats"].items()):
+            lines.append(f"| `{cid}` | {gs.get('generated_raw',0)} | {gs.get('rejected_shape',0)} | {gs.get('rejected_exec',0)} | {gs.get('rejected_blind',0)} | **{gs.get('accepted',0)}** |")
 
     os.makedirs(os.path.dirname(out_path), exist_ok=True)
     with open(out_path, "w", encoding="utf-8") as f:

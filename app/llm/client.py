@@ -37,6 +37,8 @@ TASK_BUDGETS: Dict[str, Dict[str, int]] = {
     "grader":        {"context_tokens": 900, "max_output_tokens": 200},
     "clarifier":     {"context_tokens": 500, "max_output_tokens": 120},
     "question_gen":  {"context_tokens": 500, "max_output_tokens": 350},
+    "mcq_verify":    {"context_tokens": 4500, "max_output_tokens": 1800},
+    "mcq_batch_gen": {"context_tokens": 2500, "max_output_tokens": 4500},
     "general":       {"context_tokens": 1000, "max_output_tokens": 300},
 }
 CHARS_PER_TOKEN = 4  # conservative estimate used for budgeting (exact usage is logged from the provider)

@@ -4,7 +4,7 @@
     "name": "Programming Language Fundamentals & OOP Basics",
     "domain": "sde",
     "category": "Programming & Dev Basics",
-    "description": "Syntax, control flow, functions, basic OOP, standard collections (STL/lists/dicts), and file I/O in Python, C++, or Java.",
+    "description": "Syntax, control flow, functions, basic OOP, standard collections (lists/dicts/vectors), and file I/O in Python, C++, or Java.",
     "kb_skill_id": "SKILL_PROGRAMMING_DS",
     "status": "draft_for_review"
   },
@@ -166,7 +166,7 @@
     "name": "Binary Search Trees & Balanced Trees",
     "domain": "sde",
     "category": "Trees & Graphs",
-    "description": "BST search/insert/delete, inorder monotonicity, AVL rotations, Red-Black trees, and B-trees.",
+    "description": "BST search/insert/delete, inorder monotonicity, AVL rotations, Red-Black trees, and balanced search trees.",
     "kb_skill_id": "SKILL_DATA_STRUCTURES_ALGO",
     "status": "draft_for_review"
   },
@@ -238,7 +238,7 @@
     "name": "Mixed Algorithmic Patterns & Complexity Trade-offs",
     "domain": "sde",
     "category": "Dynamic Programming & Practice",
-    "description": "Cross-topic algorithmic problem solving, NP-completeness basics, Amortized/space-time trade-offs, and pattern selection.",
+    "description": "Cross-topic algorithmic problem solving, NP-completeness basics, amortized/space-time trade-offs, and pattern selection.",
     "kb_skill_id": "SKILL_DATA_STRUCTURES_ALGO",
     "status": "draft_for_review"
   },
@@ -310,7 +310,7 @@
     "name": "Engineering Best Practices & Technical Interview Readiness",
     "domain": "sde",
     "category": "Interview Readiness",
-    "description": "Software engineering lifecycle, testing, debugging, agile collaboration, code quality, security fundamentals, and technical interview communication.",
+    "description": "Software engineering lifecycle, testing, debugging, agile collaboration, code quality, and technical interview communication.",
     "kb_skill_id": "SKILL_PROGRAMMING_DS",
     "status": "draft_for_review"
   }

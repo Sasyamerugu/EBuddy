@@ -65,6 +65,11 @@ def validate_video_test_seed(seed_dir: str = DEFAULT_SEED_DIR) -> Dict[str, Any]
         for cid in q.get("concept_ids", []):
             if cid not in concept_ids:
                 errors.append(f"Question {qid} references unknown concept_id: {cid}")
+        if not q.get("source_name") or not q.get("licence"):
+            errors.append(f"Question {qid} missing source attribution or licence")
+        if q.get("generated"):
+            if not q.get("generation_model") or not q.get("generated_at") or not q.get("verification_method"):
+                errors.append(f"Generated question {qid} missing generation_model / generated_at / verification_method")
 
     for m in mappings:
         if m.get("concept_id") not in concept_ids:
@@ -143,9 +148,10 @@ def load_video_tests(conn, base_dir: str = BASE_DIR, seed_dir: Optional[str] = N
                 INSERT INTO kb.mcq_question (
                     question_id, domain, stem, code_snippet, difficulty,
                     explanation, explanation_generated, source_name, source_url,
-                    licence, content_hash, is_active
+                    licence, content_hash, generated, generation_model, generated_at,
+                    verification_method, is_active
                 )
-                VALUES (%s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s)
+                VALUES (%s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s)
                 ON CONFLICT (question_id) DO UPDATE SET
                     domain = EXCLUDED.domain,
                     stem = EXCLUDED.stem,
@@ -157,6 +163,10 @@ def load_video_tests(conn, base_dir: str = BASE_DIR, seed_dir: Optional[str] = N
                     source_url = EXCLUDED.source_url,
                     licence = EXCLUDED.licence,
                     content_hash = EXCLUDED.content_hash,
+                    generated = EXCLUDED.generated,
+                    generation_model = EXCLUDED.generation_model,
+                    generated_at = EXCLUDED.generated_at,
+                    verification_method = EXCLUDED.verification_method,
                     is_active = EXCLUDED.is_active
                 """,
                 (
@@ -171,6 +181,10 @@ def load_video_tests(conn, base_dir: str = BASE_DIR, seed_dir: Optional[str] = N
                     q["source_url"],
                     q.get("licence", "MIT"),
                     q["content_hash"],
+                    bool(q.get("generated", False)),
+                    q.get("generation_model"),
+                    q.get("generated_at"),
+                    q.get("verification_method"),
                     bool(q.get("is_active", True)),
                 ),
             )
@@ -190,14 +204,18 @@ def load_video_tests(conn, base_dir: str = BASE_DIR, seed_dir: Optional[str] = N
                 loaded += 1
 
             cur.execute("DELETE FROM kb.mcq_question_concept WHERE question_id = %s", (q["question_id"],))
+            cscores = q.get("concept_scores") or {}
+            vby = q.get("verified_by") or "rule_and_llm"
             for idx, cid in enumerate(q.get("concept_ids", [])):
                 cur.execute(
                     """
-                    INSERT INTO kb.mcq_question_concept (question_id, concept_id, is_primary)
-                    VALUES (%s, %s, %s)
+                    INSERT INTO kb.mcq_question_concept (
+                        question_id, concept_id, is_primary, relevance_score, verified_by
+                    )
+                    VALUES (%s, %s, %s, %s, %s)
                     ON CONFLICT (question_id, concept_id) DO NOTHING
                     """,
-                    (q["question_id"], cid, idx == 0),
+                    (q["question_id"], cid, idx == 0, float(cscores.get(cid, 1.0)), vby),
                 )
                 loaded += 1
 
@@ -247,9 +265,10 @@ def load_video_tests(conn, base_dir: str = BASE_DIR, seed_dir: Optional[str] = N
                 """
                 INSERT INTO kb.video_test (
                     test_id, video_id, video_source, track_resource_id, kb_resource_id,
-                    domain, title, description, time_limit_seconds, pass_percentage, is_published
+                    domain, title, description, time_limit_seconds, pass_percentage,
+                    is_published, unpublished_reason
                 )
-                VALUES (%s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s)
+                VALUES (%s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s)
                 ON CONFLICT (test_id) DO UPDATE SET
                     video_id = EXCLUDED.video_id,
                     video_source = EXCLUDED.video_source,
@@ -260,7 +279,8 @@ def load_video_tests(conn, base_dir: str = BASE_DIR, seed_dir: Optional[str] = N
                     description = EXCLUDED.description,
                     time_limit_seconds = EXCLUDED.time_limit_seconds,
                     pass_percentage = EXCLUDED.pass_percentage,
-                    is_published = EXCLUDED.is_published
+                    is_published = EXCLUDED.is_published,
+                    unpublished_reason = EXCLUDED.unpublished_reason
                 """,
                 (
                     t["test_id"],
@@ -274,6 +294,7 @@ def load_video_tests(conn, base_dir: str = BASE_DIR, seed_dir: Optional[str] = N
                     int(t.get("time_limit_seconds", 600)),
                     float(t.get("pass_percentage", 70.0)),
                     bool(t.get("is_published", True)),
+                    t.get("unpublished_reason"),
                 ),
             )
             loaded += 1

@@ -1,0 +1,118 @@
+{
+  "SDE-R06B": [
+    {
+      "video_id": "SDE-R06B",
+      "video_source": "track_resource",
+      "concept_id": "CONCEPT_SDE_HASHING",
+      "confidence": 0.96,
+      "verified": true,
+      "mapping_method": "human_audit_override",
+      "notes": "NeetCode 150 Arrays & Hashing: hashing primary"
+    },
+    {
+      "video_id": "SDE-R06B",
+      "video_source": "track_resource",
+      "concept_id": "CONCEPT_SDE_ARRAYS_MATRICES",
+      "confidence": 0.92,
+      "verified": true,
+      "mapping_method": "human_audit_override",
+      "notes": "NeetCode 150 Arrays & Hashing: arrays co-primary"
+    }
+  ],
+  "SDE-R09A": [
+    {
+      "video_id": "SDE-R09A",
+      "video_source": "track_resource",
+      "concept_id": "CONCEPT_SDE_TWO_POINTERS",
+      "confidence": 0.95,
+      "verified": true,
+      "mapping_method": "human_audit_override",
+      "notes": "Two Pointer and Sliding Window Playlist (Step 9 slot)"
+    },
+    {
+      "video_id": "SDE-R09A",
+      "video_source": "track_resource",
+      "concept_id": "CONCEPT_SDE_SLIDING_WINDOW",
+      "confidence": 0.90,
+      "verified": true,
+      "mapping_method": "human_audit_override",
+      "notes": "Playlist also explicitly teaches sliding window"
+    }
+  ],
+  "SDE-R10B": [
+    {
+      "video_id": "SDE-R10B",
+      "video_source": "track_resource",
+      "concept_id": "CONCEPT_SDE_SLIDING_WINDOW",
+      "confidence": 0.95,
+      "verified": true,
+      "mapping_method": "human_audit_override",
+      "notes": "Two Pointer and Sliding Window Playlist (Step 10 slot)"
+    },
+    {
+      "video_id": "SDE-R10B",
+      "video_source": "track_resource",
+      "concept_id": "CONCEPT_SDE_TWO_POINTERS",
+      "confidence": 0.90,
+      "verified": true,
+      "mapping_method": "human_audit_override",
+      "notes": "Playlist also explicitly teaches two pointers"
+    }
+  ],
+  "SDE-R15B": [
+    {
+      "video_id": "SDE-R15B",
+      "video_source": "track_resource",
+      "concept_id": "CONCEPT_SDE_BACKTRACKING",
+      "confidence": 0.95,
+      "verified": true,
+      "mapping_method": "human_audit_override",
+      "notes": "Recursion series (backtracking problems)"
+    },
+    {
+      "video_id": "SDE-R15B",
+      "video_source": "track_resource",
+      "concept_id": "CONCEPT_SDE_RECURSION",
+      "confidence": 0.85,
+      "verified": true,
+      "mapping_method": "human_audit_override",
+      "notes": "Recursive tree exploration backing backtracking"
+    }
+  ],
+  "SDE-R15C": [
+    {
+      "video_id": "SDE-R15C",
+      "video_source": "track_resource",
+      "concept_id": "CONCEPT_SDE_BACKTRACKING",
+      "confidence": 0.95,
+      "verified": true,
+      "mapping_method": "human_audit_override",
+      "notes": "Recursion and backtracking problems"
+    },
+    {
+      "video_id": "SDE-R15C",
+      "video_source": "track_resource",
+      "concept_id": "CONCEPT_SDE_RECURSION",
+      "confidence": 0.85,
+      "verified": true,
+      "mapping_method": "human_audit_override",
+      "notes": "Recursion foundation"
+    }
+  ],
+  "SDE-R27A": [],
+  "SDE-R27B": [
+    {
+      "video_id": "SDE-R27B",
+      "video_source": "track_resource",
+      "concept_id": "CONCEPT_SDE_SLIDING_WINDOW",
+      "confidence": 0.95,
+      "verified": true,
+      "mapping_method": "human_audit_override",
+      "notes": "Step 27B specifically revises Sliding Window pattern"
+    }
+  ],
+  "SDE-R27C": [],
+  "SDE-R35A": [],
+  "SDE-R35B": [],
+  "SDE-R35C": []
+}

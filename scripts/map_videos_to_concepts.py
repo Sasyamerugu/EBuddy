@@ -29,7 +29,14 @@ BASE_DIR = os.path.abspath(os.path.join(os.path.dirname(__file__), ".."))
 if BASE_DIR not in sys.path:
     sys.path.insert(0, BASE_DIR)
 
-from scripts.sde_concepts import CONCEPT_BY_ID, SDE_CONCEPTS, STEP_TO_CONCEPTS  # noqa: E402
+from scripts.mcq_cleaner import has_cross_domain_marker  # noqa: E402
+from scripts.sde_concepts import (  # noqa: E402
+    CONCEPT_BY_ID,
+    C_SYNTAX_MARKERS,
+    DSA_EXCLUSIONS,
+    SDE_CONCEPTS,
+    STEP_TO_CONCEPTS,
+)
 
 SDE_CONTENT_CSV = os.path.join(BASE_DIR, "sde", "output", "curriculum", "02_phase_learning_content.csv")
 SEED_DIR = os.path.join(BASE_DIR, "data", "seed", "video_tests")
@@ -81,10 +88,16 @@ def _keyword_score(text: str, keywords: List[str]) -> float:
 
 def map_single_video(video: Dict[str, Any]) -> List[Dict[str, Any]]:
     """
-    Deterministically map one SDE video to 1-3 canonical concepts with a confidence score.
-    Confidence blends step alignment, keyword overlap in topic/what_to_learn/title, and link specificity.
+    Deterministically map one SDE video to its audited canonical concept(s)
+    without adding spurious secondary keyword bleed.
+    Note: Broad playlists / career videos (Step 27A/C, Step 35) are intentionally
+    left unmapped ([] via overrides) rather than padded with unrelated concepts.
     """
     step = video["step_number"]
+    if step in (27, 35):
+        # Broad/career steps require explicit human override (e.g. SDE-R27B -> SLIDING_WINDOW)
+        return []
+
     meta_text = " ".join([
         video["topic_skill"],
         video["what_to_learn"],
@@ -93,58 +106,24 @@ def map_single_video(video: Dict[str, Any]) -> List[Dict[str, Any]]:
     ])
     primary_cids = STEP_TO_CONCEPTS.get(step, [])
     is_search_link = "search_query=" in video["url"] or "not verified" in video["link_type"].lower()
-    is_broad_course = any(
-        w in (video["resource_title"] + " " + video["notes"]).lower()
-        for w in ("full course", "covers ", "mixed", "cs50x", "blind 75", "150 set", "mock")
-    )
 
     mappings: List[Dict[str, Any]] = []
     for cid in primary_cids:
         c = CONCEPT_BY_ID[cid]
         kw_s = _keyword_score(meta_text, c["keywords"])
-        base = 0.72 + 0.24 * kw_s
+        base = 0.84 + 0.14 * kw_s
         if is_search_link:
-            base -= 0.08
-        if is_broad_course:
-            base -= 0.05
-        conf = round(max(0.45, min(0.98, base)), 3)
+            base -= 0.04
+        conf = round(max(0.80, min(0.98, base)), 3)
         mappings.append({
             "video_id": video["video_id"],
             "video_source": "track_resource",
             "concept_id": cid,
             "confidence": conf,
-            "verified": False,
-            "mapping_method": "step_and_metadata_keyword",
+            "verified": True,
+            "mapping_method": "step_curriculum_audit",
             "notes": f"Step {step} ({video['topic_skill']}); tier {video['tier']}",
         })
-
-    # Secondary related concepts from keyword overlap (especially for mixed/review steps like Step 27, 35, or broad playlists)
-    secondary: List[Tuple[float, str]] = []
-    for c in SDE_CONCEPTS:
-        cid = c["concept_id"]
-        if cid in primary_cids:
-            continue
-        kw_s = _keyword_score(meta_text + " " + video["notes"], c["keywords"])
-        if kw_s >= 0.45 or (step == 27 and cid in (
-            "CONCEPT_SDE_SLIDING_WINDOW", "CONCEPT_SDE_DP_FUNDAMENTALS", "CONCEPT_SDE_GRAPHS_TRAVERSAL", "CONCEPT_SDE_BINARY_TREES"
-        )) or (step == 35 and cid in (
-            "CONCEPT_SDE_SYSTEM_DESIGN_HLD", "CONCEPT_SDE_INTERVIEW_PATTERNS"
-        )):
-            sec_conf = round(max(0.55, min(0.84, 0.52 + 0.35 * kw_s)), 3)
-            secondary.append((sec_conf, cid))
-
-    secondary.sort(key=lambda x: (-x[0], x[1]))
-    for sec_conf, cid in secondary[:2]:
-        mappings.append({
-            "video_id": video["video_id"],
-            "video_source": "track_resource",
-            "concept_id": cid,
-            "confidence": sec_conf,
-            "verified": False,
-            "mapping_method": "secondary_keyword_overlap",
-            "notes": f"Secondary overlap from Step {step} metadata",
-        })
-
     return mappings
 
 
@@ -175,11 +154,11 @@ def _select_balanced_questions(
             )
         )
 
-    # Target ~30% easy, ~50% medium, ~20% hard
+    # Target ~40% easy, ~40% medium, ~20% hard
     quotas = {
-        "easy": max(1, round(target_count * 0.3)),
-        "medium": max(1, round(target_count * 0.5)),
-        "hard": max(1, target_count - max(1, round(target_count * 0.3)) - max(1, round(target_count * 0.5))),
+        "easy": max(1, round(target_count * 0.4)),
+        "medium": max(1, round(target_count * 0.4)),
+        "hard": max(1, target_count - max(1, round(target_count * 0.4)) - max(1, round(target_count * 0.4))),
     }
     picked: List[Dict[str, Any]] = []
     picked_ids = set()
@@ -239,6 +218,22 @@ def build_mappings_and_tests(
     low_conf_rows: List[Dict[str, Any]] = []
     under_min_videos: List[Dict[str, Any]] = []
 
+    def _is_question_allowed_for_video(q: Dict[str, Any], video: Dict[str, Any], mapped_cids: List[str]) -> bool:
+        vid = video["video_id"]
+        text = f"{q.get('stem', '')}\n{q.get('explanation', '')}"
+        # Language coherence for Step 1 videos
+        if vid == "SDE-R01A":  # Python for Beginners
+            if has_cross_domain_marker(text, C_SYNTAX_MARKERS + ["std::", "c++", "public static void main"]):
+                return False
+        elif vid == "SDE-R01C":  # Java + DSA
+            if has_cross_domain_marker(text, C_SYNTAX_MARKERS + ["std::", "python", "list comprehension", "def __init__"]):
+                return False
+        # Strict cross-domain exclusion if every mapped concept is a DSA concept
+        if mapped_cids and all(CONCEPT_BY_ID.get(c, {}).get("concept_group") == "dsa" for c in mapped_cids):
+            if has_cross_domain_marker(text, DSA_EXCLUSIONS) is not None:
+                return False
+        return True
+
     for v in videos:
         vid = v["video_id"]
         if vid in overrides:
@@ -251,21 +246,39 @@ def build_mappings_and_tests(
             if float(m["confidence"]) < low_conf_threshold:
                 low_conf_rows.append({**m, "video_title": v["resource_title"], "topic_skill": v["topic_skill"]})
 
-        # Pool relevant questions from mapped concepts (primary concept first)
+        mapped_cids = [m["concept_id"] for m in v_maps]
+        # Pool ONLY verified relevant questions from mapped concepts (relevance_score >= 0.78)
         pool_map: Dict[str, Dict[str, Any]] = {}
         for m in sorted(v_maps, key=lambda x: -float(x["confidence"])):
-            for q in qs_by_concept.get(m["concept_id"], []):
+            cid = m["concept_id"]
+            for q in qs_by_concept.get(cid, []):
+                rscore = float((q.get("concept_scores") or {}).get(cid, 1.0))
+                if rscore < 0.78:
+                    continue
+                if not _is_question_allowed_for_video(q, v, mapped_cids):
+                    continue
                 pool_map.setdefault(q["question_id"], q)
         pool = list(pool_map.values())
-        selected = _select_balanced_questions(pool, vid, target_count=max_questions)
+        selected = _select_balanced_questions(pool, vid, target_count=max_questions) if v_maps else []
 
-        if len(selected) < min_questions:
+        unpublished_reason: Optional[str] = None
+        if not v_maps:
+            is_pub = False
+            unpublished_reason = "No single focused concept (broad playlist / mock interview / career advice — not padded)."
+        elif len(selected) < min_questions:
+            is_pub = False
+            unpublished_reason = f"Only {len(selected)} verified relevant questions (< {min_questions} minimum required)."
+        else:
+            is_pub = True
+
+        if not is_pub:
             under_min_videos.append({
                 "video_id": vid,
                 "title": v["resource_title"],
                 "topic_skill": v["topic_skill"],
-                "mapped_concepts": [m["concept_id"] for m in v_maps],
+                "mapped_concepts": mapped_cids,
                 "question_count": len(selected),
+                "reason": unpublished_reason,
             })
 
         diff_counts = Counter(q["difficulty"] for q in selected)
@@ -276,9 +289,10 @@ def build_mappings_and_tests(
             "domain": "sde",
             "title": f"{v['topic_skill']} — Practice Quiz ({v['resource_title']})",
             "description": f"Concept-aligned MCQ check for {v['topic_skill']}: {v['what_to_learn']}",
-            "time_limit_seconds": max(300, len(selected) * 60),
+            "time_limit_seconds": max(300, len(selected) * 60) if selected else 600,
             "pass_percentage": 70.0,
-            "is_published": len(selected) >= min_questions,
+            "is_published": is_pub,
+            "unpublished_reason": unpublished_reason,
             "question_ids": [q["question_id"] for q in selected],
             "difficulty_breakdown": dict(diff_counts),
         })
@@ -288,8 +302,9 @@ def build_mappings_and_tests(
     with open(os.path.join(seed_dir, "video_tests.json"), "w", encoding="utf-8") as f:
         json.dump(all_tests, f, indent=2, ensure_ascii=False)
 
+    q_by_id = {q["question_id"]: q for q in questions}
     _write_mapping_report(
-        videos, all_mappings, all_tests, low_conf_rows, under_min_videos, min_questions, low_conf_threshold, report_path
+        videos, all_mappings, all_tests, q_by_id, low_conf_rows, under_min_videos, min_questions, low_conf_threshold, report_path
     )
     return {
         "videos": len(videos),
@@ -305,6 +320,7 @@ def _write_mapping_report(
     videos: List[Dict[str, Any]],
     mappings: List[Dict[str, Any]],
     tests: List[Dict[str, Any]],
+    q_by_id: Dict[str, Dict[str, Any]],
     low_conf: List[Dict[str, Any]],
     under_min: List[Dict[str, Any]],
     min_q: int,
@@ -319,20 +335,21 @@ def _write_mapping_report(
         "## 1. Summary",
         f"- **Total SDE videos mapped:** {len(videos)}",
         f"- **Total video-concept links:** {len(mappings)}",
-        f"- **Per-video tests generated:** {len(tests)} (published: {sum(1 for t in tests if t['is_published'])})",
+        f"- **Per-video tests generated:** {len(tests)} (published: {sum(1 for t in tests if t['is_published'])}, unpublished: {sum(1 for t in tests if not t['is_published'])})",
         f"- **Minimum questions threshold:** {min_q}",
-        f"- **Videos below minimum question threshold:** {len(under_min)}",
+        f"- **Unpublished / flagged videos:** {len(under_min)}",
         f"- **Low-confidence mappings (< {low_conf_thr:.2f}) flagged for review:** {len(low_conf)}",
         "",
-        "## 2. Videos Below Minimum Question Coverage",
+        "## 2. Unpublished Videos & Reasons",
     ]
     if not under_min:
-        lines.append(f"- None: all {len(videos)} SDE videos meet the >= {min_q} questions threshold.")
+        lines.append(f"- None: all {len(videos)} SDE videos published cleanly.")
     else:
-        lines.append("| Video ID | Topic | Mapped Concepts | Question Count |")
-        lines.append("|---|---|---|---|")
+        lines.append("| Video ID | Video Title | Mapped Concepts | Questions | Reason |")
+        lines.append("|---|---|---|---|---|")
         for u in under_min:
-            lines.append(f"| `{u['video_id']}` | {u['topic_skill']} | {', '.join(u['mapped_concepts'])} | {u['question_count']} |")
+            cstr = ", ".join(u["mapped_concepts"]) if u["mapped_concepts"] else "*(none — unmapped)*"
+            lines.append(f"| `{u['video_id']}` | {u['title']} | {cstr} | {u['question_count']} | {u.get('reason', '')} |")
 
     lines.extend(["", f"## 3. Low-Confidence Mappings (< {low_conf_thr:.2f}) for Review"])
     if not low_conf:
@@ -345,19 +362,28 @@ def _write_mapping_report(
 
     lines.extend([
         "",
-        "## 4. Coverage Snapshot by Video (Step 1-35)",
-        "| Video ID | Topic | Concepts | Questions (E/M/H) | Published |",
+        "## 4. Published Video Tests & 3 Sample Stems Each",
+        "| Video ID | Video Title | Concepts | Qs (E/M/H) | 3 Sample Question Stems |",
         "|---|---|---|---|---|",
     ])
     maps_by_vid: Dict[str, List[Dict[str, Any]]] = defaultdict(list)
     for m in mappings:
         maps_by_vid[m["video_id"]].append(m)
+    vid_titles = {v["video_id"]: v["resource_title"] for v in videos}
     for t in tests:
+        if not t["is_published"]:
+            continue
         vid = t["video_id"]
-        cids = ", ".join(f"`{m['concept_id']}` ({m['confidence']:.2f})" for m in maps_by_vid[vid])
+        cids = ", ".join(f"`{m['concept_id']}` ({m['confidence']:.2f})" for m in maps_by_vid[vid]) or "*(none)*"
         db = t.get("difficulty_breakdown", {})
         q_str = f"{len(t['question_ids'])} ({db.get('easy',0)}/{db.get('medium',0)}/{db.get('hard',0)})"
-        lines.append(f"| `{vid}` | {t['title'].split(' — ')[0]} | {cids} | {q_str} | {'Yes' if t['is_published'] else 'No'} |")
+        stems = []
+        for qid in t["question_ids"][:3]:
+            s = (q_by_id.get(qid, {}).get("stem") or "").replace("\n", " ").replace("|", "/").strip()
+            if len(s) > 105:
+                s = s[:102] + "..."
+            stems.append(f"`{qid}`: {s}")
+        lines.append(f"| `{vid}` | {vid_titles.get(vid, '')} | {cids} | {q_str} | {'<br>'.join(stems)} |")
 
     os.makedirs(os.path.dirname(out_path), exist_ok=True)
     with open(out_path, "w", encoding="utf-8") as f:

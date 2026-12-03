@@ -1714,6 +1714,10 @@ CREATE TABLE IF NOT EXISTS kb.mcq_question (
     source_url TEXT NOT NULL,
     licence VARCHAR(100) NOT NULL DEFAULT 'MIT',
     content_hash VARCHAR(64) NOT NULL UNIQUE,
+    generated BOOLEAN NOT NULL DEFAULT FALSE,
+    generation_model VARCHAR(120),
+    generated_at TIMESTAMP WITH TIME ZONE,
+    verification_method VARCHAR(80),
     is_active BOOLEAN NOT NULL DEFAULT TRUE,
     created_at TIMESTAMP WITH TIME ZONE DEFAULT CURRENT_TIMESTAMP
 );
@@ -1736,6 +1740,8 @@ CREATE TABLE IF NOT EXISTS kb.mcq_question_concept (
     question_id VARCHAR(100) NOT NULL REFERENCES kb.mcq_question(question_id) ON DELETE CASCADE,
     concept_id VARCHAR(100) NOT NULL REFERENCES kb.concept(concept_id) ON DELETE CASCADE,
     is_primary BOOLEAN NOT NULL DEFAULT TRUE,
+    relevance_score NUMERIC(4, 3) NOT NULL DEFAULT 1.000 CHECK (relevance_score >= 0.0 AND relevance_score <= 1.0),
+    verified_by VARCHAR(80) NOT NULL DEFAULT 'rule_and_llm',
     PRIMARY KEY (question_id, concept_id)
 );
 
@@ -1774,6 +1780,7 @@ CREATE TABLE IF NOT EXISTS kb.video_test (
     time_limit_seconds INT DEFAULT 600,
     pass_percentage NUMERIC(5, 2) NOT NULL DEFAULT 70.00,
     is_published BOOLEAN NOT NULL DEFAULT TRUE,
+    unpublished_reason TEXT,
     created_at TIMESTAMP WITH TIME ZONE DEFAULT CURRENT_TIMESTAMP,
     CONSTRAINT chk_video_test_source CHECK (
         (video_source = 'track_resource' AND track_resource_id = video_id AND kb_resource_id IS NULL) OR
