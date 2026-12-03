@@ -7,7 +7,8 @@ from fastapi.templating import Jinja2Templates
 
 from app.config import settings
 from app.api.health import router as health_router
-from app.api.ui_routes import router as ui_router
+from app.api.ui_routes import router as ui_router, legacy_admin_router
+from app.api.security import auth_router
 from app.api.student import router as student_router
 from app.api.simulator import router as simulator_router
 from app.api.admin import router as admin_router
@@ -58,6 +59,8 @@ async def _student_not_found(_request: Request, exc: StudentNotFoundError):
 # Include core routers
 app.include_router(health_router, prefix="", tags=["System"])
 app.include_router(ui_router)
+app.include_router(legacy_admin_router)
+app.include_router(auth_router)
 app.include_router(student_router)
 app.include_router(simulator_router)
 app.include_router(admin_router)

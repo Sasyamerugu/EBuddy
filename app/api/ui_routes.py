@@ -26,6 +26,8 @@ from app.services.roadmap_orchestrator import roadmap_orchestrator
 logger = logging.getLogger("ebuddy.ui_api")
 
 router = APIRouter(prefix="/api", tags=["UI-Endpoints"], dependencies=[Depends(require_existing_student)])
+# The older admin page's routes: same admin guard as app/api/admin.py, applied once to the whole router.
+legacy_admin_router = APIRouter(prefix="/api/admin", tags=["UI-Endpoints"], dependencies=[Depends(require_admin_token)])
 
 # In-memory singletons for KB queries
 course_repo = CourseRepo()
@@ -436,7 +438,7 @@ def decide_proposal_ui(student_id: str, proposal_id: str, req: ProposalDecisionR
 # -----------------------------------------------------------------------------
 # 7. Admin Endpoints (Page 7)
 # -----------------------------------------------------------------------------
-@router.get("/admin/status")
+@legacy_admin_router.get("/status")
 def get_admin_status(db: Session = Depends(get_db)):
     """Status panel: DB ok, LLM configured yes/no, data row counts."""
     db_healthy = True
@@ -467,7 +469,7 @@ def get_admin_status(db: Session = Depends(get_db)):
         "counts": counts
     }
 
-@router.get("/admin/tables")
+@legacy_admin_router.get("/tables")
 def list_available_tables():
     """Returns list of key KB tables viewable in admin."""
     return {
@@ -487,7 +489,7 @@ def list_available_tables():
         ]
     }
 
-@router.get("/admin/tables/{table_name}")
+@legacy_admin_router.get("/tables/{table_name}")
 def get_table_data(table_name: str, db: Session = Depends(get_db)):
     """Read-only viewer returning top 50 rows of selected table."""
     allowed = [
@@ -540,7 +542,7 @@ def get_table_data(table_name: str, db: Session = Depends(get_db)):
                 }
         raise HTTPException(status_code=503, detail="Database unavailable and no seed file exists for this table.")
 
-@router.post("/admin/reload-seed", dependencies=[Depends(require_admin_token)])
+@legacy_admin_router.post("/reload-seed")
 def reload_seed_data():
     """Resets PostgreSQL and the in-memory state to the original seed (same as POST /api/admin/reset)."""
     from app.services.reprocess_service import reprocess_service

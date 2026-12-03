@@ -2,9 +2,49 @@
  * API client for the Personalised Learning Buddy (the Institute).
  * Zero external dependencies - browser Fetch API only, same-origin requests.
  */
+// All admin-token handling in the web app lives here. A future login page replaces this block only.
 const ADMIN_TOKEN_KEY = 'ebuddy.adminToken';
 const readAdminToken = () => { try { return localStorage.getItem(ADMIN_TOKEN_KEY) || ''; } catch (e) { return ''; } };
 const saveAdminToken = (t) => { try { localStorage.setItem(ADMIN_TOKEN_KEY, t); } catch (e) { /* storage unavailable */ } };
+const clearAdminToken = () => { try { localStorage.removeItem(ADMIN_TOKEN_KEY); } catch (e) { /* storage unavailable */ } };
+
+// A screen can show its own token dialog: the handler resolves to the token, null (cancelled) or undefined (not
+// available, e.g. that screen is gone), which falls back to the browser prompt. Parallel 401s share one ask.
+let tokenHandler = null;
+let pendingAsk = null;
+export const adminToken = {
+  has: () => Boolean(readAdminToken()),
+  save: (t) => saveAdminToken(String(t || '').trim()),
+  clear: clearAdminToken,
+  setHandler: (fn) => { tokenHandler = fn; },
+};
+function askAdminToken() {
+  if (!pendingAsk) {
+    pendingAsk = (async () => {
+      let entered = tokenHandler ? await tokenHandler() : undefined;
+      if (entered === undefined) entered = window.prompt('This server requires an admin token (ADMIN_TOKEN). Enter it to continue:');
+      entered = (entered || '').trim();
+      if (entered) saveAdminToken(entered);
+      return entered;
+    })().finally(() => { pendingAsk = null; });
+  }
+  return pendingAsk;
+}
+
+// The server's message in plain words; validation errors become "field: problem" lines, never raw JSON or codes.
+function errorText(body, status) {
+  const d = body && body.detail;
+  if (typeof d === 'string' && d) return d;
+  if (Array.isArray(d) && d.length) {
+    return d.map((e) => {
+      const field = (e.loc || []).filter((x) => x !== 'body' && x !== 'query' && x !== 'path').join(' ');
+      return field ? `${field.replace(/_/g, ' ')}: ${e.msg}` : e.msg;
+    }).join('; ');
+  }
+  if (status === 404) return 'Not found.';
+  if (status >= 500) return 'The server had a problem with this request. Please try again.';
+  return 'The request could not be completed.';
+}
 
 class ApiClient {
   constructor(baseUrl = '') { this.baseUrl = baseUrl; }
@@ -15,18 +55,16 @@ class ApiClient {
     const token = isAdmin ? readAdminToken() : '';
     if (token) headers['X-Admin-Token'] = token;
     const response = await fetch(`${this.baseUrl}${endpoint}`, { ...options, headers });
-    // The server only asks for a token when ADMIN_TOKEN is set; ask the user once and retry.
+    // The server only asks for a token when ADMIN_TOKEN is set; ask once (shared by parallel calls) and retry.
     if (response.status === 401 && isAdmin && !retried) {
-      const entered = window.prompt('This server requires an admin token (ADMIN_TOKEN). Enter it to continue:');
-      if (entered) {
-        saveAdminToken(entered.trim());
-        return this._request(endpoint, options, true);
-      }
+      if (readAdminToken() && readAdminToken() !== token) return this._request(endpoint, options, true);
+      if (await askAdminToken()) return this._request(endpoint, options, true);
     }
     if (!response.ok) {
-      const body = await response.json().catch(() => ({ detail: response.statusText }));
-      const detail = typeof body.detail === 'string' ? body.detail : JSON.stringify(body.detail);
-      throw new Error(detail || `HTTP ${response.status}`);
+      const body = await response.json().catch(() => ({}));
+      const err = new Error(errorText(body, response.status));
+      err.status = response.status;
+      throw err;
     }
     return response.json();
   }
@@ -105,11 +143,15 @@ class ApiClient {
   runPreset(id, preset, body = {}) { return this._send('POST', `/api/sim/${encodeURIComponent(id)}/preset/${preset}`, body); }
 
   // Admin
+  adminAuthStatus() { return this._get('/api/auth/admin-status'); }
   adminOverview() { return this._get('/api/admin/overview'); }
+  adminStats() { return this._get('/api/admin/stats'); }
+  adminStudents() { return this._get('/api/admin/students'); }
+  adminReprocess(id, reason) { return this._send('POST', `/api/admin/students/${encodeURIComponent(id)}/reprocess`, { reason }); }
   adminStudent(id) { return this._get(`/api/admin/students/${encodeURIComponent(id)}`); }
   adminEditStudent(id, data) { return this._send('PATCH', `/api/admin/students/${encodeURIComponent(id)}`, data); }
   adminEditEvidence(id, data) { return this._send('PATCH', `/api/admin/students/${encodeURIComponent(id)}/evidence`, data); }
-  adminCourses(q) { return this._get(`/api/admin/courses?q=${encodeURIComponent(q || '')}`); }
+  adminCourses(q, offset = 0, limit = 40) { return this._get(`/api/admin/courses?q=${encodeURIComponent(q || '')}&offset=${offset}&limit=${limit}`); }
   adminEditCourse(courseId, data) { return this._send('PATCH', `/api/admin/courses/${encodeURIComponent(courseId)}`, data); }
   adminRules() { return this._get('/api/admin/rules'); }
   adminAddCourse(data) { return this._send('POST', '/api/admin/courses', data); }
@@ -118,7 +160,7 @@ class ApiClient {
   adminSlots() { return this._get('/api/admin/slots'); }
   adminEditRule(ruleId, parameters) { return this._send('PATCH', `/api/admin/rules/${encodeURIComponent(ruleId)}`, { parameters }); }
   adminReset() { return this._send('POST', '/api/admin/reset', {}); }
-  adminReprocessLog() { return this._get('/api/admin/reprocess-log'); }
+  adminReprocessLog(limit = 20) { return this._get(`/api/admin/reprocess-log?limit=${limit}`); }
   getPersonas() { return this._get('/api/admin/personas'); }
   getHealth() { return this._get('/health'); }
 }

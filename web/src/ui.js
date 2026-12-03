@@ -221,3 +221,20 @@ export function repeatLabels(items) {
   Object.values(groups).forEach((ids) => { if (ids.length > 1) ids.forEach((id, i) => { out[id] = ` (set ${i + 1} of ${ids.length})`; }); });
   return out;
 }
+
+// ------------------------------------------------------------------ CSV export (no library)
+// columns = [{ label, get(row) }]. Cells that start like a spreadsheet formula are prefixed with ' so they open as text.
+export function toCsv(columns, rows) {
+  const cell = (v) => {
+    let s = v == null ? '' : (Array.isArray(v) ? v.join('; ') : String(v));
+    if (typeof v !== 'number' && /^[=+\-@\t\r]/.test(s)) s = `'${s}`;
+    return /[",\r\n]/.test(s) ? `"${s.replace(/"/g, '""')}"` : s;
+  };
+  return [columns.map((c) => cell(c.label)).join(','), ...rows.map((r) => columns.map((c) => cell(c.get(r))).join(','))].join('\r\n');
+}
+export function downloadCsv(filename, text) {
+  const url = URL.createObjectURL(new Blob(['\ufeff', text], { type: 'text/csv;charset=utf-8' }));
+  const a = document.createElement('a');
+  a.href = url; a.download = filename; document.body.appendChild(a); a.click(); a.remove();
+  setTimeout(() => URL.revokeObjectURL(url), 1000);
+}

@@ -284,14 +284,29 @@ def trigger_reprocessing(student_id: str, req: ReprocessRequest):
         "plan_update": new_plan_info, "timestamp": datetime.now().isoformat()
     }
 
+_COURSE_SOURCES: Dict[str, str] = {}
+
+def _course_source(course_id: str) -> Optional[str]:
+    """Source of a seed course (curriculum document id); None for courses added through the admin page."""
+    if not _COURSE_SOURCES:
+        _COURSE_SOURCES.update({c.course_id: c.source_id for c in CourseRepo().list_all()})
+    return _COURSE_SOURCES.get(course_id)
+
 @router.get("/courses")
-def list_courses(q: Optional[str] = None, limit: int = 40):
+def list_courses(q: Optional[str] = None, limit: int = 40, offset: int = 0):
+    from app.services.course_intake_service import course_intake_service
+    limit = max(1, min(limit, 200))
+    offset = max(0, offset)
     info = plan_service.planner.course_info
-    rows = [{"course_id": cid, "title": i["title"], "credits": i["credits"], "status": i.get("status")} for cid, i in sorted(info.items())]
+    rows = [{"course_id": cid, "title": i["title"], "credits": i["credits"], "status": i.get("status"),
+             "department_id": i.get("department_id") or None, "display_code": i.get("display_code") or None,
+             "source_id": _course_source(cid), "added_by_admin": cid in course_intake_service.added}
+            for cid, i in sorted(info.items())]
     if q:
         ql = q.lower()
-        rows = [r for r in rows if ql in r["course_id"].lower() or ql in r["title"].lower()]
-    return {"count": len(rows), "courses": rows[:limit]}
+        rows = [r for r in rows if ql in r["course_id"].lower() or ql in r["title"].lower()
+                or ql in (r["display_code"] or "").lower()]
+    return {"count": len(rows), "offset": offset, "limit": limit, "courses": rows[offset:offset + limit]}
 
 @router.patch("/courses/{course_id}")
 def edit_course(course_id: str, req: CourseEditRequest):
@@ -300,7 +315,13 @@ def edit_course(course_id: str, req: CourseEditRequest):
     from app.db import persistence
     if req.credits is not None and not 0 < req.credits <= 12:
         raise HTTPException(status_code=400, detail="credits must be between 0 and 12")
+    if req.title is not None:
+        req.title = req.title.strip()
+        if not 2 <= len(req.title) <= 200:
+            raise HTTPException(status_code=400, detail="title must be 2 to 200 characters")
     fields = {k: v for k, v in {"credits": req.credits, "title": req.title}.items() if v is not None}
+    if not fields:
+        raise HTTPException(status_code=400, detail="Nothing to change: send credits or title.")
     try:
         res = reprocess_service.apply_course_update(course_id, fields)
     except ValueError as e:
@@ -360,6 +381,22 @@ def edit_rule(rule_id: str, req: RuleEditRequest):
     """Edits an academic rule's parameters (e.g. the minor CGPA cutoff); all loaded plans are re-processed."""
     from app.services.reprocess_service import reprocess_service
     from app.db import persistence
+    rule = plan_service.validator.academic_rules.get(rule_id)
+    if rule is None:
+        raise HTTPException(status_code=404, detail=f"Rule {rule_id} is not in the knowledge base.")
+    if not req.parameters:
+        raise HTTPException(status_code=400, detail="Nothing to change: send at least one parameter.")
+    current = rule.get("parameters", {}) or {}
+    for k, v in req.parameters.items():
+        if k not in current:
+            raise HTTPException(status_code=400, detail=f"Unknown parameter '{k}'. This rule has: {', '.join(sorted(current))}.")
+        old = current[k]
+        if isinstance(old, bool):
+            if not isinstance(v, bool):
+                raise HTTPException(status_code=400, detail=f"{k} must be true or false.")
+        elif isinstance(old, (int, float)):
+            if isinstance(v, bool) or not isinstance(v, (int, float)) or v < 0:
+                raise HTTPException(status_code=400, detail=f"{k} must be a number of 0 or more.")
     try:
         res = reprocess_service.apply_rule_update(rule_id, req.parameters)
     except ValueError as e:
@@ -374,9 +411,14 @@ def reset_system():
     return reprocess_service.reset_all()
 
 @router.get("/reprocess-log")
-def reprocess_log():
+def reprocess_log(limit: int = 20):
+    """Re-processing log, newest first. limit 1-60 (the log keeps the latest 60 entries in memory)."""
     from app.services.reprocess_service import reprocess_service
-    return reprocess_service.status()
+    limit = max(1, min(limit, 60))
+    out = reprocess_service.status()
+    out["recent"] = list(reprocess_service.log)[:limit]
+    out["limit"] = limit
+    return out
 
 @router.get("/overview")
 def admin_overview():

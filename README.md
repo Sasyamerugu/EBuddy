@@ -153,7 +153,7 @@ All settings come from environment variables; see [`.env.example`](.env.example)
 | `EBUDDY_DB_SYNC` | `auto` | `off` keeps everything in memory (tests) |
 | `REPROCESS_POLL_SECONDS` | 2 | Poll interval for direct database edits |
 | `APP_PORT`, `ADMINER_PORT` | 8000, 8080 | Host ports (Adminer is bound to 127.0.0.1 only) |
-| `ADMIN_TOKEN` | empty | When set, state-changing `/api/admin/*` requests (edits, reset) need it in the `X-Admin-Token` header; the web app asks for it once. Empty leaves admin open for the local demo |
+| `ADMIN_TOKEN` | empty | When set, every `/api/admin/*` request (reads and edits) needs it in the `X-Admin-Token` header; the Admin screen asks for it once. `GET /api/auth/admin-status` says whether one is required. Empty leaves admin open for the local demo |
 | `MAX_REQUEST_BYTES` | 1048576 | Largest accepted request body; bigger requests get 413 |
 
 There is no user login: anyone who can reach port 8000 can read every synthetic profile and use the student endpoints. Set `ADMIN_TOKEN` and keep the stack on a trusted network before sharing it.

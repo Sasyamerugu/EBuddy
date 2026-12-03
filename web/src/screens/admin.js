@@ -1,28 +1,353 @@
-import { api } from '../api/client.js';
-import { esc, badge, errorBox, md, tagBadges } from '../ui.js';
+import { api, adminToken } from '../api/client.js';
+import { esc, badge, errorBox, md, tagBadges, TAG_LABELS, SOURCE_WORDS, codeLabel, plainText, skillName, setSkillNames, pageHeader, stat, empty, toCsv, downloadCsv } from '../ui.js';
 
-const result = (r) => `<div class="alert alert-success"><strong>Re-processed immediately:</strong> roadmap v${r.old_version} → v${r.new_version} ${r.validation_passed === false ? badge('validation failed', 'error') : badge('validated', 'success')}<br/>${md(r.what_changed_and_why || r.summary || '')}</div>`;
+// Admin console: one tab loads only when first opened, and each tab owns its loading, empty and error state.
+// Token handling stays in api/client.js; this screen only supplies the in-page dialog that client.js asks through.
+
+const TAB_KEY = 'ebuddy.adminTab';
+const loading = (text) => `<div class="loading-state">${esc(text)}</div>`;
+const result = (r) => `<div class="alert alert-success"><strong>Re-processed immediately:</strong> plan version ${esc(r.old_version)} → ${esc(r.new_version)} ${r.validation_passed === false ? badge('checks failed', 'error') : badge('checks passed', 'success')}<br/>${md(r.what_changed_and_why || r.summary || '')}</div>`;
+const affectedList = (list) => (list || []).length
+  ? `<ul class="small admin-affected">${list.map((a) => `<li>${esc(a.student_id)}: plan version ${esc(a.old_version)} → ${esc(a.new_version)}${a.validation_passed === false ? ` ${badge('checks failed', 'error')}` : ''}${a.summary ? `. ${esc(plainText(a.summary))}` : ''}</li>`).join('')}</ul>`
+  : '<div class="small muted">No loaded student plan uses it, so no plan changed.</div>';
+const SOURCE = { INST_EE_CURRICULUM_2016_17: 'EE curriculum 2016-17', INST_MME_CURRICULUM_2016_17: 'MME curriculum 2016-17', UNSOURCED_BASELINE: 'no source yet' };
+const sourceLabel = (id) => (id ? (SOURCE[id] || codeLabel(id)) : 'added here');
+const statusBadge = (st) => (st === 'verified' ? badge('verified', 'success') : st === 'unsourced_baseline' ? badge('not yet confirmed by the Institute', 'warning') : badge(codeLabel(st || 'unknown'), 'warning'));
+const PROGRAMME = { BTECH_EE: 'B.Tech EE', BTECH_MM: 'B.Tech MME' };
+const programme = (p) => PROGRAMME[p] || p || '-';
+const TRACK = { sde: 'Software engineering', da: 'Data analyst', aiml: 'AI / ML' };
+const num = (v) => (v == null || v === '' ? '-' : esc(v));
+const readTab = () => { try { return localStorage.getItem(TAB_KEY); } catch (e) { return null; } };
+const saveTab = (id) => { try { localStorage.setItem(TAB_KEY, id); } catch (e) { /* storage unavailable */ } };
 
 export function renderAdmin(container, state) {
+  const TABS = [
+    { id: 'overview', label: 'Overview', load: loadOverview },
+    { id: 'students', label: 'Students', load: loadStudents },
+    { id: 'courses', label: 'Courses', load: loadCourses },
+    { id: 'rules', label: 'Rules', load: loadRules },
+    { id: 'system', label: 'System', load: loadSystem },
+  ];
   container.innerHTML = `
-    <div class="screen-card">
-      <div class="screen-header"><h2>Admin and data</h2>
-        <p class="subtitle">View and edit student profiles, diagnostic scores and course data. Every edit re-runs the deterministic pipeline at once and stores a new roadmap version with the reason. Edits made in Adminer are picked up within about 2 seconds.</p></div>
-      <div id="ad-status" class="loading-state">Loading system status...</div>
-      <div class="filters"><a class="btn btn-outline" href="/adminer" target="_blank" rel="noopener">Open Adminer (database) ↗</a><a class="btn btn-outline" href="/docs" target="_blank" rel="noopener">API docs ↗</a>
-        <button class="btn btn-danger" id="ad-reset">Reset everything to the original seed</button></div>
-      <div id="ad-reset-msg"></div>
+    <div class="screen-card admin">
+      ${pageHeader({ eyebrow: 'Staff', title: 'Admin', subtitle: 'Look after student profiles and the data behind every plan. Edits re-run the planner at once and store a new plan version with the reason.' })}
+      <div id="ad-auth"></div>
+      <div class="tabs">
+        <div class="tab-list" role="tablist">${TABS.map((t) => `<button role="tab" class="tab" id="ad-tab-${t.id}" data-tab="${t.id}" aria-controls="ad-panel-${t.id}" aria-selected="false">${esc(t.label)}</button>`).join('')}</div>
+        ${TABS.map((t) => `<div class="tab-panel" role="tabpanel" id="ad-panel-${t.id}" aria-labelledby="ad-tab-${t.id}" hidden></div>`).join('')}
+      </div>
+      <dialog id="ad-token-dlg" class="admin-dialog" aria-labelledby="ad-token-title">
+        <form method="dialog">
+          <h3 id="ad-token-title">Admin token</h3>
+          <p class="small muted">This server asks for its admin token (the ADMIN_TOKEN value) before it shows or changes admin data. It is kept in this browser only.</p>
+          <div class="form-group"><label for="ad-token-input">Token</label><input id="ad-token-input" type="password" autocomplete="off" required /></div>
+          <div class="filters"><button class="btn btn-outline" value="cancel" formnovalidate>Cancel</button><button class="btn btn-primary" value="ok">Save token</button></div>
+        </form>
+      </dialog>
+    </div>`;
 
-      <h3 style="margin-top:16px;">Student profile and scores</h3>
-      <div class="filters"><select id="ad-student"></select><button class="btn btn-outline" id="ad-load">Load</button></div>
-      <div id="ad-student-body"></div>
+  const $ = (id) => document.getElementById(id);
+  const loaded = new Set();
+  let active = null;
 
-      <h3 style="margin-top:16px;">Course data</h3>
-      <div class="filters"><input id="ad-course-q" class="inline-input" placeholder="Search course code or title" /><button class="btn btn-outline" id="ad-course-search">Search</button></div>
-      <div id="ad-courses"></div>
+  // ------------------------------------------------------------------ token dialog and status
+  const dlg = $('ad-token-dlg');
+  function openTokenDialog() {
+    if (!dlg.isConnected) return Promise.resolve(undefined); // screen left: client.js falls back to the browser prompt
+    $('ad-token-input').value = '';
+    return new Promise((resolve) => {
+      dlg.addEventListener('close', () => resolve(dlg.returnValue === 'ok' ? $('ad-token-input').value.trim() || null : null), { once: true });
+      dlg.returnValue = '';
+      dlg.showModal();
+      $('ad-token-input').focus();
+    });
+  }
+  adminToken.setHandler(openTokenDialog);
 
-      <h3 style="margin-top:16px;">Add a new course</h3>
-      <p class="small muted">Only this course is processed: it is tagged against the skill list from its title and syllabus, linked to its prerequisites and elective slot, embedded, and the plans of students it can affect are rebuilt. A course that fits no skill is kept as <strong>unmapped</strong> and is never recommended until a skill is added for it. Reset removes added courses.</p>
+  async function renderAuth() {
+    const box = $('ad-auth');
+    try {
+      const s = await api.adminAuthStatus();
+      if (!s.token_required) {
+        box.innerHTML = '<div class="alert alert-warning"><strong>Admin is open to anyone who can reach this server.</strong> Set ADMIN_TOKEN in the server environment to require a token.</div>';
+        return;
+      }
+      box.innerHTML = `<div class="alert alert-info admin-auth"><span><strong>Admin token required.</strong> ${adminToken.has() ? 'A token is saved in this browser.' : 'No token saved in this browser yet.'}</span>
+        <span class="admin-auth-actions"><button class="btn btn-outline btn-sm" data-act="enter">${adminToken.has() ? 'Change token' : 'Enter token'}</button>${adminToken.has() ? '<button class="btn btn-outline btn-sm" data-act="forget">Forget token</button>' : ''}</span></div>`;
+      box.querySelector('[data-act="enter"]').addEventListener('click', enterToken);
+      const f = box.querySelector('[data-act="forget"]');
+      if (f) f.addEventListener('click', () => { adminToken.clear(); renderAuth(); });
+    } catch (err) {
+      box.innerHTML = `<div class="alert alert-warning small">Could not check whether this server needs an admin token: ${esc(err.message)}</div>`;
+    }
+  }
+  async function enterToken() {
+    const t = await openTokenDialog();
+    if (!t) return;
+    adminToken.save(t);
+    renderAuth();
+    loaded.clear();
+    if (active) activate(active);
+  }
+
+  // Error state for a tab: the server's words, plus the way out (token or retry).
+  function tabError(panel, err, retry) {
+    panel.innerHTML = `${errorBox(err)}<div class="filters">${err.status === 401 ? '<button class="btn btn-primary btn-sm" data-act="token">Enter admin token</button>' : ''}<button class="btn btn-outline btn-sm" data-act="retry">Try again</button></div>`;
+    const t = panel.querySelector('[data-act="token"]');
+    if (t) t.addEventListener('click', enterToken);
+    panel.querySelector('[data-act="retry"]').addEventListener('click', retry);
+  }
+
+  // ------------------------------------------------------------------ tabs (lazy)
+  function activate(id) {
+    const tab = TABS.find((t) => t.id === id) || TABS[0];
+    active = tab.id; saveTab(tab.id);
+    TABS.forEach((t) => {
+      const on = t.id === tab.id;
+      $(`ad-tab-${t.id}`).classList.toggle('active', on);
+      $(`ad-tab-${t.id}`).setAttribute('aria-selected', String(on));
+      $(`ad-panel-${t.id}`).hidden = !on;
+    });
+    if (!loaded.has(tab.id)) {
+      loaded.add(tab.id);
+      const panel = $(`ad-panel-${tab.id}`);
+      Promise.resolve().then(() => tab.load(panel)).catch((err) => tabError(panel, err, () => { loaded.delete(tab.id); activate(tab.id); }));
+    }
+  }
+  container.querySelectorAll('.tab-list .tab').forEach((b) => b.addEventListener('click', () => activate(b.dataset.tab)));
+
+  // ------------------------------------------------------------------ Overview (only fields /overview and /stats return)
+  async function loadOverview(panel) {
+    panel.innerHTML = loading('Loading the system overview...');
+    const [ov, st, lg, ad] = await Promise.allSettled([api.adminOverview(), api.adminStats(), api.adminReprocessLog(5), api.adminAddedCourses()]);
+    if (ov.status === 'rejected' && st.status === 'rejected') throw ov.reason;
+    const o = ov.status === 'fulfilled' ? ov.value : null;
+    const s = st.status === 'fulfilled' ? st.value : null;
+    const lgv = lg.status === 'fulfilled' ? lg.value : null;
+    const adv = ad.status === 'fulfilled' ? ad.value : null;
+    const refresh = `<div class="filters"><button class="btn btn-outline btn-sm" data-act="refresh">Refresh</button><a class="btn btn-outline btn-sm" href="/adminer" target="_blank" rel="noopener">Open Adminer (database) ↗</a><a class="btn btn-outline btn-sm" href="/docs" target="_blank" rel="noopener">API docs ↗</a>
+      <span class="small muted">Updated ${esc(new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' }))}</span></div>`;
+    // Needs attention: built only from fields the endpoints return
+    const notes = [];
+    if (o && !(o.database || {}).available) notes.push(['warning', 'The database is not reachable: the app runs from the seed files and edits are not stored.']);
+    if (o && (o.llm || {}).circuit_breaker_open) notes.push(['warning', 'Language model calls are paused after repeated failures.']);
+    if (o && (o.embeddings || {}).stale) notes.push(['info', `${o.embeddings.stale} search item(s) are out of date: run scripts/build_embeddings.py.`]);
+    if (adv && (adv.unmapped || []).length) notes.push(['warning', `${adv.unmapped.length} added course(s) fit no skill and are never recommended. See Courses.`]);
+    if (lgv && lgv.recent.some((e) => e.validation_passed === false)) notes.push(['warning', 'A recent re-process produced a plan that failed its checks. See System.']);
+    let html = refresh + (notes.length ? `<h3>Needs attention</h3>${notes.map(([k, t]) => `<div class="alert alert-${k} small">${esc(t)}</div>`).join('')}` : '');
+    if (o) {
+      const db = o.database || {}; const llm = o.llm || {}; const emb = o.embeddings || {};
+      const prof = o.profiles || {}; const mem = o.memory || {}; const kb = o.kb || {};
+      html += `<h3>System</h3><div class="grid-3">
+        <div class="card"><div class="muted small">Database</div><div>${db.available ? badge('connected', 'success') : badge('not reachable: running from seed files', 'warning')}</div>
+          <div class="small muted">Edits ${db.sync_enabled ? 'are written to the database' : 'stay in memory only'} · Adminer on port ${num(db.adminer_port)} (this machine only)</div></div>
+        <div class="card"><div class="muted small">Language model</div><div>${llm.mode === 'live' ? badge(`live: ${llm.model}`, 'success') : badge('offline mode (no model calls)', 'warning')}</div>
+          <div class="small muted">Key ${llm.api_key_set ? 'set' : 'not set'} · timeout ${num(llm.timeout_seconds)} s · ${num(llm.max_retries)} retries · ${llm.circuit_breaker_open ? 'paused after repeated failures' : 'no recent failures'}</div></div>
+        <div class="card"><div class="muted small">Search and course tagging</div><div>${emb.in_use ? badge(`meaning search: ${emb.model}`, 'success') : badge('keyword search', 'warning')}</div>
+          <div class="small muted">${num(emb.vectors)} of ${num(emb.items)} items embedded${emb.stale ? ` · ${esc(emb.stale)} out of date` : ''}${emb.built_at ? ` · built ${esc(String(emb.built_at).slice(0, 10))}` : ''}${emb.reason ? ` · ${esc(emb.reason)}` : ''}</div></div>
+      </div>
+      <h3>Students and plans</h3><div class="stat-row">
+        ${stat('Sample profiles', num(prof.total_profiles), prof.by_programme ? Object.entries(prof.by_programme).map(([k, v]) => `${esc(programme(k))} ${esc(v)}`).join(' · ') : '')}
+        ${stat('Loaded now', num(mem.students_loaded), 'profiles in memory')}
+        ${stat('Plans built', num(mem.plans), 'since the last start or reset')}
+      </div>
+      ${prof.edge_case_counts ? `<p class="small muted">Edge cases in the sample: ${Object.entries(prof.edge_case_counts).map(([k, v]) => `${esc(TAG_LABELS[k] || k)} ${esc(v)}`).join(' · ')}</p>` : ''}`;
+    }
+    html += '<h3>Knowledge base</h3><div class="stat-row">';
+    if (o) html += `${stat('Courses', num(o.kb.courses))}${stat('Skills', num(o.kb.skills))}${stat('Goals', num(o.kb.goals))}${stat('Personas', num(o.kb.personas))}`;
+    if (s) html += `${stat('Faculty', num(s.total_faculty))}${stat('Papers', num(s.total_papers))}${stat('Research areas', num(s.total_research_areas))}${stat('Industry milestones', num(s.total_industry_milestones))}`;
+    html += '</div>';
+    if (!o) html += `<div class="alert alert-warning small">System details could not be loaded: ${esc(ov.reason.message)}</div>`;
+    if (!s) html += `<div class="alert alert-warning small">Faculty and paper counts could not be loaded: ${esc(st.reason.message)}</div>`;
+    if (o) {
+      const tracks = Object.entries(o.tracks || {});
+      if (tracks.length) {
+        html += `<h3>Career tracks</h3><div class="table-wrap"><table class="table"><tr><th>Track</th><th>Phases</th><th>Resources</th><th>Checkpoints</th><th>Projects</th><th>Events</th><th>Questions</th><th>Hours</th></tr>
+          ${tracks.map(([k, v]) => `<tr><td>${esc(TRACK[k] || k)}</td><td>${num(v.phases)}</td><td>${num(v.resources)}</td><td>${num(v.checkpoints)}</td><td>${num(v.projects)}</td><td>${num(v.events)}</td><td>${num(v.questions)}</td><td>${num(v.total_est_hours)}</td></tr>`).join('')}</table></div>`;
+      }
+      const rc = Object.entries((o.database || {}).row_counts || {});
+      html += `<details class="more-dd"><summary>Database row counts</summary><div class="more-body">${rc.length
+        ? `<div class="table-wrap"><table class="table"><tr><th>Table</th><th>Rows</th></tr>${rc.map(([k, v]) => `<tr><td><code>${esc(k)}</code></td><td>${num(v)}</td></tr>`).join('')}</table></div>`
+        : '<span class="small muted">No counts: the database is not reachable.</span>'}</div></details>`;
+    }
+    html += `<h3>Recent activity</h3>${lgv ? (lgv.recent.length ? logTable(lgv.recent) : empty('No edits since the last start or reset.')) : `<div class="alert alert-warning small">The activity log could not be loaded: ${esc(lg.reason.message)}</div>`}
+      <div class="filters"><button class="btn btn-outline btn-sm" data-goto="system">Full log and reset</button></div>`;
+    panel.innerHTML = html;
+    panel.querySelectorAll('[data-goto]').forEach((b) => b.addEventListener('click', () => activate(b.dataset.goto)));
+    panel.querySelector('[data-act="refresh"]').addEventListener('click', () => loadOverview(panel).catch((err) => tabError(panel, err, () => loadOverview(panel))));
+  }
+
+  // ------------------------------------------------------------------ Students
+  let roster = [];
+  let goalNames = {};
+  const CSV_COLUMNS = [
+    { label: 'Student ID', get: (r) => r.student_id }, { label: 'Name', get: (r) => r.name },
+    { label: 'Programme', get: (r) => programme(r.programme_id) }, { label: 'Year', get: (r) => r.year },
+    { label: 'Semester', get: (r) => r.current_semester }, { label: 'CGPA', get: (r) => r.cgpa },
+    { label: 'Active backlogs', get: (r) => r.backlogs }, { label: 'Goal', get: (r) => goalNames[r.goal_id] || r.goal_id },
+    { label: 'Weekly hours cap', get: (r) => r.weekly_hours_cap }, { label: 'Credit cap', get: (r) => r.credit_cap },
+    { label: 'Plan version', get: (r) => r.plan_version }, { label: 'Loaded', get: (r) => (r.loaded ? 'yes' : 'no') },
+    { label: 'Edge cases', get: (r) => (r.edge_case_tags || []).map((t) => TAG_LABELS[t] || t) },
+  ];
+
+  async function loadStudents(panel) {
+    panel.innerHTML = loading('Loading students...');
+    const [d, g, sk] = await Promise.all([api.adminStudents(), api.listGoals().catch(() => ({ goals: [] })), api.skillNames().catch(() => null)]);
+    if (sk) setSkillNames(sk.skills);
+    roster = d.students || [];
+    goalNames = Object.fromEntries((g.goals || []).map((x) => [x.goal_id, x.name]));
+    if (!roster.length) { panel.innerHTML = empty('No student profiles yet.'); return; }
+    panel.innerHTML = `
+      <div class="filters">
+        <input id="st-q" class="inline-input" type="search" placeholder="Search name or ID" aria-label="Search students" />
+        <select id="st-prog" aria-label="Programme"><option value="">All programmes</option>${[...new Set(roster.map((r) => r.programme_id).filter(Boolean))].map((p) => `<option value="${esc(p)}">${esc(programme(p))}</option>`).join('')}</select>
+        <button class="btn btn-outline btn-sm" id="st-csv">Export CSV</button>
+        <button class="btn btn-outline btn-sm" id="st-refresh">Refresh</button>
+      </div>
+      <div id="st-list"></div>
+      <div id="st-detail"></div>`;
+    const filtered = () => {
+      const q = $('st-q').value.trim().toLowerCase(); const p = $('st-prog').value;
+      return roster.filter((r) => (!p || r.programme_id === p) && (!q || `${r.name} ${r.student_id}`.toLowerCase().includes(q)));
+    };
+    const draw = () => {
+      const rows = filtered();
+      $('st-csv').textContent = `Export CSV (${rows.length})`;
+      $('st-list').innerHTML = rows.length ? `<div class="table-wrap admin-list"><table class="table"><tr><th>Name</th><th>Programme</th><th>Sem</th><th>CGPA</th><th>Backlogs</th><th>Goal</th><th>Plan</th><th></th></tr>
+        ${rows.map((r) => `<tr${r.student_id === openId ? ' class="is-selected"' : ''}><td><strong>${esc(r.name)}</strong><br/><span class="small muted">${esc(r.student_id)}</span></td><td>${esc(programme(r.programme_id))}</td><td>${num(r.current_semester)}</td><td>${num(r.cgpa)}</td>
+          <td>${r.backlogs ? badge(r.backlogs, 'error') : '0'}</td><td class="small">${esc(goalNames[r.goal_id] || r.goal_id || '-')}</td><td>${r.plan_version ? `v${esc(r.plan_version)}` : '<span class="muted small">not built</span>'}</td>
+          <td><button class="btn btn-outline btn-sm" data-open="${esc(r.student_id)}">Open</button></td></tr>`).join('')}</table></div>
+        <p class="small muted">${rows.length} of ${roster.length} students.</p>` : empty('No student matches this search.');
+      $('st-list').querySelectorAll('[data-open]').forEach((b) => b.addEventListener('click', () => openStudent(b.dataset.open)));
+    };
+    $('st-q').addEventListener('input', draw);
+    $('st-prog').addEventListener('change', draw);
+    $('st-csv').addEventListener('click', () => {
+      const rows = filtered();
+      downloadCsv(`students-${new Date().toISOString().slice(0, 10)}.csv`, toCsv(CSV_COLUMNS, rows));
+    });
+    $('st-refresh').addEventListener('click', () => refreshRoster().then(draw).catch((err) => { $('st-list').innerHTML = errorBox(err); }));
+    redrawList = draw;
+    draw();
+    const start = openId || (roster.some((r) => r.student_id === state.studentId) ? state.studentId : null);
+    if (start) openStudent(start);
+  }
+  let openId = null;
+  let redrawList = () => {};
+  async function refreshRoster() { roster = (await api.adminStudents()).students || []; }
+
+  async function openStudent(id, msg = '') {
+    openId = id; redrawList();
+    const box = $('st-detail');
+    box.innerHTML = loading('Loading the student...');
+    let d; let goals;
+    try { [d, goals] = await Promise.all([api.adminStudent(id), api.listGoals()]); }
+    catch (err) { box.innerHTML = errorBox(err); return; }
+    const s = d.student;
+    const versions = (d.versions || []).slice().reverse();
+    box.innerHTML = `${msg}<div class="card admin-detail">
+      <div class="pill-row"><strong>${esc(s.name)}</strong> <span class="small muted">${esc(s.student_id)}</span> ${badge(programme(s.programme_id))} ${d.plan_version ? badge(`plan version ${d.plan_version}`) : ''} ${tagBadges(s.edge_case_tags)}</div>
+      <div class="form-grid" style="margin-top:10px;">
+        <div class="form-group"><label for="e-cgpa">CGPA</label><input id="e-cgpa" type="number" step="0.01" min="0" max="10" value="${s.cgpa ?? ''}" /></div>
+        <div class="form-group"><label for="e-back">Active backlogs</label><input id="e-back" type="number" min="0" max="10" value="${s.backlogs ?? 0}" /></div>
+        <div class="form-group"><label for="e-sem">Current semester</label><input id="e-sem" type="number" min="1" max="8" value="${s.current_semester ?? ''}" /></div>
+        <div class="form-group"><label for="e-hours">Weekly hours cap</label><input id="e-hours" type="number" min="1" max="60" value="${d.weekly_hours_cap ?? ''}" /></div>
+        <div class="form-group"><label for="e-cap">Credit cap (blank = none)</label><input id="e-cap" type="number" min="8" max="32" value="${d.credit_cap ?? ''}" /></div>
+        <div class="form-group"><label for="e-goal">Goal</label><select id="e-goal">${(goals.goals || []).filter((g) => !g.legacy || g.goal_id === d.goal_id).map((g) => `<option value="${esc(g.goal_id)}" ${g.goal_id === d.goal_id ? 'selected' : ''}>${esc(g.family)} - ${esc(g.name)}</option>`).join('')}</select></div>
+      </div>
+      <div class="filters"><button class="btn btn-primary" id="e-save">Save and re-process</button></div>
+    </div>
+    <details class="more-dd" open><summary>Scores (${d.evidence.length})</summary><div class="more-body">${d.evidence.length
+      ? `<div class="table-wrap" style="max-height:340px;overflow-y:auto;"><table class="table"><tr><th>Skill</th><th>Source</th><th>Reliability</th><th>Score</th><th></th></tr>
+        ${d.evidence.map((e) => `<tr><td>${esc(e.skill_name)}${e.notes ? `<br/><span class="small muted">${esc(e.notes)}</span>` : ''}</td><td>${esc(SOURCE_WORDS[e.source_type] || e.source_type)}</td><td>${badge(e.reliability_tier, e.reliability_tier === 'strong' ? 'success' : 'warning')}</td>
+          <td><input type="number" min="0" max="100" step="0.1" value="${esc(e.score)}" class="inline-input" style="width:84px;" aria-label="Score for ${esc(e.skill_name)}" data-ev="${esc(e.evidence_id)}" /></td><td><button class="btn btn-outline btn-sm" data-save-ev="${esc(e.evidence_id)}">Save</button></td></tr>`).join('')}</table></div>`
+      : empty('No scores yet for this student.')}</div></details>
+    <details class="more-dd"><summary>Transcript (${d.transcript.length})</summary><div class="more-body small">${d.transcript.map((t) => `${esc(t.course_id)} ${t.is_backlog ? badge('backlog', 'error') : esc(t.grade)}`).join(' · ') || 'No transcript rows (new or first-semester student).'}</div></details>
+    <details class="more-dd" id="e-sim"><summary>Try a quiz result (preview)</summary><div class="more-body">
+      <p class="small muted">Shows this student's plan after a strong and after a weak mid-semester quiz in one skill. Nothing is saved unless you apply one.</p>
+      <div class="filters">
+        <select id="sim-skill" aria-label="Skill"><option value="">Let the planner pick a skill</option>${(d.skill_states || []).map((k) => `<option value="${esc(k.skill_id)}">${esc(skillName(k.skill_id))}</option>`).join('')}</select>
+        <label class="small">Strong <input id="sim-strong" class="inline-input" type="number" min="85" max="100" value="92" style="width:72px;" /></label>
+        <label class="small">Weak <input id="sim-weak" class="inline-input" type="number" min="0" max="39" value="28" style="width:72px;" /></label>
+        <button class="btn btn-outline btn-sm" id="sim-run">Compare</button>
+      </div>
+      <div id="sim-out"></div></div></details>
+    <details class="more-dd"><summary>Plan versions (${versions.length})</summary><div class="more-body">${versions.length
+      ? `<div class="table-wrap"><table class="table"><tr><th>Version</th><th>When</th><th>Why</th><th>Courses</th><th>Checks</th></tr>${versions.map((v) => `<tr><td>v${esc(v.version)}</td><td class="small">${esc(String(v.created_at || '').replace('T', ' ').slice(0, 16))}</td>
+          <td class="small">${esc(codeLabel(v.trigger))}${v.summary ? `<br/>${esc(v.summary)}` : ''}</td><td>${num(v.total_credits)} cr</td><td>${v.validation_passed === false ? badge('failed', 'error') : badge('passed', 'success')}</td></tr>`).join('')}</table></div>`
+      : empty('No plan built yet.')}
+      <div class="filters"><input id="e-reason" class="inline-input" style="flex:1;min-width:200px;" placeholder="Reason for re-running the plan" aria-label="Reason" /><button class="btn btn-outline btn-sm" id="e-rerun">Re-run plan</button></div></div></details>`;
+
+    // after any edit: re-fetch the student and the list from the server, never patch local state
+    const after = async (r) => {
+      if (id === state.studentId) { try { state.profile = await api.getOverview(id); state.refreshPill(); } catch (e) { /* the pill keeps its old text */ } }
+      try { await refreshRoster(); } catch (e) { /* list keeps its old rows; the detail below is fresh */ }
+      await openStudent(id, r ? result(r) : '');
+    };
+    const fail = (err) => { box.insertAdjacentHTML('afterbegin', errorBox(err)); };
+    $('e-save').addEventListener('click', async (ev) => {
+      const val = (k) => { const v = $(k).value; return v === '' ? null : parseFloat(v); };
+      const payload = { cgpa: val('e-cgpa'), backlogs: val('e-back'), current_semester: val('e-sem'), weekly_hours_cap: val('e-hours'), goal_id: $('e-goal').value };
+      if (val('e-cap') !== null) payload.credit_cap = val('e-cap'); else if (d.credit_cap != null) payload.clear_credit_cap = true;
+      ev.target.disabled = true;
+      try { const r = await api.adminEditStudent(id, payload); await after(r.reprocess); } catch (err) { ev.target.disabled = false; fail(err); }
+    });
+    box.querySelectorAll('button[data-save-ev]').forEach((b) => b.addEventListener('click', async () => {
+      const inp = box.querySelector(`input[data-ev="${b.dataset.saveEv}"]`);
+      b.disabled = true;
+      try { const r = await api.adminEditEvidence(id, { evidence_id: b.dataset.saveEv, score: parseFloat(inp.value) }); await after(r.reprocess); } catch (err) { b.disabled = false; fail(err); }
+    }));
+    $('e-rerun').addEventListener('click', async (ev) => {
+      const reason = $('e-reason').value.trim();
+      if (!reason) { fail(new Error('Write a short reason first; it is stored with the new plan version.')); return; }
+      ev.target.disabled = true;
+      try { const r = await api.adminReprocess(id, reason); await after(r.plan_update && r.plan_update.new_version ? r.plan_update : null); } catch (err) { ev.target.disabled = false; fail(err); }
+    });
+    $('sim-run').addEventListener('click', () => simulate(id, after));
+  }
+
+  // Strong vs weak quiz, side by side (POST /api/sim/{id}/compare/quiz, preview only); applying uses the quiz presets.
+  const planBox = (title, t, extra = '') => `<div class="card"><h4>${title}</h4>
+    <div class="small">${esc(t.items)} items · ${esc(t.credits)} course credits · ${esc(t.practice_items)} practice items · ${esc(t.extra_study_hours)} h practice and catch-up this semester</div>${extra}</div>`;
+  const changeRows = (rows, sign) => (rows || []).map((x) => `<li><strong>${sign} ${esc(plainText(x.item))}</strong>${x.semester ? ` <span class="muted">(Sem ${esc(x.semester)})</span>` : ''}${x.why ? `<br/><span class="muted">${esc(plainText(x.why))}</span>` : ''}</li>`).join('');
+  async function simulate(id, after) {
+    const out = $('sim-out');
+    const strong = parseFloat($('sim-strong').value); const weak = parseFloat($('sim-weak').value);
+    if (!(strong >= 85 && strong <= 100) || !(weak >= 0 && weak < 40)) { out.innerHTML = errorBox(new Error('Use a strong score of 85 to 100 and a weak score below 40.')); return; }
+    const body = { strong_score: strong, weak_score: weak };
+    if ($('sim-skill').value) body.skill_id = $('sim-skill').value;
+    out.innerHTML = loading('Building both versions of the plan...');
+    let c;
+    try { c = await api.compareQuiz(id, body); } catch (err) { out.innerHTML = errorBox(err); return; }
+    const branch = (b, label) => planBox(`${label}: ${esc(b.score)}%`, b.this_semester, `
+      <div class="small" style="margin-top:6px;">Level after ${esc(b.level_after ?? 'not assessed')}${c.target_level ? ` (goal needs ${esc(c.target_level)})` : ''} ${b.meets_target ? badge('meets the goal', 'success') : ''} ${b.needs_remediation ? badge('catch-up added', 'warning') : ''}</div>
+      ${(b.added || []).length + (b.removed || []).length ? `<ul class="small admin-affected">${changeRows(b.added, '+')}${changeRows(b.removed, '−')}</ul>` : '<div class="small muted">Nothing changes.</div>'}
+      <div class="filters"><button class="btn btn-outline btn-sm" data-apply="${b.kind}">Apply this result for real</button></div>`);
+    out.innerHTML = `<p class="small">Skill: <strong>${esc(c.skill_name)}</strong> · level now ${esc(c.level_before ?? 'not assessed')} · plan version ${esc(c.current_version)}</p>
+      <div class="cmp-cols">${planBox('Now', c.current_this_semester)}${branch(c.strong, 'Strong quiz')}${branch(c.weak, 'Weak quiz')}</div>
+      <div class="alert alert-info" style="margin-top:10px;">${esc(c.summary)}</div><p class="small muted">${esc(c.note)}</p>`;
+    out.querySelectorAll('[data-apply]').forEach((btn) => btn.addEventListener('click', async () => {
+      const isStrong = btn.dataset.apply === 'strong';
+      const score = isStrong ? c.strong.score : c.weak.score;
+      if (!window.confirm(`Save a quiz score of ${score}% in ${c.skill_name} for this student? This stores the score and creates a new plan version.`)) return;
+      btn.disabled = true;
+      try {
+        const r = await api.runPreset(id, isStrong ? 'strong_quiz' : 'weak_quiz', { skill_id: c.skill_id, score });
+        await after({ old_version: r.old_version, new_version: r.new_version, validation_passed: r.validation ? r.validation.passed : null, what_changed_and_why: (r.why || []).map(plainText).join('\n') });
+      } catch (err) { btn.disabled = false; out.insertAdjacentHTML('afterbegin', errorBox(err)); }
+    }));
+  }
+
+  // ------------------------------------------------------------------ Courses
+  const PAGE = 25;
+  const skillChips = (skills) => (skills || []).map((k) => `<span class="badge badge-info" title="${esc((k.matched_words || []).join(', '))}">${esc(skillName(k.skill_id))}</span>`).join(' ');
+  async function loadCourses(panel) {
+    panel.innerHTML = `
+      <h3>Find and edit</h3>
+      <form class="filters" id="co-form"><input id="co-q" class="inline-input" type="search" placeholder="Course code or title" aria-label="Search courses" /><button class="btn btn-outline btn-sm">Search</button></form>
+      <div id="co-list"></div>
+      <h3>Add a new course</h3>
+      <p class="small muted">Only this course is processed: it is tagged to skills from its title and syllabus, linked to its prerequisites and elective slot, and the plans of students it can affect are rebuilt. A course that fits no skill is kept as <strong>unmapped</strong> and is never recommended until a skill is added for it. Reset removes added courses.</p>
       <div class="card add-course">
         <div class="add-course-grid">
           <label>Course code<input id="nc-id" class="inline-input" placeholder="EE4L091" /></label>
@@ -40,187 +365,219 @@ export function renderAdmin(container, state) {
         <div class="filters"><button class="btn btn-outline" id="nc-preview">Preview skill tags</button><button class="btn btn-primary" id="nc-add">Add and process</button></div>
         <div id="nc-result"></div>
       </div>
-      <div id="nc-added"></div>
-
-      <h3 style="margin-top:16px;">Academic rules (unsourced baselines)</h3>
-      <div id="ad-rules"></div>
-
-      <h3 style="margin-top:16px;">Re-processing log</h3>
-      <div class="filters"><button class="btn btn-outline btn-sm" id="ad-log-refresh">Refresh</button></div>
-      <div id="ad-log"></div>
-    </div>`;
-
-  const $ = (id) => document.getElementById(id);
-
-  async function status() {
-    try {
-      const o = await api.adminOverview();
-      const rc = o.database.row_counts || {};
-      $('ad-status').className = '';
-      $('ad-status').innerHTML = `<div class="grid-3">
-        <div class="card"><div class="muted small">Database</div><div>${o.database.available ? badge('connected', 'success') : badge('not reachable - running from seed files', 'warning')}</div>
-          <div class="small muted">${Object.entries(rc).map(([k, v]) => `${esc(k)}: ${v}`).join(' • ') || 'no row counts'}</div></div>
-        <div class="card"><div class="muted small">LLM (via LiteLLM)</div><div>${o.llm.mode === 'live' ? badge('live: ' + o.llm.model, 'success') : badge('offline deterministic mode', 'warning')}</div>
-          <div class="small muted">timeout ${o.llm.timeout_seconds}s • retries ${o.llm.max_retries} • breaker ${o.llm.circuit_breaker_open ? 'OPEN' : 'closed'} • model, key and endpoint come from the environment only</div></div>
-        <div class="card"><div class="muted small">Knowledge base</div><div class="small">${o.kb.courses} courses • ${o.kb.skills} skills • ${o.kb.goals} goals • ${o.kb.personas} personas</div>
-          <div class="small muted">${Object.entries(o.tracks).map(([k, v]) => `${esc(k)}: ${v.phases} phases, ${v.resources} resources, ${v.events} events`).join(' • ')}</div></div>
-        <div class="card"><div class="muted small">Profiles</div><div class="small">${o.profiles.total_profiles || '-'} synthetic • loaded in memory ${o.memory.students_loaded} • plans ${o.memory.plans}</div>
-          <div class="small muted">${Object.entries(o.profiles.edge_case_counts || {}).map(([k, v]) => `${esc(k)}: ${v}`).join(' • ')}</div></div>
-        <div class="card"><div class="muted small">Embeddings (search and course tagging)</div><div>${o.embeddings && o.embeddings.in_use ? badge(`in use: ${o.embeddings.model} @ ${o.embeddings.dimensions}`, 'success') : badge('keyword fallback', 'warning')}</div>
-          <div class="small muted">${o.embeddings ? `${o.embeddings.vectors}/${o.embeddings.items} items embedded${o.embeddings.stale ? ` • ${o.embeddings.stale} stale` : ''}${o.embeddings.built_at ? ` • built ${esc(o.embeddings.built_at.slice(0, 10))}` : ''} • ${esc(o.embeddings.reason)}` : ''}</div></div></div>`;
-    } catch (err) { $('ad-status').innerHTML = errorBox(err); }
-  }
-
-  async function students() {
-    const d = await api.listStudents();
-    $('ad-student').innerHTML = d.students.map((s) => `<option value="${esc(s.student_id)}" ${s.student_id === state.studentId ? 'selected' : ''}>${esc(s.name)} - ${esc(s.student_id)} (${esc(s.goal_family)})</option>`).join('');
-  }
-
-  async function loadStudent(msg = '') {
-    const id = $('ad-student').value; const box = $('ad-student-body');
-    box.innerHTML = '<div class="loading-state">Loading...</div>';
-    try {
-      const [d, goals] = await Promise.all([api.adminStudent(id), api.listGoals()]);
-      const s = d.student;
-      box.innerHTML = `${msg}<div class="card">
-        <div class="pill-row"><strong>${esc(s.name)}</strong> ${badge(s.programme_id)} ${badge('roadmap v' + d.plan_version)} ${tagBadges(s.edge_case_tags)}</div>
-        <div class="form-grid" style="margin-top:10px;">
-          <div class="form-group"><label>CGPA</label><input id="e-cgpa" type="number" step="0.01" min="0" max="10" value="${s.cgpa ?? ''}" /></div>
-          <div class="form-group"><label>Active backlogs</label><input id="e-back" type="number" min="0" max="10" value="${s.backlogs}" /></div>
-          <div class="form-group"><label>Current semester</label><input id="e-sem" type="number" min="1" max="8" value="${s.current_semester}" /></div>
-          <div class="form-group"><label>Weekly hours cap</label><input id="e-hours" type="number" min="1" max="60" value="${d.weekly_hours_cap ?? ''}" /></div>
-          <div class="form-group"><label>Credit cap (blank = none)</label><input id="e-cap" type="number" min="8" max="32" value="${d.credit_cap ?? ''}" /></div>
-          <div class="form-group"><label>Goal</label><select id="e-goal">${goals.goals.filter((g) => !g.legacy).map((g) => `<option value="${g.goal_id}" ${g.goal_id === d.goal_id ? 'selected' : ''}>${esc(g.family)} - ${esc(g.name)}</option>`).join('')}</select></div>
-        </div><div class="filters"><button class="btn btn-primary" id="e-save">Save profile and re-process</button></div></div>
-        <details open style="margin-top:10px;"><summary><strong>Diagnostic and assessment scores (${d.evidence.length})</strong></summary>
-          <div style="overflow-x:auto;max-height:340px;overflow-y:auto;"><table class="table"><tr><th>Skill</th><th>Source</th><th>Tier</th><th>Score</th><th></th></tr>
-          ${d.evidence.map((e) => `<tr><td>${esc(e.skill_name)}<br/><span class="small muted">${esc(e.notes || '')}</span></td><td>${esc(e.source_type)}</td><td>${badge(e.reliability_tier, e.reliability_tier === 'strong' ? 'success' : 'warning')}</td>
-            <td><input type="number" min="0" max="100" step="0.1" value="${e.score}" class="inline-input" style="width:80px;" data-ev="${esc(e.evidence_id)}" /></td><td><button class="btn btn-outline btn-sm" data-save-ev="${esc(e.evidence_id)}">Save</button></td></tr>`).join('')}</table></div></details>
-        <details style="margin-top:8px;"><summary><strong>Transcript (${d.transcript.length} rows)</strong></summary><div class="small">${d.transcript.map((t) => `${esc(t.course_id)} ${t.is_backlog ? badge('backlog F', 'error') : esc(t.grade)}`).join(' • ') || 'No transcript rows (new or first-semester student).'}</div></details>`;
-      $('e-save').addEventListener('click', async () => {
-        const num = (id) => { const v = $(id).value; return v === '' ? null : parseFloat(v); };
-        const payload = { cgpa: num('e-cgpa'), backlogs: num('e-back'), current_semester: num('e-sem'), weekly_hours_cap: num('e-hours'), goal_id: $('e-goal').value };
-        if (num('e-cap') !== null) payload.credit_cap = num('e-cap'); else if (d.credit_cap != null) payload.clear_credit_cap = true;
-        try { const r = await api.adminEditStudent(id, payload); if (id === state.studentId) { state.profile = await api.getOverview(id); state.refreshPill(); } await loadStudent(result(r.reprocess)); log(); status(); }
-        catch (err) { box.insertAdjacentHTML('afterbegin', errorBox(err)); }
-      });
-      box.querySelectorAll('button[data-save-ev]').forEach((b) => b.addEventListener('click', async () => {
-        const inp = box.querySelector(`input[data-ev="${b.dataset.saveEv}"]`);
-        try { const r = await api.adminEditEvidence(id, { evidence_id: b.dataset.saveEv, score: parseFloat(inp.value) }); await loadStudent(result(r.reprocess)); log(); }
-        catch (err) { box.insertAdjacentHTML('afterbegin', errorBox(err)); }
-      }));
-    } catch (err) { box.innerHTML = errorBox(err); }
-  }
-
-  async function courses(msg = '') {
-    const box = $('ad-courses');
-    try {
-      const d = await api.adminCourses($('ad-course-q').value);
-      box.innerHTML = `${msg}<div style="overflow-x:auto;"><table class="table"><tr><th>Code</th><th>Title</th><th>Credits</th><th></th></tr>
-        ${d.courses.slice(0, 12).map((c) => `<tr><td>${esc(c.course_id)}</td><td>${esc(c.title)}</td><td><input type="number" min="0.5" max="12" step="0.5" value="${c.credits}" class="inline-input" style="width:80px;" data-c="${esc(c.course_id)}" /></td>
-          <td><button class="btn btn-outline btn-sm" data-save-c="${esc(c.course_id)}">Save and re-process</button></td></tr>`).join('')}</table></div><p class="small muted">${d.count} match(es); showing up to 12.</p>`;
-      box.querySelectorAll('button[data-save-c]').forEach((b) => b.addEventListener('click', async () => {
+      <h3>Added here since the last reset</h3><div id="co-added"></div>
+      <h3>Elective slots</h3><div id="co-slots"></div>`;
+    let offset = 0;
+    async function list(msg = '') {
+      const box = $('co-list');
+      box.innerHTML = loading('Loading courses...');
+      let d;
+      try { d = await api.adminCourses($('co-q').value.trim(), offset, PAGE); } catch (err) { box.innerHTML = errorBox(err); return; }
+      if (!d.courses.length) { box.innerHTML = msg + empty('No course matches this search.'); return; }
+      box.innerHTML = `${msg}<div class="table-wrap"><table class="table"><tr><th>Code</th><th>Title</th><th>Credits</th><th>Source</th><th></th></tr>
+        ${d.courses.map((c) => `<tr><td><strong>${esc(c.display_code || c.course_id)}</strong>${c.display_code && c.display_code !== c.course_id ? `<br/><span class="small muted">${esc(c.course_id)}</span>` : ''}</td>
+          <td><input class="inline-input" style="min-width:180px;width:100%;" value="${esc(c.title)}" aria-label="Title of ${esc(c.course_id)}" data-t="${esc(c.course_id)}" /></td>
+          <td><input type="number" min="0.5" max="12" step="0.5" value="${esc(c.credits)}" class="inline-input" style="width:76px;" aria-label="Credits of ${esc(c.course_id)}" data-c="${esc(c.course_id)}" /></td>
+          <td class="small">${esc(sourceLabel(c.source_id))}<br/>${c.added_by_admin ? badge('added here', 'info') : statusBadge(c.status)}</td>
+          <td><button class="btn btn-outline btn-sm" data-save="${esc(c.course_id)}">Save</button></td></tr>`).join('')}</table></div>
+        <div class="filters"><button class="btn btn-outline btn-sm" data-page="-1" ${offset ? '' : 'disabled'}>Previous</button>
+          <span class="small muted">${offset + 1}-${offset + d.courses.length} of ${d.count}</span>
+          <button class="btn btn-outline btn-sm" data-page="1" ${offset + d.courses.length < d.count ? '' : 'disabled'}>Next</button></div>`;
+      box.querySelectorAll('[data-page]').forEach((b) => b.addEventListener('click', () => { offset = Math.max(0, offset + Number(b.dataset.page) * PAGE); list(); }));
+      box.querySelectorAll('[data-save]').forEach((b) => b.addEventListener('click', async () => {
+        const cid = b.dataset.save;
+        const row = d.courses.find((x) => x.course_id === cid);
+        const title = box.querySelector(`input[data-t="${cid}"]`).value.trim();
+        const credits = parseFloat(box.querySelector(`input[data-c="${cid}"]`).value);
+        const body = {};
+        if (title !== row.title) body.title = title;
+        if (credits !== row.credits) body.credits = credits;
+        if (!Object.keys(body).length) { box.insertAdjacentHTML('afterbegin', '<div class="alert alert-info small">Nothing changed in this row.</div>'); return; }
+        b.disabled = true;
         try {
-          const r = await api.adminEditCourse(b.dataset.saveC, { credits: parseFloat(box.querySelector(`input[data-c="${b.dataset.saveC}"]`).value) });
-          courses(`<div class="alert alert-success"><strong>${esc(r.course_id)}</strong> updated (${esc(JSON.stringify(r.changes))}). ${r.students_reprocessed} loaded student plan(s) re-processed immediately.
-            ${r.affected.map((a) => `<br/>${esc(a.student_id)}: v${a.old_version} → v${a.new_version}`).join('')}</div>`); log();
-        } catch (err) { box.insertAdjacentHTML('afterbegin', errorBox(err)); }
+          const r = await api.adminEditCourse(cid, body);
+          const what = Object.entries(r.changes || {}).map(([k, v]) => `${esc(k)} ${esc(v[0])} → ${esc(v[1])}`).join(', ') || 'no change';
+          await list(`<div class="alert alert-success"><strong>${esc(cid)} saved</strong> (${what}). ${esc(r.students_reprocessed)} student plan(s) re-processed.${affectedList(r.affected)}</div>`);
+          loaded.delete('overview');
+        } catch (err) { b.disabled = false; box.insertAdjacentHTML('afterbegin', errorBox(err)); }
       }));
-    } catch (err) { box.innerHTML = errorBox(err); }
-  }
-
-  const skillChips = (skills) => skills.map((k) => `<span class="badge badge-info" title="${esc((k.matched_words || []).join(', '))}">${esc(k.skill_id.replace('SKILL_', '').replace(/_/g, ' ').toLowerCase())}</span>`).join(' ');
-  const courseForm = () => {
-    const skillName = $('nc-skill-name').value.trim();
-    return {
-      course_id: $('nc-id').value.trim().toUpperCase(), title: $('nc-title').value.trim(), credits: parseFloat($('nc-credits').value),
-      prerequisites: $('nc-prereq').value.split(',').map((x) => x.trim()).filter(Boolean),
-      elective_slot: $('nc-slot').value || null, syllabus: $('nc-syllabus').value, learning_objectives: $('nc-obj').value,
-      new_skill: skillName ? { name: skillName, domain: $('nc-skill-domain').value.trim() || null, description: $('nc-skill-desc').value.trim() || null } : null,
+    }
+    async function addedList() {
+      const box = $('co-added');
+      try {
+        const d = await api.adminAddedCourses();
+        box.innerHTML = d.added.length ? `<div class="table-wrap"><table class="table"><tr><th>Course</th><th>Status</th><th>Skills</th><th>Slot</th></tr>
+          ${d.added.map((c) => `<tr><td><strong>${esc(c.course_id)}</strong> ${esc(c.title)}</td><td>${c.status === 'unmapped' ? badge('unmapped: never recommended', 'warning') : badge('mapped', 'success')}</td><td>${skillChips(c.skills) || '<span class="muted small">none</span>'}</td><td class="small">${esc(c.elective_slot ? codeLabel(c.elective_slot) : '-')}</td></tr>`).join('')}</table></div>
+          ${d.unmapped.length ? `<p class="small muted">${d.unmapped.length} unmapped: add syllabus words that name a skill, or extend the skill list, then add it again after a reset.</p>` : ''}`
+          : empty('No course added here yet.');
+      } catch (err) { box.innerHTML = errorBox(err); }
+    }
+    async function slotList() {
+      const box = $('co-slots');
+      try {
+        const d = await api.adminSlots();
+        $('nc-slot').insertAdjacentHTML('beforeend', d.slots.map((x) => `<option value="${esc(x.slot_id)}">${esc(codeLabel(x.slot_id))} (${esc(x.options)} options)</option>`).join(''));
+        box.innerHTML = d.slots.length ? `<div class="table-wrap"><table class="table"><tr><th>Slot</th><th>Courses offered</th></tr>${d.slots.map((x) => `<tr><td>${esc(codeLabel(x.slot_id))}<br/><span class="small muted">${esc(x.slot_id)}</span></td><td>${esc(x.options)}</td></tr>`).join('')}</table></div>` : empty('No elective slots in the knowledge base.');
+      } catch (err) { box.innerHTML = errorBox(err); }
+    }
+    const courseForm = () => {
+      const sk = $('nc-skill-name').value.trim();
+      return {
+        course_id: $('nc-id').value.trim().toUpperCase(), title: $('nc-title').value.trim(), credits: parseFloat($('nc-credits').value),
+        prerequisites: $('nc-prereq').value.split(',').map((x) => x.trim()).filter(Boolean),
+        elective_slot: $('nc-slot').value || null, syllabus: $('nc-syllabus').value, learning_objectives: $('nc-obj').value,
+        new_skill: sk ? { name: sk, domain: $('nc-skill-domain').value.trim() || null, description: $('nc-skill-desc').value.trim() || null } : null,
+      };
     };
-  };
-
-  async function slots() {
-    try {
-      const d = await api.adminSlots();
-      $('nc-slot').insertAdjacentHTML('beforeend', d.slots.map((x) => `<option value="${esc(x.slot_id)}">${esc(x.slot_id)} (${x.options} options)</option>`).join(''));
-    } catch (err) { /* the form still works without a slot */ }
+    $('co-form').addEventListener('submit', (e) => { e.preventDefault(); offset = 0; list(); });
+    $('nc-preview').addEventListener('click', async () => {
+      const box = $('nc-result');
+      box.innerHTML = loading('Checking skill tags...');
+      try {
+        const r = await api.adminPreviewCourseTags(courseForm());
+        box.innerHTML = r.skills.length
+          ? `<div class="alert alert-info"><strong>Would be tagged to:</strong> ${skillChips(r.skills)}<div class="small muted">Hover a tag to see the words that matched.</div></div>`
+          : '<div class="alert alert-warning"><strong>No skill matches this course.</strong> Adding it now stores it as unmapped. Add syllabus text that names what it teaches, or open "Extend the skill list".</div>';
+        if (!r.skills.length) $('nc-skill-box').open = true;
+      } catch (err) { box.innerHTML = errorBox(err); }
+    });
+    $('nc-add').addEventListener('click', async (ev) => {
+      const box = $('nc-result');
+      ev.target.disabled = true;
+      box.innerHTML = loading('Processing the course...');
+      try {
+        const r = await api.adminAddCourse(courseForm());
+        box.innerHTML = `<div class="alert ${r.status === 'unmapped' ? 'alert-warning' : 'alert-success'}"><strong>${esc(r.course_id)}: ${r.status === 'unmapped' ? 'stored as unmapped' : 'added'}.</strong> ${esc(plainText(r.message))}
+          ${r.skills.length ? `<div style="margin-top:6px;">${skillChips(r.skills)}</div>` : ''}${affectedList(r.affected)}</div>`;
+        loaded.delete('overview');
+        addedList(); list();
+      } catch (err) { box.innerHTML = errorBox(err); }
+      ev.target.disabled = false;
+    });
+    try { setSkillNames((await api.skillNames()).skills); } catch (e) { /* chips fall back to readable ids */ }
+    list(); addedList(); slotList();
   }
 
-  async function added() {
-    try {
-      const d = await api.adminAddedCourses();
-      $('nc-added').innerHTML = d.added.length ? `<div style="overflow-x:auto;"><table class="table"><tr><th>Added course</th><th>Status</th><th>Skills</th><th>Slot</th></tr>
-        ${d.added.map((c) => `<tr><td>${esc(c.course_id)} ${esc(c.title)}</td><td>${c.status === 'unmapped' ? badge('unmapped', 'warning') : badge('mapped', 'success')}</td><td>${skillChips(c.skills) || '<span class="muted small">none</span>'}</td><td class="small">${esc(c.elective_slot || '-')}</td></tr>`).join('')}</table></div>` : '';
-    } catch (err) { $('nc-added').innerHTML = errorBox(err); }
+  // ------------------------------------------------------------------ Rules
+  async function loadRules(panel, msg = '') {
+    panel.innerHTML = loading('Loading academic rules...');
+    const d = await api.adminRules();
+    if (!d.rules.length) { panel.innerHTML = msg + empty('No academic rules in the knowledge base.'); return; }
+    const field = (rid, k, v) => {
+      const lab = esc(k.replace(/_/g, ' '));
+      if (typeof v === 'boolean') return `<label class="form-group"><span>${lab}</span><input type="checkbox" data-rp="${esc(rid)}" data-k="${esc(k)}" data-type="bool" ${v ? 'checked' : ''} /></label>`;
+      if (typeof v === 'number') return `<label class="form-group"><span>${lab}</span><input type="number" min="0" step="any" class="inline-input" data-rp="${esc(rid)}" data-k="${esc(k)}" data-type="num" value="${esc(v)}" /></label>`;
+      return `<div class="form-group"><span>${lab}</span><span class="small muted">${esc(JSON.stringify(v))} (not editable here)</span></div>`;
+    };
+    panel.innerHTML = `${msg}<p class="small muted">Limits the planner checks every plan against. Saving a rule re-runs every loaded student plan.</p>
+      ${d.rules.map((r) => `<div class="card" style="margin-bottom:10px;">
+        <div class="pill-row"><strong>${esc(codeLabel(r.rule_type || r.rule_id))}</strong> ${statusBadge(r.status)} <span class="small muted">Source: ${esc(sourceLabel(r.source_id))}</span></div>
+        <div class="small" style="margin:6px 0;">${esc(r.human_text)}</div>
+        <div class="form-grid">${Object.entries(r.parameters || {}).map(([k, v]) => field(r.rule_id, k, v)).join('')}</div>
+        <div class="filters"><button class="btn btn-outline btn-sm" data-save-r="${esc(r.rule_id)}">Save and re-process all</button><span class="small muted">${esc(r.rule_id)}</span></div></div>`).join('')}`;
+    panel.querySelectorAll('[data-save-r]').forEach((b) => b.addEventListener('click', async () => {
+      const rid = b.dataset.saveR;
+      const rule = d.rules.find((x) => x.rule_id === rid);
+      const changed = {};
+      for (const inp of panel.querySelectorAll(`[data-rp="${CSS.escape(rid)}"]`)) {
+        const k = inp.dataset.k; const old = rule.parameters[k];
+        const v = inp.dataset.type === 'bool' ? inp.checked : parseFloat(inp.value);
+        if (inp.dataset.type === 'num' && !(v >= 0)) { b.insertAdjacentHTML('afterend', `<div class="alert alert-error small">${esc(k.replace(/_/g, ' '))} must be a number of 0 or more.</div>`); return; }
+        if (v !== old) changed[k] = v;
+      }
+      if (!Object.keys(changed).length) { b.insertAdjacentHTML('afterend', '<span class="small muted">Nothing changed.</span>'); return; }
+      const what = Object.entries(changed).map(([k, v]) => `${k.replace(/_/g, ' ')}: ${rule.parameters[k]} → ${v}`).join('\n');
+      if (!window.confirm(`Change this rule and re-run every loaded student plan?\n\n${what}`)) return;
+      b.disabled = true;
+      try {
+        const r = await api.adminEditRule(rid, changed);
+        const diff = Object.keys(changed).map((k) => `${esc(k.replace(/_/g, ' '))} ${esc(r.old_parameters[k])} → ${esc(r.new_parameters[k])}`).join(', ');
+        loaded.delete('overview');
+        await loadRules(panel, `<div class="alert alert-success"><strong>Rule saved</strong> (${diff}). ${esc(r.students_reprocessed)} student plan(s) re-processed.${affectedList(r.affected)}</div>`);
+      } catch (err) { b.disabled = false; panel.insertAdjacentHTML('afterbegin', errorBox(err)); }
+    }));
   }
 
-  $('nc-preview').addEventListener('click', async () => {
-    const box = $('nc-result');
-    try {
-      const r = await api.adminPreviewCourseTags(courseForm());
-      box.innerHTML = r.skills.length
-        ? `<div class="alert alert-info"><strong>Would be tagged to:</strong> ${skillChips(r.skills)}<div class="small muted">Hover a tag to see the words that matched.</div></div>`
-        : `<div class="alert alert-warning"><strong>No skill matches this course.</strong> Adding it now stores it as unmapped. Add syllabus text that names what it teaches, or open "Extend the skill list".</div>`;
-      if (!r.skills.length) $('nc-skill-box').open = true;
-    } catch (err) { box.innerHTML = errorBox(err); }
-  });
+  // ------------------------------------------------------------------ re-processing log (Overview and System)
+  const KIND = { student: 'Student', course: 'Course', rule: 'Rule', system: 'System' };
+  const logWhen = (at) => String(at || '').replace('T', ' ').slice(0, 19);
+  const logResult = (e) => (e.new_version ? `plan version ${e.old_version} → ${e.new_version}${e.summary ? `. ${plainText(e.summary)}` : ''}`
+    : (e.students_reprocessed != null ? `${e.students_reprocessed} plan(s) rebuilt` : ''));
+  const logTable = (rows) => `<div class="table-wrap"><table class="table"><tr><th>When (UTC)</th><th>Where</th><th>What</th><th>Result</th></tr>
+    ${rows.map((e) => `<tr><td class="small">${esc(logWhen(e.at))}</td><td>${badge(e.source === 'api' ? 'this app' : codeLabel(e.source))}<br/><span class="small">${esc(KIND[e.kind] || codeLabel(e.kind))}: ${esc(e.target)}</span></td>
+      <td class="small">${esc(plainText(e.detail))}</td><td class="small">${esc(logResult(e))}${e.validation_passed === false ? ` ${badge('checks failed', 'error')}` : ''}</td></tr>`).join('')}</table></div>`;
+  const LOG_CSV = [
+    { label: 'When (UTC)', get: (e) => e.at }, { label: 'Source', get: (e) => e.source }, { label: 'Kind', get: (e) => e.kind },
+    { label: 'Target', get: (e) => e.target }, { label: 'Detail', get: (e) => e.detail },
+    { label: 'Old plan version', get: (e) => e.old_version }, { label: 'New plan version', get: (e) => e.new_version },
+    { label: 'Plans rebuilt', get: (e) => e.students_reprocessed }, { label: 'Checks passed', get: (e) => (e.validation_passed == null ? '' : (e.validation_passed ? 'yes' : 'no')) },
+    { label: 'Summary', get: (e) => e.summary },
+  ];
 
-  $('nc-add').addEventListener('click', async () => {
-    const box = $('nc-result');
-    box.innerHTML = '<div class="loading-state">Processing the course...</div>';
-    try {
-      const r = await api.adminAddCourse(courseForm());
-      const kind = r.status === 'unmapped' ? 'alert-warning' : 'alert-success';
-      box.innerHTML = `<div class="alert ${kind}"><strong>${esc(r.course_id)}: ${r.status === 'unmapped' ? 'unmapped' : 'added'}.</strong> ${esc(r.message)}
-        ${r.skills.length ? `<div style="margin-top:6px;">${skillChips(r.skills)}</div>` : ''}
-        ${r.affected.map((a) => `<div class="small">${esc(a.student_id)}: plan v${a.old_version} → v${a.new_version}. ${esc(a.summary || '')}</div>`).join('')}
-        <details><summary class="small">Show details</summary><div class="small muted">Embedding: ${r.embedding.dimensions} dimensions, ${esc(r.embedding.model)}. ${esc(r.llm.note || (r.llm.used ? `LLM suggestions kept: ${r.llm.accepted.length}, rejected: ${r.llm.rejected.length}` : ''))}</div>
-          <div class="small muted">Goal relevance (0-3): ${Object.entries(r.goal_relevance || {}).filter(([, v]) => v > 0).map(([g, v]) => `${esc(g)} ${v}`).join(' • ') || 'none'}</div></details></div>`;
-      added(); log(); status();
-    } catch (err) { box.innerHTML = errorBox(err); }
-  });
-
-  async function rules(msg = '') {
-    const box = $('ad-rules');
-    try {
-      const d = await api.adminRules();
-      box.innerHTML = msg + d.rules.map((r) => `<div class="card" style="margin-bottom:8px;"><strong>${esc(r.rule_id)}</strong> ${badge(r.status, 'warning')}<div class="small">${esc(r.human_text)}</div>
-        <div class="filters"><input class="inline-input" style="flex:1;min-width:260px;" data-r="${esc(r.rule_id)}" value='${esc(JSON.stringify(r.parameters))}' /><button class="btn btn-outline btn-sm" data-save-r="${esc(r.rule_id)}">Save and re-process all</button></div></div>`).join('');
-      box.querySelectorAll('button[data-save-r]').forEach((b) => b.addEventListener('click', async () => {
+  // ------------------------------------------------------------------ System
+  async function loadSystem(panel, msg = '') {
+    panel.innerHTML = `${msg}
+      <h3>Re-processing log</h3>
+      <div class="filters"><button class="btn btn-outline btn-sm" id="sy-log-refresh">Refresh</button><button class="btn btn-outline btn-sm" id="sy-log-csv" disabled>Export CSV</button></div>
+      <div id="sy-log">${loading('Loading the log...')}</div>
+      <h3>Reset to the original seed</h3>
+      <div id="sy-reset">${loading('Counting what a reset would remove...')}</div>`;
+    let rows = [];
+    async function log() {
+      const box = $('sy-log');
+      try {
+        const d = await api.adminReprocessLog(60);
+        rows = d.recent || [];
+        $('sy-log-csv').disabled = !rows.length;
+        $('sy-log-csv').textContent = `Export CSV (${rows.length})`;
+        box.innerHTML = `<p class="small muted">Latest ${rows.length} of up to 60 kept in memory since the last start · background worker for database edits ${d.worker_running ? 'running' : 'not running'} (checks every ${esc(d.poll_seconds)} s) · database ${d.db_available ? 'connected' : 'not reachable'}</p>
+          ${rows.length ? logTable(rows) : empty('No edits since the last start or reset.')}
+          ${(d.db_queue || []).length ? `<details class="more-dd"><summary>Database edit queue (latest ${d.db_queue.length})</summary><div class="more-body"><div class="table-wrap"><table class="table"><tr><th>#</th><th>What</th><th>Action</th><th>Status</th><th>Result</th></tr>${d.db_queue.map((q) => `<tr><td>${esc(q.event_id)}</td><td>${esc(codeLabel(q.entity_type))}</td><td>${esc(q.action)}</td><td>${badge(q.status)}</td><td class="small">${esc(q.result || '')}</td></tr>`).join('')}</table></div></div></details>` : ''}`;
+      } catch (err) { box.innerHTML = errorBox(err); }
+    }
+    async function resetBox() {
+      const box = $('sy-reset');
+      const [ov, ad, lg] = await Promise.allSettled([api.adminOverview(), api.adminAddedCourses(), api.adminReprocessLog(60)]);
+      const o = ov.status === 'fulfilled' ? ov.value : null;
+      const lost = [];
+      if (o) {
+        const rc = (o.database || {}).row_counts || {};
+        lost.push(`${o.memory.students_loaded} loaded student profile(s) go back to their seed values, and the ${o.memory.plans} plan(s) built since the last start are discarded.`);
+        if (rc['plan.plan'] != null) lost.push(`${rc['plan.plan']} stored plan version(s) in the database are replaced by the seed.`);
+        if (rc['student.skill_evidence'] != null) lost.push(`All score edits and new results: ${rc['student.skill_evidence']} score row(s) are reloaded from the seed.`);
+        if (rc['student.student'] != null) lost.push(`Profiles created on this server are removed (${rc['student.student']} profile row(s) now, ${o.profiles.total_profiles ?? 'the sample'} after the reset).`);
+      } else {
+        lost.push('Every student profile, score and plan goes back to the seed.');
+      }
+      if (ad.status === 'fulfilled') lost.push(ad.value.added.length ? `${ad.value.added.length} course(s) added here are removed.` : 'No added courses to remove.');
+      lost.push('Course and rule edits are undone.');
+      lost.push('Core to Core submissions and mentor reviews, M.Tech mock results and pending plan proposals are cleared.');
+      if (lg.status === 'fulfilled') lost.push(`The re-processing log (${lg.value.recent.length} entr${lg.value.recent.length === 1 ? 'y' : 'ies'}) is kept until the server restarts; a reset entry is added.`);
+      box.innerHTML = `<div class="card admin-danger">
+        <p><strong>This drops the database, reloads the seed and clears everything in memory. It cannot be undone.</strong></p>
+        <ul class="small admin-affected">${lost.map((t) => `<li>${esc(t)}</li>`).join('')}</ul>
+        ${o ? '' : `<div class="alert alert-warning small">The current counts could not be loaded: ${esc(ov.reason.message)}</div>`}
+        <div class="form-group" style="max-width:320px;margin-top:10px;"><label for="sy-confirm">Type RESET to confirm</label><input id="sy-confirm" class="inline-input" autocomplete="off" spellcheck="false" /></div>
+        <div class="filters"><button class="btn btn-danger" id="sy-reset-btn" disabled>Reset everything</button></div></div>`;
+      $('sy-confirm').addEventListener('input', () => { $('sy-reset-btn').disabled = $('sy-confirm').value.trim() !== 'RESET'; });
+      $('sy-reset-btn').addEventListener('click', async (ev) => {
+        if ($('sy-confirm').value.trim() !== 'RESET') return;
+        ev.target.disabled = true; $('sy-confirm').disabled = true;
+        ev.target.textContent = 'Resetting...';
         try {
-          const params = JSON.parse(box.querySelector(`input[data-r="${b.dataset.saveR}"]`).value);
-          const r = await api.adminEditRule(b.dataset.saveR, params);
-          rules(`<div class="alert alert-success">${esc(r.rule_id)} updated. ${r.students_reprocessed} loaded student plan(s) re-processed.</div>`); log();
-        } catch (err) { box.insertAdjacentHTML('afterbegin', errorBox(err)); }
-      }));
-    } catch (err) { box.innerHTML = errorBox(err); }
+          const r = await api.adminReset();
+          state.profile = null;
+          ['overview', 'students', 'courses', 'rules'].forEach((t) => loaded.delete(t)); openId = null;
+          const ok = !r.database.attempted || r.database.ok;
+          await loadSystem(panel, `<div class="alert alert-${ok ? 'success' : 'warning'}"><strong>${ok ? 'Reset complete.' : 'Memory reset; the database reload had a problem.'}</strong> ${esc(r.students_in_seed)} sample profiles available. Database: ${esc(r.database.detail)}</div>`);
+        } catch (err) { ev.target.disabled = false; $('sy-confirm').disabled = false; ev.target.textContent = 'Reset everything'; box.insertAdjacentHTML('afterbegin', errorBox(err)); }
+      });
+    }
+    $('sy-log-refresh').addEventListener('click', () => { $('sy-log').innerHTML = loading('Loading the log...'); log(); });
+    $('sy-log-csv').addEventListener('click', () => downloadCsv(`reprocess-log-${new Date().toISOString().slice(0, 10)}.csv`, toCsv(LOG_CSV, rows)));
+    log(); resetBox().catch((err) => { $('sy-reset').innerHTML = errorBox(err); });
   }
 
-  async function log() {
-    try {
-      const d = await api.adminReprocessLog();
-      $('ad-log').innerHTML = `<p class="small muted">Background worker for database edits: ${d.worker_running ? 'running' : 'not running'} (polls every ${d.poll_seconds}s) • database ${d.db_available ? 'connected' : 'not reachable'}</p>
-        <div style="overflow-x:auto;"><table class="table"><tr><th>When (UTC)</th><th>Source</th><th>Target</th><th>What</th><th>Result</th></tr>
-        ${d.recent.map((e) => `<tr><td class="small">${esc(e.at.slice(11, 19))}</td><td>${badge(e.source)}</td><td>${esc(e.kind)}: ${esc(e.target)}</td><td class="small">${esc(e.detail)}</td>
-          <td class="small">${e.new_version ? `v${e.old_version} → v${e.new_version}. ${esc(e.summary || '')}` : (e.students_reprocessed != null ? `${e.students_reprocessed} plan(s) rebuilt` : '')}</td></tr>`).join('') || '<tr><td colspan="5" class="muted">No edits yet.</td></tr>'}</table></div>
-        ${d.db_queue.length ? `<details><summary class="small">Database queue (ops.reprocess_queue), latest ${d.db_queue.length}</summary><table class="table">${d.db_queue.map((q) => `<tr><td>${q.event_id}</td><td>${esc(q.entity_type)}</td><td>${esc(q.action)}</td><td>${badge(q.status)}</td><td class="small">${esc(q.result || '')}</td></tr>`).join('')}</table></details>` : ''}`;
-    } catch (err) { $('ad-log').innerHTML = errorBox(err); }
-  }
-
-  $('ad-load').addEventListener('click', () => loadStudent());
-  $('ad-course-search').addEventListener('click', () => courses());
-  $('ad-log-refresh').addEventListener('click', log);
-  $('ad-reset').addEventListener('click', async () => {
-    if (!window.confirm('Restore the database and all in-memory state to the original seed? All edits and generated plans are discarded.')) return;
-    $('ad-reset-msg').innerHTML = '<div class="loading-state">Resetting...</div>';
-    try {
-      const r = await api.adminReset();
-      state.profile = null;
-      $('ad-reset-msg').innerHTML = `<div class="alert alert-success"><strong>Reset complete.</strong> ${r.students_in_seed} seed profiles available. Database: ${esc(r.database.detail)}</div>`;
-      status(); students().then(() => { $('ad-student-body').innerHTML = ''; }); courses(); rules(); log(); added();
-    } catch (err) { $('ad-reset-msg').innerHTML = errorBox(err); }
-  });
-
-  status(); students().then(() => { if (state.studentId) loadStudent(); }); courses(); rules(); log(); slots(); added();
+  renderAuth();
+  activate(readTab() || 'overview');
 }
