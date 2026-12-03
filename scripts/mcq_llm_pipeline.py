@@ -47,9 +47,9 @@ MIN_LLM_INTERVAL_S = 4.3  # Respect ~15 RPM free-tier ceiling without tripping 4
 
 
 def _paced_llm_generate(prompt: str, *, purpose: str, timeout: float = 60.0) -> Dict[str, Any]:
-    """Thread-safe paced wrapper around llm_client.generate with single cooldown retry on 429/circuit-breaker."""
+    """Thread-safe paced wrapper around llm_client.generate with cooldown retries on 429/503."""
     global _LAST_LLM_CALL_T
-    for attempt in range(2):
+    for attempt in range(3):
         with _RATE_LOCK:
             now = time.monotonic()
             wait = MIN_LLM_INTERVAL_S - (now - _LAST_LLM_CALL_T)
@@ -65,9 +65,10 @@ def _paced_llm_generate(prompt: str, *, purpose: str, timeout: float = 60.0) -> 
         if not meta.get("fallback_used"):
             return resp
         reason = str(meta.get("reason") or "")
-        if attempt == 0 and any(k in reason.lower() for k in ("429", "rate", "circuit", "timeout", "503")):
-            logger.info("Cooling down 20s before retrying %s...", purpose)
-            time.sleep(20.0)
+        if attempt < 2 and any(k in reason.lower() for k in ("429", "rate", "circuit", "timeout", "503", "unavailable", "invalid_json")):
+            cooldown = 12.0 if attempt == 0 else 25.0
+            logger.warning("Cooling down %.0fs before retrying %s (%s)...", cooldown, purpose, reason[:120])
+            time.sleep(cooldown)
             continue
         return resp
     return resp
@@ -487,6 +488,293 @@ def generate_verified_mcqs_for_concept(
             "difficulty": q["difficulty"],
             "explanation": q["explanation"],
             "explanation_generated": False,
+            "generated": True,
+            "generation_model": llm_client.model,
+            "generated_at": now_iso,
+            "verification_method": vmethod,
+            "verified_by": vmethod,
+            "source_name": "EBuddy Concept Assessment Bank",
+            "source_url": f"ebuddy://generated/sde/{cid}",
+            "licence": "CC BY 4.0 (Generated)",
+            "concept_ids": [cid],
+            "concept_scores": {cid: 1.0},
+        })
+        stats["accepted"] += 1
+
+    return verified_out, stats
+
+
+# ---------------------------------------------------------------------------
+# Step-Pool Rebuild: Batched Sub-Topic & Language Tagging + Targeted Gap Fill
+# ---------------------------------------------------------------------------
+def _best_matching_subtopic(raw_sub: str, valid_subtopics: List[str]) -> Optional[str]:
+    if not valid_subtopics:
+        return None
+    low = (raw_sub or "").strip().lower()
+    for st in valid_subtopics:
+        if st.lower() == low:
+            return st
+    for st in valid_subtopics:
+        if low and (low in st.lower() or st.lower() in low):
+            return st
+    return valid_subtopics[0]
+
+
+def tag_subtopics_batched(
+    questions: List[Dict[str, Any]],
+    step_subtopics: Dict[int, List[str]],
+    batch_size: int = 24,
+) -> Dict[str, Any]:
+    """
+    Assign `sub_topic` (exact string from step_subtopics[step]), `language_tag`
+    (agnostic/python/cpp/java), and verify `is_on_topic` for each existing question.
+    Cached per (question_id, primary_concept, subtopics_hash) under .cache/mcq_llm/.
+    """
+    from scripts.sde_concepts import CONCEPT_BY_ID as _CBYID
+
+    stats = {"total": len(questions), "cached_hits": 0, "llm_calls": 0, "deactivated_off_topic": 0}
+    pending: List[Dict[str, Any]] = []
+
+    for idx, q in enumerate(questions):
+        cids = q.get("concept_ids") or []
+        if not cids:
+            continue
+        cid = cids[0]
+        cmeta = _CBYID.get(cid, {})
+        steps = cmeta.get("step_numbers") or []
+        if not steps:
+            continue
+        step = int(steps[0])
+        subs = step_subtopics.get(step) or []
+        if not subs:
+            continue
+
+        ckey = f"subtag2:{q['question_id']}:{cid}:{'|'.join(subs)}"
+        cached = _cache_get("subtag", ckey)
+        if cached is not None:
+            stats["cached_hits"] += 1
+            st_val = _best_matching_subtopic(cached.get("sub_topic", ""), subs)
+            q["sub_topic"] = st_val
+            lang = str(cached.get("language_tag") or "agnostic").lower()
+            if lang not in ("agnostic", "python", "cpp", "java"):
+                lang = "agnostic"
+            q["language_tag"] = lang
+            if cached.get("is_on_topic") is False:
+                q["is_active"] = False
+                stats["deactivated_off_topic"] += 1
+            continue
+
+        corr_opt = next((o.get("text", "") for o in q.get("options", []) if o.get("is_correct")), "")
+        pending.append({
+            "idx": idx,
+            "question_id": q["question_id"],
+            "step": step,
+            "concept_id": cid,
+            "concept_name": cmeta.get("name", cid),
+            "subtopics": subs,
+            "stem": (q.get("stem") or "")[:360],
+            "correct": corr_opt[:140],
+            "ckey": ckey,
+        })
+
+    if not pending or not llm_client.is_live():
+        return stats
+
+    for start in range(0, len(pending), batch_size):
+        chunk = pending[start : start + batch_size]
+        payload = [
+            {
+                "id": p["idx"],
+                "step": p["step"],
+                "topic": p["concept_name"],
+                "allowed_subtopics": p["subtopics"],
+                "stem": p["stem"],
+                "correct": p["correct"],
+            }
+            for p in chunk
+        ]
+        prompt = (
+            "You are auditing CS curriculum MCQs.\n"
+            "For EACH item:\n"
+            "1. Pick the SINGLE best `sub_topic` copied verbatim from `allowed_subtopics`.\n"
+            "2. Set `language_tag` to `python`, `cpp`, `java`, or `agnostic` (use `agnostic` unless syntax/behaviour specifically tests Python, C/C++, or Java).\n"
+            "3. Set `is_on_topic`: false ONLY if the question is truncated/unreadable OR completely about a different CS domain (e.g. TCP/HTTP in Hashing, OS paging in OOP, SQL in Sliding Window); true otherwise.\n"
+            "Return ONLY JSON: {\"items\": [{\"id\": 0, \"sub_topic\": \"...\", \"language_tag\": \"agnostic\", \"is_on_topic\": true}]}.\n"
+            "Items:\n<<<" + json.dumps(payload, ensure_ascii=False) + ">>>"
+        )
+        stats["llm_calls"] += 1
+        resp = _paced_llm_generate(prompt, purpose="mcq_verify", timeout=60.0)
+        by_id: Dict[int, Dict[str, Any]] = {}
+        if not (resp.get("_meta") or {}).get("fallback_used"):
+            for row in resp.get("items") or []:
+                if isinstance(row, dict) and "id" in row:
+                    try:
+                        by_id[int(row["id"])] = row
+                    except Exception:
+                        continue
+
+        for p in chunk:
+            row = by_id.get(p["idx"])
+            q = questions[p["idx"]]
+            if row is not None:
+                st_val = _best_matching_subtopic(str(row.get("sub_topic") or ""), p["subtopics"])
+                lang = str(row.get("language_tag") or "agnostic").lower()
+                if lang not in ("agnostic", "python", "cpp", "java"):
+                    lang = "agnostic"
+                on_topic = bool(row.get("is_on_topic", True))
+                res_obj = {"sub_topic": st_val, "language_tag": lang, "is_on_topic": on_topic}
+                _cache_put("subtag", p["ckey"], res_obj)
+            else:
+                # Deterministic fallback only if LLM call failed transiently; don't cache error
+                st_val = p["subtopics"][0]
+                lang = "agnostic"
+                on_topic = True
+            q["sub_topic"] = st_val
+            q["language_tag"] = lang
+            if not on_topic:
+                q["is_active"] = False
+                stats["deactivated_off_topic"] += 1
+
+    return stats
+
+
+def generate_targeted_gap_mcqs(
+    step_num: int,
+    concept: Dict[str, Any],
+    subtopic_plan: List[Dict[str, Any]],
+    *,
+    checkpoint_style: str = "",
+    language_constraint: str = "",
+    existing_stems_hint: Optional[List[str]] = None,
+    round_tag: str = "r1",
+) -> Tuple[List[Dict[str, Any]], Dict[str, int]]:
+    """
+    Generate and rigorously verify original MCQs for exact deficient sub-topics
+    of `step_num`. Each item in `subtopic_plan` has {"sub_topic", "count", "difficulty"}.
+    """
+    cid = concept["concept_id"]
+    total = sum(int(x["count"]) for x in subtopic_plan)
+    stats = {"generated_raw": 0, "rejected_shape": 0, "rejected_exec": 0, "rejected_blind": 0, "accepted": 0}
+    if total <= 0 or not llm_client.is_live():
+        return [], stats
+
+    plan_sig = ";".join(f"{x['sub_topic']}={x['count']}:{x.get('difficulty', 'medium')}" for x in subtopic_plan)
+    cache_key = f"gap:{round_tag}:step{step_num}:{cid}:{language_constraint}:{plan_sig}"
+    cached = _cache_get("gapgen", cache_key)
+    raw_items: Optional[List[Dict[str, Any]]] = None
+    if cached is not None:
+        raw_items = cached.get("questions") or []
+    else:
+        avoid_note = ""
+        if existing_stems_hint:
+            avoid_note = "Do NOT duplicate these existing stems:\n- " + "\n- ".join(s[:85] for s in existing_stems_hint[:10]) + "\n"
+        style_note = f"Special style requirement: {checkpoint_style}\n" if checkpoint_style else ""
+        lang_note = f"Language requirement: {language_constraint}\n" if language_constraint else ""
+        plan_lines = "\n".join(
+            f"- {x['count']} question(s) specifically covering sub-topic \"{x['sub_topic']}\" (difficulty: {x.get('difficulty', 'medium')})"
+            for x in subtopic_plan
+        )
+        prompt = (
+            f"Generate EXACTLY {total} original, high-quality 4-option single-correct CS interview MCQs for Step {step_num}: {concept['name']}.\n"
+            f"Overall scope: {concept['description']}\n"
+            f"Exact sub-topic & difficulty distribution required:\n{plan_lines}\n"
+            f"{style_note}{lang_note}{avoid_note}"
+            "Strict rules:\n"
+            "1. Every question MUST clearly test the assigned `sub_topic` (copy exact sub_topic string from above).\n"
+            "2. Set `language_tag` to `python`, `cpp`, `java`, or `agnostic`.\n"
+            "3. Exactly 4 distinct, shuffle-safe options (NEVER 'All of the above', 'None of the above', 'Both A and B').\n"
+            "4. Exactly 1 clearly indisputable correct option (`correct_index` 0..3) and 3 plausible distractors.\n"
+            "5. Include a step-by-step 2-3 sentence `explanation`.\n"
+            "6. If code tracing/output/complexity simulation in Python can be checked programmatically, set `is_code_or_trace`: true and include concise 1-3 line self-contained Python `assert` statements in `verification_code` proving `options[correct_index]`. Else set `is_code_or_trace`: false and `verification_code`: \"\".\n"
+            "Do NOT output markdown code fences; return ONLY raw valid single-line escaped JSON: {\"questions\": [{\"stem\": \"...\", \"sub_topic\": \"...\", \"language_tag\": \"agnostic\", "
+            "\"options\": [\"...\",\"...\",\"...\",\"...\"], \"correct_index\": 0, \"difficulty\": \"easy|medium|hard\", "
+            "\"explanation\": \"...\", \"is_code_or_trace\": false, \"verification_code\": \"\"}]}"
+        )
+        resp = _paced_llm_generate(prompt, purpose="mcq_batch_gen", timeout=75.0)
+        if (resp.get("_meta") or {}).get("fallback_used"):
+            logger.warning("Gap generation fell back for step %s (%s): %s", step_num, cid, (resp.get("_meta") or {}).get("reason"))
+            return [], stats
+        raw_items = resp.get("questions") or []
+        if not isinstance(raw_items, list):
+            raw_items = []
+        _cache_put("gapgen", cache_key, {"questions": raw_items})
+
+    valid_subs = [x["sub_topic"] for x in subtopic_plan]
+    stats["generated_raw"] = len(raw_items)
+    cleaned_stage: List[Dict[str, Any]] = []
+    exec_snippets: List[Tuple[int, str]] = []
+
+    for item in raw_items:
+        if not isinstance(item, dict):
+            stats["rejected_shape"] += 1
+            continue
+        stem = normalize_code_blocks(str(item.get("stem") or ""))
+        opts_raw = item.get("options") or []
+        cidx = item.get("correct_index")
+        exp = normalize_code_blocks(str(item.get("explanation") or ""))
+        if not is_self_contained_stem(stem) or len(opts_raw) != 4 or not isinstance(cidx, int) or not (0 <= cidx <= 3):
+            stats["rejected_shape"] += 1
+            continue
+        opts = [normalize_option_text(str(o)) for o in opts_raw]
+        if not is_shuffle_safe_options(opts) or len(exp) < 15:
+            stats["rejected_shape"] += 1
+            continue
+        is_code = bool(item.get("is_code_or_trace"))
+        vcode = str(item.get("verification_code") or "").strip()
+        if is_code and not vcode:
+            stats["rejected_exec"] += 1
+            continue
+
+        st_val = _best_matching_subtopic(str(item.get("sub_topic") or ""), valid_subs)
+        lang = str(item.get("language_tag") or "agnostic").lower()
+        if lang not in ("agnostic", "python", "cpp", "java"):
+            lang = "agnostic"
+
+        stage_idx = len(cleaned_stage)
+        cleaned_stage.append({
+            "stem": stem,
+            "options": opts,
+            "correct_index": cidx,
+            "difficulty": str(item.get("difficulty") or "medium").lower(),
+            "explanation": exp,
+            "explanation_generated": False,
+            "sub_topic": st_val,
+            "language_tag": lang,
+            "is_code": is_code,
+            "vcode": vcode,
+        })
+        if vcode:
+            exec_snippets.append((stage_idx, vcode))
+
+    exec_results = _batch_verify_python_snippets(exec_snippets)
+    post_exec: List[Dict[str, Any]] = []
+    for idx, q in enumerate(cleaned_stage):
+        if q["vcode"]:
+            if not exec_results.get(idx, False):
+                stats["rejected_exec"] += 1
+                continue
+            q["exec_verified"] = True
+        else:
+            q["exec_verified"] = False
+        post_exec.append(q)
+
+    blind_results = _blind_solve_consensus(post_exec)
+    now_iso = datetime.now(timezone.utc).isoformat(timespec="seconds")
+    verified_out: List[Dict[str, Any]] = []
+    for idx, q in enumerate(post_exec):
+        if not blind_results.get(idx, False):
+            stats["rejected_blind"] += 1
+            continue
+        vmethod = "python_exec+dual_llm_consensus" if q["exec_verified"] else "dual_llm_consensus"
+        verified_out.append({
+            "stem": q["stem"],
+            "options": q["options"],
+            "correct_index": q["correct_index"],
+            "difficulty": q["difficulty"],
+            "explanation": q["explanation"],
+            "explanation_generated": False,
+            "sub_topic": q["sub_topic"],
+            "language_tag": q["language_tag"],
             "generated": True,
             "generation_model": llm_client.model,
             "generated_at": now_iso,

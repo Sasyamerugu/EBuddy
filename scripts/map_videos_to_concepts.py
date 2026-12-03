@@ -541,12 +541,18 @@ def _write_mapping_report(
         db = r["diff_counts"]
         pool_str = f"{r['pool_size']} ({db.get('easy', 0)}/{db.get('medium', 0)}/{db.get('hard', 0)})"
         pub_flag = "YES" if r["is_published"] else "NO"
-        st_parts = []
-        for st_name, cnt in r["subtopic_counts"].items():
-            mark = "OK" if cnt >= 2 else ("LOW" if cnt == 1 else "GAP")
-            st_parts.append(f"{st_name}: **{cnt}** ({mark})")
+        if r["test_mode"] == "mixed":
+            cov_text = f"Mixed DSA set sampled across **{r['pool_size']}** Steps 4-26 topics (OK)"
+        elif r["test_mode"] == "none":
+            cov_text = "*(none — mock/behavioural step, unpublished)*"
+        else:
+            st_parts = []
+            for st_name, cnt in r["subtopic_counts"].items():
+                mark = "OK" if cnt >= 2 else ("LOW" if cnt == 1 else "GAP")
+                st_parts.append(f"{st_name}: **{cnt}** ({mark})")
+            cov_text = " ; ".join(st_parts)
         lines.append(
-            f"| {r['step_number']} | {r['skill']} | `{r['test_mode']}` | {pool_str} | {pub_flag} | {' ; '.join(st_parts)} |"
+            f"| {r['step_number']} | {r['skill']} | `{r['test_mode']}` | {pool_str} | {pub_flag} | {cov_text} |"
         )
 
     lines.extend([

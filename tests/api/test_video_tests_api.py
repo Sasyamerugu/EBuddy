@@ -185,3 +185,121 @@ def test_video_test_api_end_to_end_and_ownership(api_setup):
     evs = r_prog.json()["evidence"]
     matching = [e for e in evs if e["source_type"] == "topic_test" and "SDE-R22A" in (e.get("notes") or "")]
     assert matching and matching[0]["score"] == 75.0
+
+
+def test_step_shared_playlists_balanced_draw_language_filter_and_unpublished_step(tmp_path, monkeypatch):
+    seed_dir = str(tmp_path / "seed_step")
+    csv_path = str(tmp_path / "sde_step.csv")
+    os.makedirs(seed_dir, exist_ok=True)
+    concepts = [
+        {"concept_id": "CONCEPT_STEP_1", "name": "Programming Basics", "domain": "sde", "kb_skill_id": "SKILL_PROGRAMMING_DS"},
+    ]
+    subtopics = ["Syntax & control flow", "Functions & scope", "File I/O"]
+    questions = []
+    for i in range(1, 17):
+        qid = f"Q_POOL_{i}"
+        lang = "python" if i <= 6 else ("java" if i <= 12 else "agnostic")
+        diff = "easy" if i % 3 == 0 else ("medium" if i % 3 == 1 else "hard")
+        st = subtopics[(i - 1) % len(subtopics)]
+        questions.append({
+            "question_id": qid,
+            "stem": f"Step 1 pool question {i} ({lang} / {st})",
+            "difficulty": diff,
+            "sub_topic": st,
+            "language_tag": lang,
+            "explanation": f"Verified explanation for {qid}.",
+            "explanation_generated": False,
+            "source_name": "Pool Fixture",
+            "source_url": "ebuddy://generated/sde/CONCEPT_STEP_1",
+            "licence": "CC BY 4.0 (Generated)",
+            "concept_ids": ["CONCEPT_STEP_1"],
+            "options": [
+                {"option_id": f"{qid}__OPT_1", "text": "Correct", "is_correct": True},
+                {"option_id": f"{qid}__OPT_2", "text": "Wrong A", "is_correct": False},
+                {"option_id": f"{qid}__OPT_3", "text": "Wrong B", "is_correct": False},
+                {"option_id": f"{qid}__OPT_4", "text": "Wrong C", "is_correct": False},
+            ],
+        })
+    with open(os.path.join(seed_dir, "concepts.json"), "w", encoding="utf-8") as f:
+        json.dump(concepts, f)
+    with open(os.path.join(seed_dir, "questions.json"), "w", encoding="utf-8") as f:
+        json.dump(questions, f)
+    with open(os.path.join(seed_dir, "video_concept_map.json"), "w", encoding="utf-8") as f:
+        json.dump([
+            {"video_id": f"SDE-R01{tier}", "concept_id": "CONCEPT_STEP_1", "confidence": 1.0, "verified": True}
+            for tier in ("A", "B", "C")
+        ], f)
+    with open(os.path.join(seed_dir, "video_tests.json"), "w", encoding="utf-8") as f:
+        json.dump([
+            {
+                "test_id": "STEST_SDE_01",
+                "step_number": 1,
+                "video_id": "SDE-R01A",
+                "playlist_video_ids": ["SDE-R01A", "SDE-R01B", "SDE-R01C"],
+                "domain": "sde",
+                "test_mode": "step",
+                "title": "Step 1: Programming Basics",
+                "subtopics": subtopics,
+                "draw_count": 10,
+                "time_limit_seconds": 600,
+                "pass_percentage": 70.0,
+                "is_published": True,
+                "question_ids": [f"Q_POOL_{i}" for i in range(1, 17)],
+                "difficulty_breakdown": {"easy": 5, "medium": 6, "hard": 5},
+            },
+            {
+                "test_id": "STEST_SDE_35",
+                "step_number": 35,
+                "video_id": "SDE-R35A",
+                "playlist_video_ids": ["SDE-R35A", "SDE-R35B", "SDE-R35C"],
+                "domain": "sde",
+                "test_mode": "none",
+                "title": "Step 35: Mock Interviews",
+                "subtopics": [],
+                "draw_count": 0,
+                "is_published": False,
+                "unpublished_reason": "Mock interviews & behavioural prep has no MCQ quiz.",
+                "question_ids": [],
+            },
+        ], f)
+    with open(csv_path, "w", encoding="utf-8") as f:
+        f.write("step_number,phase_id,topic_skill,what_to_learn,tier,tier_meaning,resource_title,creator,url,link_type,link_verified,notes\n")
+        for tier in ("A", "B", "C"):
+            f.write(f"1,PHASE_1,Lang,Syntax, {tier},Intro,Res {tier},C,https://example.org/{tier},playlist,TRUE,\n")
+        f.write("35,PHASE_5,Mock,STAR,A,Intro,Mock A,C,https://example.org/35A,playlist,TRUE,\n")
+
+    repo = VideoTestRepository(seed_dir=seed_dir, sde_csv=csv_path)
+    monkeypatch.setattr(vts_mod, "video_test_repo", repo)
+    video_test_service.clear_all()
+    client = TestClient(app)
+    sid = client.get("/api/v2/students").json()["students"][0]["student_id"]
+    client.post(f"/api/v2/students/{sid}/select", json={})
+
+    # Step 35 returns is_published=False on overview and rejects attempt start
+    r35 = client.get(f"/api/v2/students/{sid}/videos/SDE-R35A/test")
+    assert r35.status_code == 200
+    assert r35.json()["is_published"] is False
+    assert "no mcq" in r35.json()["unpublished_reason"].lower()
+    assert client.post(f"/api/v2/students/{sid}/videos/SDE-R35A/attempts", json={}).status_code == 404
+
+    # SDE-R01A filters out java questions and draws 10 covering every sub-topic
+    r_start_a = client.post(f"/api/v2/students/{sid}/videos/SDE-R01A/attempts", json={})
+    assert r_start_a.status_code == 200
+    att_a = r_start_a.json()
+    assert att_a["test_id"] == "STEST_SDE_01"
+    assert len(att_a["questions"]) == 10
+    assert all(q["language_tag"] in ("python", "agnostic") for q in att_a["questions"])
+    assert set(q["sub_topic"] for q in att_a["questions"]) == set(subtopics)
+
+    # Opening SDE-R01B while attempt is in_progress resumes the shared step attempt!
+    r_resume_b = client.post(f"/api/v2/students/{sid}/videos/SDE-R01B/attempts", json={"force_new": False})
+    assert r_resume_b.status_code == 200
+    assert r_resume_b.json()["attempt_id"] == att_a["attempt_id"]
+
+    # Force new on SDE-R01C filters out python questions & shares attempt count across A/B/C
+    r_start_c = client.post(f"/api/v2/students/{sid}/videos/SDE-R01C/attempts", json={"force_new": True})
+    assert r_start_c.status_code == 200
+    att_c = r_start_c.json()
+    assert len(att_c["questions"]) == 10
+    assert all(q["language_tag"] in ("java", "cpp", "agnostic") for q in att_c["questions"])
+    video_test_service.clear_all()

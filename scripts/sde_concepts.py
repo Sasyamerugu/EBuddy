@@ -34,7 +34,8 @@ SQL_DBMS_MARKERS: List[str] = [
     "window clause", "over (", "partition by", "group by", "having clause", "inner join", "left join",
     "outer join", "foreign key", "candidate key", "superkey", "1nf", "2nf", "3nf", "bcnf",
     "normalization", "acid", "relational algebra", "tuple calculus", "er diagram", "select distinct",
-    "trigger", "cursor", "sql injection", "nosql", "sharding",
+    # Omit bare "trigger" (false-positives on English "triggers an operation"); match SQL triggers explicitly
+    "database trigger", "sql trigger", "cursor", "sql injection", "nosql", "sharding",
 ]
 
 C_SYNTAX_MARKERS: List[str] = [

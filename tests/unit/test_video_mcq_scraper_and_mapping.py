@@ -96,6 +96,8 @@ def test_classify_concepts_matches_sde_topics():
 
 def test_generated_sde_seed_files_are_valid_and_complete():
     import json
+    from scripts.mcq_cleaner import has_cross_domain_marker
+    from scripts.sde_concepts import CONCEPT_BY_ID, DSA_EXCLUSIONS
     from scripts.seed_video_tests import validate_video_test_seed
 
     seed_dir = os.path.join("data", "seed", "video_tests")
@@ -103,9 +105,9 @@ def test_generated_sde_seed_files_are_valid_and_complete():
     assert summary["valid"] is True, summary["errors"]
     counts = summary["counts"]
     assert counts["concepts"] == 35
-    assert counts["questions"] >= 350
-    assert counts["mappings"] >= 105
-    assert counts["tests"] == 105
+    assert counts["questions"] >= 450
+    assert counts["mappings"] == 102  # Steps 1..34 x 3 playlists (Step 35 unmapped)
+    assert counts["tests"] == 35  # STEST_SDE_01 .. STEST_SDE_35
 
     with open(os.path.join(seed_dir, "questions.json"), "r", encoding="utf-8") as f:
         qs = json.load(f)
@@ -116,12 +118,38 @@ def test_generated_sde_seed_files_are_valid_and_complete():
         assert sum(1 for o in q["options"] if o["is_correct"]) == 1
         assert is_shuffle_safe_options([o["text"] for o in q["options"]])
         assert q.get("explanation", "").strip()
-        assert q.get("source_url", "").startswith("http")
+        assert q.get("source_url", "").startswith(("http", "ebuddy://"))
+        assert "linkedin" not in (q.get("source_name") or "").lower()
         assert q.get("concept_ids")
+        if q.get("generated"):
+            assert q.get("generation_model") and q.get("generated_at") and q.get("verification_method")
+        if all(CONCEPT_BY_ID.get(c, {}).get("concept_group") == "dsa" for c in q["concept_ids"]):
+            assert has_cross_domain_marker(f"{q['stem']}\n{q['explanation']}", DSA_EXCLUSIONS) is None
 
     with open(os.path.join(seed_dir, "video_tests.json"), "r", encoding="utf-8") as f:
         tests = json.load(f)
     published = [t for t in tests if t.get("is_published")]
-    assert len(published) >= 95
+    assert len(published) == 34  # All 34 technical/mixed steps published; Step 35 unpublished
+    all_pvids = {v for t in tests for v in (t.get("playlist_video_ids") or [t["video_id"]])}
+    assert len(all_pvids) == 105
+    step35 = next(t for t in tests if t.get("step_number") == 35)
+    assert step35["is_published"] is False
+    step27 = next(t for t in tests if t.get("step_number") == 27)
+    assert step27["test_mode"] == "mixed" and len(step27["question_ids"]) >= 12
     for t in published:
-        assert 8 <= len(t["question_ids"]) <= 12
+        assert 12 <= len(t["question_ids"]) <= 22
+        assert t.get("draw_count") == 10
+        if t.get("test_mode") == "step":
+            cov = t.get("subtopic_coverage") or {}
+            assert cov and all(cnt >= 1 for cnt in cov.values()), f"Uncovered sub-topic in {t['test_id']}: {cov}"
+
+
+def test_mapper_uses_excel_without_title_keyword_heuristics():
+    import ast
+    with open(os.path.join("scripts", "map_videos_to_concepts.py"), "r", encoding="utf-8") as f:
+        src = f.read()
+    tree = ast.parse(src)
+    fn_names = {n.name for n in ast.walk(tree) if isinstance(n, ast.FunctionDef)}
+    assert "_keyword_score" not in fn_names
+    assert "map_single_video" not in fn_names
+    assert "load_excel_roadmap" in fn_names
