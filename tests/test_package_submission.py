@@ -33,7 +33,7 @@ def test_excluded_paths_are_refused(tmp_path, rel):
 
 
 def test_institute_name_and_keys_are_refused(tmp_path):
-    root = _tree(tmp_path, {**REQ, "docs/a.md": b"Made at IIT BBS", "docs/b.md": b"key sk-" + b"a" * 30,
+    root = _tree(tmp_path, {**REQ, "docs/a.md": b"Made at IIT " + b"BBS", "docs/b.md": b"key sk-" + b"a" * 30,
                             "README.md": b"LLM_API_KEY=your_api_key_here\n", "data/prof.csv": b"Prof. A. Kumar\n"})
     problems = pkg.check(sorted([*REQ, "docs/a.md", "docs/b.md", "README.md", "data/prof.csv"]), root)
     assert "names the institute: docs/a.md" in problems
