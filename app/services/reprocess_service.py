@@ -142,7 +142,9 @@ class ReprocessService:
             from app.services.core_progress_service import core_progress_service
             core_progress_service.clear_all()
             from app.services.mtech_progress_service import mtech_progress_service
+            from app.services.video_test_service import video_test_service
             mtech_progress_service.clear_all()
+            video_test_service.clear_all()
             plan_service.reset()
             plan_service.planner.skill_names.clear()          # drops skills an admin added
             plan_service.planner._load_knowledge_base()
