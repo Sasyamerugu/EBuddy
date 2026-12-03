@@ -795,6 +795,27 @@ class CoreReviewRequest(BaseModel):
     note: Optional[str] = Field(default=None, max_length=1000)
 
 
+@router.get("/core-submissions")
+def list_core_submissions(status: str = "awaiting_review", student_id: Optional[str] = None):
+    """Read-only: Core-to-Core taster tasks and paper summaries across students, for the mentor review queue.
+    status: awaiting_review (default, oldest first) | reviewed (newest review first) | all."""
+    from app.services.core_progress_service import core_progress_service
+    if status not in ("awaiting_review", "reviewed", "all"):
+        raise HTTPException(status_code=400, detail="status must be awaiting_review, reviewed or all.")
+    rows = core_progress_service.list_all(None if status == "all" else status)
+    if student_id:
+        rows = [r for r in rows if r["student_id"] == student_id]
+    for r in rows:
+        st = onboarding_service.students.get(r["student_id"])
+        r["student_name"] = st.name if st else None
+    if status == "reviewed":
+        rows.sort(key=lambda r: r.get("reviewed_at") or "", reverse=True)
+    else:
+        rows.sort(key=lambda r: (r["status"] != "awaiting_review", r.get("submitted_at") or ""))
+    pending = sum(1 for r in core_progress_service.list_all("awaiting_review") if not student_id or r["student_id"] == student_id)
+    return {"status": status, "count": len(rows), "pending": pending, "submissions": rows}
+
+
 @router.patch("/students/{student_id}/core-submissions/{submission_id}")
 def review_core_submission(student_id: str, submission_id: str, req: CoreReviewRequest):
     """
@@ -802,8 +823,9 @@ def review_core_submission(student_id: str, submission_id: str, req: CoreReviewR
     the readiness gate, and every review carries the reviewer's name.
     """
     from app.services.core_progress_service import core_progress_service
+    reviewer = _reviewer_name(req.reviewer)
     try:
-        return core_progress_service.review(student_id, submission_id, req.score, req.reviewer, req.note)
+        return core_progress_service.review(student_id, submission_id, req.score, reviewer, (req.note or "").strip() or None)
     except KeyError as e:
         raise HTTPException(status_code=404, detail=str(e))
     except ValueError as e:

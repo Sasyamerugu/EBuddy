@@ -71,6 +71,11 @@ class CoreProgressService:
             return {"submissions": [dict(e) for e in self.submissions.get(student_id, [])],
                     "self_checks": [dict(e) for e in self.self_checks.get(student_id, [])]}
 
+    def list_all(self, status: Optional[str] = None) -> List[Dict[str, Any]]:
+        """Every student's submissions (copies), optionally only one status (awaiting_review / reviewed)."""
+        with self._lock:
+            return [dict(e) for rows in self.submissions.values() for e in rows if status is None or e["status"] == status]
+
     def reviewed(self, student_id: str, kind: str, area_id: Optional[str] = None) -> List[Dict[str, Any]]:
         """Reviewed submissions of one kind, in the shape the readiness gate expects ({"score": ...})."""
         with self._lock:

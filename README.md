@@ -103,10 +103,30 @@ A local PostgreSQL 16 with the user and database from `.env.example` is needed f
 | Core to Core | Research route: readiness gate per research area, deterministic faculty ranking, taster tasks and paper summaries scored by a named mentor (only reviewed scores count), guided paper reader with a self-check. Each professor card has a **Projects** dropdown listing their research projects (title, role, funder, grant, years) from the institute project lists, each labelled "institute list" or "compiled, not verified". Industry route: GATE phases, design tools, core internships and PSUs. This week: budget and focus from the official calendar, CGPA protection in exam weeks |
 | Core to M.Tech | Computed from the student's profile: GATE eligibility and five post-degree routes, weeks to the exam from the published dates, phased plan and topic priorities, this week's guidance with CGPA protection, mock logging with a score band (2+ mocks) and an honest readiness checklist, a tiered shortlist with excluded programmes explained, milestones, branch-specific interview practice and the after-result re-plan. All M.Tech seed data is SAMPLE and labelled |
 | Core to MBA | Five routes compared, career map, aptitude self-check and profile audit, weekly guidance, story builder, mocks and shortlist, interview and WAT practice, re-plan and pivot. MBA data is unverified and labelled |
-| Admin | Edit profiles, scores, course data and rules with immediate re-processing; **add a new course** (`POST /api/admin/courses`): only that course is processed: tagged against the skill list from its title and syllabus (keyword overlap; an LLM, if configured, may only suggest skills that code then checks), linked to prerequisites, an elective slot and goal relevance, embedded, and only affected students are re-planned. A course that fits no skill is stored as **unmapped**, listed, and never recommended; the admin can extend the skill list instead; reset; re-processing log; link to Adminer; mentor reviews of Core-to-Core work (API) |
+| Admin | Tabbed console (see **Admin console** below). Edit profiles, scores, course data and rules with immediate re-processing; **add a new course** (`POST /api/admin/courses`): only that course is processed: tagged against the skill list from its title and syllabus (keyword overlap; an LLM, if configured, may only suggest skills that code then checks), linked to prerequisites, an elective slot and goal relevance, embedded, and only affected students are re-planned. A course that fits no skill is stored as **unmapped**, listed, and never recommended; the admin can extend the skill list instead; reset; re-processing log; link to Adminer; mentor reviews of Core-to-Core work |
 | For reviewers | Six-minute walkthrough, how the buddy decides, and the data caveats |
 
 Every to-do has **Mark as done** (a celebration with confetti; tap again to undo), long text sits behind small dropdowns, and the Ebuddy logo goes back to the landing page.
+
+### Admin console (`#admin`)
+
+Open http://localhost:8000/app/#admin (Admin link in the sidebar footer). Each tab loads when first opened.
+
+| Tab | What it does |
+|---|---|
+| Overview | Database, language model and search status, knowledge-base counts, "needs attention", recent activity |
+| Students | Search, CSV export, edit profile and scores (re-processed at once, new plan version shown), re-run a plan, plan versions, strong vs weak quiz preview with "apply" |
+| Core reviews | Queue of Core-to-Core taster tasks and paper summaries; a named mentor (2 to 120 characters) scores each 0 to 100 |
+| Courses | Search and edit title and credits (affected plans re-processed), source and verified flags, add a course with tag preview, unmapped courses, elective slots |
+| Rules | Edit the academic rule baselines; every loaded plan is re-processed |
+| Faculty & papers | Edit faculty lab, profile link and UG mentoring; browse papers |
+| Career data | MBA programmes and cut-offs, M.Tech programmes and exam cycles; marking a row verified asks for the reviewer's name and the server records `verified_at`. MBA practice items are view only |
+| System | Re-processing log with CSV export; reset to the seed (type RESET to confirm) |
+
+- **ADMIN_TOKEN:** empty (default) leaves admin open, and the console shows a banner saying so. When set, every `/api/admin/*` request, reads included, needs it in `X-Admin-Token`; the console asks once and keeps it in the browser. `GET /api/auth/admin-status` reports only whether a token is required.
+- **Re-processing:** student, score, course and rule edits re-plan at once and return the new version. M.Tech programme edits re-check loaded students. Faculty, MBA and exam-cycle edits are used from the next request and do not create a plan version.
+- **Reset undoes:** database and in-memory profiles, scores and plans; added courses; course and rule edits; faculty, MBA and M.Tech edits (including verifications); Core-to-Core submissions and reviews; M.Tech mock results and pending proposals. The re-processing log is kept until restart, with a reset entry added.
+- Faculty, MBA and M.Tech rows live only in memory (loaded from `data/seed/core_to_core`, `mba`, `core_to_mba`, `core_to_mtech`); their edits are not written to PostgreSQL.
 
 Navigation is a short sidebar in learning order (Home, Check my level, My plan, Learn & practise, My progress, What if…?, Ask the buddy, Career pathways) with Switch student, Admin and For reviewers in its footer. Screens use plain language and keep technical detail (rule checks, evidence weights, past versions) behind "Show details". There is a student quick-switcher in the top bar (Ctrl+K), light and dark themes (follows the system, toggle in the top bar) and a mobile navigation drawer. The UI uses no CDN, web font or external script.
 
@@ -142,10 +162,10 @@ All settings come from environment variables; see [`.env.example`](.env.example)
 
 | Variable | Default | Purpose |
 |---|---|---|
-| `LLM_MODEL` | `fake` | Model string for LiteLLM; `fake` means offline deterministic mode |
+| `LLM_MODEL` | `openai/gpt-5-mini` | Model string for LiteLLM (default in `.env.example` and `docker-compose.yml`); `fake` means offline deterministic mode. With no `LLM_API_KEY` the app runs offline |
 | `LLM_API_KEY` | empty | Provider key |
 | `LLM_API_BASE` | empty | Optional custom endpoint |
-| `EMBEDDING_MODEL` | empty | Embedding model for LiteLLM |
+| `EMBEDDING_MODEL`, `EMBEDDING_DIMENSIONS` | `openai/text-embedding-3-small`, 768 | Embedding model for LiteLLM and its vector size |
 | `LLM_TIMEOUT_SECONDS`, `LLM_MAX_RETRIES` | 12, 2 | Per-call timeout and retries before the deterministic fallback |
 | `LLM_BREAKER_THRESHOLD`, `LLM_BREAKER_COOLDOWN_SECONDS` | 3, 60 | Circuit breaker |
 | `POSTGRES_DB`, `POSTGRES_USER`, `POSTGRES_PASSWORD`, `POSTGRES_HOST_PORT` | see file | Database container |
@@ -226,7 +246,7 @@ The 75 profiles (41 EE, 34 MME, years 1 to 4) are written by `scripts/generate_7
 
 - An edit through the Admin screen or API re-runs skill state, gaps, planner and validator at once and returns the new version with its diff and reason.
 - An edit made directly in the database (Adminer) fires a trigger into `ops.reprocess_queue`; a background worker picks it up within about 2 seconds and re-plans the affected students that are loaded.
-- `make reset` or the Admin button restore the seed.
+- `make reset`, or Admin → System → Reset (type RESET), restores the seed; see **Admin console** for what it undoes.
 - Diagnostic sessions in progress, MBA sessions and Core-to-Core mentor reviews are held in memory and reset when the server restarts (see `docs/KNOWN_LIMITATIONS.md`).
 
 ---
@@ -265,7 +285,7 @@ Run the suite inside the Docker image (it uses `ebuddy_test` on the compose data
 docker exec ebuddy_app python -m pytest tests -q
 ```
 
-Last results: 491 tests passed (765 subtests) locally on 3 Dec 2026 (356 also passed inside the Docker image at an earlier commit); `scripts/ci.sh` passed at an earlier commit; 75/75 profiles passed all 16 checks (`docs/evaluation/verify_75_profiles_report.md`); `scripts/check_data.py` reports 56 logged issues, 3 of them acknowledged high-severity (the ML4L001-ML4L003 code clash, the EE3L002 orphan module, the removed MBA reviewer attributions).
+The admin-console tests (`tests/api/test_admin_*.py`) have not been run yet. Last results: 491 tests passed (765 subtests) locally on 3 Dec 2026 (356 also passed inside the Docker image at an earlier commit); `scripts/ci.sh` passed at an earlier commit; 75/75 profiles passed all 16 checks (`docs/evaluation/verify_75_profiles_report.md`); `scripts/check_data.py` reports 56 logged issues, 3 of them acknowledged high-severity (the ML4L001-ML4L003 code clash, the EE3L002 orphan module, the removed MBA reviewer attributions).
 
 ---
 
@@ -633,7 +653,7 @@ All academic rules in `data/seed/kb/academic_rule.json` are designated with `sta
    - `MM_ELECTIVE_1`, `MM_ELECTIVE_2` -> Semester 7
    - `MM_ELECTIVE_3`, `MM_ELECTIVE_4`, `MM_ELECTIVE_5` -> Semester 8
 2. **Duplicate Course Codes in MME**: `ML4L001`, `ML4L002`, and `ML4L003` appear twice in seed data (as both core courses in Semester VII and slot options). Handled by resolving IDs with `_CORE` and `_ELEC` suffixes while presenting clean base codes to students.
-3. **Skill-Mapping Coverage & Corrections**: Seed data initially omitted skill rows for 34 slot-candidate courses and contained 10 mapping anomalies (e.g. *Soft Computing* mapped to *Power Electronics*). Approved mappings were added and anomalies were corrected and logged in `data_issue.csv` (see [docs/course_skill_corrections.md](file:///c:/Users/sasya/Downloads/EBuddy/docs/course_skill_corrections.md)).
+3. **Skill-Mapping Coverage & Corrections**: Seed data initially omitted skill rows for 34 slot-candidate courses and contained 10 mapping anomalies (e.g. *Soft Computing* mapped to *Power Electronics*). Approved mappings were added and anomalies were corrected and logged in `data_issue.csv` (see [docs/course_skill_corrections.md](docs/course_skill_corrections.md)).
 4. **Title-Based Matching (No Syllabus Text)**: In the seed dataset, `syllabus_text` and `learning_objectives` are empty for slot electives; retrieval relies on course titles, unstemmed tokens, and curated skill mappings.
 
 ### G. How We Checked Data Quality

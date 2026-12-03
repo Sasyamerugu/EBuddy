@@ -747,3 +747,5 @@ details.sem-block[open] > summary .chev { transform: rotate(180deg); }
 .admin-record .form-group label { display: grid; gap: 4px; font-size: 0.82rem; font-weight: 600; }
 .admin-record .form-group input, .admin-record .form-group select { width: 100%; box-sizing: border-box; font-weight: 400; }
 .admin-seg { display: flex; flex-wrap: wrap; gap: 6px; margin: 10px 0 12px; }
+.admin-submission { white-space: pre-wrap; overflow-wrap: anywhere; max-height: 320px; overflow-y: auto; }
+.admin-review-form textarea { width: 100%; box-sizing: border-box; }

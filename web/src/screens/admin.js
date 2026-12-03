@@ -24,6 +24,7 @@ export function renderAdmin(container, state) {
   const TABS = [
     { id: 'overview', label: 'Overview', load: loadOverview },
     { id: 'students', label: 'Students', load: loadStudents },
+    { id: 'reviews', label: 'Core reviews', load: loadReviews },
     { id: 'courses', label: 'Courses', load: loadCourses },
     { id: 'rules', label: 'Rules', load: loadRules },
     { id: 'faculty', label: 'Faculty & papers', load: loadFaculty },
@@ -346,6 +347,80 @@ export function renderAdmin(container, state) {
         await after({ old_version: r.old_version, new_version: r.new_version, validation_passed: r.validation ? r.validation.passed : null, what_changed_and_why: (r.why || []).map(plainText).join('\n') });
       } catch (err) { btn.disabled = false; out.insertAdjacentHTML('afterbegin', errorBox(err)); }
     }));
+  }
+
+  // ------------------------------------------------------------------ Core reviews (mentor scores; only reviewed work counts for the gate)
+  const KIND_WORD = { taster_task: 'Taster task', paper_summary: 'Paper summary' };
+  const REVIEWER_KEY = 'ebuddy.lastReviewer';
+  const lastReviewer = () => { try { return localStorage.getItem(REVIEWER_KEY) || ''; } catch (e) { return ''; } };
+  const keepReviewer = (n) => { try { localStorage.setItem(REVIEWER_KEY, n); } catch (e) { /* storage unavailable */ } };
+  async function loadReviews(panel) {
+    const VIEWS = [{ id: 'awaiting_review', label: 'Waiting for review' }, { id: 'reviewed', label: 'Reviewed' }, { id: 'all', label: 'All' }];
+    let view = 'awaiting_review';
+    let q = '';
+    panel.innerHTML = `<p class="small muted">Students' taster tasks and paper summaries. A named mentor scores each one from 0 to 100; only reviewed scores count towards the Core to Core readiness gate.</p>
+      <div class="admin-seg" role="group" aria-label="Show">${VIEWS.map((v) => `<button class="btn btn-sm ${v.id === view ? 'btn-primary' : 'btn-outline'}" data-view="${v.id}" aria-pressed="${v.id === view}">${esc(v.label)}</button>`).join('')}</div>
+      <div class="filters"><input id="rv-q" class="inline-input" type="search" placeholder="Search student or title" aria-label="Search submissions" /><button class="btn btn-outline btn-sm" id="rv-refresh">Refresh</button><span class="small muted" id="rv-count"></span></div>
+      <div id="rv-list"></div>`;
+    let rows = [];
+    const form = (r) => `<div class="admin-review-form" data-form="${esc(r.submission_id)}" ${r.status === 'reviewed' ? 'hidden' : ''}>
+      <div class="form-grid">
+        <div class="form-group"><label>Score (0 to 100)<input class="inline-input" type="number" min="0" max="100" step="0.5" data-score value="${r.score ?? ''}" /></label></div>
+        <div class="form-group"><label>Reviewer name<input class="inline-input" autocomplete="name" minlength="2" maxlength="120" data-reviewer value="${esc(r.reviewer || lastReviewer())}" /></label></div>
+      </div>
+      <div class="form-group" style="margin-top:8px;"><label>Note for the student (optional)<textarea class="inline-input" rows="2" maxlength="1000" data-note>${esc(r.review_note || '')}</textarea></label></div>
+      <div class="filters"><button class="btn btn-primary btn-sm" data-save>${r.status === 'reviewed' ? 'Save new review' : 'Save review'}</button></div></div>`;
+    const draw = (msg = '') => {
+      const shown = rows.filter((r) => !q || `${r.student_name || ''} ${r.student_id} ${r.title || ''}`.toLowerCase().includes(q));
+      $('rv-count').textContent = `${shown.length} shown`;
+      $('rv-list').innerHTML = msg + (shown.length ? shown.map((r) => `<div class="card admin-record" data-sub="${esc(r.submission_id)}" data-sid="${esc(r.student_id)}">
+        <div class="pill-row"><strong>${esc(KIND_WORD[r.kind] || codeLabel(r.kind))}</strong> ${r.status === 'reviewed' ? badge(`scored ${r.score} by ${r.reviewer}`, 'success') : badge('waiting for review', 'warning')}</div>
+        <div class="small">${esc(r.title || r.ref_id)}</div>
+        <div class="small muted">${esc(r.student_name || 'Student')} · ${esc(r.student_id)} · sent ${esc(logWhen(r.submitted_at).slice(0, 16))} UTC · ${esc(r.word_count)} words${r.reviewed_at ? ` · reviewed ${esc(logWhen(r.reviewed_at).slice(0, 16))} UTC` : ''}</div>
+        <details class="more-dd" ${r.status === 'reviewed' ? '' : 'open'}><summary>Read the submission</summary><div class="more-body small admin-submission">${esc(r.text)}</div></details>
+        ${r.review_note ? `<div class="small" style="margin-top:6px;"><strong>Note:</strong> ${esc(r.review_note)}</div>` : ''}
+        ${r.status === 'reviewed' ? '<div class="filters"><button class="btn btn-outline btn-sm" data-change>Change review</button></div>' : ''}
+        ${form(r)}</div>`).join('') : empty(view === 'awaiting_review' ? (rows.length ? 'Nothing matches this search.' : 'Nothing is waiting for review.') : 'No submissions match.'));
+      $('rv-list').querySelectorAll('[data-change]').forEach((b) => b.addEventListener('click', () => {
+        b.closest('.admin-record').querySelector('[data-form]').hidden = false; b.hidden = true;
+      }));
+      $('rv-list').querySelectorAll('[data-save]').forEach((b) => b.addEventListener('click', async () => {
+        const card = b.closest('.admin-record');
+        const row = rows.find((x) => x.submission_id === card.dataset.sub);
+        const score = parseFloat(card.querySelector('[data-score]').value);
+        const reviewer = card.querySelector('[data-reviewer]').value.trim();
+        const note = card.querySelector('[data-note]').value.trim();
+        const bad = !(score >= 0 && score <= 100) ? 'Give a score from 0 to 100.' : (reviewer.length < 2 || reviewer.length > 120 ? 'Reviewer name required: 2 to 120 characters.' : '');
+        if (bad) { card.insertAdjacentHTML('afterbegin', errorBox(new Error(bad))); return; }
+        if (row.status === 'reviewed' && !window.confirm(`Replace the review (${row.score} by ${row.reviewer}) with ${score} by ${reviewer}?`)) return;
+        b.disabled = true;
+        try {
+          const r = await api.reviewSubmission(row.student_id, row.submission_id, score, reviewer, note || null);
+          keepReviewer(reviewer);
+          await refresh(`<div class="alert alert-success small"><strong>Review saved:</strong> ${esc(KIND_WORD[r.kind] || r.kind)} by ${esc(row.student_name || row.student_id)} scored ${esc(r.score)} by ${esc(r.reviewer)}. It now counts towards their readiness gate.</div>`);
+        } catch (err) { b.disabled = false; card.insertAdjacentHTML('afterbegin', errorBox(err)); }
+      }));
+    };
+    async function refresh(msg = '') {
+      $('rv-list').innerHTML = loading('Loading submissions...');
+      try {
+        const d = await api.adminCoreSubmissions(view);
+        rows = d.submissions || [];
+        const pend = panel.querySelector('[data-view="awaiting_review"]');
+        pend.textContent = `Waiting for review (${d.pending})`;
+        draw(msg);
+      } catch (err) {
+        $('rv-list').innerHTML = errorBox(err);
+      }
+    }
+    panel.querySelectorAll('[data-view]').forEach((b) => b.addEventListener('click', () => {
+      view = b.dataset.view;
+      panel.querySelectorAll('[data-view]').forEach((x) => { const on = x === b; x.classList.toggle('btn-primary', on); x.classList.toggle('btn-outline', !on); x.setAttribute('aria-pressed', String(on)); });
+      refresh();
+    }));
+    $('rv-q').addEventListener('input', () => { q = $('rv-q').value.trim().toLowerCase(); draw(); });
+    $('rv-refresh').addEventListener('click', () => refresh());
+    await refresh();
   }
 
   // ------------------------------------------------------------------ Courses

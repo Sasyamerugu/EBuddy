@@ -162,6 +162,7 @@ class ApiClient {
   adminReset() { return this._send('POST', '/api/admin/reset', {}); }
   adminReprocessLog(limit = 20) { return this._get(`/api/admin/reprocess-log?limit=${limit}`); }
   getPersonas() { return this._get('/api/admin/personas'); }
+  adminCoreSubmissions(status = 'awaiting_review') { return this._get(`/api/admin/core-submissions?status=${encodeURIComponent(status)}`); }
   adminFaculty(dept) { return this._get(`/api/admin/faculty${dept ? `?department=${encodeURIComponent(dept)}` : ''}`); }
   adminEditFaculty(id, data) { return this._send('PATCH', `/api/admin/faculty/${encodeURIComponent(id)}`, data); }
   adminPapers(q, offset = 0, limit = 20) { return this._get(`/api/admin/papers?q=${encodeURIComponent(q || '')}&offset=${offset}&limit=${limit}`); }
