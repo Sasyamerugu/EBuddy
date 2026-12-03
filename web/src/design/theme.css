@@ -257,3 +257,51 @@ body[data-look="civic"] { --bd-shell: #2f7d5b; --bd-trim: #f2c14e; --bd-face: #f
 details.flash { box-shadow: 0 0 0 3px color-mix(in oklab, var(--glow) 55%, transparent); transition: box-shadow 0.4s; }
 @media (max-width: 640px) { .criterion { flex-wrap: wrap; gap: 6px; } .criterion .crit-right { white-space: normal; flex-wrap: wrap; } }
 .skill-row .ev.still { color: var(--ink); margin-top: 2px; }
+
+/* ------------------------------------------------------------------ logo goes back to the landing page */
+.brand-link { color: inherit; text-decoration: none; border-radius: 16px; transition: background 0.15s; }
+.brand-link:hover { background: color-mix(in oklab, var(--glow) 10%, transparent); }
+.brand-link:hover .brand-mark { transform: rotate(-6deg) scale(1.05); }
+.brand-link .brand-mark { transition: transform 0.2s; }
+.brand-link:focus-visible { outline: none; box-shadow: var(--focus-ring); }
+
+/* ------------------------------------------------------------------ "Mark as done" */
+.done-btn {
+  display: inline-flex; align-items: center; gap: 6px; flex: none; cursor: pointer; white-space: nowrap;
+  padding: 4px 11px 4px 5px; border-radius: 999px; font: inherit; font-size: 0.8rem; font-weight: 700; line-height: 1.2;
+  background: var(--glass); color: var(--text-muted); border: 1px solid color-mix(in oklab, var(--ink) 22%, transparent);
+  transition: background 0.2s, color 0.2s, border-color 0.2s, transform 0.15s;
+}
+.done-btn:hover { color: var(--ink); border-color: var(--ink); transform: translateY(-1px); }
+.done-btn:focus-visible { outline: none; box-shadow: var(--focus-ring); }
+.done-tick { display: inline-grid; place-items: center; width: 18px; height: 18px; border-radius: 50%; font-size: 0.72rem;
+  border: 1.5px solid color-mix(in oklab, var(--ink) 35%, transparent); color: transparent; transition: all 0.2s; }
+.done-btn:hover .done-tick { color: color-mix(in oklab, var(--ink) 45%, transparent); }
+.done-btn.on { background: color-mix(in oklab, var(--glow) 18%, var(--bg-surface)); border-color: color-mix(in oklab, var(--glow) 60%, transparent); color: var(--ink); }
+.done-btn.on .done-tick { background: var(--glow); border-color: var(--glow); color: #fff; animation: done-pop 0.35s ease; }
+@keyframes done-pop { 50% { transform: scale(1.35); } }
+.done-scope.is-done > summary strong, .done-scope.is-done > strong, .done-scope.is-done .done-title { text-decoration: line-through; text-decoration-color: color-mix(in oklab, var(--glow) 70%, transparent); text-decoration-thickness: 2px; opacity: 0.7; }
+.done-scope.is-done { background-image: linear-gradient(color-mix(in oklab, var(--glow) 6%, transparent), color-mix(in oklab, var(--glow) 6%, transparent)); }
+.done-row { display: flex; align-items: flex-start; justify-content: space-between; gap: 10px; }
+.done-row > :first-child { min-width: 0; }
+li.done-scope { list-style-position: outside; }
+li .done-btn { margin-left: 6px; vertical-align: middle; }
+
+/* ------------------------------------------------------------------ short dropdowns for long text */
+.more-dd { margin-top: 4px; }
+.more-dd > summary { display: inline-flex; align-items: center; gap: 4px; cursor: pointer; list-style: none; font-size: 0.82rem; font-weight: 650; color: var(--color-primary); }
+.more-dd > summary::-webkit-details-marker { display: none; }
+.more-dd > summary::after { content: "▾"; font-size: 0.75rem; transition: transform 0.2s; }
+.more-dd[open] > summary::after { transform: rotate(180deg); }
+.more-dd .more-body { margin-top: 4px; font-size: 0.86rem; }
+details.alert > summary, details.collapse-alert > summary { cursor: pointer; }
+@media (prefers-reduced-motion: reduce) { .done-btn, .done-tick { transition: none; animation: none !important; } }
+.done-count { margin-top: 4px; color: var(--ink); font-weight: 600; }
+.done-tick-sm { display: inline-grid; place-items: center; width: 18px; height: 18px; border-radius: 50%; background: var(--glow); color: #fff; font-size: 0.7rem; margin-right: 4px; }
+.criterion .crit-how.more-dd { margin-top: 2px; }
+.criterion .crit-how .more-body { display: block; max-width: 34ch; }
+@media (max-width: 640px) { .item-row .done-btn .done-txt, .sem-head .done-btn .done-txt { display: none; } .item-row .done-btn, .sem-head .done-btn { padding: 4px; } }
+details.card > summary .pill-row, .sem-head .pill-row { flex-wrap: nowrap; align-items: center; }
+details.card > summary::-webkit-details-marker { display: none; }
+details.card > summary .chev { transition: transform 0.2s; }
+details.card[open] > summary .chev { transform: rotate(180deg); }

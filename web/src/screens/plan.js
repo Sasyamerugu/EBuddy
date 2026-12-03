@@ -1,6 +1,6 @@
 import { api } from '../api/client.js';
 import { celebrateClearedCatchUps } from '../buddy.js';
-import { skillName, plainText, intentLabel, plural, proposalLabel, proposalWhy, esc, badge, skill, needStudent, errorBox, md, link, codeWarning, courseNotes, pageHeader, section, stat, stackBar, tabs, wireTabs, empty } from '../ui.js';
+import { skillName, plainText, intentLabel, plural, proposalLabel, proposalWhy, esc, badge, skill, needStudent, errorBox, md, link, codeWarning, courseNotes, pageHeader, section, stat, stackBar, tabs, wireTabs, empty, doneBtn, doneScope } from '../ui.js';
 
 const PROPOSAL_STATUS = { ineligible_explanation: 'not open yet', pending_student_approval: 'your choice' };
 const TYPE_LABEL = { course: 'Course', remediation: 'Catch-up', exercise: 'Practice', resource: 'Resource', milestone: 'Milestone', track_phase: 'Track step' };
@@ -12,12 +12,13 @@ const itemRow = (it) => {
   const title = plainText(it.item_type === 'course' ? (it.title || '') : (it.title || it.course_id || it.item_id));
   const rules = (r.rule_compliance || []).map((x) => `<li>${esc(plainText(x))}</li>`).join('');
   const warn = (r.rule_compliance || []).some((x) => x.includes('WARNING'));
-  return `<details class="item-row"><summary>
+  const dk = `plan:${it.item_id}`;
+  return `<details class="item-row${doneScope(dk)}"><summary>
       <span class="lhs"><span class="type-dot ${esc(it.item_type)}" aria-hidden="true"></span>
         ${it.item_type === 'course' && code ? `<span class="code">${esc(code)}</span>` : `<span class="chip">${esc(TYPE_LABEL[it.item_type] || it.item_type)}</span>`}
         <strong>${esc(title)}</strong>
         ${warn ? badge('check this', 'warning') : ''} ${it.planning_status === 'beyond_horizon' ? badge('does not fit before Semester 8', 'error') : ''}</span>
-      <span class="rhs">${it.credits ? `<span>${it.credits} cr</span>` : ''}${it.prep_hours_weekly != null && it.planning_status === 'current' ? `<span>${it.prep_hours_weekly} h/wk</span>` : ''}<span class="chev" aria-hidden="true">▾</span></span>
+      <span class="rhs">${it.credits ? `<span>${it.credits} cr</span>` : ''}${it.prep_hours_weekly != null && it.planning_status === 'current' ? `<span>${it.prep_hours_weekly} h/wk</span>` : ''}${doneBtn(dk, title)}<span class="chev" aria-hidden="true">▾</span></span>
       ${it.item_type === 'course' ? codeWarning(it.course_notes) : ''}</summary>
     <div class="why">${it.item_type === 'course' ? courseNotes(it.course_notes) : ''}
       ${r.intent ? `<div class="eyebrow" style="margin-bottom:4px;">${esc(intentLabel(r.intent))}</div>` : ''}<strong>Why this is here:</strong> ${esc(plainText(r.why_this || ''))}
@@ -115,7 +116,7 @@ export function renderPlan(container, state) {
 
       const trackHtml = tr ? `<div style="overflow-x:auto;"><table class="table"><thead><tr><th>Step</th><th>Status</th><th>Hours</th><th>When</th><th>Skills needed</th></tr></thead><tbody>
           ${tr.phase_status.map((ph) => { const sc = (tr.schedule || []).find((x) => x.phase_id === ph.phase_id);
-            return `<tr><td>${ph.order}. ${esc(ph.name)}</td><td>${badge(ph.status.replace('_', ' '), ph.status === 'demonstrated' ? 'success' : (ph.status === 'in_progress' ? 'info' : 'neutral'))}</td>
+            return `<tr class="${doneScope(`track:${ph.phase_id}`)}"><td><div class="done-row"><span class="done-title">${ph.order}. ${esc(ph.name)}</span>${doneBtn(`track:${ph.phase_id}`, ph.name)}</div></td><td>${badge(ph.status.replace('_', ' '), ph.status === 'demonstrated' ? 'success' : (ph.status === 'in_progress' ? 'info' : 'neutral'))}</td>
               <td>${sc ? sc.est_hours : '-'}</td><td>${sc ? (sc.status === 'beyond_horizon' ? badge('does not fit by Sem 8', 'error') : `Sem ${sc.start_semester}${sc.end_semester !== sc.start_semester ? '-' + sc.end_semester : ''}`) : 'tested out'}</td>
               <td class="small">${ph.skills.map((s) => `${skill(s.skill_id)} ≥ ${s.required_level} (you: ${s.assessed_level != null ? Math.round(s.assessed_level) : 'not tested'})`).join('; ')}</td></tr>`; }).join('')}
           </tbody></table></div>` : '';
@@ -153,8 +154,8 @@ export function renderPlan(container, state) {
 
         ${p.mismatch_warning ? `<div class="alert alert-warning"><strong>Basics first.</strong> Your interests and your results so far point in different directions, so the plan builds the missing basics before the advanced topics.
           <details style="margin-top:6px;"><summary class="small">Why?</summary><p class="small" style="margin-top:4px;">${esc(p.mismatch_warning.explanation)}</p><p class="small"><strong>Trade-off:</strong> ${esc(p.mismatch_warning.tradeoff)}</p></details></div>` : ''}
-        ${(p.advisories || []).length ? `<details class="alert alert-info"${p.advisories.some((a) => /do not fit|does not fit/.test(a)) ? ' open' : ''}><summary><strong>${plural(p.advisories.length, 'note')} about your plan</strong></summary>${p.advisories.map((a) => `<p class="small" style="margin-top:6px;">${esc(plainText(a.replace(/^Honest pacing note:\s*(.)/, (m, c) => c.toUpperCase())))}</p>`).join('')}${tr && p.advisories.some((a) => /do not fit|does not fit/.test(a)) ? '<p style="margin-top:8px;"><a href="#plan" class="btn btn-outline btn-sm" data-jump-hours>Try more hours a week →</a></p>' : ''}</details>` : ''}
-        ${p.version > 1 && p.what_changed_and_why ? `<div class="alert alert-success"><strong>What changed last time, and why</strong><br/>${md(p.what_changed_and_why)}</div>` : ''}
+        ${(p.advisories || []).length ? `<details class="alert alert-info"><summary><strong>${plural(p.advisories.length, 'note')} about your plan</strong>${p.advisories.some((a) => /do not fit|does not fit/.test(a)) ? ' <span class="small">· some steps do not fit before you graduate</span>' : ''} <span class="chev" aria-hidden="true">▾</span></summary>${p.advisories.map((a) => `<p class="small" style="margin-top:6px;">${esc(plainText(a.replace(/^Honest pacing note:\s*(.)/, (m, c) => c.toUpperCase())))}</p>`).join('')}${tr && p.advisories.some((a) => /do not fit|does not fit/.test(a)) ? '<p style="margin-top:8px;"><a href="#plan" class="btn btn-outline btn-sm" data-jump-hours>Try more hours a week →</a></p>' : ''}</details>` : ''}
+        ${p.version > 1 && p.what_changed_and_why ? `<details class="alert alert-success"><summary><strong>What changed last time, and why</strong> <span class="small">· version ${p.version}</span> <span class="chev" aria-hidden="true">▾</span></summary><div style="margin-top:6px;">${md(p.what_changed_and_why)}</div></details>` : ''}
         <div id="prop-box"></div>
 
         ${section('Semester by semester', `

@@ -1,6 +1,6 @@
 import { celebrateNewlyProven } from '../buddy.js';
 import { api } from '../api/client.js';
-import { plural, esc, badge, skill, needStudent, errorBox, link, md, codeWarning, courseNotes, pageHeader, section, tabs, wireTabs, empty, ring } from '../ui.js';
+import { plural, esc, badge, skill, needStudent, errorBox, link, md, codeWarning, courseNotes, pageHeader, section, tabs, wireTabs, empty, ring, doneBtn, doneScope, more } from '../ui.js';
 
 // Books the official syllabus lists for a course (additive). No holdings data exists, so nothing claims "in the library".
 const bookList = (title, list) => list.length ? `<div class="small muted" style="margin-top:6px;">${title}</div>
@@ -27,7 +27,7 @@ function booksSection(bk) {
   if (!bk) return '';
   const later = bk.for_your_goal.filter((r) => r.textbooks.length || r.references.length);
   return section('Books', `
-    <div class="alert alert-info small"><strong>Where to find them:</strong> ${esc(bk.library_note)}</div>
+    <details class="alert alert-info small"><summary><strong>Where to find them</strong> <span class="chev" aria-hidden="true">▾</span></summary><div style="margin-top:4px;">${esc(bk.library_note)}</div></details>
     ${bk.coverage_note ? `<div class="alert alert-warning small">${esc(bk.coverage_note)}</div>` : ''}
     <p class="small muted" style="margin-bottom:8px;">Books for this semester's courses are under each course above (<strong>Textbooks</strong>).</p>
     ${tabs('books', [
@@ -40,9 +40,9 @@ function booksSection(bk) {
     ])}`, 'from your course syllabus and the library');
 }
 
-const courseTile = (c, books) => `<article class="course-tile">
-  <div class="pill-row"><span class="code">${esc(c.display_code || c.course_id || '')}</span>${c.credits != null ? `<span class="chip">${c.credits} cr</span>` : ''}${c.weekly_hours != null ? `<span class="chip">${c.weekly_hours} h/wk</span>` : ''}</div>
-  <h4>${esc(c.title || '')}</h4>
+const courseTile = (c, books) => `<article class="course-tile${doneScope(`course:${c.course_id}`)}">
+  <div class="done-row"><div class="pill-row"><span class="code">${esc(c.display_code || c.course_id || '')}</span>${c.credits != null ? `<span class="chip">${c.credits} cr</span>` : ''}${c.weekly_hours != null ? `<span class="chip">${c.weekly_hours} h/wk</span>` : ''}</div>${doneBtn(`course:${c.course_id}`, c.title || c.course_id)}</div>
+  <h4 class="done-title">${esc(c.title || '')}</h4>
   ${codeWarning(c.course_notes)}${courseNotes(c.course_notes)}
   ${(c.skills || []).length ? `<div class="pill-row">${c.skills.map((s) => `<span class="chip">${skill(s)}</span>`).join('')}</div>` : ''}
   <div class="res">${c.primary
@@ -61,12 +61,12 @@ const questionCard = (q) => `<div class="q-card" id="q-${esc(q.question_id)}">
 function trackSection(t) {
   const ph = t.current_phase;
   if (!ph) return section(`${esc(t.track_name)} track`, '<div class="alert alert-success">Every phase of this track is demonstrated.</div>');
-  const resources = ph.resources.map((r) => `<div class="card res-card"><strong>${esc(r.title)}</strong>
+  const resources = ph.resources.map((r) => `<div class="card res-card${doneScope(`res:${r.url || r.title}`)}"><div class="done-row"><strong class="done-title">${esc(r.title)}</strong>${doneBtn(`res:${r.url || r.title}`, r.title)}</div>
       <div class="small muted">${esc(r.provider || 'provider not stated')}${r.topic ? ` · ${esc(r.topic)}` : ''} ${r.tier ? badge(r.tier) : ''}</div>
-      ${r.usage_guidance ? `<div class="small">${esc(r.usage_guidance.slice(0, 160))}</div>` : ''}<div>${link(r.url, 'Open')}</div></div>`).join('');
-  const checkpoints = `<ul style="margin-left:18px;">${ph.checkpoints.map((c) => `<li class="small" style="margin:4px 0;">${esc(c.text)} ${c.type ? badge(c.type) : ''}</li>`).join('')}</ul>
-    ${ph.projects.length ? `<h4 style="margin-top:12px;">Portfolio projects</h4>${ph.projects.map((p) => `<div class="card" style="margin-top:8px;"><strong>${esc(p.title)}</strong><div class="small">${esc(p.why)}</div>${(p.rubric || []).length ? `<div class="small muted">Rubric: ${esc(p.rubric.join('; '))}</div>` : ''}</div>`).join('')}` : ''}`;
-  const problems = t.practice_problems.length ? `<ul style="margin-left:18px;">${t.practice_problems.map((p) => `<li class="small" style="margin:4px 0;">${link(p.url, p.title)} ${badge(p.difficulty)} <span class="muted">${esc(p.topic)}</span></li>`).join('')}</ul>` : empty('No practice problems listed for this phase.');
+      <div>${link(r.url, 'Open')}</div>${r.usage_guidance ? more(`<span class="small">${esc(r.usage_guidance)}</span>`, 'How to use it') : ''}</div>`).join('');
+  const checkpoints = `<ul style="margin-left:18px;">${ph.checkpoints.map((c, i) => `<li class="small${doneScope(`chk:${ph.phase_id}:${i}`)}" style="margin:4px 0;"><span class="done-title">${esc(c.text)}</span> ${c.type ? badge(c.type) : ''}${doneBtn(`chk:${ph.phase_id}:${i}`, 'Checkpoint')}</li>`).join('')}</ul>
+    ${ph.projects.length ? `<h4 style="margin-top:12px;">Portfolio projects</h4>${ph.projects.map((p) => `<div class="card${doneScope(`proj:${p.title}`)}" style="margin-top:8px;"><div class="done-row"><strong class="done-title">${esc(p.title)}</strong>${doneBtn(`proj:${p.title}`, p.title)}</div><div class="small">${esc(p.why)}</div>${(p.rubric || []).length ? more(`<span class="small muted">${esc(p.rubric.join('; '))}</span>`, 'Rubric') : ''}</div>`).join('')}` : ''}`;
+  const problems = t.practice_problems.length ? `<ul style="margin-left:18px;">${t.practice_problems.map((p) => `<li class="small${doneScope(`prob:${p.url || p.title}`)}" style="margin:4px 0;"><span class="done-title">${link(p.url, p.title)}</span> ${badge(p.difficulty)} <span class="muted">${esc(p.topic)}</span>${doneBtn(`prob:${p.url || p.title}`, p.title)}</li>`).join('')}</ul>` : empty('No practice problems listed for this phase.');
   const events = `<p class="small muted" style="margin-bottom:8px;">${esc(t.events.message || '')} (${t.events.locked_count} more unlock with later phases). Dates are expected windows, not confirmed: check the organiser's page.</p>
     <div class="grid-2">${t.events.events.map((e) => `<div class="card"><strong>${esc(e.name)}</strong> <div class="pill-row" style="margin:4px 0;">${badge(e.category)} ${e.is_home_campus ? badge('the Institute', 'success') : ''}</div>
       <div class="small muted">${esc(e.organiser)} · expected ${esc(e.window || 'window not stated')}</div></div>`).join('') || empty('Nothing unlocked yet.')}</div>`;
@@ -92,8 +92,8 @@ function personaSection(ps) {
   return section(ps.persona_id === 'student_startup' ? 'Startup roadmap' : 'UPSC roadmap', `
     ${ps.advisories.map((a) => `<div class="alert alert-info">${esc(a)}</div>`).join('')}
     ${tabs('persona', [
-      { id: 'ms', label: `Milestones (${ps.milestones.length})`, html: `<table class="table"><tbody>${ps.milestones.map((m) => `<tr><td style="white-space:nowrap;"><span class="chip">Sem ${m.semester_target}</span></td><td><strong>${esc(m.title)}</strong><br/><span class="small muted">${esc(m.description)}</span></td></tr>`).join('')}</tbody></table>` },
-      { id: 'res', label: `Resources (${ps.resources.length})`, html: `<div class="grid-2">${ps.resources.map((r) => `<div class="card res-card"><strong>${esc(r.title)}</strong> <div>${r.verified ? badge('verified', 'success') : badge('not confirmed yet', 'warning')}</div>
+      { id: 'ms', label: `Milestones (${ps.milestones.length})`, html: `<table class="table"><tbody>${ps.milestones.map((m) => `<tr class="${doneScope(`ms:${m.title}`)}"><td style="white-space:nowrap;"><span class="chip">Sem ${m.semester_target}</span></td><td><div class="done-row"><strong class="done-title">${esc(m.title)}</strong>${doneBtn(`ms:${m.title}`, m.title)}</div>${more(`<span class="small muted">${esc(m.description)}</span>`, 'Details')}</td></tr>`).join('')}</tbody></table>` },
+      { id: 'res', label: `Resources (${ps.resources.length})`, html: `<div class="grid-2">${ps.resources.map((r) => `<div class="card res-card${doneScope(`res:${r.url || r.title}`)}"><div class="done-row"><strong class="done-title">${esc(r.title)}</strong>${doneBtn(`res:${r.url || r.title}`, r.title)}</div> <div>${r.verified ? badge('verified', 'success') : badge('not confirmed yet', 'warning')}</div>
           <div class="small muted">${esc(r.provider || '')} · ${skill(r.target_skill)}</div><div>${r.verified ? link(r.url, 'Open') : ''}</div><div class="small">${esc(r.note || '')}</div></div>`).join('')}</div>` },
       ...(ps.incubation_and_club_pointers.length ? [{ id: 'inc', label: 'Institute pointers', html: `<div class="grid-2">${ps.incubation_and_club_pointers.map((r) => `<div class="card"><strong>${esc(r.title)}</strong><div class="small muted">${esc(r.provider)}</div><div>${link(r.url, 'Open official page')}</div><div class="small">${esc(r.note || '')}</div></div>`).join('')}</div>` }] : [])
     ])}`);
@@ -120,7 +120,7 @@ export function renderLearn(container, state) {
           actions: '<a class="btn btn-outline" href="#progress">My progress →</a>'
         })}
         ${d.remediation.length ? `<div>${d.remediation.map((r) => `<div class="priority"><span class="ico" aria-hidden="true">!</span>
-          <div><div class="eyebrow" style="color:var(--color-error);">Do this first</div><strong>${esc(r.title)}</strong><div class="small" style="margin-top:4px;">${esc(r.reason.why_this)}</div>
+          <div class="${doneScope(`plan:${r.item_id || r.title}`)}" style="flex:1;"><div class="done-row"><div><div class="eyebrow" style="color:var(--color-error);">Do this first</div><strong class="done-title">${esc(r.title)}</strong></div>${doneBtn(`plan:${r.item_id || r.title}`, r.title)}</div>${more(`<span class="small">${esc(r.reason.why_this)}</span>`, 'Why?')}
           ${r.url ? `<div style="margin-top:6px;">${link(r.url, 'Open the course lectures')}</div>` : ''}</div></div>`).join('')}</div>` : ''}
 
         ${section("This semester's courses", d.courses.length ? `<div class="course-grid">${d.courses.map((c) => courseTile(c, bk ? (booksByCourse[c.course_id] || { textbooks: [], references: [] }) : undefined)).join('')}</div>` : empty('No courses this semester.'), plural(d.courses.length, 'course'))}

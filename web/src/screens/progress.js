@@ -85,7 +85,7 @@ export function renderProgress(container, state) {
               <p class="small muted" style="margin-top:6px;">A skill counts as proven when you score ${th.timed_quiz}% or more in a timed test and reach the level your goal needs.</p></div></div>
             <div class="criteria" style="margin-top:12px;">${pf.goal_level.map((g, i) => {
               const [type, cta, how] = CRITERION_ACTIONS[i] || [];
-              return `<div class="criterion"><span>${esc(g.name)}${!g.met && how ? `<span class="small muted crit-how">${how}</span>` : ''}</span>
+              return `<div class="criterion"><span>${esc(g.name)}${!g.met && how ? `<details class="more-dd crit-how"><summary>What counts?</summary><div class="more-body small muted">${how}</div></details>` : ''}</span>
                 <span class="crit-right">${g.achieved} done, ${g.required} needed ${g.met ? badge('met', 'success')
                   : type ? `<button type="button" class="btn btn-sm btn-primary" data-add-result="${type}">${cta} →</button>` : badge('open', 'warning')}</span></div>`;
             }).join('')}</div>

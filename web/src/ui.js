@@ -66,7 +66,7 @@ export const md = (text) => esc(text).replace(/\*\*(.+?)\*\*/g, '<strong>$1</str
 export const codeWarning = (notes) => (notes || []).filter((n) => n.type === 'code_conflict')
   .map((n) => `<div class="alert alert-warning small" style="margin:4px 0;">⚠ ${esc(n.text)}</div>`).join('');
 export const courseNotes = (notes) => (notes || []).filter((n) => n.type !== 'code_conflict')
-  .map((n) => `<div class="alert alert-info small" style="margin:4px 0;"><strong>Note from the official curriculum:</strong> ${esc(n.text)}</div>`).join('');
+  .map((n) => `<details class="more-dd curriculum-note"><summary>Note from the official curriculum</summary><div class="more-body small">${esc(n.text)}</div></details>`).join('');
 const TIER_WORD = { strong: 'tested', medium: 'practice', weak: 'self-rated', mixed: 'tested' };
 export const tierBadge = (tier) => badge(TIER_WORD[tier] || tier, tier === 'strong' || tier === 'mixed' ? 'success' : (tier === 'weak' ? 'warning' : 'info'));
 
@@ -124,3 +124,29 @@ export const wireTabs = (root) => root.querySelectorAll('[data-tabs]').forEach((
     box.querySelectorAll(':scope > .tab-panel').forEach((p) => { p.hidden = p.dataset.panel !== b.dataset.tab; });
   }));
 });
+
+
+// ------------------------------------------------------------------ "Mark as done" (the student's own checklist)
+// Kept per student in this browser. It never changes the plan or proves a skill: only test results do that.
+// Any element made with doneBtn() works on every screen; app.js handles the clicks in one place.
+let DONE_SID = null;
+export const setDoneStudent = (sid) => { DONE_SID = sid || null; };
+const doneStoreKey = () => `ebuddy_done_${DONE_SID || 'guest'}`;
+export function doneSet() {
+  try { return new Set(JSON.parse(localStorage.getItem(doneStoreKey()) || '[]')); } catch (e) { return new Set(); }
+}
+export function setDone(key, on) {
+  const s = doneSet(); if (on) s.add(key); else s.delete(key);
+  try { localStorage.setItem(doneStoreKey(), JSON.stringify([...s])); } catch (e) { /* storage blocked */ }
+  return s.size;
+}
+export const isDone = (key) => doneSet().has(key);
+// class for the element that holds the button, so the whole card or row can look finished
+export const doneScope = (key) => ` done-scope${isDone(key) ? ' is-done' : ''}`;
+export const doneBtn = (key, label = '') => {
+  const on = isDone(key);
+  return `<button type="button" class="done-btn${on ? ' on' : ''}" data-done="${esc(key)}" data-done-label="${esc(label)}" aria-pressed="${on}"
+    title="${on ? 'Done. Tap to undo' : 'Mark as done'}"><span class="done-tick" aria-hidden="true">✓</span><span class="done-txt">${on ? 'Done' : 'Mark as done'}</span></button>`;
+};
+// a short "Why?" / "More" dropdown for long text, so screens show the headline and keep detail one tap away
+export const more = (text, label = 'More') => (text ? `<details class="more-dd"><summary>${esc(label)}</summary><div class="more-body">${text}</div></details>` : '');

@@ -1,4 +1,4 @@
-import { esc, needStudent, pageHeader } from '../ui.js';
+import { esc, needStudent, pageHeader, doneBtn, doneScope, more } from '../ui.js';
 
 // Reads a fetch response; on an error status it throws the server's message, so the screen shows an error
 // instead of rendering "undefined" (or crashing on a missing field).
@@ -413,17 +413,18 @@ export function renderMBA(container, state, navigate) {
       <div style="display: flex; flex-direction: column; gap: 12px;">
     `;
 
-    weeks.forEach(w => {
+    weeks.forEach((w, wi) => {
       const isExam = w.is_exam_week;
+      const wk = `mbaweek:${w.week_number}`;
       const bColor = isExam ? 'var(--error-soft)' : 'var(--bg-surface)';
       const borderC = isExam ? 'var(--color-error)' : 'var(--border-color)';
 
       html += `
-        <div class="card" style="border: 1px solid ${esc(borderC)}; border-radius: 8px; padding: 14px; background: ${esc(bColor)};">
-          <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 8px;">
+        <details class="card${doneScope(wk)}" style="border: 1px solid ${esc(borderC)}; border-radius: 8px; padding: 14px; background: ${esc(bColor)};" ${wi === 0 ? 'open' : ''}>
+          <summary style="display: flex; justify-content: space-between; align-items: center; gap: 8px; cursor: pointer; list-style: none;">
             <strong style="color: var(--color-primary); font-size: 0.98rem;">Week ${esc(w.week_number)}: ${esc(w.phase_name)}</strong>
-            ${isExam ? '<span class="badge badge-error" style="font-size: 0.75rem;">Exam Week (CGPA Protection)</span>' : '<span class="badge badge-info" style="font-size: 0.75rem;">Standard Week</span>'}
-          </div>
+            <span class="pill-row">${isExam ? '<span class="badge badge-error" style="font-size: 0.75rem;">Exam Week (CGPA Protection)</span>' : '<span class="badge badge-info" style="font-size: 0.75rem;">Standard Week</span>'}${doneBtn(wk, `Week ${w.week_number}`)}<span class="chev" aria-hidden="true">▾</span></span>
+          </summary><div style="margin-top: 8px;">
           ${w.alert ? `<div style="background: var(--error-soft); color: var(--color-error); padding: 6px 10px; border-radius: 4px; font-size: 0.8rem; margin-bottom: 8px;">${esc(w.alert)}</div>` : ''}
           <div style="display: flex; gap: 16px; font-size: 0.85rem; color: var(--text-muted); margin-bottom: 8px; background: var(--bg-subtle); padding: 6px 10px; border-radius: 4px;">
             <span>Core Courses: <strong>${esc(w.hours_budget.core_courses)}h</strong></span>
@@ -435,10 +436,10 @@ export function renderMBA(container, state, navigate) {
           <div style="font-size: 0.85rem;">
             <strong>Weekly Focus Goals:</strong>
             <ul style="margin: 4px 0; padding-left: 18px;">
-              ${w.focus_goals.map(g => `<li>${esc(g)}</li>`).join('')}
+              ${w.focus_goals.map((g, gi) => `<li class="${doneScope(`${wk}:${gi}`)}" style="margin: 4px 0;"><span class="done-title">${esc(g)}</span>${doneBtn(`${wk}:${gi}`, g)}</li>`).join('')}
             </ul>
           </div>
-        </div>
+        </div></details>
       `;
     });
 
@@ -624,10 +625,10 @@ export function renderMBA(container, state, navigate) {
           <h4 style="color: var(--color-primary); margin-top: 0;">${esc(studentBranch)} Technical Interview Topics</h4>
           <div style="display: flex; flex-direction: column; gap: 8px;">
             ${(data.topics || []).map(t => `
-              <div style="background: var(--bg-surface); border: 1px solid var(--border-color); border-radius: 6px; padding: 10px;">
-                <strong style="color: var(--text-main); font-size: 0.9rem;">${esc(t.topic)}</strong>
+              <div class="${doneScope(`viva:${t.topic}`)}" style="background: var(--bg-surface); border: 1px solid var(--border-color); border-radius: 6px; padding: 10px;">
+                <div class="done-row"><strong class="done-title" style="color: var(--text-main); font-size: 0.9rem;">${esc(t.topic)}</strong>${doneBtn(`viva:${t.topic}`, t.topic)}</div>
                 <div style="font-size: 0.8rem; color: var(--text-muted); margin-top: 2px;">${esc(t.subtopics || '')}</div>
-                <div style="font-size: 0.78rem; color: var(--color-primary); margin-top: 4px;">${esc(t.interview_level_notes || '')}</div>
+                ${t.interview_level_notes ? more(`<span style="font-size: 0.8rem;">${esc(t.interview_level_notes)}</span>`, 'What panels ask') : ''}
               </div>
             `).join('')}
           </div>
@@ -637,9 +638,9 @@ export function renderMBA(container, state, navigate) {
           <h4 style="color: var(--color-primary); margin-top: 0;">Written Ability Test (WAT) Practice</h4>
           <div style="display: flex; flex-direction: column; gap: 8px;">
             ${(data.wat_topics || []).map(w => `
-              <div style="background: var(--bg-surface); border: 1px solid var(--border-color); border-radius: 6px; padding: 10px;">
-                <strong style="font-size: 0.88rem;">${esc(w.question)}</strong>
-                <div style="font-size: 0.8rem; color: var(--text-muted); margin-top: 4px;"><strong>Target Benchmark:</strong> ${esc(w.what_good_looks_like)}</div>
+              <div class="${doneScope(`wat:${w.question}`)}" style="background: var(--bg-surface); border: 1px solid var(--border-color); border-radius: 6px; padding: 10px;">
+                <div class="done-row"><strong class="done-title" style="font-size: 0.88rem;">${esc(w.question)}</strong>${doneBtn(`wat:${w.question}`, 'Essay practice')}</div>
+                ${more(`<span style="font-size: 0.8rem; color: var(--text-muted);">${esc(w.what_good_looks_like)}</span>`, 'What a good answer looks like')}
               </div>
             `).join('')}
           </div>

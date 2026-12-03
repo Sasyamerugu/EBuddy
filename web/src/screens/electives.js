@@ -51,7 +51,7 @@ export function renderElectives(container, state) {
         ${(d.rejected || []).length ? `<details class="card details-card"><summary><strong>Courses you cannot take yet (${d.rejected.length})</strong></summary>
           <ul style="margin:8px 0 0 18px;">${d.rejected.map((x) => `<li class="small"><span class="code">${esc(x.course_code || x.course_id)}</span> ${esc(x.title || '')}: ${esc(x.reason || (x.missing_prerequisites || []).join(', ') || 'not eligible')}</li>`).join('')}</ul></details>` : ''}
 
-        <details class="card details-card" open><summary><strong>The buddy's explanation</strong> ${r.llm_used ? badge('written by AI', 'info') : badge('written from a template', 'neutral')}</summary>
+        <details class="card details-card"><summary><strong>The buddy's explanation</strong> <span class="small muted">tap to read</span> ${r.llm_used ? badge('written by AI', 'info') : badge('written from a template', 'neutral')}</summary>
           <div class="small" style="margin-top:10px;white-space:normal;">${md(r.answer)}</div>
           <p class="small muted" style="margin-top:8px;">Which courses you can take, the credits and the ranking come from the rules and course data. ${r.llm_used ? 'The AI only wrote this text, and it is checked so it cannot name a course outside the list.' : (r.llm_error ? 'No AI model is set up, so a fixed template wrote this text.' : '')}</p>
         </details>`;

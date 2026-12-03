@@ -1,7 +1,7 @@
 import { api } from '../api/client.js';
 import { renderSignup } from './signup.js';
 import { buddy, play, celebrateNewlyProven, celebrateClearedCatchUps } from '../buddy.js';
-import { plural, esc, badge, TAG_LABELS, errorBox, ring, pageHeader, section, store, skillName } from '../ui.js';
+import { plural, esc, badge, TAG_LABELS, errorBox, ring, pageHeader, section, store, skillName, doneSet } from '../ui.js';
 
 const branchName = (p) => (p === 'BTECH_EE' ? 'Electrical Engineering' : 'Metallurgical & Materials Engineering');
 const first = (name) => String(name || '').split(/\s+/)[0] || 'there';
@@ -85,7 +85,8 @@ async function renderStudent(container, state) {
       <div class="home-greeting with-buddy">
         ${buddy('wave', 58, 'eBuddy waving hello')}
         <div><h2>Hi ${esc(first(ov.name))}</h2>
-        <p class="subtitle">Semester ${ov.current_semester}, ${esc(branchName(ov.programme_id))} · Goal: <strong>${esc(ov.goal_name)}</strong></p></div>
+        <p class="subtitle">Semester ${ov.current_semester}, ${esc(branchName(ov.programme_id))} · Goal: <strong>${esc(ov.goal_name)}</strong></p>
+        ${doneSet().size ? `<p class="small done-count"><span class="done-tick-sm" aria-hidden="true">✓</span> You have marked ${plural(doneSet().size, 'thing')} as done. Keep going!</p>` : ''}</div>
       </div>
 
       ${fresh ? `<div class="alert alert-success"><strong>Your plan is ready.</strong> It is built from what you told us. Start with

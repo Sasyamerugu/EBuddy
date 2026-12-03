@@ -1,5 +1,5 @@
 import { api } from '../api/client.js';
-import { esc, badge, skill, needStudent, errorBox, link, pageHeader, section, tabs, wireTabs, empty, ring } from '../ui.js';
+import { esc, badge, skill, needStudent, errorBox, link, pageHeader, section, tabs, wireTabs, empty, ring, doneBtn, doneScope, more } from '../ui.js';
 
 const pct = (x) => Math.round((Number(x) || 0) * 100);
 
@@ -95,7 +95,7 @@ export function renderCore(container, state) {
         ${gateCard(gate, area.name)}
 
         ${section('Faculty who work in this area', `
-          <div class="alert alert-warning small">Faculty names and areas come from the institute directory, but lab names, e-mail addresses and profile URLs in this dataset follow a generated pattern and are not shown. Confirm details in the official Institute faculty directory before writing to anyone.</div>
+          <details class="alert alert-warning small"><summary><strong>Check before you write to anyone</strong> <span class="chev" aria-hidden="true">▾</span></summary><div style="margin-top:4px;">Faculty names and areas come from the institute directory, but lab names, e-mail addresses and profile URLs in this dataset follow a generated pattern and are not shown. Confirm details in the official Institute faculty directory before writing to anyone.</div></details>
           ${(fac.matches || []).length ? `<div class="grid-2">${fac.matches.map((m) => facultyCard(m, projectMap[m.faculty_id])).join('')}</div>` : empty('No faculty match for this area.')}`, 'ranked deterministically: area, skill fit, UG availability, publications')}
 
         ${section('Taster tasks', (tasks.tasks || []).length ? tasks.tasks.map((t) => taskCard(t, subs)).join('') : empty(tasks.note || 'No taster task for this area yet.'), 'two scored ≥ 60 are needed')}
@@ -107,7 +107,7 @@ export function renderCore(container, state) {
           <div id="cc-paper-body">${papers.papers.length ? '' : empty('No paper in the library for this area.')}</div>`, '● open access · ○ abstract only')}
 
         ${section('Mentor review', `
-          <p class="small muted" style="margin-bottom:8px;">A mentor or faculty member scores written work against the rubric. Each review records the reviewer's name, and only reviewed scores count towards the gate. Needs admin access when the server sets an admin token.</p>
+          ${more('<span class="small muted">A mentor or faculty member scores written work against the rubric. Each review records the reviewer&rsquo;s name, and only reviewed scores count towards the gate. Needs admin access when the server sets an admin token.</span>', 'How review works')}
           ${pending.length ? pending.map((s) => `<div class="card" style="margin-bottom:8px;" data-review="${esc(s.submission_id)}">
               <div class="pill-row">${badge(s.kind.replace('_', ' '), 'info')}<span class="small muted">${s.word_count} words · ${esc(s.submitted_at.slice(0, 16).replace('T', ' '))}</span></div>
               <div class="small" style="margin:6px 0;"><strong>${esc(s.title)}</strong></div>
@@ -125,8 +125,8 @@ export function renderCore(container, state) {
       ];
       const industry = `
         <div class="card"><div class="eyebrow">${esc(ind.track)}</div><p style="margin-top:4px;">${esc(ind.summary)}</p></div>
-        ${indGroups.map(([title, items]) => section(title, (items || []).length ? `<div class="grid-2">${items.map((m) => `<div class="card">
-            <strong>${esc(m.name)}</strong><div class="pill-row" style="margin:6px 0;"><span class="chip">${esc(m.kind.replace('_', ' '))}</span><span class="chip">${esc(m.typical_timing)}</span></div>
+        ${indGroups.map(([title, items]) => section(title, (items || []).length ? `<div class="grid-2">${items.map((m) => `<div class="card${doneScope(`ind:${m.name}`)}">
+            <div class="done-row"><strong class="done-title">${esc(m.name)}</strong>${doneBtn(`ind:${m.name}`, m.name)}</div><div class="pill-row" style="margin:6px 0;"><span class="chip">${esc(m.kind.replace('_', ' '))}</span><span class="chip">${esc(m.typical_timing)}</span></div>
             ${m.source_url ? `<div class="small">${link(m.source_url, 'Official source')}</div>` : ''}</div>`).join('')}</div>` : empty('Nothing listed for this branch yet.'))).join('')}`;
 
       const week = wk ? `
@@ -135,8 +135,8 @@ export function renderCore(container, state) {
           <div class="stat"><div class="label">Study budget</div><div class="value">${wk.budget_hours} h</div><div class="sub">calendar factor ${wk.calendar_factor}</div></div>
           <div class="stat"><div class="label">CGPA protection</div><div class="value">${wk.cgpa_protection_active ? 'On' : 'Off'}</div><div class="sub">${esc(wk.cgpa_protection_reason)}</div></div>
         </div>
-        ${section('Focus this week', (wk.focus_items || []).map((f) => `<div class="card" style="margin-bottom:8px;"><div class="flex-between"><strong>${esc(f.title)}</strong><span class="chip">${f.suggested_hours} h</span></div>
-          <div class="small" style="margin-top:4px;">${esc(f.activity)}</div><div class="small muted" style="margin-top:4px;">Why: ${esc(f.why)}</div></div>`).join('') || empty('No focus items this week.'), 'weekly goals and hours, never times of day')}` : empty('Weekly focus is not available.');
+        ${section('Focus this week', (wk.focus_items || []).map((f) => `<div class="card${doneScope(`focus:${wk.week_number}:${f.title}`)}" style="margin-bottom:8px;"><div class="flex-between"><strong class="done-title">${esc(f.title)}</strong><span class="pill-row"><span class="chip">${f.suggested_hours} h</span>${doneBtn(`focus:${wk.week_number}:${f.title}`, f.title)}</span></div>
+          <div class="small" style="margin-top:4px;">${esc(f.activity)}</div>${more(`<span class="small muted">${esc(f.why)}</span>`, 'Why?')}</div>`).join('') || empty('No focus items this week.'), 'weekly goals and hours, never times of day')}` : empty('Weekly focus is not available.');
 
       container.innerHTML = `
         ${pageHeader({

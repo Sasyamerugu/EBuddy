@@ -1,5 +1,5 @@
 import { api } from '../api/client.js';
-import { esc, badge, needStudent, errorBox, link, pageHeader, section, stat, tabs, wireTabs, empty, ring } from '../ui.js';
+import { esc, badge, needStudent, errorBox, link, pageHeader, section, stat, tabs, wireTabs, empty, ring, doneBtn, doneScope, more } from '../ui.js';
 
 const INTERVIEW = {
   EE: { topic: 'REACTIVE_POWER_VOLTAGE_STABILITY', q: 'Explain how reactive power flow affects bus voltage stability in an interconnected transmission network. What is the governing relation, and give one engineering example.' },
@@ -20,10 +20,10 @@ function overview(d) {
     </div>
     ${g.cgpa_protection_active ? `<div class="alert alert-warning"><strong>CGPA protection is on.</strong> ${esc(g.trade_off_explanation || '')}</div>` : ''}
     ${d.template.warning ? `<div class="alert alert-warning">${esc(d.template.warning)} ${esc(d.template.best_valid_option || '')}</div>` : ''}
-    ${section('Focus this week', (g.weekly_focus_items || []).map((f) => `<div class="card" style="margin-bottom:8px;">
-        <div class="flex-between"><strong>${esc(sampleName(f.topic_name || f.what))}</strong>${f.suggested_hours != null ? `<span class="chip">${f.suggested_hours} h</span>` : ''}</div>
+    ${section('Focus this week', (g.weekly_focus_items || []).map((f) => { const dk = `gate:${g.week_number}:${f.topic_name || f.what}`; return `<div class="card${doneScope(dk)}" style="margin-bottom:8px;">
+        <div class="flex-between"><strong class="done-title">${esc(sampleName(f.topic_name || f.what))}</strong><span class="pill-row">${f.suggested_hours != null ? `<span class="chip">${f.suggested_hours} h</span>` : ''}${doneBtn(dk, sampleName(f.topic_name || f.what))}</span></div>
         <div class="small" style="margin-top:4px;"><strong>What:</strong> ${esc(sampleName(f.what))}</div>
-        ${f.how ? `<div class="small"><strong>How:</strong> ${esc(f.how)}</div>` : ''}<div class="small muted" style="margin-top:4px;">Why: ${esc(f.why)}</div></div>`).join('') || empty('No GATE focus items this week.'), 'weekly goals and hours, never times of day')}
+        ${more(`${f.how ? `<div class="small"><strong>How:</strong> ${esc(f.how)}</div>` : ''}<div class="small muted" style="margin-top:4px;">Why: ${esc(f.why)}</div>`, f.how ? 'How and why' : 'Why?')}</div>`; }).join('') || empty('No GATE focus items this week.'), 'weekly goals and hours, never times of day')}
     ${(d.conflicts || []).length ? section('Clashes to decide on', d.conflicts.map((c) => `<div class="alert ${c.severity === 'high' ? 'alert-warning' : 'alert-info'}">
         <strong>${esc(c.title)}</strong> <span class="small muted">${esc(c.date_window)}</span>
         <ul style="margin:6px 0 0 18px;">${(c.options || []).map((o) => `<li class="small">${esc(o)}</li>`).join('')}</ul>
@@ -49,9 +49,9 @@ function eligibility(d) {
 function studyPlan(d) {
   const t = d.template;
   return `
-    ${section('Phases', `<div class="timeline">${t.phases.map((p) => `<div class="tl-sem"><div class="sem-block">
-        <div class="sem-head"><h4>${esc(p.name)}</h4><span class="chip">${p.duration_weeks} week(s)</span></div>
-        <div class="small">${esc(p.activities)}</div><div class="small muted" style="margin-top:4px;">Checkpoint: ${esc(p.checkpoint)}</div></div></div>`).join('')}</div>`,
+    ${section('Phases', `<div class="timeline">${t.phases.map((p) => `<div class="tl-sem"><div class="sem-block${doneScope(`gatephase:${p.name}`)}">
+        <div class="sem-head"><h4 class="done-title">${esc(p.name)}</h4><span class="pill-row"><span class="chip">${p.duration_weeks} week(s)</span>${doneBtn(`gatephase:${p.name}`, p.name)}</span></div>
+        <div class="small">${esc(p.activities)}</div>${more(`<span class="small muted">Checkpoint: ${esc(p.checkpoint)}</span>`, 'Checkpoint')}</div></div>`).join('')}</div>`,
       `${t.weeks_remaining} weeks left · ${t.speed_months}-month template`)}
     ${section('Topic priorities', `<p class="small muted" style="margin-bottom:8px;">${esc(d.topic_note)}</p>
       <div style="overflow-x:auto;"><table class="table"><thead><tr><th>Topic</th><th>Section</th><th>Avg marks</th><th>Priority</th><th>Linked course</th></tr></thead><tbody>
@@ -107,8 +107,8 @@ function shortlist(d) {
 }
 
 function timeline(d) {
-  return section('GATE 2027 milestones', `<div class="timeline">${d.milestones.map((m) => `<div class="tl-sem"><div class="sem-block">
-      <div class="sem-head"><h4>${esc(m.event)}</h4>${m.verified ? badge('verified', 'success') : badge('not verified', 'warning')}</div>
+  return section('GATE 2027 milestones', `<div class="timeline">${d.milestones.map((m) => `<div class="tl-sem"><div class="sem-block${doneScope(`gatems:${m.event}`)}">
+      <div class="sem-head"><h4 class="done-title">${esc(m.event)}</h4><span class="pill-row">${m.verified ? badge('verified', 'success') : badge('not verified', 'warning')}${doneBtn(`gatems:${m.event}`, m.event)}</span></div>
       <div class="small">${esc(m.dates)}</div>${m.source ? `<div class="small muted">Source: ${esc(m.source)}</div>` : ''}</div></div>`).join('')}</div>`,
     'dates as published; confirm on the official site');
 }

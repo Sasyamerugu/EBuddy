@@ -15,7 +15,8 @@ import { renderElectives } from './screens/electives.js';
 import { renderSignup } from './screens/signup.js';
 import { renderLanding } from './screens/landing.js';
 import { api } from './api/client.js';
-import { store, esc, badge, TAG_LABELS, STAGES, setSkillNames } from './ui.js';
+import { store, esc, badge, TAG_LABELS, STAGES, setSkillNames, setDoneStudent, setDone } from './ui.js';
+import { celebrate } from './buddy.js';
 
 const state = { studentId: store.get('ebuddy_student_id') || null, profile: null, activeRoute: '#home' };
 
@@ -68,6 +69,7 @@ const FAMILY_LOOK = { 'Core': 'sunrise', 'AI / ML': 'lavender', 'Data Analyst': 
 
 export function refreshPill() {
   const p = state.profile;
+  setDoneStudent(state.studentId);
   document.body.dataset.look = (p && FAMILY_LOOK[p.goal_family]) || 'sky';
   document.getElementById('sw-avatar').textContent = p ? initials(p.name) : '?';
   document.getElementById('sw-name').textContent = p ? p.name : (state.studentId || 'Choose a profile');
@@ -185,3 +187,26 @@ const skillNamesReady = Promise.race([
   new Promise((ok) => setTimeout(ok, 1500)),
 ]);
 window.addEventListener('DOMContentLoaded', () => { wireChrome(); skillNamesReady.then(handleRoute); });
+
+
+// ------------------------------------------------------------------ "Mark as done" on every screen
+const DONE_CHEERS = ['Nice one!', 'Done and dusted!', 'Great work!', 'One more down!', 'Keep it going!'];
+document.addEventListener('click', (e) => {
+  const b = e.target.closest('[data-done]');
+  if (!b) return;
+  e.preventDefault();            // the button often sits in a dropdown's summary: do not open or close it
+  e.stopPropagation();
+  const on = !b.classList.contains('on');
+  const total = setDone(b.dataset.done, on);
+  document.querySelectorAll(`[data-done="${CSS.escape(b.dataset.done)}"]`).forEach((x) => {
+    x.classList.toggle('on', on); x.setAttribute('aria-pressed', String(on));
+    x.title = on ? 'Done. Tap to undo' : 'Mark as done';
+    x.querySelector('.done-txt').textContent = on ? 'Done' : 'Mark as done';
+    const scope = x.closest('.done-scope'); if (scope) scope.classList.toggle('is-done', on);
+  });
+  if (!on) return;
+  const full = b.dataset.doneLabel || '';
+  const label = full.length > 60 ? full.slice(0, 57).replace(/\s+\S*$/, '') + '…' : full;
+  const milestone = total % 10 === 0 ? `${total} things done. That is a real streak.` : `${total} done so far.`;
+  celebrate({ title: DONE_CHEERS[total % DONE_CHEERS.length], text: label ? `${label}: done. ${milestone}` : milestone });
+}, true);
