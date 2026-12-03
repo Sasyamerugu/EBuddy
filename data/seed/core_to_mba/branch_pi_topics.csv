@@ -1,0 +1,9 @@
+id,branch,topic,subtopics,interview_level_notes,reviewed,reviewed_by
+BPI-TOPIC-EE-01,EE,Circuits and Networks,"Ohm's law, KCL/KVL, Thevenin/Norton, AC impedance, power factor",Interviewers test intuition on power factor correction and real vs reactive power in industrial tariffs.,FALSE,
+BPI-TOPIC-EE-02,EE,Electrical Machines & Drives,"Transformers, induction motors, synchronous machines, DC motors",Candidates should explain why induction motors dominate industry and how variable frequency drives work.,FALSE,
+BPI-TOPIC-EE-03,EE,Power Systems & Smart Grids,"Transmission lines, protection relays, renewable intermittency, grid frequency",Candidates must connect grid frequency dips to supply-demand imbalances and explain blackouts.,FALSE,
+BPI-TOPIC-EE-04,EE,Power Electronics & Control,"Inverters, rectifiers, PID controllers, stability margins",Focus on EV charger topology and feedback loops in industrial robotics.,FALSE,
+BPI-TOPIC-MM-01,MM,Physical Metallurgy & Phase Diagrams,"Fe-C diagram, phase transformations, TTT diagrams, microstructures",Interviewers expect simple explanations of pearlite vs martensite and how heat treatment controls steel grades.,FALSE,
+BPI-TOPIC-MM-02,MM,Mechanical Behavior & Failure,"Tensile testing, fatigue, creep, brittle vs ductile fracture",Candidates should relate fatigue failure to bridge or aircraft crashes and discuss safety factors.,FALSE,
+BPI-TOPIC-MM-03,MM,Materials Selection & Manufacturing,"Alloy design, corrosion resistance, composites, additive manufacturing",Candidates must defend why aluminium or carbon fiber is chosen for aircraft bodies over steel despite cost.,FALSE,
+BPI-TOPIC-MM-04,MM,Extractive Metallurgy & Sustainability,"Iron making, blast furnace, green hydrogen steel, recycling",Focus on carbon emissions in steelmaking and business economics of electric arc furnaces.,FALSE,

@@ -55,6 +55,7 @@ CREATE TABLE IF NOT EXISTS kb.course (
     syllabus_text TEXT,
     learning_objectives TEXT,
     in_semester_table BOOLEAN DEFAULT TRUE,
+    status VARCHAR(50) DEFAULT 'verified',
     source_id VARCHAR(100) REFERENCES kb.source(source_id),
     is_placeholder BOOLEAN DEFAULT FALSE
 );
@@ -62,6 +63,17 @@ CREATE TABLE IF NOT EXISTS kb.course (
 CREATE TABLE IF NOT EXISTS kb.course_alias (
     alias_name VARCHAR(255) PRIMARY KEY,
     target_course_id VARCHAR(50) REFERENCES kb.course(course_id) ON DELETE CASCADE
+);
+
+-- Student-facing notes where the official curriculum is inconsistent (duplicate codes, conflicting credits /
+-- codes / names, a prerequisite that names no course). The chosen value stays in kb.course; the note says so.
+CREATE TABLE IF NOT EXISTS kb.course_note (
+    note_id VARCHAR(100) PRIMARY KEY,
+    course_id VARCHAR(50) NOT NULL REFERENCES kb.course(course_id) ON DELETE CASCADE,
+    note_type VARCHAR(50) NOT NULL, -- code_conflict, prerequisite_wording, code_discrepancy, credit_discrepancy, name_discrepancy
+    note_text TEXT NOT NULL,
+    source_id VARCHAR(100) REFERENCES kb.source(source_id),
+    issue_id VARCHAR(100)
 );
 
 CREATE TABLE IF NOT EXISTS kb.course_prerequisite (
@@ -114,7 +126,9 @@ CREATE TABLE IF NOT EXISTS kb.minor (
 CREATE TABLE IF NOT EXISTS kb.minor_course (
     minor_id VARCHAR(50) REFERENCES kb.minor(minor_id) ON DELETE CASCADE,
     course_id VARCHAR(50) REFERENCES kb.course(course_id) ON DELETE CASCADE,
-    is_mandatory BOOLEAN DEFAULT TRUE,
+    is_mandatory BOOLEAN DEFAULT FALSE,
+    status VARCHAR(50) DEFAULT 'draft_for_review',
+    source_id VARCHAR(100) REFERENCES kb.source(source_id),
     PRIMARY KEY (minor_id, course_id)
 );
 
@@ -176,7 +190,7 @@ CREATE TABLE IF NOT EXISTS kb.resource (
     resource_id VARCHAR(100) PRIMARY KEY,
     title VARCHAR(255) NOT NULL,
     provider VARCHAR(100) NOT NULL, -- NPTEL, SWAYAM, MIT OCW, third-party
-    url TEXT NOT NULL,
+    url TEXT,                       -- NULL for books / offline references (never fabricated)
     licence VARCHAR(100),
     resource_type VARCHAR(50) DEFAULT 'playlist',
     coverage_status VARCHAR(50),
@@ -205,19 +219,23 @@ CREATE TABLE IF NOT EXISTS kb.exercise (
     skill_id VARCHAR(100) REFERENCES kb.skill(skill_id),
     module_id VARCHAR(100) REFERENCES kb.module(module_id) ON DELETE SET NULL,
     kind VARCHAR(50) NOT NULL, -- mcq, numeric, short, project, case_study, mock_test
-    difficulty INT NOT NULL CHECK (difficulty BETWEEN 1 AND 5),
+    difficulty INT NOT NULL CHECK (difficulty BETWEEN 1 AND 100),
     prompt TEXT NOT NULL,
     options JSONB,
     answer_key JSONB,
     rubric TEXT,
     est_minutes INT DEFAULT 15,
-    source_id VARCHAR(100) REFERENCES kb.source(source_id)
+    status VARCHAR(50) DEFAULT 'draft_for_review',
+    source_id VARCHAR(100) REFERENCES kb.source(source_id),
+    licence VARCHAR(100) DEFAULT 'CC-BY-4.0',
+    source_url TEXT DEFAULT 'data/seed/kb/exercise.csv'
 );
 
 CREATE TABLE IF NOT EXISTS kb.goal (
     goal_id VARCHAR(100) PRIMARY KEY,
     name VARCHAR(255) NOT NULL,
     category VARCHAR(50) NOT NULL, -- career, higher_studies, competitive_exam, startup
+    track VARCHAR(50) NOT NULL CHECK (track IN ('core_course','mba','upsc','startup','mtech','sde_data','research')),
     description TEXT,
     status VARCHAR(50) DEFAULT 'draft_for_review',
     source_id VARCHAR(100) REFERENCES kb.source(source_id)
@@ -252,7 +270,12 @@ CREATE TABLE IF NOT EXISTS kb.mastery_criteria (
 
 CREATE TABLE IF NOT EXISTS kb.research_area (
     area_id VARCHAR(50) PRIMARY KEY,
-    name VARCHAR(255) NOT NULL
+    name VARCHAR(255) NOT NULL,
+    department VARCHAR(20),          -- Core-to-Core research areas (data/seed/core_to_core/research_areas.csv)
+    description TEXT,
+    parent_area_id VARCHAR(50),
+    source_id VARCHAR(100) REFERENCES kb.source(source_id),
+    status VARCHAR(50) DEFAULT 'draft_for_review'
 );
 
 CREATE TABLE IF NOT EXISTS kb.faculty (
@@ -260,7 +283,17 @@ CREATE TABLE IF NOT EXISTS kb.faculty (
     display_name VARCHAR(255) NOT NULL,
     title VARCHAR(50),
     group_name VARCHAR(255),
-    is_person BOOLEAN NOT NULL DEFAULT TRUE
+    is_person BOOLEAN NOT NULL DEFAULT TRUE,
+    -- Core-to-Core faculty profile fields (data/seed/core_to_core/faculty.csv), NULL where not ingested
+    department VARCHAR(20),
+    designation VARCHAR(100),
+    lab_name VARCHAR(255),
+    profile_url TEXT,
+    email_public VARCHAR(255),
+    takes_ug_students VARCHAR(20),
+    source_url TEXT,
+    retrieved_on DATE,
+    verified BOOLEAN
 );
 
 CREATE TABLE IF NOT EXISTS kb.research_project (
@@ -351,7 +384,13 @@ CREATE TABLE IF NOT EXISTS student.student (
     cgpa NUMERIC(4, 2) NOT NULL DEFAULT 8.00,
     is_synthetic BOOLEAN NOT NULL DEFAULT TRUE,
     persona_tag VARCHAR(100),
-    created_at TIMESTAMP WITH TIME ZONE DEFAULT CURRENT_TIMESTAMP
+    created_at TIMESTAMP WITH TIME ZONE DEFAULT CURRENT_TIMESTAMP,
+    -- v1.4.0 profile fields (editable in Adminer / Admin UI; edits trigger re-processing)
+    name VARCHAR(200),
+    backlogs INT NOT NULL DEFAULT 0,
+    first_year_track VARCHAR(2) NOT NULL DEFAULT 'A',
+    edge_case_tags TEXT,                -- semicolon list: ACTIVE_BACKLOG;CGPA_ON_MINOR_CUTOFF;...
+    aims TEXT                           -- self-declared aspiration (weak evidence)
 );
 
 CREATE TABLE IF NOT EXISTS student.completed_course (
@@ -360,41 +399,46 @@ CREATE TABLE IF NOT EXISTS student.completed_course (
     course_id VARCHAR(50) REFERENCES kb.course(course_id),
     grade VARCHAR(5) NOT NULL,
     semester INT NOT NULL,
-    is_backlog BOOLEAN DEFAULT FALSE
+    is_backlog BOOLEAN DEFAULT FALSE,
+    UNIQUE (student_id, course_id)
 );
 
 CREATE TABLE IF NOT EXISTS student.goal (
     id SERIAL PRIMARY KEY,
-    student_id VARCHAR(100) REFERENCES student.student(student_id) ON DELETE CASCADE,
-    goal_id VARCHAR(100) REFERENCES kb.goal(goal_id),
+    student_id VARCHAR(100) NOT NULL REFERENCES student.student(student_id) ON DELETE CASCADE,
+    goal_id VARCHAR(100) NOT NULL REFERENCES kb.goal(goal_id),
     priority INT NOT NULL DEFAULT 1,
-    target_date DATE
+    target_date DATE,
+    status VARCHAR(20) NOT NULL DEFAULT 'active',   -- active | previous (mid-degree goal switch history)
+    since_semester INT,
+    UNIQUE (student_id, goal_id)
 );
+
+-- At most one active goal per student (goal switches mark the old one 'previous')
+CREATE UNIQUE INDEX IF NOT EXISTS uq_student_goal_active
+ON student.goal (student_id)
+WHERE status = 'active';
 
 CREATE TABLE IF NOT EXISTS student.interest (
     id SERIAL PRIMARY KEY,
     student_id VARCHAR(100) REFERENCES student.student(student_id) ON DELETE CASCADE,
     topic VARCHAR(100) NOT NULL,
-    weight NUMERIC(3, 2) DEFAULT 1.0
+    weight NUMERIC(3, 2) DEFAULT 1.0,
+    reliability_tier VARCHAR(10) NOT NULL DEFAULT 'weak',   -- self-declared interest is always weak evidence
+    declared_strength VARCHAR(20)
 );
 
 CREATE TABLE IF NOT EXISTS student.skill_evidence (
     evidence_id SERIAL PRIMARY KEY,
     student_id VARCHAR(100) REFERENCES student.student(student_id) ON DELETE CASCADE,
     skill_id VARCHAR(100) REFERENCES kb.skill(skill_id),
-    source_type VARCHAR(50) NOT NULL, -- diagnostic, exercise, exam, self_report
-    score NUMERIC(5, 2) NOT NULL,
+    source_type VARCHAR(50) NOT NULL CHECK (source_type IN (
+        'course_grade', 'diagnostic', 'quiz', 'timed_quiz', 'project_rubric', 'mock_interview',
+        'exercise', 'self_declaration', 'topic_test', 'full_mock', 'official_gate')),
+    score NUMERIC(5, 2) NOT NULL CHECK (score >= 0.0 AND score <= 100.0),
     recorded_at TIMESTAMP WITH TIME ZONE DEFAULT CURRENT_TIMESTAMP,
-    notes TEXT
-);
-
-CREATE TABLE IF NOT EXISTS student.skill_state (
-    student_id VARCHAR(100) REFERENCES student.student(student_id) ON DELETE CASCADE,
-    skill_id VARCHAR(100) REFERENCES kb.skill(skill_id) ON DELETE CASCADE,
-    estimated_level NUMERIC(5, 2) NOT NULL,
-    confidence NUMERIC(3, 2) NOT NULL,
-    last_updated TIMESTAMP WITH TIME ZONE DEFAULT CURRENT_TIMESTAMP,
-    PRIMARY KEY (student_id, skill_id)
+    notes TEXT,
+    reliability_tier VARCHAR(10)      -- strong (assessed) | medium (untimed practice) | weak (self-declared); NULL = derive from source_type
 );
 
 CREATE TABLE IF NOT EXISTS student.constraint (
@@ -419,9 +463,19 @@ CREATE TABLE IF NOT EXISTS plan.plan (
     student_id VARCHAR(100) REFERENCES student.student(student_id) ON DELETE CASCADE,
     version INT NOT NULL DEFAULT 1,
     status VARCHAR(20) NOT NULL DEFAULT 'draft', -- draft, active, archived
-    trigger VARCHAR(50) NOT NULL, -- initial_diagnostic, manual_regen, admin_edit, grade_import
-    created_at TIMESTAMP WITH TIME ZONE DEFAULT CURRENT_TIMESTAMP
+    trigger VARCHAR(50) NOT NULL CHECK (
+        trigger IN ('initial','manual_regen','admin_edit','course_edit','rule_edit','db_edit','goal_switch',
+                    'practice_answer','diagnostic_complete','proposal_commit')
+        OR trigger LIKE 'simulator:%' OR trigger LIKE 'evidence:%' OR trigger LIKE 'proposal:%'),
+    created_at TIMESTAMP WITH TIME ZONE DEFAULT CURRENT_TIMESTAMP,
+    goal_id VARCHAR(100),
+    reason TEXT,                  -- what changed and why (deterministic text)
+    plan_snapshot JSONB           -- full validated plan as served to the student
 );
+
+CREATE UNIQUE INDEX IF NOT EXISTS uq_plan_active_student_goal
+    ON plan.plan (student_id, goal_id)
+    WHERE status = 'active';
 
 CREATE TABLE IF NOT EXISTS plan.plan_item (
     item_id SERIAL PRIMARY KEY,
@@ -448,7 +502,10 @@ CREATE TABLE IF NOT EXISTS plan.plan_diff (
     student_id VARCHAR(100) REFERENCES student.student(student_id) ON DELETE CASCADE,
     old_plan_id VARCHAR(100) REFERENCES plan.plan(plan_id),
     new_plan_id VARCHAR(100) REFERENCES plan.plan(plan_id),
-    trigger VARCHAR(50) NOT NULL,
+    trigger VARCHAR(50) NOT NULL CHECK (
+        trigger IN ('initial','manual_regen','admin_edit','course_edit','rule_edit','db_edit','goal_switch',
+                    'practice_answer','diagnostic_complete','proposal_commit')
+        OR trigger LIKE 'simulator:%' OR trigger LIKE 'evidence:%' OR trigger LIKE 'proposal:%'),
     changes JSONB NOT NULL,
     created_at TIMESTAMP WITH TIME ZONE DEFAULT CURRENT_TIMESTAMP
 );
@@ -473,9 +530,45 @@ CREATE TABLE IF NOT EXISTS plan.decision_log (
     logged_at TIMESTAMP WITH TIME ZONE DEFAULT CURRENT_TIMESTAMP
 );
 
+CREATE TABLE IF NOT EXISTS plan.change_proposal (
+    proposal_id VARCHAR(100) PRIMARY KEY,
+    student_id VARCHAR(100) REFERENCES student.student(student_id) ON DELETE CASCADE,
+    proposer_agent VARCHAR(50) NOT NULL, -- agent_2_resource, agent_3_assessment, agent_4_query
+    proposal_type VARCHAR(50) NOT NULL,  -- resource_swap, remediation_insertion, workload_reduction, pace_change, schedule_shift, goal_pivot
+    status VARCHAR(50) NOT NULL DEFAULT 'pending_student_approval', -- pending_student_approval, approved, rejected, committed, validation_failed
+    reasoning TEXT NOT NULL,
+    target_week INT,
+    target_semester INT,
+    proposed_modifications JSONB NOT NULL,
+    impact_summary TEXT NOT NULL,
+    student_feedback TEXT,
+    created_at TIMESTAMP WITH TIME ZONE DEFAULT CURRENT_TIMESTAMP,
+    resolved_at TIMESTAMP WITH TIME ZONE
+);
+
+CREATE TABLE IF NOT EXISTS plan.roadmap_version (
+    version_id SERIAL PRIMARY KEY,
+    plan_id VARCHAR(100) NOT NULL REFERENCES plan.plan(plan_id) ON DELETE CASCADE,
+    diff_id INT REFERENCES plan.plan_diff(diff_id),
+    student_id VARCHAR(100) REFERENCES student.student(student_id) ON DELETE CASCADE,
+    version_number INT NOT NULL,
+    commit_reason TEXT NOT NULL,
+    approved_proposal_id VARCHAR(100) REFERENCES plan.change_proposal(proposal_id),
+    plan_snapshot JSONB NOT NULL,
+    committed_at TIMESTAMP WITH TIME ZONE DEFAULT CURRENT_TIMESTAMP
+);
+
 -- =============================================================================
 -- SCHEMA: ops (Operations, LLM Audit, Reprocessing Queue)
 -- =============================================================================
+
+CREATE TABLE IF NOT EXISTS ops.seed_state (
+    id INT PRIMARY KEY DEFAULT 1 CHECK (id = 1),  -- singleton row
+    status VARCHAR(20) NOT NULL DEFAULT 'pending', -- pending, completed, failed
+    total_rows INT NOT NULL DEFAULT 0,
+    completed_at TIMESTAMP WITH TIME ZONE,
+    seed_version VARCHAR(50)
+);
 
 CREATE TABLE IF NOT EXISTS ops.reprocess_queue (
     event_id SERIAL PRIMARY KEY,
@@ -484,7 +577,8 @@ CREATE TABLE IF NOT EXISTS ops.reprocess_queue (
     action VARCHAR(20) NOT NULL, -- INSERT, UPDATE, DELETE
     status VARCHAR(20) NOT NULL DEFAULT 'pending', -- pending, processing, completed, failed
     enqueued_at TIMESTAMP WITH TIME ZONE DEFAULT CURRENT_TIMESTAMP,
-    processed_at TIMESTAMP WITH TIME ZONE
+    processed_at TIMESTAMP WITH TIME ZONE,
+    result TEXT                   -- outcome written by the re-processing worker (plans rebuilt, versions)
 );
 
 CREATE TABLE IF NOT EXISTS ops.llm_call_log (
@@ -558,7 +652,15 @@ BEGIN
         target_student := 'ALL';
     END IF;
 
-    -- Enqueue into ops.reprocess_queue
+    -- Writes made by the application itself are re-processed synchronously by the API;
+    -- they are logged as already completed so the worker does not re-plan the same edit twice.
+    IF current_setting('ebuddy.source', true) = 'api' THEN
+        INSERT INTO ops.reprocess_queue (entity_type, entity_id, action, status, processed_at, result)
+        VALUES (ent_type, ent_id, TG_OP, 'completed', CURRENT_TIMESTAMP, 're-processed synchronously by the API');
+        RETURN COALESCE(NEW, OLD);
+    END IF;
+
+    -- Enqueue into ops.reprocess_queue (direct SQL / Adminer edits)
     INSERT INTO ops.reprocess_queue (entity_type, entity_id, action, status)
     VALUES (ent_type, ent_id, TG_OP, 'pending');
 
@@ -597,6 +699,16 @@ CREATE TRIGGER trg_student_constraint
 AFTER INSERT OR UPDATE OR DELETE ON student.constraint
 FOR EACH ROW EXECUTE FUNCTION ops.notify_reprocess_event();
 
+DROP TRIGGER IF EXISTS trg_student_student ON student.student;
+CREATE TRIGGER trg_student_student
+AFTER INSERT OR UPDATE OR DELETE ON student.student
+FOR EACH ROW EXECUTE FUNCTION ops.notify_reprocess_event();
+
+DROP TRIGGER IF EXISTS trg_student_interest ON student.interest;
+CREATE TRIGGER trg_student_interest
+AFTER INSERT OR UPDATE OR DELETE ON student.interest
+FOR EACH ROW EXECUTE FUNCTION ops.notify_reprocess_event();
+
 DROP TRIGGER IF EXISTS trg_kb_course ON kb.course;
 CREATE TRIGGER trg_kb_course
 AFTER INSERT OR UPDATE OR DELETE ON kb.course
@@ -606,3 +718,968 @@ DROP TRIGGER IF EXISTS trg_kb_academic_rule ON kb.academic_rule;
 CREATE TRIGGER trg_kb_academic_rule
 AFTER INSERT OR UPDATE OR DELETE ON kb.academic_rule
 FOR EACH ROW EXECUTE FUNCTION ops.notify_reprocess_event();
+
+-- =============================================================================
+-- CORE TO CORE SCHEMA EXTENSIONS (Section 5)
+-- =============================================================================
+
+CREATE TABLE IF NOT EXISTS kb.academic_calendar (
+    id SERIAL PRIMARY KEY,
+    semester VARCHAR(20) NOT NULL,
+    week_number INT NOT NULL,
+    week_start DATE NOT NULL,
+    week_type VARCHAR(50) NOT NULL, -- teaching, midsem, endsem, break, holiday
+    calendar_factor NUMERIC(3, 2) NOT NULL DEFAULT 1.0,
+    source_url TEXT,
+    verified BOOLEAN DEFAULT TRUE
+);
+
+CREATE TABLE IF NOT EXISTS student.student_enrollment (
+    id SERIAL PRIMARY KEY,
+    student_id VARCHAR(100) REFERENCES student.student(student_id) ON DELETE CASCADE,
+    course_code VARCHAR(50) NOT NULL,
+    semester INT NOT NULL,
+    status VARCHAR(20) NOT NULL, -- current, completed
+    grade VARCHAR(5),
+    grade_source VARCHAR(50) DEFAULT 'institute_transcript'
+);
+
+CREATE TABLE IF NOT EXISTS kb.area_skill (
+    area_id VARCHAR(50) REFERENCES kb.research_area(area_id) ON DELETE CASCADE,
+    skill_id VARCHAR(100) REFERENCES kb.skill(skill_id) ON DELETE CASCADE,
+    required_level NUMERIC(5, 2) NOT NULL,
+    PRIMARY KEY (area_id, skill_id)
+);
+
+CREATE TABLE IF NOT EXISTS kb.faculty_area (
+    faculty_id VARCHAR(100) REFERENCES kb.faculty(faculty_id) ON DELETE CASCADE,
+    area_id VARCHAR(50) REFERENCES kb.research_area(area_id) ON DELETE CASCADE,
+    weight NUMERIC(3, 2) DEFAULT 1.0,
+    PRIMARY KEY (faculty_id, area_id)
+);
+
+CREATE TABLE IF NOT EXISTS kb.paper (
+    paper_id VARCHAR(100) PRIMARY KEY,
+    title VARCHAR(500) NOT NULL,
+    year INT,
+    venue VARCHAR(255),
+    doi_or_url TEXT,
+    abstract TEXT,
+    open_access BOOLEAN DEFAULT FALSE,
+    licence VARCHAR(100),
+    fulltext_path TEXT,
+    source_url TEXT,
+    retrieved_on DATE,
+    verified BOOLEAN DEFAULT TRUE
+);
+
+CREATE TABLE IF NOT EXISTS kb.paper_author (
+    id SERIAL PRIMARY KEY,
+    paper_id VARCHAR(100) REFERENCES kb.paper(paper_id) ON DELETE CASCADE,
+    faculty_id VARCHAR(100) REFERENCES kb.faculty(faculty_id) ON DELETE SET NULL,
+    author_name VARCHAR(255) NOT NULL,
+    author_order INT NOT NULL DEFAULT 1
+);
+
+CREATE TABLE IF NOT EXISTS kb.paper_chunk (
+    chunk_id VARCHAR(100) PRIMARY KEY,
+    paper_id VARCHAR(100) REFERENCES kb.paper(paper_id) ON DELETE CASCADE,
+    page INT NOT NULL,
+    chunk_index INT NOT NULL,
+    text TEXT NOT NULL,
+    embedding JSONB
+);
+
+CREATE TABLE IF NOT EXISTS kb.paper_skill (
+    paper_id VARCHAR(100) REFERENCES kb.paper(paper_id) ON DELETE CASCADE,
+    skill_id VARCHAR(100) REFERENCES kb.skill(skill_id) ON DELETE CASCADE,
+    level NUMERIC(5, 2) NOT NULL,
+    reviewed BOOLEAN DEFAULT FALSE,
+    PRIMARY KEY (paper_id, skill_id)
+);
+
+CREATE TABLE IF NOT EXISTS kb.taster_task (
+    id VARCHAR(100) PRIMARY KEY,
+    area_id VARCHAR(50) REFERENCES kb.research_area(area_id) ON DELETE CASCADE,
+    kind VARCHAR(50) NOT NULL, -- read_abstract, solve_problem, short_writeup
+    prompt TEXT NOT NULL,
+    rubric TEXT NOT NULL,
+    est_minutes INT DEFAULT 30
+);
+
+CREATE TABLE IF NOT EXISTS plan.weekly_focus (
+    id SERIAL PRIMARY KEY,
+    student_id VARCHAR(100) REFERENCES student.student(student_id) ON DELETE CASCADE,
+    week_start DATE NOT NULL,
+    budget_hours NUMERIC(4, 1) NOT NULL,
+    focus_items JSONB NOT NULL DEFAULT '[]',
+    version INT NOT NULL DEFAULT 1,
+    created_by VARCHAR(50) DEFAULT 'system'
+);
+
+CREATE TABLE IF NOT EXISTS student.reflection (
+    id SERIAL PRIMARY KEY,
+    student_id VARCHAR(100) REFERENCES student.student(student_id) ON DELETE CASCADE,
+    week_start DATE NOT NULL,
+    worked TEXT,
+    didnt_work TEXT,
+    self_rating INT CHECK (self_rating BETWEEN 1 AND 5),
+    hours_spent NUMERIC(4, 1)
+);
+
+CREATE TABLE IF NOT EXISTS student.interest_signal (
+    id SERIAL PRIMARY KEY,
+    student_id VARCHAR(100) REFERENCES student.student(student_id) ON DELETE CASCADE,
+    area_id VARCHAR(50) REFERENCES kb.research_area(area_id) ON DELETE CASCADE,
+    kind VARCHAR(50) NOT NULL, -- stated, taster_score, quiz, project
+    value NUMERIC(5, 2) NOT NULL,
+    source VARCHAR(100),
+    created_at TIMESTAMP WITH TIME ZONE DEFAULT CURRENT_TIMESTAMP
+);
+
+CREATE TABLE IF NOT EXISTS student.faculty_match (
+    id SERIAL PRIMARY KEY,
+    student_id VARCHAR(100) REFERENCES student.student(student_id) ON DELETE CASCADE,
+    faculty_id VARCHAR(100) REFERENCES kb.faculty(faculty_id) ON DELETE CASCADE,
+    score NUMERIC(5, 2) NOT NULL,
+    score_breakdown JSONB NOT NULL,
+    reasons JSONB NOT NULL,
+    computed_at TIMESTAMP WITH TIME ZONE DEFAULT CURRENT_TIMESTAMP,
+    rank INT NOT NULL
+);
+
+CREATE TABLE IF NOT EXISTS student.approach (
+    id SERIAL PRIMARY KEY,
+    student_id VARCHAR(100) REFERENCES student.student(student_id) ON DELETE CASCADE,
+    faculty_id VARCHAR(100) REFERENCES kb.faculty(faculty_id) ON DELETE CASCADE,
+    status VARCHAR(50) NOT NULL DEFAULT 'drafting', -- drafting, sent, replied, meeting, accepted, declined, no_reply
+    sent_on DATE,
+    last_update TIMESTAMP WITH TIME ZONE DEFAULT CURRENT_TIMESTAMP,
+    notes TEXT
+);
+
+CREATE TABLE IF NOT EXISTS student.project (
+    id VARCHAR(100) PRIMARY KEY,
+    student_id VARCHAR(100) REFERENCES student.student(student_id) ON DELETE CASCADE,
+    faculty_id VARCHAR(100) REFERENCES kb.faculty(faculty_id) ON DELETE SET NULL,
+    title VARCHAR(500) NOT NULL,
+    status VARCHAR(50) NOT NULL DEFAULT 'active',
+    started_on DATE DEFAULT CURRENT_DATE
+);
+
+CREATE TABLE IF NOT EXISTS student.project_milestone (
+    id SERIAL PRIMARY KEY,
+    project_id VARCHAR(100) REFERENCES student.project(id) ON DELETE CASCADE,
+    order_no INT NOT NULL,
+    name VARCHAR(255) NOT NULL,
+    due_week INT NOT NULL,
+    checkpoint_kind VARCHAR(50) NOT NULL,
+    rubric TEXT NOT NULL,
+    status VARCHAR(50) DEFAULT 'pending'
+);
+
+CREATE TABLE IF NOT EXISTS student.research_log (
+    id SERIAL PRIMARY KEY,
+    project_id VARCHAR(100) REFERENCES student.project(id) ON DELETE CASCADE,
+    week_start DATE NOT NULL,
+    done TEXT,
+    blockers TEXT,
+    next TEXT
+);
+
+CREATE TABLE IF NOT EXISTS kb.industry_milestone (
+    id VARCHAR(100) PRIMARY KEY,
+    department VARCHAR(50) NOT NULL,
+    name VARCHAR(255) NOT NULL,
+    kind VARCHAR(50) NOT NULL, -- exam, tool_skill, club, internship
+    typical_timing VARCHAR(100),
+    related_exam_id VARCHAR(100),
+    source_url TEXT
+);
+
+-- Triggers for Core-to-Core updates
+DROP TRIGGER IF EXISTS trg_student_approach ON student.approach;
+CREATE TRIGGER trg_student_approach
+AFTER INSERT OR UPDATE OR DELETE ON student.approach
+FOR EACH ROW EXECUTE FUNCTION ops.notify_reprocess_event();
+
+DROP TRIGGER IF EXISTS trg_student_reflection ON student.reflection;
+CREATE TRIGGER trg_student_reflection
+AFTER INSERT OR UPDATE OR DELETE ON student.reflection
+FOR EACH ROW EXECUTE FUNCTION ops.notify_reprocess_event();
+
+-- =============================================================================
+-- SCHEMA: kb & student (MBA & Core-to-MBA Extensions)
+-- =============================================================================
+
+CREATE TABLE IF NOT EXISTS kb.mba_route (
+    id VARCHAR(50) PRIMARY KEY,
+    name VARCHAR(255) NOT NULL,
+    description TEXT,
+    typical_timing TEXT
+);
+
+CREATE TABLE IF NOT EXISTS kb.mba_exam (
+    id VARCHAR(50) PRIMARY KEY,
+    name VARCHAR(100) NOT NULL,
+    conducting_body TEXT,
+    route_ids TEXT,
+    pattern TEXT,
+    total_questions VARCHAR(50),
+    total_minutes INT,
+    marking_scheme TEXT,
+    score_scale TEXT,
+    attempts_rule TEXT,
+    eligibility TEXT,
+    official_url TEXT,
+    source_url TEXT,
+    source_type VARCHAR(50) DEFAULT 'official',
+    retrieved_on DATE,
+    verified BOOLEAN DEFAULT FALSE,
+    verified_by VARCHAR(100)
+);
+
+CREATE TABLE IF NOT EXISTS kb.mba_exam_cycle (
+    id SERIAL PRIMARY KEY,
+    exam_id VARCHAR(50) REFERENCES kb.mba_exam(id) ON DELETE CASCADE,
+    cycle VARCHAR(50) NOT NULL,
+    organiser TEXT,
+    reg_open TEXT,                   -- free text as published (some cycles are 'Rolling')
+    reg_close TEXT,
+    exam_dates TEXT,
+    admit_card_date TEXT,
+    result_date TEXT,
+    fee TEXT,                        -- free text as published (e.g. category-wise fees)
+    notes TEXT,
+    source_url TEXT,
+    source_type VARCHAR(50) DEFAULT 'official',
+    retrieved_on DATE,
+    verified BOOLEAN DEFAULT FALSE,
+    verified_by VARCHAR(100)
+);
+
+CREATE TABLE IF NOT EXISTS kb.mba_exam_section (
+    id SERIAL PRIMARY KEY,
+    exam_id VARCHAR(50) REFERENCES kb.mba_exam(id) ON DELETE CASCADE,
+    section VARCHAR(100) NOT NULL,
+    questions VARCHAR(50),
+    minutes INT,
+    notes TEXT,
+    source_url TEXT,
+    source_type VARCHAR(50) DEFAULT 'official',
+    retrieved_on DATE,
+    verified BOOLEAN DEFAULT FALSE,
+    verified_by VARCHAR(100)
+);
+
+CREATE TABLE IF NOT EXISTS kb.mba_syllabus_topic (
+    id VARCHAR(50) PRIMARY KEY,
+    exam_id VARCHAR(50) REFERENCES kb.mba_exam(id) ON DELETE CASCADE,
+    section VARCHAR(100) NOT NULL,
+    topic VARCHAR(150) NOT NULL,
+    subtopics TEXT,
+    source_type VARCHAR(50) DEFAULT 'team_curated',
+    verified BOOLEAN DEFAULT FALSE,
+    verified_by VARCHAR(100)
+);
+
+CREATE TABLE IF NOT EXISTS kb.mba_institution (
+    id VARCHAR(50) PRIMARY KEY,
+    name VARCHAR(255) NOT NULL,
+    type VARCHAR(50),
+    city VARCHAR(100),
+    official_url TEXT,
+    source_url TEXT,
+    source_type VARCHAR(50) DEFAULT 'official',
+    retrieved_on DATE,
+    verified BOOLEAN DEFAULT FALSE,
+    verified_by VARCHAR(100)
+);
+
+CREATE TABLE IF NOT EXISTS kb.mba_programme (
+    id VARCHAR(50) PRIMARY KEY,
+    institution_id VARCHAR(50) REFERENCES kb.mba_institution(id) ON DELETE CASCADE,
+    programme_name VARCHAR(255) NOT NULL,
+    degree VARCHAR(50),
+    duration_months INT,
+    exams_accepted TEXT,
+    work_ex_policy TEXT,
+    selection_process TEXT,
+    application_deadline DATE,
+    fees TEXT,                       -- free text as published
+    official_url TEXT,
+    source_url TEXT,
+    source_type VARCHAR(50) DEFAULT 'official',
+    retrieved_on DATE,
+    verified BOOLEAN DEFAULT FALSE,
+    verified_by VARCHAR(100)
+);
+
+CREATE TABLE IF NOT EXISTS kb.mba_admission_stat (
+    id SERIAL PRIMARY KEY,
+    programme_id VARCHAR(50) REFERENCES kb.mba_programme(id) ON DELETE CASCADE,
+    year INT,
+    category VARCHAR(20),
+    stage VARCHAR(50),
+    cutoff_value NUMERIC(6,2),
+    cutoff_type VARCHAR(50),
+    source_url TEXT,
+    source_type VARCHAR(50) DEFAULT 'official',
+    retrieved_on DATE,
+    verified BOOLEAN DEFAULT FALSE,
+    verified_by VARCHAR(100)
+);
+
+CREATE TABLE IF NOT EXISTS kb.mba_milestone (
+    id VARCHAR(50) PRIMARY KEY,
+    route_id VARCHAR(50) REFERENCES kb.mba_route(id) ON DELETE CASCADE,
+    name VARCHAR(255) NOT NULL,
+    typical_timing TEXT,
+    depends_on VARCHAR(50),
+    exam_id VARCHAR(50)
+);
+
+CREATE TABLE IF NOT EXISTS kb.mba_prep_template (
+    id VARCHAR(50) PRIMARY KEY,
+    exam_id VARCHAR(50),
+    speed_months INT NOT NULL,
+    weekly_hours INT NOT NULL,
+    phases_summary TEXT,
+    readiness_rule TEXT
+);
+
+CREATE TABLE IF NOT EXISTS kb.mba_template_phase (
+    id SERIAL PRIMARY KEY,
+    template_id VARCHAR(50) REFERENCES kb.mba_prep_template(id) ON DELETE CASCADE,
+    "order" INT NOT NULL,
+    name VARCHAR(255) NOT NULL,
+    share_of_weeks NUMERIC(4,3) NOT NULL,
+    sections TEXT,
+    checkpoint TEXT
+);
+
+CREATE TABLE IF NOT EXISTS kb.mba_practice_item (
+    id VARCHAR(50) PRIMARY KEY,
+    exam_id VARCHAR(50),
+    section VARCHAR(100) NOT NULL,
+    topic VARCHAR(150) NOT NULL,
+    difficulty NUMERIC(3,1),
+    type VARCHAR(50),
+    stem TEXT NOT NULL,
+    option_a TEXT,
+    option_b TEXT,
+    option_c TEXT,
+    option_d TEXT,
+    answer TEXT NOT NULL,
+    explanation TEXT,
+    source_type VARCHAR(50) DEFAULT 'team_written',
+    reviewed BOOLEAN DEFAULT FALSE,
+    reviewed_by VARCHAR(100)
+);
+
+CREATE TABLE IF NOT EXISTS kb.mba_interview_question (
+    id VARCHAR(50) PRIMARY KEY,
+    category VARCHAR(100) NOT NULL,
+    question TEXT NOT NULL,
+    what_good_looks_like TEXT,
+    source_type VARCHAR(50) DEFAULT 'team_written'
+);
+
+CREATE TABLE IF NOT EXISTS kb.mba_interview_rubric (
+    criterion VARCHAR(100) PRIMARY KEY,
+    score_1 TEXT NOT NULL,
+    score_2 TEXT NOT NULL,
+    score_3 TEXT NOT NULL,
+    score_4 TEXT NOT NULL
+);
+
+CREATE TABLE IF NOT EXISTS kb.mba_application_checklist_item (
+    id VARCHAR(50) PRIMARY KEY,
+    item TEXT NOT NULL,
+    applies_to TEXT NOT NULL
+);
+
+CREATE TABLE IF NOT EXISTS kb.mba_learning_method (
+    id VARCHAR(50) PRIMARY KEY,
+    name VARCHAR(100) NOT NULL,
+    when_to_use TEXT,
+    how TEXT
+);
+
+CREATE TABLE IF NOT EXISTS kb.mba_resource (
+    id VARCHAR(50) PRIMARY KEY,
+    title VARCHAR(255) NOT NULL,
+    url TEXT NOT NULL,
+    provider VARCHAR(100),
+    type VARCHAR(50),
+    exam_ids TEXT,
+    free BOOLEAN DEFAULT TRUE
+);
+
+-- Core to MBA Specific Tables
+CREATE TABLE IF NOT EXISTS kb.career_path (
+    id VARCHAR(50) PRIMARY KEY,
+    branch VARCHAR(10) NOT NULL, -- EE, MM, any
+    name VARCHAR(255) NOT NULL,
+    description TEXT,
+    typical_roles TEXT,
+    skills_valued TEXT,
+    sectors TEXT,
+    source_type VARCHAR(50) DEFAULT 'team_curated',
+    reviewed BOOLEAN DEFAULT FALSE,
+    reviewed_by VARCHAR(100)
+);
+
+CREATE TABLE IF NOT EXISTS kb.branch_pi_topic (
+    id VARCHAR(50) PRIMARY KEY,
+    branch VARCHAR(10) NOT NULL,
+    topic VARCHAR(255) NOT NULL,
+    subtopics TEXT,
+    interview_level_notes TEXT,
+    reviewed BOOLEAN DEFAULT FALSE,
+    reviewed_by VARCHAR(100)
+);
+
+CREATE TABLE IF NOT EXISTS kb.branch_pi_question (
+    id VARCHAR(50) PRIMARY KEY,
+    branch VARCHAR(10) NOT NULL,
+    topic_id VARCHAR(50) REFERENCES kb.branch_pi_topic(id) ON DELETE CASCADE,
+    question TEXT NOT NULL,
+    what_good_looks_like TEXT,
+    source_type VARCHAR(50) DEFAULT 'team_curated',
+    reviewed BOOLEAN DEFAULT FALSE,
+    reviewed_by VARCHAR(100)
+);
+
+CREATE TABLE IF NOT EXISTS kb.profile_audit_rubric (
+    criterion VARCHAR(100) PRIMARY KEY,
+    level_1 TEXT NOT NULL,
+    level_2 TEXT NOT NULL,
+    level_3 TEXT NOT NULL,
+    level_4 TEXT NOT NULL
+);
+
+CREATE TABLE IF NOT EXISTS kb.profile_action (
+    id VARCHAR(50) PRIMARY KEY,
+    branch VARCHAR(10) NOT NULL,
+    action TEXT NOT NULL,
+    criterion_improved VARCHAR(100) NOT NULL,
+    effort_hours INT NOT NULL,
+    timing VARCHAR(100),
+    course_code VARCHAR(50),
+    reviewed BOOLEAN DEFAULT FALSE,
+    reviewed_by VARCHAR(100)
+);
+
+CREATE TABLE IF NOT EXISTS student.story_draft (
+    id SERIAL PRIMARY KEY,
+    student_id VARCHAR(100) REFERENCES student.student(student_id) ON DELETE CASCADE,
+    kind VARCHAR(50) NOT NULL,
+    version INT NOT NULL DEFAULT 1,
+    text TEXT NOT NULL,
+    rubric_scores_json JSONB DEFAULT '{}',
+    feedback TEXT,
+    created_at TIMESTAMP WITH TIME ZONE DEFAULT CURRENT_TIMESTAMP
+);
+
+CREATE TABLE IF NOT EXISTS student.decision_option (
+    id SERIAL PRIMARY KEY,
+    student_id VARCHAR(100) REFERENCES student.student(student_id) ON DELETE CASCADE,
+    option VARCHAR(50) NOT NULL,
+    timeline_json JSONB DEFAULT '{}',
+    tradeoffs_text TEXT,
+    chosen BOOLEAN DEFAULT FALSE,
+    decided_at TIMESTAMP WITH TIME ZONE DEFAULT CURRENT_TIMESTAMP
+);
+
+CREATE TABLE IF NOT EXISTS student.mba_mock_result (
+    id SERIAL PRIMARY KEY,
+    student_id VARCHAR(100) REFERENCES student.student(student_id) ON DELETE CASCADE,
+    exam_id VARCHAR(50) NOT NULL,
+    mock_name VARCHAR(255) NOT NULL,
+    raw_score NUMERIC(6,2),
+    scaled_score NUMERIC(6,2),
+    percentile NUMERIC(5,2),
+    accuracy NUMERIC(5,2),
+    section_scores_json JSONB DEFAULT '{}',
+    taken_at TIMESTAMP WITH TIME ZONE DEFAULT CURRENT_TIMESTAMP
+);
+
+CREATE TABLE IF NOT EXISTS student.mba_error_log (
+    id SERIAL PRIMARY KEY,
+    student_id VARCHAR(100) REFERENCES student.student(student_id) ON DELETE CASCADE,
+    item_id VARCHAR(50),
+    section VARCHAR(100),
+    topic VARCHAR(150),
+    mistake_type VARCHAR(50) NOT NULL,
+    review_notes TEXT,
+    logged_at TIMESTAMP WITH TIME ZONE DEFAULT CURRENT_TIMESTAMP
+);
+
+CREATE TABLE IF NOT EXISTS student.mba_application (
+    id SERIAL PRIMARY KEY,
+    student_id VARCHAR(100) REFERENCES student.student(student_id) ON DELETE CASCADE,
+    institution_id VARCHAR(50),
+    programme_id VARCHAR(50),
+    stage VARCHAR(50) DEFAULT 'shortlisted',
+    deadline DATE,
+    status VARCHAR(50) DEFAULT 'pending',
+    notes TEXT
+);
+
+CREATE TABLE IF NOT EXISTS student.mba_interview_session (
+    id SERIAL PRIMARY KEY,
+    student_id VARCHAR(100) REFERENCES student.student(student_id) ON DELETE CASCADE,
+    question_id VARCHAR(50),
+    response_text TEXT,
+    rubric_scores_json JSONB DEFAULT '{}',
+    feedback TEXT,
+    conducted_at TIMESTAMP WITH TIME ZONE DEFAULT CURRENT_TIMESTAMP
+);
+
+CREATE TABLE IF NOT EXISTS student.mba_exam_result (
+    id SERIAL PRIMARY KEY,
+    student_id VARCHAR(100) REFERENCES student.student(student_id) ON DELETE CASCADE,
+    exam_id VARCHAR(50) NOT NULL,
+    score NUMERIC(6,2),
+    percentile NUMERIC(5,2),
+    sectional_scores_json JSONB DEFAULT '{}',
+    recorded_at TIMESTAMP WITH TIME ZONE DEFAULT CURRENT_TIMESTAMP
+);
+
+-- Triggers for MBA re-processing
+DROP TRIGGER IF EXISTS trg_mba_programme ON kb.mba_programme;
+CREATE TRIGGER trg_mba_programme
+AFTER INSERT OR UPDATE OR DELETE ON kb.mba_programme
+FOR EACH ROW EXECUTE FUNCTION ops.notify_reprocess_event();
+
+DROP TRIGGER IF EXISTS trg_mba_admission_stat ON kb.mba_admission_stat;
+CREATE TRIGGER trg_mba_admission_stat
+AFTER INSERT OR UPDATE OR DELETE ON kb.mba_admission_stat
+FOR EACH ROW EXECUTE FUNCTION ops.notify_reprocess_event();
+
+DROP TRIGGER IF EXISTS trg_career_path ON kb.career_path;
+CREATE TRIGGER trg_career_path
+AFTER INSERT OR UPDATE OR DELETE ON kb.career_path
+FOR EACH ROW EXECUTE FUNCTION ops.notify_reprocess_event();
+
+-- Core to M.Tech & Higher Studies Tables
+-- =============================================================================
+
+CREATE TABLE IF NOT EXISTS kb.route (
+    id VARCHAR(50) PRIMARY KEY,
+    name VARCHAR(255) NOT NULL,
+    description TEXT
+);
+
+CREATE TABLE IF NOT EXISTS kb.exam (
+    id VARCHAR(50) PRIMARY KEY,
+    name VARCHAR(255) NOT NULL,
+    conducting_body VARCHAR(255),
+    route_ids TEXT,
+    pattern_json TEXT,
+    marking_scheme TEXT,
+    score_scale VARCHAR(100),
+    score_validity_years INT DEFAULT 3,
+    official_url TEXT,
+    source_url TEXT,
+    source_type VARCHAR(50) DEFAULT 'official',
+    retrieved_on DATE,
+    cycle VARCHAR(50),
+    verified BOOLEAN DEFAULT FALSE,
+    verified_by VARCHAR(255)
+);
+
+CREATE TABLE IF NOT EXISTS kb.exam_cycle (
+    id VARCHAR(100) PRIMARY KEY,
+    exam_id VARCHAR(50) REFERENCES kb.exam(id) ON DELETE CASCADE,
+    cycle VARCHAR(50) NOT NULL,
+    organiser VARCHAR(255),
+    reg_open TEXT,                   -- free text as published (dates may be ranges or conflicting sources)
+    reg_close TEXT,
+    exam_dates TEXT,
+    admit_card_date DATE,
+    result_date DATE,
+    fee NUMERIC(10, 2),
+    source_url TEXT,
+    source_type VARCHAR(50) DEFAULT 'official',
+    retrieved_on DATE,
+    verified BOOLEAN DEFAULT FALSE,
+    verified_by VARCHAR(255)
+);
+
+CREATE TABLE IF NOT EXISTS kb.exam_paper (
+    id VARCHAR(50) PRIMARY KEY,
+    exam_id VARCHAR(50) REFERENCES kb.exam(id) ON DELETE CASCADE,
+    paper_code VARCHAR(50) NOT NULL,
+    name VARCHAR(255) NOT NULL,
+    branches_mapped TEXT,
+    allowed_second_papers TEXT,
+    syllabus_url TEXT,
+    source_url TEXT,
+    source_type VARCHAR(50) DEFAULT 'official',
+    retrieved_on DATE,
+    cycle VARCHAR(50),
+    verified BOOLEAN DEFAULT FALSE,
+    verified_by VARCHAR(255)
+);
+
+CREATE TABLE IF NOT EXISTS kb.syllabus_topic (
+    id VARCHAR(100) PRIMARY KEY,
+    paper_code VARCHAR(50) NOT NULL,
+    section VARCHAR(100) NOT NULL,
+    topic VARCHAR(255) NOT NULL,
+    subtopics TEXT,
+    source_url TEXT,
+    source_type VARCHAR(50) DEFAULT 'official',
+    retrieved_on DATE,
+    cycle VARCHAR(50),
+    verified BOOLEAN DEFAULT FALSE,
+    verified_by VARCHAR(255)
+);
+
+CREATE TABLE IF NOT EXISTS kb.topic_weightage (
+    id VARCHAR(100) PRIMARY KEY,
+    paper_code VARCHAR(50) NOT NULL,
+    topic_id VARCHAR(100) REFERENCES kb.syllabus_topic(id) ON DELETE CASCADE,
+    year INT NOT NULL,
+    marks NUMERIC(5, 2) NOT NULL,
+    source_url TEXT,
+    source_type VARCHAR(50) DEFAULT 'official',
+    retrieved_on DATE,
+    cycle VARCHAR(50),
+    verified BOOLEAN DEFAULT FALSE,
+    verified_by VARCHAR(255)
+);
+
+CREATE TABLE IF NOT EXISTS kb.course_topic_map (
+    id VARCHAR(100) PRIMARY KEY,
+    course_code VARCHAR(50) NOT NULL,
+    topic_id VARCHAR(100) REFERENCES kb.syllabus_topic(id) ON DELETE CASCADE,
+    coverage VARCHAR(50) NOT NULL DEFAULT 'partial', -- 'full' / 'partial'
+    reviewed_by VARCHAR(255),
+    source_url TEXT,
+    source_type VARCHAR(50) DEFAULT 'official',
+    retrieved_on DATE,
+    cycle VARCHAR(50),
+    verified BOOLEAN DEFAULT FALSE,
+    verified_by VARCHAR(255)
+);
+
+CREATE TABLE IF NOT EXISTS kb.pyq_item (
+    id VARCHAR(100) PRIMARY KEY,
+    paper_code VARCHAR(50) NOT NULL,
+    year INT NOT NULL,
+    topic_id VARCHAR(100) REFERENCES kb.syllabus_topic(id) ON DELETE CASCADE,
+    question_ref TEXT NOT NULL,
+    marks NUMERIC(4, 1) DEFAULT 1.0,
+    type VARCHAR(50) DEFAULT 'MCQ', -- MCQ / MSQ / NAT
+    answer_key_source TEXT,
+    source_url TEXT,
+    source_type VARCHAR(50) DEFAULT 'official',
+    retrieved_on DATE,
+    cycle VARCHAR(50),
+    verified BOOLEAN DEFAULT FALSE,
+    verified_by VARCHAR(255)
+);
+
+CREATE TABLE IF NOT EXISTS kb.institution (
+    id VARCHAR(100) PRIMARY KEY,
+    name VARCHAR(255) NOT NULL,
+    type VARCHAR(50) NOT NULL, -- IIT / IISc / NIT / IIIT / other
+    city VARCHAR(100),
+    official_url TEXT,
+    source_url TEXT,
+    source_type VARCHAR(50) DEFAULT 'official',
+    retrieved_on DATE,
+    cycle VARCHAR(50),
+    verified BOOLEAN DEFAULT FALSE,
+    verified_by VARCHAR(255)
+);
+
+CREATE TABLE IF NOT EXISTS kb.higher_programme (
+    id VARCHAR(100) PRIMARY KEY,
+    institution_id VARCHAR(100) REFERENCES kb.institution(id) ON DELETE CASCADE,
+    degree VARCHAR(50) NOT NULL, -- M.Tech / ME / MS(R) / Direct PhD
+    department VARCHAR(100) NOT NULL,
+    specialisation VARCHAR(255) NOT NULL,
+    exams_accepted TEXT,
+    gate_papers_accepted TEXT,
+    branches_eligible TEXT,
+    min_qualifying_criteria TEXT,
+    selection_mode VARCHAR(100) DEFAULT 'GATE score', -- GATE score / written test / interview
+    application_portal VARCHAR(50) DEFAULT 'COAP', -- COAP / CCMT / institute
+    application_deadline DATE,
+    fees NUMERIC(10, 2),
+    stipend_or_assistantship TEXT,
+    research_areas TEXT,
+    source_url TEXT,
+    source_type VARCHAR(50) DEFAULT 'official',
+    retrieved_on DATE,
+    cycle VARCHAR(50),
+    verified BOOLEAN DEFAULT FALSE,
+    verified_by VARCHAR(255)
+);
+
+CREATE TABLE IF NOT EXISTS kb.admission_stat (
+    id VARCHAR(100) PRIMARY KEY,
+    programme_id VARCHAR(100) REFERENCES kb.higher_programme(id) ON DELETE CASCADE,
+    year INT NOT NULL,
+    category VARCHAR(50) NOT NULL, -- GEN / OBC-NCL / EWS / SC / ST / PwD
+    round VARCHAR(50) NOT NULL,
+    closing_score_or_rank NUMERIC(8, 2) NOT NULL,
+    score_type VARCHAR(50) DEFAULT 'GATE score', -- 'GATE score' / 'AIR'
+    source_url TEXT,
+    source_type VARCHAR(50) DEFAULT 'official',
+    retrieved_on DATE,
+    cycle VARCHAR(50),
+    verified BOOLEAN DEFAULT FALSE,
+    verified_by VARCHAR(255)
+);
+
+CREATE TABLE IF NOT EXISTS kb.psu (
+    id VARCHAR(100) PRIMARY KEY,
+    name VARCHAR(255) NOT NULL,
+    recruits_via_gate BOOLEAN DEFAULT TRUE,
+    disciplines TEXT,
+    source_url TEXT,
+    source_type VARCHAR(50) DEFAULT 'official',
+    retrieved_on DATE,
+    cycle VARCHAR(50),
+    verified BOOLEAN DEFAULT FALSE,
+    verified_by VARCHAR(255)
+);
+
+CREATE TABLE IF NOT EXISTS kb.psu_cycle (
+    id VARCHAR(100) PRIMARY KEY,
+    psu_id VARCHAR(100) REFERENCES kb.psu(id) ON DELETE CASCADE,
+    cycle VARCHAR(50) NOT NULL,
+    gate_year_used INT,
+    application_window TEXT,
+    disciplines TEXT,
+    past_cutoff NUMERIC(8, 2),
+    source_url TEXT,
+    source_type VARCHAR(50) DEFAULT 'official',
+    retrieved_on DATE,
+    verified BOOLEAN DEFAULT FALSE,
+    verified_by VARCHAR(255)
+);
+
+CREATE TABLE IF NOT EXISTS kb.counselling_cycle (
+    id VARCHAR(100) PRIMARY KEY,
+    portal VARCHAR(50) NOT NULL, -- COAP / CCMT
+    cycle VARCHAR(50) NOT NULL,
+    round_dates TEXT,
+    source_url TEXT,
+    source_type VARCHAR(50) DEFAULT 'official',
+    retrieved_on DATE,
+    verified BOOLEAN DEFAULT FALSE,
+    verified_by VARCHAR(255)
+);
+
+CREATE TABLE IF NOT EXISTS kb.prep_template (
+    id VARCHAR(100) PRIMARY KEY,
+    paper_code VARCHAR(50) NOT NULL,
+    speed_months INT NOT NULL, -- 12 / 6 / 3
+    readiness_rule_json TEXT,
+    source_url TEXT,
+    source_type VARCHAR(50) DEFAULT 'official',
+    retrieved_on DATE,
+    cycle VARCHAR(50),
+    verified BOOLEAN DEFAULT FALSE,
+    verified_by VARCHAR(255)
+);
+
+CREATE TABLE IF NOT EXISTS kb.template_phase (
+    id VARCHAR(100) PRIMARY KEY,
+    template_id VARCHAR(100) REFERENCES kb.prep_template(id) ON DELETE CASCADE,
+    phase_order INT NOT NULL,
+    name VARCHAR(255) NOT NULL,
+    share_of_weeks NUMERIC(4, 3) NOT NULL,
+    topic_selector VARCHAR(255),
+    checkpoint VARCHAR(255),
+    activities TEXT,
+    source_url TEXT,
+    source_type VARCHAR(50) DEFAULT 'official',
+    retrieved_on DATE,
+    cycle VARCHAR(50),
+    verified BOOLEAN DEFAULT FALSE,
+    verified_by VARCHAR(255)
+);
+
+CREATE TABLE IF NOT EXISTS student.mock_result (
+    id VARCHAR(100) PRIMARY KEY,
+    student_id VARCHAR(100) REFERENCES student.student(student_id) ON DELETE CASCADE,
+    mock_id VARCHAR(100) NOT NULL,
+    kind VARCHAR(50) NOT NULL, -- topic test / subject test / full mock / official result
+    score NUMERIC(6, 2) NOT NULL,
+    max_score NUMERIC(6, 2) NOT NULL DEFAULT 100.0,
+    percentile NUMERIC(5, 2),
+    time_taken INT,
+    topic_breakdown_json TEXT,
+    taken_on DATE DEFAULT CURRENT_DATE
+);
+
+CREATE TABLE IF NOT EXISTS student.error_log (
+    id VARCHAR(100) PRIMARY KEY,
+    student_id VARCHAR(100) REFERENCES student.student(student_id) ON DELETE CASCADE,
+    item_ref VARCHAR(255) NOT NULL,
+    topic_id VARCHAR(100) NOT NULL,
+    mistake_type VARCHAR(50) NOT NULL, -- concept / calculation / reading / time
+    created_at TIMESTAMP WITH TIME ZONE DEFAULT CURRENT_TIMESTAMP
+);
+
+CREATE TABLE IF NOT EXISTS student.application (
+    id VARCHAR(100) PRIMARY KEY,
+    student_id VARCHAR(100) REFERENCES student.student(student_id) ON DELETE CASCADE,
+    target_id VARCHAR(100) NOT NULL, -- programme_id or psu_id
+    target_type VARCHAR(50) NOT NULL DEFAULT 'programme', -- programme / psu
+    tier VARCHAR(50), -- Reach / Target / Safe
+    status VARCHAR(50) DEFAULT 'draft', -- draft / submitted / shortlisted / offered / rejected
+    checklist_json TEXT,
+    deadline DATE,
+    created_at TIMESTAMP WITH TIME ZONE DEFAULT CURRENT_TIMESTAMP,
+    updated_at TIMESTAMP WITH TIME ZONE DEFAULT CURRENT_TIMESTAMP
+);
+
+CREATE TABLE IF NOT EXISTS student.interview_session (
+    id VARCHAR(100) PRIMARY KEY,
+    student_id VARCHAR(100) REFERENCES student.student(student_id) ON DELETE CASCADE,
+    programme_id VARCHAR(100),
+    kind VARCHAR(50) NOT NULL DEFAULT 'technical', -- technical / research
+    transcript_summary TEXT,
+    rubric_scores TEXT,
+    feedback TEXT,
+    created_at TIMESTAMP WITH TIME ZONE DEFAULT CURRENT_TIMESTAMP
+);
+
+CREATE TABLE IF NOT EXISTS student.gate_result (
+    id VARCHAR(100) PRIMARY KEY,
+    student_id VARCHAR(100) REFERENCES student.student(student_id) ON DELETE CASCADE,
+    cycle VARCHAR(50) NOT NULL,
+    paper_code VARCHAR(50) NOT NULL,
+    score NUMERIC(6, 2) NOT NULL,
+    rank INT,
+    verified_by_student BOOLEAN DEFAULT TRUE,
+    created_at TIMESTAMP WITH TIME ZONE DEFAULT CURRENT_TIMESTAMP
+);
+
+-- Triggers for Core-to-MTech student updates to trigger re-processing
+DROP TRIGGER IF EXISTS trg_student_mock_result ON student.mock_result;
+CREATE TRIGGER trg_student_mock_result
+AFTER INSERT OR UPDATE OR DELETE ON student.mock_result
+FOR EACH ROW EXECUTE FUNCTION ops.notify_reprocess_event();
+
+DROP TRIGGER IF EXISTS trg_student_application ON student.application;
+CREATE TRIGGER trg_student_application
+AFTER INSERT OR UPDATE OR DELETE ON student.application
+FOR EACH ROW EXECUTE FUNCTION ops.notify_reprocess_event();
+
+DROP TRIGGER IF EXISTS trg_student_gate_result ON student.gate_result;
+CREATE TRIGGER trg_student_gate_result
+AFTER INSERT OR UPDATE OR DELETE ON student.gate_result
+FOR EACH ROW EXECUTE FUNCTION ops.notify_reprocess_event();
+
+-- =============================================================================
+-- CAREER TRACK KNOWLEDGE BASE (SDE / Data Analyst / AI-ML) - v1.4.0
+-- Loaded by scripts/seed_loader.py from sde/output, da/output, aiml/output via app/kb/track_repo.py
+-- =============================================================================
+
+CREATE TABLE IF NOT EXISTS kb.track (
+    track_id VARCHAR(20) PRIMARY KEY,
+    goal_id VARCHAR(100) REFERENCES kb.goal(goal_id),
+    name VARCHAR(200) NOT NULL,
+    total_est_hours NUMERIC(8, 1),
+    source_id VARCHAR(100) REFERENCES kb.source(source_id)
+);
+
+CREATE TABLE IF NOT EXISTS kb.track_phase (
+    track_id VARCHAR(20) REFERENCES kb.track(track_id) ON DELETE CASCADE,
+    phase_id VARCHAR(100) NOT NULL,
+    phase_order INT NOT NULL,
+    name VARCHAR(200) NOT NULL,
+    objective TEXT,
+    est_hours NUMERIC(8, 1),
+    hours_basis VARCHAR(30),          -- source | design_default
+    pass_threshold_pct NUMERIC(5, 2),
+    PRIMARY KEY (track_id, phase_id)
+);
+
+CREATE TABLE IF NOT EXISTS kb.track_phase_skill (
+    track_id VARCHAR(20) NOT NULL,
+    phase_id VARCHAR(100) NOT NULL,
+    skill_id VARCHAR(100) REFERENCES kb.skill(skill_id),
+    required_level NUMERIC(5, 2) NOT NULL,
+    status VARCHAR(50) DEFAULT 'draft_for_review',
+    source_id VARCHAR(100) REFERENCES kb.source(source_id),
+    PRIMARY KEY (track_id, phase_id, skill_id)
+);
+
+CREATE TABLE IF NOT EXISTS kb.track_resource (
+    resource_id VARCHAR(100) PRIMARY KEY,
+    track_id VARCHAR(20) REFERENCES kb.track(track_id) ON DELETE CASCADE,
+    phase_id VARCHAR(100) NOT NULL,
+    title TEXT NOT NULL,
+    provider TEXT,
+    url TEXT,
+    resource_type VARCHAR(100),
+    topic TEXT,
+    link_verified BOOLEAN DEFAULT FALSE
+);
+
+CREATE TABLE IF NOT EXISTS kb.track_event (
+    event_id VARCHAR(100) PRIMARY KEY,
+    track_id VARCHAR(20) REFERENCES kb.track(track_id) ON DELETE CASCADE,
+    name TEXT NOT NULL,
+    category VARCHAR(30),
+    organiser TEXT,
+    expected_window TEXT,
+    start_month VARCHAR(10),
+    min_phase_required VARCHAR(100),
+    is_home_campus BOOLEAN DEFAULT FALSE
+);
+
+CREATE TABLE IF NOT EXISTS kb.track_question (
+    question_id VARCHAR(100) PRIMARY KEY,
+    track_id VARCHAR(20) REFERENCES kb.track(track_id) ON DELETE CASCADE,
+    phase_id VARCHAR(100),
+    kb_skill_id VARCHAR(100) REFERENCES kb.skill(skill_id),
+    difficulty_num INT,
+    question_type VARCHAR(20),
+    stem TEXT NOT NULL,
+    options JSONB,
+    correct_option_text TEXT,
+    explanation TEXT
+);
+
+-- =============================================================================
+-- Dates: institute calendar events and parsed key dates (scripts/seed_loader.py)
+-- =============================================================================
+CREATE TABLE IF NOT EXISTS kb.calendar_event (
+    id SERIAL PRIMARY KEY,
+    session VARCHAR(20) NOT NULL,
+    semester_label VARCHAR(50) NOT NULL,
+    event_key VARCHAR(100) NOT NULL,
+    event TEXT NOT NULL,
+    start_date DATE,
+    end_date DATE,
+    source_url TEXT,
+    retrieved_on DATE,
+    verified BOOLEAN DEFAULT FALSE
+);
+
+CREATE TABLE IF NOT EXISTS kb.key_date (
+    key_date_id VARCHAR(120) PRIMARY KEY,
+    context_type VARCHAR(30) NOT NULL CHECK (context_type IN ('exam_cycle', 'programme', 'calendar', 'upsc', 'gate')),
+    context_id VARCHAR(100) NOT NULL,
+    event_type VARCHAR(60) NOT NULL,
+    date_start DATE,
+    date_end DATE,
+    precision VARCHAR(20) NOT NULL CHECK (precision IN ('day', 'window', 'month', 'rolling')),
+    certainty VARCHAR(30) NOT NULL CHECK (certainty IN ('official_verified', 'official_unverified', 'aggregator_unverified', 'indicative')),
+    label TEXT NOT NULL,
+    basis TEXT,
+    source_url TEXT,
+    original_text TEXT NOT NULL,
+    CONSTRAINT chk_key_date_indicative_basis CHECK (certainty <> 'indicative' OR (basis IS NOT NULL AND btrim(basis) <> ''))
+);

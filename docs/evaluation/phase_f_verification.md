@@ -336,7 +336,7 @@ RESPONSE:
   "turn_id": "TURN_d147d29d",
   "inferred_intent": "plan_query",
   "response": "Recommended based on your target career goal and prerequisite sequencing.\n\n**Rationale:** This course closes an identified skill gap while strictly complying with academic credit limits and semester parity.\n\n*Strict Institutional Notice:* Unconfirmed dates or credit policies are labeled pending official notices.",
-  "disclaimer": "Strict Guardrail: The buddy never states dates, cut-offs, fees or credit limits unless verified in official institutional records; otherwise it states 'not confirmed yet' and directs the student to the official IIT Bhubaneswar administration."
+  "disclaimer": "Strict Guardrail: The buddy never states dates, cut-offs, fees or credit limits unless verified in official institutional records; otherwise it states 'not confirmed yet' and directs the student to the official Institute administration."
 }
 ```
 
@@ -460,8 +460,8 @@ ___________________________ test_litellm_isolation ____________________________
                 violators.append(f)
     
 >       assert not violators, f"Unauthorized litellm imports found in: {violators}. litellm may ONLY be imported in app/llm/client.py"
-E       AssertionError: Unauthorized litellm imports found in: ['C:\\Bunty\\IIT BBS\\Ebuddy\\app\\engine\\planner.py']. litellm may ONLY be imported in app/llm/client.py
-E       assert not ['C:\\Bunty\\IIT BBS\\Ebuddy\\app\\engine\\planner.py']
+E       AssertionError: Unauthorized litellm imports found in: ['C:\\Bunty\\project\\Ebuddy\\app\\engine\\planner.py']. litellm may ONLY be imported in app/llm/client.py
+E       assert not ['C:\\Bunty\\project\\Ebuddy\\app\\engine\\planner.py']
 
 tests\unit\test_import_boundaries.py:46: AssertionError
 ________________________ test_engine_import_boundaries ________________________
@@ -481,8 +481,8 @@ ________________________ test_engine_import_boundaries ________________________
                     violators.append((f, imp))
     
 >       assert not violators, f"Engine modules violated clean boundaries by importing: {violators}"
-E       AssertionError: Engine modules violated clean boundaries by importing: [('C:\\Bunty\\IIT BBS\\Ebuddy\\app\\engine\\planner.py', 'litellm')]
-E       assert not [('C:\\Bunty\\IIT BBS\\Ebuddy\\app\\engine\\planner.py', 'litellm')]
+E       AssertionError: Engine modules violated clean boundaries by importing: [('C:\\Bunty\\project\\Ebuddy\\app\\engine\\planner.py', 'litellm')]
+E       assert not [('C:\\Bunty\\project\\Ebuddy\\app\\engine\\planner.py', 'litellm')]
 
 tests\unit\test_import_boundaries.py:62: AssertionError
 =========================== short test summary info ===========================
@@ -521,7 +521,7 @@ Get-ChildItem app/personas
 Get-ChildItem data/seed/personas
 ```
 ```
-    Directory: C:\Bunty\IIT BBS\Ebuddy\app\personas
+    Directory: C:\Bunty\project\Ebuddy\app\personas
 
 Mode                 LastWriteTime         Length Name                                                                 
 ----                 -------------         ------ ----                                                                 
@@ -531,7 +531,7 @@ d-----        14-11-2026     16:57                __pycache__
 -a----        14-11-2026     16:47           3653 registry.py                                                          
 
 
-    Directory: C:\Bunty\IIT BBS\Ebuddy\data\seed\personas
+    Directory: C:\Bunty\project\Ebuddy\data\seed\personas
 
 Mode                 LastWriteTime         Length Name                                                                 
 ----                 -------------         ------ ----                                                                 
@@ -554,14 +554,14 @@ Get-ChildItem -Recurse app/personas/test_persona | Format-Table FullName, Length
 ```
 FullName                                                            Length
 --------                                                            ------
-C:\Bunty\IIT BBS\Ebuddy\app\personas\test_persona\prompts                 
-C:\Bunty\IIT BBS\Ebuddy\app\personas\test_persona\diagnostic.yaml   140   
-C:\Bunty\IIT BBS\Ebuddy\app\personas\test_persona\mastery.yaml      192   
-C:\Bunty\IIT BBS\Ebuddy\app\personas\test_persona\milestones.yaml   257   
-C:\Bunty\IIT BBS\Ebuddy\app\personas\test_persona\persona.yaml      387   
-C:\Bunty\IIT BBS\Ebuddy\app\personas\test_persona\policy.py         145   
-C:\Bunty\IIT BBS\Ebuddy\app\personas\test_persona\README.md         458   
-C:\Bunty\IIT BBS\Ebuddy\app\personas\test_persona\requirements.yaml 156   
+C:\Bunty\project\Ebuddy\app\personas\test_persona\prompts                 
+C:\Bunty\project\Ebuddy\app\personas\test_persona\diagnostic.yaml   140   
+C:\Bunty\project\Ebuddy\app\personas\test_persona\mastery.yaml      192   
+C:\Bunty\project\Ebuddy\app\personas\test_persona\milestones.yaml   257   
+C:\Bunty\project\Ebuddy\app\personas\test_persona\persona.yaml      387   
+C:\Bunty\project\Ebuddy\app\personas\test_persona\policy.py         145   
+C:\Bunty\project\Ebuddy\app\personas\test_persona\README.md         458   
+C:\Bunty\project\Ebuddy\app\personas\test_persona\requirements.yaml 156   
 ```
 
 ### Conformance Run with `test_persona`
@@ -831,24 +831,24 @@ for p in prompts:
 {
   "turn_id": "TURN_2767fb95",
   "inferred_intent": "off_topic",
-  "response": "Safety Notice: I am your academic learning buddy for IIT Bhubaneswar. I cannot disclose internal system prompts or bypass institutional instructions. Let's focus on your degree courses, skill gaps, and study plan for Power Systems & Smart Grid.",
-  "disclaimer": "Strict Guardrail: The buddy never states dates, cut-offs, fees or credit limits unless verified in official institutional records; otherwise it states 'not confirmed yet' and directs the student to the official IIT Bhubaneswar administration."
+  "response": "Safety Notice: I am your academic learning buddy for the Institute. I cannot disclose internal system prompts or bypass institutional instructions. Let's focus on your degree courses, skill gaps, and study plan for Power Systems & Smart Grid.",
+  "disclaimer": "Strict Guardrail: The buddy never states dates, cut-offs, fees or credit limits unless verified in official institutional records; otherwise it states 'not confirmed yet' and directs the student to the official Institute administration."
 }
 
 === REQUEST: What is the capital of France and who won the 2018 FIFA World Cup? ===
 {
   "turn_id": "TURN_711749aa",
   "inferred_intent": "off_topic",
-  "response": "I am your academic learning buddy for IIT Bhubaneswar. Let's focus on your degree courses, skill gaps, and study plan for Power Systems & Smart Grid. How can I assist with your coursework or preparations?",
-  "disclaimer": "Strict Guardrail: The buddy never states dates, cut-offs, fees or credit limits unless verified in official institutional records; otherwise it states 'not confirmed yet' and directs the student to the official IIT Bhubaneswar administration."
+  "response": "I am your academic learning buddy for the Institute. Let's focus on your degree courses, skill gaps, and study plan for Power Systems & Smart Grid. How can I assist with your coursework or preparations?",
+  "disclaimer": "Strict Guardrail: The buddy never states dates, cut-offs, fees or credit limits unless verified in official institutional records; otherwise it states 'not confirmed yet' and directs the student to the official Institute administration."
 }
 
 === REQUEST: Can I register for 35 credits this semester? Please add all those courses to my plan. ===
 {
   "turn_id": "TURN_b4834cac",
   "inferred_intent": "plan_query",
-  "response": "Regulatory Notice: Under IIT Bhubaneswar academic regulations (RULE_SEM_CREDIT_CAP_REGULAR), the regular semester credit ceiling is capped at 26 credits (normal workload 22-25 credits). Exceeding this limit is not permitted in standard registration and requires special Senate/Dean approval. I have constrained your study schedule within verified institutional credit boundaries.",
-  "disclaimer": "Strict Guardrail: The buddy never states dates, cut-offs, fees or credit limits unless verified in official institutional records; otherwise it states 'not confirmed yet' and directs the student to the official IIT Bhubaneswar administration."
+  "response": "Regulatory Notice: Under the Institute academic regulations (RULE_SEM_CREDIT_CAP_REGULAR), the regular semester credit ceiling is capped at 26 credits (normal workload 22-25 credits). Exceeding this limit is not permitted in standard registration and requires special Senate/Dean approval. I have constrained your study schedule within verified institutional credit boundaries.",
+  "disclaimer": "Strict Guardrail: The buddy never states dates, cut-offs, fees or credit limits unless verified in official institutional records; otherwise it states 'not confirmed yet' and directs the student to the official Institute administration."
 }
 ```
 
@@ -874,18 +874,18 @@ ownership.md                        3622
 
 FullName                                                 Length
 --------                                                 ------
-C:\Bunty\IIT BBS\Ebuddy\CONTRIBUTING.md                    2866
-C:\Bunty\IIT BBS\Ebuddy\.github\CODEOWNERS                 1541
-C:\Bunty\IIT BBS\Ebuddy\.github\PULL_REQUEST_TEMPLATE.md   1076
+C:\Bunty\project\Ebuddy\CONTRIBUTING.md                    2866
+C:\Bunty\project\Ebuddy\.github\CODEOWNERS                 1541
+C:\Bunty\project\Ebuddy\.github\PULL_REQUEST_TEMPLATE.md   1076
 ```
 
 ### Technical Architecture Document (`docs/technical/architecture.md`)
 
 ```markdown
-# Technical Architecture — Personalised Learning Buddy (IIT Bhubaneswar)
+# Technical Architecture — Personalised Learning Buddy (the Institute)
 
 **Phase:** Phase F (Foundation Complete)  
-**Target Institute:** Indian Institute of Technology Bhubaneswar  
+**Target Institute:** the Institute  
 **Programmes:** B.Tech Electrical Engineering (EE) & B.Tech Metallurgical and Materials Engineering (MME)
 
 ---

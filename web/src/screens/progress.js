@@ -1,100 +1,142 @@
 import { api } from '../api/client.js';
+import { celebrateNewlyProven } from '../buddy.js';
+import { readinessCardHtml } from '../engage.js';
+import { esc, badge, skill, needStudent, errorBox, tierBadge, md, pageHeader, section, ring, stackBar, tabs, wireTabs, empty } from '../ui.js';
 
-export function renderProgress(container, state, navigate) {
-  if (!state.studentId) {
-    container.innerHTML = `
-      <div class="screen-card alert-warning">
-        <p>Please complete onboarding first.</p>
-        <button class="btn btn-primary" onclick="window.location.hash='#onboard'">Go to Onboarding</button>
-      </div>
-    `;
-    return;
-  }
+const STATUS = {
+  demonstrated: ['Proven', 'success'], course_completed_only: ['Passed, not proven yet', 'warning'],
+  in_progress: ['In progress', 'info'], self_declared_only: ['Only self-rated', 'warning'], no_evidence: ['Not started', 'neutral']
+};
+const SOURCE_LABEL = {
+  timed_quiz: 'Timed quiz', quiz: 'Quiz', diagnostic: 'Diagnostic', course_grade: 'Course grade', exercise: 'Practice exercise',
+  project_rubric: 'Rubric-scored project', mock_interview: 'Mock interview', self_declaration: 'Self-declared',
+  topic_test: 'Topic test', full_mock: 'Full mock', official_gate: 'Official GATE'
+};
 
-  container.innerHTML = `
-    <div class="screen-card">
-      <div class="screen-header">
-        <h2>Goal Mastery & Competency Matrix</h2>
-        <p class="subtitle">Evidence-backed evaluation: "Completed Coursework" vs "Demonstrated Proficiency".</p>
-      </div>
+// What a student does to meet each goal-level criterion (same order as proficiency.goal_level from the server).
+const CRITERION_ACTIONS = [
+  ['project_rubric', 'Add a project score', 'a project graded with a rubric (for example a course or portfolio project)'],
+  ['timed_quiz', 'Add a test score', 'a timed test; 3 answers on one skill in Learn &amp; practise also count as one'],
+  ['mock_interview', 'Add an interview score', 'a mock interview scored by a mentor, senior or placement cell']
+];
 
-      <div id="prog-loading" class="loading-state">Evaluating competency evidence ledger...</div>
-      <div id="prog-content" style="display: none;"></div>
-    </div>
-  `;
+// What is still missing before a skill counts as proven, from the server's own criteria.
+const stillNeeded = (s) => (s.criteria || []).filter((c) => c.counts_towards_mastery && !c.met).map((c) => {
+  const m = /([<>]=?)\s*(\d+(?:\.\d+)?)/.exec(c.name || ''); const n = m ? m[2] : '';
+  if (/timed/i.test(c.name)) return `a timed test score of ${n || 70}% or more`;
+  if (/level/i.test(c.name)) return `level ${n || s.required_level} (now ${Math.round(Number(c.value) || 0)}; each good result raises it)`;
+  return c.name;
+});
 
-  loadProgress();
+const skillRow = (s) => {
+  const [txt, kind] = STATUS[s.status] || [s.status, 'neutral'];
+  const e = s.evidence;
+  const parts = [
+    e.timed_assessment_best != null ? `best test ${e.timed_assessment_best}%` : null,
+    e.project_rubric_best != null ? `project ${e.project_rubric_best}%` : null,
+    e.mock_interview_best != null ? `mock interview ${e.mock_interview_best}%` : null,
+    e.course_grade_based != null ? `from course grade ${e.course_grade_based}` : null,
+    e.self_declared != null ? `self-rated ${e.self_declared} (not counted)` : null
+  ].filter(Boolean);
+  return `<div class="skill-row">
+    <div><div class="name">${esc(s.skill_name)}</div><div class="ev">${parts.length ? esc(parts.join(' · ')) : 'nothing yet'}</div>
+      ${s.status !== 'demonstrated' && stillNeeded(s).length ? `<div class="ev still">To prove it: ${esc(stillNeeded(s).join(' and '))}</div>` : ''}</div>
+    <div><div class="bar" title="level ${s.estimated_level}, required ${s.required_level}"><span style="width:${Math.min(100, s.estimated_level)}%"></span><i style="left:${Math.min(100, s.required_level)}%"></i></div>
+      <div class="nums"><span>your level ${s.estimated_level}</span><span>needed ${s.required_level}</span></div></div>
+    <div class="pill-row" style="justify-content:flex-end;">${badge(txt, kind)} ${s.evidence_basis ? tierBadge(s.evidence_basis === 'mixed' ? 'strong' : s.evidence_basis) : ''}
+      ${s.status !== 'demonstrated' ? `<button type="button" class="btn btn-sm btn-outline" data-add-result="timed_quiz" data-skill="${esc(s.skill_id)}" aria-label="Add a test score for ${esc(s.skill_name)}">Add a test score</button>` : ''}</div>
+  </div>`;
+};
 
-  async function loadProgress() {
-    const loading = document.getElementById('prog-loading');
-    const content = document.getElementById('prog-content');
+export function renderProgress(container, state) {
+  if (!state.studentId) return needStudent(container);
+  container.innerHTML = `<div class="screen-card"><div id="pg-body" class="loading-state">Evaluating the evidence ledger…</div></div>`;
+  load();
 
+  async function load(flash = '') {
+    const body = document.getElementById('pg-body');
     try {
-      const data = await api.getProgress(state.studentId);
-      loading.style.display = 'none';
-      content.style.display = 'block';
+      const d = await api.getProgress(state.studentId);
+      const cc = d.course_completion; const pf = d.proficiency; const th = pf.thresholds;
+      const relevant = cc.goal_relevant_completed.length + cc.goal_relevant_in_progress.length;
+      const tierCount = (t) => d.evidence.filter((e) => e.reliability_tier === t).length;
+      body.className = '';
+      body.innerHTML = `
+        ${pageHeader({
+          eyebrow: 'My progress',
+          title: esc(d.goal_name),
+          subtitle: 'Two different things: the courses you have passed, and the skills you have proven in a test. Only a test proves a skill.',
+          actions: '<a class="btn btn-primary" href="#learn">Practise →</a>'
+        })}
+        ${flash}
+        ${readinessCardHtml(pf, d.goal_name)}
+        <div class="two-ledgers">
+          <div class="card"><div class="ledger">
+            ${ring(relevant ? 100 * cc.goal_relevant_completed.length / relevant : 0, 'passed', 104)}
+            <div><h3>Courses passed</h3>
+              <div class="small">${cc.goal_relevant_completed.length} of ${relevant} courses that matter for your goal · ${cc.completed_courses} passed in total · ${cc.registered_this_semester} this semester</div></div></div>
+            <table class="table" style="margin-top:12px;"><thead><tr><th>Course for your goal</th><th></th></tr></thead><tbody>
+              ${cc.goal_relevant_completed.map((c) => `<tr><td><span class="code">${esc(c.course_id)}</span> ${esc(c.title)}<div class="small muted">${c.skills.map(skill).join(', ')}</div></td><td>${badge('passed', 'success')}</td></tr>`).join('')}
+              ${cc.goal_relevant_in_progress.map((c) => `<tr><td><span class="code">${esc(c.course_id)}</span> ${esc(c.title)}<div class="small muted">${c.skills.map(skill).join(', ')}</div></td><td>${badge('this semester', 'info')}</td></tr>`).join('')}
+              ${relevant === 0 ? '<tr><td colspan="2" class="muted">No degree course maps to this goal\'s skills; the goal is pursued through its own roadmap.</td></tr>' : ''}</tbody></table></div>
 
-      const skills = data.skills || [];
-      const evidence = data.evidence || [];
-      const goalMastery = data.goal_mastery || { percentage: 0, status: 'IN_PROGRESS' };
-
-      content.innerHTML = `
-        <div class="mastery-banner">
-          <div class="mastery-metric-big">
-            <span class="label">Demonstrated Goal Mastery</span>
-            <span class="value">${(goalMastery.percentage * 100).toFixed(0)}%</span>
-            <span class="sub">${goalMastery.status}</span>
-          </div>
-          <div class="mastery-explanation">
-            <p><strong>Mastery Criteria Philosophy:</strong> Course attendance alone does not constitute competency. Every skill level upgrade requires verified evidence from diagnostics, proctored mock assessments, or verified project milestones.</p>
-          </div>
+          <div class="card"><div class="ledger">
+            ${ring(pf.percentage, 'proven', 104)}
+            <div><h3>Skills proven</h3>
+              <div class="small">${pf.skills_demonstrated} of ${pf.skills_total} skills for your goal ${pf.goal_demonstrated ? badge('goal reached', 'success') : ''}</div>
+              <p class="small muted" style="margin-top:6px;">A skill counts as proven when you score ${th.timed_quiz}% or more in a timed test and reach the level your goal needs.</p></div></div>
+            <div class="criteria" style="margin-top:12px;">${pf.goal_level.map((g, i) => {
+              const [type, cta, how] = CRITERION_ACTIONS[i] || [];
+              return `<div class="criterion"><span>${esc(g.name)}${!g.met && how ? `<details class="more-dd crit-how"><summary>What counts?</summary><div class="more-body small muted">${how}</div></details>` : ''}</span>
+                <span class="crit-right">${g.achieved} done, ${g.required} needed ${g.met ? badge('met', 'success')
+                  : type ? `<button type="button" class="btn btn-sm btn-primary" data-add-result="${type}">${cta} →</button>` : badge('open', 'warning')}</span></div>`;
+            }).join('')}</div>
+            ${pf.completed_but_not_demonstrated.length ? `<div class="alert alert-warning small"><strong>Passed but not proven yet:</strong> ${pf.completed_but_not_demonstrated.map((x) => `<button type="button" class="link-btn" data-add-result="timed_quiz" data-skill="${esc(x)}">${skill(x)}</button>`).join(', ')}.
+              Answer 3 questions on it in <a href="#learn">Learn &amp; practise</a>, or add a timed test score you got elsewhere (tap a skill).</div>` : ''}</div>
         </div>
 
-        <div class="two-col-layout" style="margin-top: 24px;">
-          <div class="col-main">
-            <h3>Skill Competency Breakdown</h3>
-            <div class="skill-matrix-list">
-              ${skills.length === 0 ? `<p class="text-muted">No skill evaluations recorded yet.</p>` : skills.map(sk => {
-                const levelPct = { NOVICE: 20, BEGINNER: 40, COMPETENT: 60, PROFICIENT: 80, EXPERT: 100 }[sk.current_level] || 10;
-                return `
-                  <div class="skill-row">
-                    <div class="skill-row-info">
-                      <span class="skill-title"><strong>${sk.skill_id}</strong></span>
-                      <span class="skill-badge badge badge-neutral">${sk.current_level}</span>
-                    </div>
-                    <div class="progress-bar-container">
-                      <div class="progress-bar-fill" style="width: ${levelPct}%;"></div>
-                    </div>
-                    <div class="skill-row-meta text-muted">
-                      <span>Confidence: ${(sk.confidence * 100).toFixed(0)}%</span>
-                      <span>Target Level: ${sk.required_level || 'PROFICIENT'}</span>
-                    </div>
-                  </div>
-                `;
-              }).join('')}
-            </div>
-          </div>
+        ${section('Skill by skill', pf.skills.length ? `<div class="card">${pf.skills.map(skillRow).join('')}</div>
+          <p class="small muted" style="margin-top:6px;">The bar is your level; the red mark is the level your goal needs.</p>` : empty('No skills are listed for this goal yet.'), `${pf.skills_demonstrated} of ${pf.skills_total} proven`)}
 
-          <div class="col-side">
-            <h3>Evidence Ledger</h3>
-            <div class="evidence-timeline">
-              ${evidence.length === 0 ? `<p class="text-muted">No evidence events logged.</p>` : evidence.map(ev => `
-                <div class="evidence-item">
-                  <div class="ev-top">
-                    <span class="ev-type badge badge-info">${ev.source_type}</span>
-                    <span class="ev-score">Score: ${(ev.score * 100).toFixed(0)}%</span>
-                  </div>
-                  <p class="ev-desc"><strong>${ev.skill_id}</strong> - ${ev.notes || 'Assessment record'}</p>
-                  <span class="ev-time text-muted">${new Date(ev.recorded_at).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })}</span>
-                </div>
-              `).join('')}
-            </div>
-          </div>
-        </div>
-      `;
-    } catch (err) {
-      loading.innerHTML = `<p class="text-error">Failed to load progress: ${err.message}</p>`;
-    }
+        <details class="card details-card"><summary><strong>Add a result or see all results</strong></summary><div style="margin-top:12px;">${tabs('evidence', [
+          { id: 'log', label: 'Add a result', html: `<div>
+              <p class="small muted">Add a test, project or mock-interview score. A self-rating is saved but never proves a skill.</p>
+              <div class="filters"><select id="ev-skill">${pf.skills.map((s) => `<option value="${s.skill_id}">${esc(s.skill_name)}</option>`).join('')}</select>
+                <select id="ev-type"><option value="timed_quiz">Timed test</option><option value="project_rubric">Graded project</option><option value="mock_interview">Mock interview</option><option value="self_declaration">Self-rating</option></select>
+                <input id="ev-score" type="number" min="0" max="100" value="80" class="inline-input" style="width:90px;" aria-label="Score" /><button class="btn btn-primary" id="ev-add">Save and update my plan</button></div>
+              <div id="ev-msg"></div></div>` },
+          { id: 'ledger', label: `All results (${d.evidence.length})`, html: `
+              <div class="card" style="margin-bottom:10px;">${stackBar([{ label: 'Tested', value: tierCount('strong'), cls: 's1' }, { label: 'Practice', value: tierCount('medium'), cls: 's2' }, { label: 'Self-rated', value: tierCount('weak'), cls: 's3' }])}
+                <p class="small muted" style="margin-top:6px;">Tested results count the most. Self-ratings count the least and, on their own, can never take a skill above level 40.</p></div>
+              <div style="overflow-x:auto;"><table class="table"><thead><tr><th>Skill</th><th>From</th><th>Score</th><th>Type</th><th>Note</th></tr></thead><tbody>
+                ${d.evidence.map((e) => `<tr><td>${esc(e.skill_name)}</td><td>${esc(SOURCE_LABEL[e.source_type] || e.source_type)}</td><td>${e.score}</td><td>${tierBadge(e.reliability_tier)}</td><td class="small muted">${esc(e.notes || '')}</td></tr>`).join('')}</tbody></table></div>` }
+        ])}</div></details>`;
+
+      wireTabs(body);
+      celebrateNewlyProven(state.studentId, pf.skills);
+      body.querySelectorAll('[data-add-result]').forEach((b) => b.addEventListener('click', () => {
+        const box = body.querySelector('#ev-add').closest('details');
+        box.open = true;
+        const logTab = box.querySelector('.tab[data-tab="log"]');
+        if (logTab) logTab.click();
+        const type = body.querySelector('#ev-type'); const sk = body.querySelector('#ev-skill');
+        type.value = b.dataset.addResult;
+        const notProven = pf.skills.find((x) => x.status !== 'demonstrated');
+        if (b.dataset.skill) sk.value = b.dataset.skill; else if (notProven) sk.value = notProven.skill_id;
+        box.classList.add('flash');
+        setTimeout(() => box.classList.remove('flash'), 1600);
+        box.scrollIntoView({ behavior: 'smooth', block: 'center' });
+        setTimeout(() => body.querySelector('#ev-score').focus({ preventScroll: true }), 350);
+      }));
+      const btn = document.getElementById('ev-add');
+      if (btn) btn.addEventListener('click', async () => {
+        const msg = document.getElementById('ev-msg');
+        btn.disabled = true;
+        try {
+          const r = await api.addEvidence(state.studentId, { skill_id: document.getElementById('ev-skill').value, source_type: document.getElementById('ev-type').value, score: parseFloat(document.getElementById('ev-score').value) });
+          await load(`<div class="alert alert-success">Saved, and your plan was updated.<br/><span class="small">${md(r.what_changed_and_why || '')}</span></div>`);
+        } catch (err) { msg.innerHTML = errorBox(err); btn.disabled = false; }
+      });
+    } catch (err) { body.className = ''; body.innerHTML = errorBox(err); }
   }
 }
-

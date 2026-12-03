@@ -9,6 +9,7 @@ pandas>=2.2.0
 pydantic>=2.6.0
 pydantic-settings>=2.2.0
 python-dotenv>=1.0.1
+openpyxl>=3.1.2
 
 # Database & ORM
 sqlalchemy>=2.0.28
@@ -17,9 +18,16 @@ psycopg[binary]>=3.1.18
 # LLM Gateway (LiteLLM strictly per Hard Rule 1)
 litellm>=1.35.0
 
-
 # Testing & Utilities
 pytest>=8.1.0
 pytest-asyncio>=0.23.0
 httpx>=0.27.0
+openpyxl>=3.1.2
+
+
+
+# Persona plugin loader (app/personas/registry.py)
+pyyaml>=6.0.3
+
+# Course recommender: transient-retry helper
 tenacity>=8.2.0

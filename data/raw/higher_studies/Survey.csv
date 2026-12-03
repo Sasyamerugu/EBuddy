@@ -1,5 +1,5 @@
 section,q_no,question,type,options,shown_to
-A,1,Branch,Dropdown,IIT BBS programmes,Everyone
+A,1,Branch,Dropdown,the Institute programmes,Everyone
 A,2,Year,Single choice,"1st, 2nd, 3rd, 4th, 5th, Dual degree",Everyone
 A,3,CGPA band,Single choice,"<6, 6-7, 7-8, 8-9, 9+",Everyone
 A,4,Any backlogs?,Single choice,"Yes, No, Prefer not to say",Everyone

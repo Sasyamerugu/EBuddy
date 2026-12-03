@@ -1,0 +1,174 @@
+/* Landing hero (#welcome): full-screen 3D mascot behind scrolling career sections.
+   The app chrome (sidebar, top bar) is hidden while body.landing-mode is set. */
+body.landing-mode .sidebar, body.landing-mode .top-nav, body.landing-mode .journey, body.landing-mode .scrim { display: none !important; }
+body.landing-mode .content-container { padding: 0; max-width: none; }
+body.landing-mode { overflow-x: clip; }
+
+.landing {
+  --ld-ink: var(--text-main); --ld-mute: var(--text-muted); --ld-line: var(--border-color);
+  --ld-glass: color-mix(in oklab, var(--bg-page) 78%, transparent);
+  --glow: #3d7fe0; --glow2: #f0b43c;
+  position: relative; color: var(--ld-ink);
+}
+.landing[data-look="sky"] { --glow: #3d7fe0; --glow2: #f0b43c; }
+.landing[data-look="sunrise"] { --glow: #ff7a1a; --glow2: #40d8ff; }
+.landing[data-look="mint"] { --glow: #28bfa1; --glow2: #ffd88a; }
+.landing[data-look="coral"] { --glow: #ff5f6d; --glow2: #ffcf5a; }
+.landing[data-look="lavender"] { --glow: #9a8bff; --glow2: #ff8fc8; }
+.landing[data-look="midnight"] { --glow: #8fbf20; --glow2: #262c38; }
+.landing[data-look="scholar"] { --glow: #3a5fa8; --glow2: #e2b04a; }
+.landing[data-look="ember"] { --glow: #ff7b29; --glow2: #ffd36b; }
+.landing[data-look="civic"] { --glow: #2f9d6b; --glow2: #f2c14e; }
+
+/* the 3D stage stays fixed behind everything */
+.ld-stage {
+  position: fixed; inset: 0; z-index: 0; overflow: hidden;
+  background:
+    radial-gradient(circle at 1px 1px, color-mix(in oklab, var(--ld-ink) 16%, transparent) 1px, transparent 1.4px) 0 0 / 22px 22px,
+    radial-gradient(ellipse 60% 55% at var(--mx, 60%) var(--my, 48%),
+      color-mix(in oklab, var(--glow) calc(32% + var(--pulse) * 22%), var(--ld-wash)) 0%,
+      color-mix(in oklab, var(--glow2) calc(8% + var(--pulse) * 10%), var(--ld-wash)) 45%, var(--ld-wash) 78%);
+}
+/* the whole page takes a slight tint of the mascot's colour, and every colour change eases in */
+@property --pulse { syntax: "<number>"; inherits: true; initial-value: 0; }
+.landing {
+  --ld-wash: color-mix(in oklab, var(--glow) 7%, var(--bg-page));
+  --pulse: 0;
+  transition: --glow 0.9s ease, --glow2 0.9s ease, --pulse 0.6s ease-out;
+}
+.landing.pulse { --pulse: 1; transition: --glow 0.9s ease, --glow2 0.9s ease, --pulse 0.12s ease-in; }
+.ld-pill .ld-dot { width: 14px; height: 14px; border-radius: 50%; background: var(--glow); box-shadow: 5px 0 0 -2px var(--glow2); transition: background 0.9s, box-shadow 0.9s; margin-right: 4px; }
+.ld-stage canvas { position: absolute; inset: 0; width: 100%; height: 100%; display: block; cursor: grab; touch-action: pan-y; }
+.ld-stage canvas:active { cursor: grabbing; }
+.ld-load { position: absolute; inset: 0; display: grid; place-items: center; color: var(--ld-mute); font-weight: 600; letter-spacing: 0.02em; }
+.ld-bubble {
+  position: absolute; left: 0; top: 0; z-index: 3; pointer-events: none; white-space: nowrap;
+  background: var(--bg-surface); color: var(--ld-ink); border: 1px solid var(--ld-line);
+  padding: 8px 14px; border-radius: 16px 16px 16px 4px; font-weight: 700; font-size: 0.95rem;
+  box-shadow: 0 8px 24px rgba(10, 14, 30, 0.14); animation: ld-pop 0.25s ease-out;
+}
+@keyframes ld-pop { from { opacity: 0; margin-top: 8px; } to { opacity: 1; margin-top: 0; } }
+
+/* top bar */
+.ld-top {
+  position: fixed; top: 0; left: 0; right: 0; z-index: 6; display: flex; align-items: center; justify-content: space-between; gap: 12px;
+  padding: 18px clamp(16px, 3vw, 36px); pointer-events: none;
+}
+.ld-top > * { pointer-events: auto; }
+.ld-brand { display: inline-flex; align-items: center; gap: 10px; text-decoration: none; color: var(--ld-ink); font-family: var(--font-serif); font-weight: 700; font-size: 1.15rem; }
+.ld-brand .brand-mark { width: 34px; height: 34px; border-radius: 10px; }
+.ld-pills, .ld-actions { display: flex; gap: 8px; align-items: center; }
+.ld-pill {
+  font: inherit; font-size: 0.88rem; font-weight: 600; min-height: 40px; padding: 0 16px; border-radius: 999px;
+  border: 1px solid color-mix(in oklab, var(--ld-ink) 35%, transparent); background: var(--ld-glass); color: var(--ld-ink);
+  display: inline-flex; align-items: center; gap: 6px; cursor: pointer; text-decoration: none; backdrop-filter: blur(8px);
+  transition: background 0.15s, border-color 0.15s, transform 0.15s;
+}
+.ld-pill:hover { border-color: var(--ld-ink); color: var(--ld-ink); transform: translateY(-1px); }
+.ld-pill[aria-pressed="true"] { background: var(--ld-ink); color: var(--bg-page); }
+.ld-pill.solid { background: var(--ld-ink); color: var(--bg-page); border-color: var(--ld-ink); }
+.ld-pill.solid:hover { color: var(--bg-page); }
+.ld-pill.icon { width: 40px; padding: 0; justify-content: center; }
+.ld-pill:focus-visible, .ld-btn:focus-visible, .ld-rail button:focus-visible { outline: 3px solid var(--glow); outline-offset: 2px; }
+
+/* career rail, like a table of contents on the right */
+.ld-rail { position: fixed; right: clamp(16px, 3vw, 36px); top: 50%; transform: translateY(-46%); z-index: 5; text-align: right; }
+.ld-rail-cap { font-size: 0.72rem; font-weight: 700; letter-spacing: 0.14em; text-transform: uppercase; color: var(--ld-mute); margin-bottom: 14px; line-height: 1.5; }
+.ld-rail ol { list-style: none; margin: 0; padding: 0; display: grid; gap: 4px; justify-items: end; }
+.ld-rail button {
+  font: inherit; font-size: 0.95rem; font-weight: 500; color: var(--ld-ink); background: transparent; cursor: pointer;
+  border: 1px solid transparent; border-radius: 999px; padding: 7px 16px; display: inline-flex; align-items: center; gap: 9px;
+  transition: border-color 0.2s, background 0.2s;
+}
+.ld-rail button::before { content: ""; width: 12px; height: 12px; border-radius: 50%; background: var(--sw, #999); box-shadow: 4px 0 0 -1px var(--sw2, transparent); opacity: 0.55; transition: opacity 0.2s, transform 0.2s; }
+.ld-rail button:hover::before, .ld-rail button.on::before { opacity: 1; transform: scale(1.15); }
+.ld-rail button.on { border-color: color-mix(in oklab, var(--ld-ink) 45%, transparent); background: var(--ld-glass); font-weight: 700; }
+
+.ld-hint { position: fixed; left: clamp(16px, 3vw, 36px); top: 92px; z-index: 4; color: var(--ld-mute); font-size: 0.85rem; pointer-events: none; }
+.ld-progress { position: fixed; left: 0; right: 0; bottom: 0; height: 3px; z-index: 6; background: color-mix(in oklab, var(--ld-ink) 8%, transparent); }
+.ld-progress span { display: block; height: 100%; background: var(--glow); transform-origin: left; transform: scaleX(0); transition: background 0.6s; }
+
+/* scrolling sections sit above the stage; only their cards catch the pointer so the bot can be dragged */
+.ld-sec { position: relative; z-index: 2; min-height: 100vh; min-height: 100svh; display: flex; align-items: center; padding: 96px clamp(16px, 5vw, 72px); pointer-events: none; }
+.ld-sec a, .ld-sec button, .ld-card, .ld-hero-copy, .ld-end-copy { pointer-events: auto; }
+.ld-hero { align-items: flex-end; padding-bottom: 10vh; }
+.ld-hero-copy { max-width: 760px; pointer-events: none; }
+.ld-hero-copy a, .ld-hero-copy .ld-cta { pointer-events: auto; }
+.ld-eyebrow { font-size: 0.76rem; font-weight: 700; letter-spacing: 0.14em; text-transform: uppercase; color: var(--ld-mute); margin: 0 0 12px; }
+.ld-num { color: var(--glow); margin-right: 6px; }
+.ld-display {
+  font-family: var(--font-sans); font-weight: 800; font-size: clamp(54px, 9vw, 128px); line-height: 0.92; letter-spacing: -0.045em;
+  color: var(--ld-ink); margin: 0 0 18px;
+}
+.ld-display.small { font-size: clamp(42px, 6vw, 84px); }
+.ld-lede { font-size: clamp(1rem, 1.3vw, 1.18rem); color: var(--ld-mute); max-width: 46ch; margin: 0 0 22px; line-height: 1.5; }
+.ld-cta { display: flex; flex-wrap: wrap; gap: 10px; }
+.ld-cta.center { justify-content: center; }
+.ld-btn {
+  font: inherit; font-weight: 700; font-size: 1rem; min-height: 48px; padding: 0 22px; border-radius: 999px; display: inline-flex; align-items: center;
+  text-decoration: none; cursor: pointer; border: 1px solid var(--ld-ink); transition: transform 0.15s, box-shadow 0.15s;
+}
+.ld-btn.solid { background: var(--ld-ink); color: var(--bg-page); }
+.ld-btn.solid:hover { color: var(--bg-page); transform: translateY(-1px); box-shadow: 0 8px 22px color-mix(in oklab, var(--glow) 40%, transparent); }
+.ld-btn.ghost { background: var(--ld-glass); color: var(--ld-ink); backdrop-filter: blur(8px); }
+.ld-btn.ghost:hover { color: var(--ld-ink); transform: translateY(-1px); }
+.ld-btn.small { min-height: 42px; font-size: 0.93rem; margin-top: 6px; }
+.ld-scroll { margin: 26px 0 0; color: var(--ld-mute); font-size: 0.85rem; animation: ld-bob 2s ease-in-out infinite; }
+@keyframes ld-bob { 50% { transform: translateY(5px); } }
+
+.ld-card {
+  max-width: 460px; background: var(--ld-glass); backdrop-filter: blur(14px); -webkit-backdrop-filter: blur(14px);
+  border: 1px solid var(--ld-line); border-radius: 26px; padding: clamp(20px, 2.4vw, 32px);
+  box-shadow: 0 20px 50px rgba(10, 14, 30, 0.08);
+  opacity: 0.35; transform: translateY(24px); transition: opacity 0.5s ease, transform 0.5s ease;
+}
+.ld-sec.in .ld-card { opacity: 1; transform: none; }
+.ld-card p { color: var(--ld-mute); margin: 0 0 14px; }
+.ld-h2 { font-family: var(--font-sans); font-weight: 800; font-size: clamp(28px, 3.2vw, 42px); line-height: 1.02; letter-spacing: -0.03em; margin: 0 0 12px; }
+.ld-points { list-style: none; margin: 0 0 14px; padding: 0; display: grid; gap: 8px; }
+.ld-points li { display: flex; gap: 10px; align-items: baseline; }
+.ld-points li::before { content: ""; flex: none; width: 8px; height: 8px; border-radius: 50%; background: var(--glow); transform: translateY(-1px); }
+.ld-goals { display: flex; flex-wrap: wrap; gap: 6px; margin: 0 0 14px; }
+.ld-goals:empty { display: none; }
+.ld-goals-cap { width: 100%; font-size: 0.72rem; font-weight: 700; letter-spacing: 0.1em; text-transform: uppercase; color: var(--ld-mute); }
+.ld-chip { font-size: 0.82rem; border: 1px solid var(--ld-line); background: var(--bg-surface); border-radius: 999px; padding: 4px 10px; }
+.ld-chip small { color: var(--ld-mute); font-weight: 700; margin-left: 2px; }
+.ld-steps { margin: 6px 0 0; padding: 0; list-style: none; counter-reset: s; display: grid; gap: 12px; }
+.ld-steps li { counter-increment: s; display: grid; grid-template-columns: 34px 1fr; column-gap: 12px; }
+.ld-steps li::before { content: counter(s); grid-row: span 2; width: 34px; height: 34px; border-radius: 50%; display: grid; place-items: center; font-weight: 800; background: var(--glow); color: #fff; }
+.ld-steps b { font-size: 1rem; }
+.ld-steps span { color: var(--ld-mute); font-size: 0.92rem; }
+
+.ld-end { justify-content: center; align-items: flex-end; padding-bottom: 12vh; text-align: center; }
+.ld-end-copy { max-width: 640px; pointer-events: none; }
+.ld-end-copy a { pointer-events: auto; }
+.ld-end .ld-lede { margin-left: auto; margin-right: auto; }
+.ld-foot { margin-top: 22px; color: var(--ld-mute); font-size: 0.85rem; }
+
+/* narrow screens: the bot stays centred at the top, text cards sit at the bottom, careers become a strip */
+@media (max-width: 860px) {
+  .ld-pills, .ld-actions .ghost, .ld-hint { display: none; }
+  .ld-rail { top: auto; bottom: 10px; left: 0; right: 0; transform: none; text-align: left; }
+  .ld-rail-cap { display: none; }
+  .ld-rail ol { display: flex; overflow-x: auto; gap: 6px; padding: 0 16px 4px; scrollbar-width: none; }
+  .ld-rail ol::-webkit-scrollbar { display: none; }
+  .ld-rail button { white-space: nowrap; font-size: 0.85rem; padding: 6px 12px; background: var(--ld-glass); backdrop-filter: blur(8px); }
+  .ld-sec { align-items: flex-end; padding: 80px 16px 72px; }
+  .ld-hero { padding-bottom: 72px; }
+  .ld-card { max-width: none; width: 100%; padding: 18px; }
+  .ld-display { font-size: clamp(44px, 13vw, 64px); }
+  .ld-scroll { display: none; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .landing, .landing.pulse { transition: none; }
+  .ld-card, .ld-pill, .ld-btn, .ld-stage, .ld-progress span { transition: none; }
+  .ld-scroll, .ld-bubble { animation: none; }
+}
+.ld-hint { transition: opacity 0.3s; }
+.landing.scrolled .ld-hint { opacity: 0; }
+/* cards scroll under the top bar: fade them out behind it */
+.ld-top { background: linear-gradient(to bottom, var(--bg-page) 0%, color-mix(in oklab, var(--bg-page) 85%, transparent) 60%, transparent 100%); padding-bottom: 26px; }
+@media (max-width: 860px) { .ld-load { place-items: start center; padding-top: 30vh; } }
+/* the closing section mirrors the hero: text bottom-left, bot cheering on the right */
+.ld-end { justify-content: flex-start; text-align: left; }
+.ld-end .ld-lede { margin-left: 0; }

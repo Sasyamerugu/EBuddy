@@ -1,0 +1,16 @@
+persona_id: "btech_upsc"
+goal_id: "GOAL_UPSC_CSE"
+description: "B.Tech Electrical (EE) or Metallurgical & Materials (MME) engineering student at the Institute, any year (Sem 1-8), preparing for UPSC Civil Services (CSE) alongside the degree. First realistic attempt: Sem 8 (current 4th years) or after graduation."
+applicable_programmes:
+  - "BTECH_EE"
+  - "BTECH_MM"        # assumed code; confirm against the app programme table (data request D02)
+target_semester_range: [1, 8]
+eligibility_notes: "Open to B.Tech EE/MME students in regular academic standing, any year. Age and attempt rules are read from facts.csv (verified rows only). Students joining in Sem 6-8 are routed by rules R8/R10."
+planner_weights:
+  cgpa_protection: 0.7
+  skill_acceleration: 0.6
+  workload_smoothing: 0.85
+fallback_goals:
+  BTECH_EE: "GOAL_EE_CORE_POWER"        # existing ee_power_core persona
+  BTECH_MM: "GOAL_FALLBACK_MME_CORE"   # stub in persona_mme_core_stub.yaml
+status: "draft_for_review"

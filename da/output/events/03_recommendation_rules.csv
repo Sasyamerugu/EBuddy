@@ -1,0 +1,13 @@
+﻿rule_id,rule_name,rule_description,applies_to_category,parameter,value
+R01,MIN_PHASE_FOR_HACKATHON,Learner must have completed at least Phase 1 (DA-PH1 Foundations) or any subsequent phase to receive hackathon recommendations.,HACKATHON,min_phase_id,DA-PH1
+R02,MIN_PHASE_FOR_COMPETITION,Learner must have completed at least Phase 1 (DA-PH1 Foundations) or any subsequent phase to receive data competition recommendations.,COMPETITION,min_phase_id,DA-PH1
+R03,RECOMMENDATION_SET_SIZE,eBuddy recommends a small curated set of 4 to 6 events per interaction once unlocked (0 when locked).,ALL,set_size,4_TO_6
+R04,CATEGORY_MIX,Recommendation sets should mix hackathons and competitions where events are available in the upcoming window.,ALL,mix_categories,TRUE
+R05,EXCLUDE_ENDED_EVENTS,Filter out events whose scheduled end month is strictly prior to the current reference month (2026-11).,ALL,end_month_cutoff,CURRENT_MONTH
+R06,PREFER_UPCOMING,Prioritize events occurring within the next 1 to 4 months before recommending events further out in the season.,ALL,upcoming_window_months,1-4
+R07,PREFER_HOME_CAMPUS,"Boost the Institute home campus events (Wissenaire, TechZephyr) for local learners.",ALL,home_campus_preference,BOOST_HOME_CAMPUS
+R08,SKILL_READINESS_MATCH,Use skill_readiness_phase_derived as a soft recommendation hint to align events with learner's current or completed phase.,ALL,soft_hint,skill_readiness_phase_derived
+R09,MANDATORY_DISPLAY_FIELDS,"Mandatory fields in event recommendation card: event_name, category_track, expected_month_range, date_wording, last_held_month_range, eligibility_raw, mode_derived, skills_required_raw.",ALL,mandatory_fields,"event_name,category_track,expected_month_range,date_wording,last_held_month_range,eligibility_raw,mode_derived,skills_required_raw"
+R10,DATE_WORDING_CAVEAT,Explicitly display EXPECTED or TENTATIVE wording in event cards since source dates are forward-looking schedules.,ALL,date_wording_display,ENFORCE_CAVEAT
+R11,DIVERSITY_QUOTA,Cap recommendations at a maximum of 2 events from the same organizer in any single recommendation set.,ALL,max_same_organiser,2
+R12,ELIGIBILITY_COMPLIANCE,Filter out events whose restriction_flags_derived or eligibility_group conflicts with learner's institutional profile.,ALL,eligibility_filter,PROFILE_COMPLIANT

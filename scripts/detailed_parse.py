@@ -285,7 +285,7 @@ def parse_projects():
             # clean suffixes
             p_clean = re.sub(r"\(PI\)", "", p)
             p_clean = re.sub(r"\(Co-PI\)", "", p_clean)
-            p_clean = re.sub(r"\(IITBBS Lead\)", "", p_clean)
+            p_clean = re.sub(r"\(Institute Lead\)", "", p_clean)
             p_clean = re.sub(r"\(Co-PI, with [^)]+\)", "", p_clean)
             p_clean = p_clean.strip()
             if not p_clean:

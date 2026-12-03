@@ -1,142 +1,142 @@
 slot_id,programme_id,semester_number,slot_name,slot_type,min_credits,max_credits,option_pool,course_id,course_type,status,source_id
-SLOT_SEM3_BREADTH_1,BTECH_EE,3,Breadth – 1,breadth,3.0,3.0,,,breadth,verified,IITBBS_EE_CURRICULUM_2016_17
-SLOT_SEM4_LATERAL_1,BTECH_EE,4,Lateral – 1,lateral,3.0,4.0,Lateral – 1 options,,lateral,verified,IITBBS_EE_CURRICULUM_2016_17
-SLOT_SEM4_BREADTH_2,BTECH_EE,4,Breadth – 2,breadth,3.0,4.0,,,breadth,verified,IITBBS_EE_CURRICULUM_2016_17
-SLOT_SEM5_LATERAL_2,BTECH_EE,5,Lateral – 2,lateral,3.0,4.0,Lateral – 2 options,,lateral,verified,IITBBS_EE_CURRICULUM_2016_17
-SLOT_SEM5_BREADTH_3,BTECH_EE,5,Breadth – 3,breadth,3.0,3.0,,,breadth,verified,IITBBS_EE_CURRICULUM_2016_17
-SLOT_SEM6_LATERAL_3,BTECH_EE,6,Lateral – 3,lateral,3.0,4.0,Lateral – 3 options,,lateral,verified,IITBBS_EE_CURRICULUM_2016_17
-SLOT_SEM6_BREADTH_4,BTECH_EE,6,Breadth – 4,breadth,3.0,4.0,,,breadth,verified,IITBBS_EE_CURRICULUM_2016_17
-SLOT_SEM7_ELECTIVE_1,BTECH_EE,7,Elective – 1,elective,3.0,4.0,"Elective – 1, 2 pool",,elective,verified,IITBBS_EE_CURRICULUM_2016_17
-SLOT_SEM7_ELECTIVE_2,BTECH_EE,7,Elective – 2,elective,3.0,3.0,"Elective – 1, 2 pool",,elective,verified,IITBBS_EE_CURRICULUM_2016_17
-SLOT_SEM8_ELECTIVE_3,BTECH_EE,8,Elective – 3,elective,3.0,4.0,"Elective – 3, 4, 5, 6 pool",,elective,verified,IITBBS_EE_CURRICULUM_2016_17
-SLOT_SEM8_ELECTIVE_4,BTECH_EE,8,Elective – 4,elective,3.0,3.0,"Elective – 3, 4, 5, 6 pool",,elective,verified,IITBBS_EE_CURRICULUM_2016_17
-SLOT_SEM8_ELECTIVE_5,BTECH_EE,8,Elective – 5,elective,3.0,3.0,"Elective – 3, 4, 5, 6 pool",,elective,verified,IITBBS_EE_CURRICULUM_2016_17
-SLOT_SEM8_ELECTIVE_6,BTECH_EE,8,Elective – 6,elective,3.0,3.0,"Elective – 3, 4, 5, 6 pool",,elective,verified,IITBBS_EE_CURRICULUM_2016_17
-MM_BREADTH_1,BTECH_MM,3,Breadth – I,Breadth,3.0,4.0,institute_breadth_pool,,breadth,verified,IITBBS_MME_CURRICULUM_2016_17
-MM_BREADTH_2,BTECH_MM,4,Breadth – II,Breadth,3.0,4.0,institute_breadth_pool,,breadth,verified,IITBBS_MME_CURRICULUM_2016_17
-MM_LATERAL_1,BTECH_MM,4,Lateral – 1,Lateral,3.0,4.0,mme_lateral_pool,,lateral,verified,IITBBS_MME_CURRICULUM_2016_17
-MM_BREADTH_3,BTECH_MM,5,Breadth – III,Breadth,3.0,4.0,institute_breadth_pool,,breadth,verified,IITBBS_MME_CURRICULUM_2016_17
-MM_LATERAL_2,BTECH_MM,5,Lateral – II,Lateral,3.0,4.0,mme_lateral_pool,,lateral,verified,IITBBS_MME_CURRICULUM_2016_17
-MM_BREADTH_4,BTECH_MM,6,Breadth – IV,Breadth,3.0,4.0,institute_breadth_pool,,breadth,verified,IITBBS_MME_CURRICULUM_2016_17
-MM_LATERAL_3,BTECH_MM,6,Lateral – III,Lateral,3.0,4.0,mme_lateral_pool,,lateral,verified,IITBBS_MME_CURRICULUM_2016_17
-MM_ELECTIVE_1,BTECH_MM,7,Elective – I,Elective,3.0,3.0,mme_elective_pool,,elective,verified,IITBBS_MME_CURRICULUM_2016_17
-MM_ELECTIVE_2,BTECH_MM,8,Elective – II,Elective,3.0,3.0,mme_elective_pool,,elective,verified,IITBBS_MME_CURRICULUM_2016_17
-MM_ELECTIVE_3,BTECH_MM,8,Elective – III,Elective,3.0,3.0,mme_elective_pool,,elective,verified,IITBBS_MME_CURRICULUM_2016_17
-MM_ELECTIVE_4,BTECH_MM,8,Elective – IV,Elective,3.0,3.0,mme_elective_pool,,elective,verified,IITBBS_MME_CURRICULUM_2016_17
-MM_ELECTIVE_5,BTECH_MM,8,Elective – V,Elective,3.0,3.0,mme_elective_pool,,elective,verified,IITBBS_MME_CURRICULUM_2016_17
-REQ_EE_MA1L001,BTECH_EE,1,Mathematics – 1,core,4.0,4.0,,MA1L001,Common Core,verified,IITBBS_EE_CURRICULUM_2016_17
-REQ_EE_ID1T001,BTECH_EE,1,Extra Academic Activity – 1,extra academic activity,1.0,1.0,,ID1T001,Extra Academic Activity,verified,IITBBS_EE_CURRICULUM_2016_17
-REQ_EE_MA1L002,BTECH_EE,2,Mathematics – 2,core,4.0,4.0,,MA1L002,Common Core,verified,IITBBS_EE_CURRICULUM_2016_17
-REQ_EE_ID1T002,BTECH_EE,2,Extra Academic Activity – 2,extra academic activity,1.0,1.0,,ID1T002,Extra Academic Activity,verified,IITBBS_EE_CURRICULUM_2016_17
-REQ_EE_EC2L001,BTECH_EE,3,Introduction to Electronics,core,4.0,4.0,,EC2L001,Common Core,verified,IITBBS_EE_CURRICULUM_2016_17
-REQ_EE_ID2L001,BTECH_EE,3,Introduction to Material Science and Engineering,core,2.0,2.0,,ID2L001,Institute Core,verified,IITBBS_EE_CURRICULUM_2016_17
-REQ_EE_ID2L002,BTECH_EE,3,Introduction to Bio Science and Technology,core,2.0,2.0,,ID2L002,Institute Core,verified,IITBBS_EE_CURRICULUM_2016_17
-REQ_EE_MA2L003,BTECH_EE,3,Probability Statistics and Stochastic Processes,core,4.0,4.0,,MA2L003,Institute Core,verified,IITBBS_EE_CURRICULUM_2016_17
-REQ_EE_EC2L002,BTECH_EE,3,Signals and Systems,core,4.0,4.0,,EC2L002,Vertical Core,verified,IITBBS_EE_CURRICULUM_2016_17
-REQ_EE_EC2P001,BTECH_EE,3,Introduction to Electronics Laboratory,laboratory,2.0,2.0,,EC2P001,Laboratory,verified,IITBBS_EE_CURRICULUM_2016_17
-REQ_EE_EC2P002,BTECH_EE,3,Signals and Systems Laboratory,laboratory,2.0,2.0,,EC2P002,Laboratory,verified,IITBBS_EE_CURRICULUM_2016_17
-REQ_EE_EE2S001,BTECH_EE,3,Seminar,seminar,2.0,2.0,,EE2S001,Seminar,verified,IITBBS_EE_CURRICULUM_2016_17
-REQ_EE_ID2L003,BTECH_EE,4,"Environmental Science, Technology and Management",core,2.0,2.0,,ID2L003,Institute Core,verified,IITBBS_EE_CURRICULUM_2016_17
-REQ_EE_EE2L001,BTECH_EE,4,Network Theory,core,4.0,4.0,,EE2L001,Vertical Core,verified,IITBBS_EE_CURRICULUM_2016_17
-REQ_EE_EE2L003,BTECH_EE,4,Electric Machines,core,4.0,4.0,,EE2L003,Vertical Core,verified,IITBBS_EE_CURRICULUM_2016_17
-REQ_EE_EC2L006,BTECH_EE,4,Digital Electronics and Microprocessor,core,4.0,4.0,,EC2L006,Vertical Core,verified,IITBBS_EE_CURRICULUM_2016_17
-REQ_EE_EE2P003,BTECH_EE,4,Electric Machines Laboratory,laboratory,2.0,2.0,,EE2P003,Laboratory,verified,IITBBS_EE_CURRICULUM_2016_17
-REQ_EE_EC2P006,BTECH_EE,4,Digital Electronics and Microprocessor Laboratory,laboratory,2.0,2.0,,EC2P006,Laboratory,verified,IITBBS_EE_CURRICULUM_2016_17
-REQ_EE_EE2L002,BTECH_EE,4,"Transducers, Sensors and Measurement",lateral,3.0,3.0,,EE2L002,Lateral,verified,IITBBS_EE_CURRICULUM_2016_17
-REQ_EE_EE2L004,BTECH_EE,4,Introduction to Electromagnetic Engineering,lateral,3.0,3.0,,EE2L004,Lateral,verified,IITBBS_EE_CURRICULUM_2016_17
-REQ_EE_EE3L004,BTECH_EE,5,Power Electronics,core,4.0,4.0,,EE3L004,Vertical Core,verified,IITBBS_EE_CURRICULUM_2016_17
-REQ_EE_EE3L007,BTECH_EE,5,Electrical Power Transmission and Distribution,core,4.0,4.0,,EE3L007,Vertical Core,verified,IITBBS_EE_CURRICULUM_2016_17
-REQ_EE_EE3L010,BTECH_EE,5,Measurement and Instrumentation,core,3.0,3.0,,EE3L010,Vertical Core,verified,IITBBS_EE_CURRICULUM_2016_17
-REQ_EE_EE3L011,BTECH_EE,5,Electromagnetic Field Theory,core,3.0,3.0,,EE3L011,Vertical Core,verified,IITBBS_EE_CURRICULUM_2016_17
-REQ_EE_EE3P004,BTECH_EE,5,Power Electronics Laboratory,laboratory,2.0,2.0,,EE3P004,Laboratory,verified,IITBBS_EE_CURRICULUM_2016_17
-REQ_EE_EE3P005,BTECH_EE,5,Measurement and Instrumentation Laboratory,laboratory,2.0,2.0,,EE3P005,Laboratory,verified,IITBBS_EE_CURRICULUM_2016_17
-REQ_EE_EE3L005,BTECH_EE,5,Control System Technology,lateral,3.0,3.0,,EE3L005,Lateral,verified,IITBBS_EE_CURRICULUM_2016_17
-REQ_EE_EE3L006,BTECH_EE,5,Signals and Circuits,lateral,3.0,3.0,,EE3L006,Lateral,verified,IITBBS_EE_CURRICULUM_2016_17
-REQ_EE_EE3L003,BTECH_EE,6,Control Systems,core,4.0,4.0,,EE3L003,Vertical Core,verified,IITBBS_EE_CURRICULUM_2016_17
-REQ_EE_EC3L003,BTECH_EE,6,Digital Signal Processing,core,4.0,4.0,,EC3L003,Vertical Core,verified,IITBBS_EE_CURRICULUM_2016_17
-REQ_EE_EE3L012,BTECH_EE,6,Power System Operation and Control,core,4.0,4.0,,EE3L012,Vertical Core,verified,IITBBS_EE_CURRICULUM_2016_17
-REQ_EE_EE3P002,BTECH_EE,6,Control Systems Laboratory,laboratory,2.0,2.0,,EE3P002,Laboratory,verified,IITBBS_EE_CURRICULUM_2016_17
-REQ_EE_EC3P002,BTECH_EE,6,Digital Signal Processing Laboratory,laboratory,2.0,2.0,,EC3P002,Laboratory,verified,IITBBS_EE_CURRICULUM_2016_17
-REQ_EE_EE3P006,BTECH_EE,6,Power Systems Laboratory,laboratory,2.0,2.0,,EE3P006,Laboratory,verified,IITBBS_EE_CURRICULUM_2016_17
-REQ_EE_EE3L008,BTECH_EE,6,Soft Computing and Applications,lateral,3.0,3.0,,EE3L008,Lateral,verified,IITBBS_EE_CURRICULUM_2016_17
-REQ_EE_EE3L009,BTECH_EE,6,Utilization of Electric Power,lateral,3.0,3.0,,EE3L009,Lateral,verified,IITBBS_EE_CURRICULUM_2016_17
-REQ_EE_EE4L005,BTECH_EE,7,Digital Control Systems,core,3.0,3.0,,EE4L005,Vertical Core,verified,IITBBS_EE_CURRICULUM_2016_17
-REQ_EE_EE4L006,BTECH_EE,7,Renewable Energy Systems,core,3.0,3.0,,EE4L006,Vertical Core,verified,IITBBS_EE_CURRICULUM_2016_17
-REQ_EE_EE4T001,BTECH_EE,7,Industrial Training Defence,training,2.0,2.0,,EE4T001,Training,verified,IITBBS_EE_CURRICULUM_2016_17
-REQ_EE_EE4D001,BTECH_EE,7,Project – Part 1,project,4.0,4.0,,EE4D001,Project,verified,IITBBS_EE_CURRICULUM_2016_17
-REQ_EE_CS4L003,BTECH_EE,7,Artificial Intelligence,elective,3.0,3.0,,CS4L003,Elective,verified,IITBBS_EE_CURRICULUM_2016_17
-REQ_EE_CS6L001,BTECH_EE,7,Computational Intelligence,elective,3.0,3.0,,CS6L001,Elective,verified,IITBBS_EE_CURRICULUM_2016_17
-REQ_EE_EC4L001,BTECH_EE,7,Semiconductor Devices,elective,3.0,3.0,,EC4L001,Elective,verified,IITBBS_EE_CURRICULUM_2016_17
-REQ_EE_EC4L002,BTECH_EE,7,Opto-Electronics,elective,3.0,3.0,,EC4L002,Elective,verified,IITBBS_EE_CURRICULUM_2016_17
-REQ_EE_EC6L002,BTECH_EE,7,Image and Video Processing,elective,4.0,4.0,,EC6L002,Elective,verified,IITBBS_EE_CURRICULUM_2016_17
-REQ_EE_EC6L005,BTECH_EE,7,Statistical Signal Processing,elective,3.0,3.0,,EC6L005,Elective,verified,IITBBS_EE_CURRICULUM_2016_17
-REQ_EE_EC6L012,BTECH_EE,7,Optical Communication,elective,3.0,3.0,,EC6L012,Elective,verified,IITBBS_EE_CURRICULUM_2016_17
-REQ_EE_EE6L002,BTECH_EE,7,Electric Power Quality,elective,3.0,3.0,,EE6L002,Elective,verified,IITBBS_EE_CURRICULUM_2016_17
-REQ_EE_EE6L007,BTECH_EE,7,Industrial Instrumentation,elective,3.0,3.0,,EE6L007,Elective,verified,IITBBS_EE_CURRICULUM_2016_17
-REQ_EE_EE6L009,BTECH_EE,7,High Voltage Engineering,elective,3.0,3.0,,EE6L009,Elective,verified,IITBBS_EE_CURRICULUM_2016_17
-REQ_EE_EE6L010,BTECH_EE,7,Advanced Power Electronics,elective,3.0,3.0,,EE6L010,Elective,verified,IITBBS_EE_CURRICULUM_2016_17
-REQ_EE_EE6L011,BTECH_EE,7,Energy Storage Systems,elective,3.0,3.0,,EE6L011,Elective,verified,IITBBS_EE_CURRICULUM_2016_17
-REQ_EE_EE4P002,BTECH_EE,8,Renewable Energy Systems Laboratory,laboratory,2.0,2.0,,EE4P002,Laboratory,verified,IITBBS_EE_CURRICULUM_2016_17
-REQ_EE_EE4D002,BTECH_EE,8,Project – Part 2,project,6.0,6.0,,EE4D002,Project,verified,IITBBS_EE_CURRICULUM_2016_17
-REQ_EE_EC4L003,BTECH_EE,8,VLSI Design,elective,3.0,3.0,,EC4L003,Elective,verified,IITBBS_EE_CURRICULUM_2016_17
-REQ_EE_EC6L015,BTECH_EE,8,Biomedical Signal Processing,elective,3.0,3.0,,EC6L015,Elective,verified,IITBBS_EE_CURRICULUM_2016_17
-REQ_EE_EC6L016,BTECH_EE,8,Computational Electromagnetics,elective,3.0,3.0,,EC6L016,Elective,verified,IITBBS_EE_CURRICULUM_2016_17
-REQ_EE_EC6L017,BTECH_EE,8,Semiconductor Device Modelling,elective,3.0,3.0,,EC6L017,Elective,verified,IITBBS_EE_CURRICULUM_2016_17
-REQ_EE_EC6L019,BTECH_EE,8,Fiber Optic Sensors,elective,3.0,3.0,,EC6L019,Elective,verified,IITBBS_EE_CURRICULUM_2016_17
-REQ_EE_EC6L023,BTECH_EE,8,Adaptive Signal Processing,elective,3.0,3.0,,EC6L023,Elective,verified,IITBBS_EE_CURRICULUM_2016_17
-REQ_EE_EC6L024,BTECH_EE,8,Array Signal Processing,elective,3.0,3.0,,EC6L024,Elective,verified,IITBBS_EE_CURRICULUM_2016_17
-REQ_EE_EC6L027,BTECH_EE,8,Pattern Recognition,elective,3.0,3.0,,EC6L027,Elective,verified,IITBBS_EE_CURRICULUM_2016_17
-REQ_EE_EC6L030,BTECH_EE,8,Embedded Systems,elective,3.0,3.0,,EC6L030,Elective,verified,IITBBS_EE_CURRICULUM_2016_17
-REQ_EE_EC6L031,BTECH_EE,8,Computer Vision,elective,3.0,3.0,,EC6L031,Elective,verified,IITBBS_EE_CURRICULUM_2016_17
-REQ_EE_EE4L003,BTECH_EE,8,Electric Drives,elective,3.0,3.0,,EE4L003,Elective,verified,IITBBS_EE_CURRICULUM_2016_17
-REQ_EE_EE4L004,BTECH_EE,8,Advanced Electric Machines,elective,3.0,3.0,,EE4L004,Elective,verified,IITBBS_EE_CURRICULUM_2016_17
-REQ_EE_EE6L004,BTECH_EE,8,Power System Protection,elective,4.0,4.0,,EE6L004,Elective,verified,IITBBS_EE_CURRICULUM_2016_17
-REQ_EE_EE6L005,BTECH_EE,8,HVDC and Flexible AC Transmission Systems,elective,3.0,3.0,,EE6L005,Elective,verified,IITBBS_EE_CURRICULUM_2016_17
-REQ_EE_EE6L014,BTECH_EE,8,Smart Grid Technology,elective,3.0,3.0,,EE6L014,Elective,verified,IITBBS_EE_CURRICULUM_2016_17
-REQ_EE_EE6L015,BTECH_EE,8,Advanced High Voltage Engineering,elective,3.0,3.0,,EE6L015,Elective,verified,IITBBS_EE_CURRICULUM_2016_17
-REQ_EE_EE6L017,BTECH_EE,8,Distribution System Engineering,elective,3.0,3.0,,EE6L017,Elective,verified,IITBBS_EE_CURRICULUM_2016_17
-REQ_EE_EE6L018,BTECH_EE,8,Power System Planning,elective,3.0,3.0,,EE6L018,Elective,verified,IITBBS_EE_CURRICULUM_2016_17
-REQ_EE_EC2L005,BTECH_EE,,Basic Electronics,common_core,4.0,4.0,,EC2L005,Common Core,verified,IITBBS_EE_CURRICULUM_2016_17
-REQ_EE_EC6L004,BTECH_EE,,Advanced Digital Signal Processing,elective,3.0,3.0,,EC6L004,Vertical Elective,verified,IITBBS_EE_CURRICULUM_2016_17
-REQ_MM_EC2L005,BTECH_MM,3,Basic Electronics,common_core,4.0,4.0,,EC2L005,Common Core,verified,IITBBS_MME_CURRICULUM_2016_17
-REQ_MM_ML2L002,BTECH_MM,3,Thermodynamics of Materials,core,3.0,3.0,,ML2L002,core,verified,IITBBS_MME_CURRICULUM_2016_17
-REQ_MM_ML2L003,BTECH_MM,3,Materials Processing,core,3.0,3.0,,ML2L003,core,verified,IITBBS_MME_CURRICULUM_2016_17
-REQ_MM_ML2P001,BTECH_MM,3,Introduction to Materials Laboratory,core,2.0,2.0,,ML2P001,core,verified,IITBBS_MME_CURRICULUM_2016_17
-REQ_MM_ML2P002,BTECH_MM,3,Materials Processing Laboratory,core,2.0,2.0,,ML2P002,core,verified,IITBBS_MME_CURRICULUM_2016_17
-REQ_MM_ML2L004,BTECH_MM,4,Transport Phenomena and Kinetics of Metallurgical Processes,core,4.0,4.0,,ML2L004,core,verified,IITBBS_MME_CURRICULUM_2016_17
-REQ_MM_ML2L005,BTECH_MM,4,Physical Metallurgy,core,3.0,3.0,,ML2L005,core,verified,IITBBS_MME_CURRICULUM_2016_17
-REQ_MM_ML2L006,BTECH_MM,4,Advances in nanoscience and nanotechnology,core,3.0,3.0,,ML2L006,core,verified,IITBBS_MME_CURRICULUM_2016_17
-REQ_MM_ML2P003,BTECH_MM,4,Physical Metallurgy Laboratory,core,2.0,2.0,,ML2P003,core,verified,IITBBS_MME_CURRICULUM_2016_17
-REQ_MM_ML2P004,BTECH_MM,4,Thermodynamics of Materials Laboratory,core,2.0,2.0,,ML2P004,core,verified,IITBBS_MME_CURRICULUM_2016_17
-REQ_MM_ML3L001,BTECH_MM,5,Mineral processing,core,3.0,3.0,,ML3L001,core,verified,IITBBS_MME_CURRICULUM_2016_17
-REQ_MM_ML3L002,BTECH_MM,5,Corrosion and surface engineering,core,3.0,3.0,,ML3L002,core,verified,IITBBS_MME_CURRICULUM_2016_17
-REQ_MM_ML3L003,BTECH_MM,5,Mechanical properties and testing of materials,core,3.0,3.0,,ML3L003,core,verified,IITBBS_MME_CURRICULUM_2016_17
-REQ_MM_ML3P001,BTECH_MM,5,Mechanical testing & working laboratory,core,2.0,2.0,,ML3P001,core,verified,IITBBS_MME_CURRICULUM_2016_17
-REQ_MM_ML3P002,BTECH_MM,5,Materials characterization laboratory – I,core,2.0,2.0,,ML3P002,core,verified,IITBBS_MME_CURRICULUM_2016_17
-REQ_MM_ML3L004,BTECH_MM,6,Phase transformation of materials,core,3.0,3.0,,ML3L004,core,verified,IITBBS_MME_CURRICULUM_2016_17
-REQ_MM_ML3L005,BTECH_MM,6,Chemical metallurgy,core,3.0,3.0,,ML3L005,core,verified,IITBBS_MME_CURRICULUM_2016_17
-REQ_MM_ML3L006,BTECH_MM,6,Materials characterization,core,3.0,3.0,,ML3L006,core,verified,IITBBS_MME_CURRICULUM_2016_17
-REQ_MM_ML3P003,BTECH_MM,6,Simulation and modeling laboratory,core,2.0,2.0,,ML3P003,core,verified,IITBBS_MME_CURRICULUM_2016_17
-REQ_MM_ML4L001_CORE,BTECH_MM,7,Light metals and alloys,core,3.0,3.0,,ML4L001_CORE,core,verified,IITBBS_MME_CURRICULUM_2016_17
-REQ_MM_ML4L002_CORE,BTECH_MM,7,Elements of electroceramics,core,3.0,3.0,,ML4L002_CORE,core,verified,IITBBS_MME_CURRICULUM_2016_17
-REQ_MM_ML4L003_CORE,BTECH_MM,7,Polymers and nanocomposites,core,3.0,3.0,,ML4L003_CORE,core,verified,IITBBS_MME_CURRICULUM_2016_17
-REQ_MM_ML4P001,BTECH_MM,7,Materials characterization laboratory – II,core,2.0,2.0,,ML4P001,core,verified,IITBBS_MME_CURRICULUM_2016_17
-REQ_MM_ML4P002,BTECH_MM,7,Process control and instrumentation laboratory,core,2.0,2.0,,ML4P002,core,verified,IITBBS_MME_CURRICULUM_2016_17
-REQ_MM_ML4L001_ELEC,BTECH_MM,7,Joining of metals and alloys,elective,3.0,3.0,mme_elective_pool,ML4L001_ELEC,elective,verified,IITBBS_MME_CURRICULUM_2016_17
-REQ_MM_ML4L002_ELEC,BTECH_MM,7,Solidification of metals and alloys,elective,3.0,3.0,mme_elective_pool,ML4L002_ELEC,elective,verified,IITBBS_MME_CURRICULUM_2016_17
-REQ_MM_ML4L003_ELEC,BTECH_MM,7,Electrochemical methods in metallurgy,elective,3.0,3.0,mme_elective_pool,ML4L003_ELEC,elective,verified,IITBBS_MME_CURRICULUM_2016_17
-REQ_MM_ML4L004,BTECH_MM,8,Powder metallurgy,elective,3.0,3.0,mme_elective_pool,ML4L004,elective,verified,IITBBS_MME_CURRICULUM_2016_17
-REQ_MM_ML4L005,BTECH_MM,8,Materials design and selection,elective,3.0,3.0,mme_elective_pool,ML4L005,elective,verified,IITBBS_MME_CURRICULUM_2016_17
-REQ_MM_ML4L006,BTECH_MM,8,Energy materials,elective,3.0,3.0,mme_elective_pool,ML4L006,elective,verified,IITBBS_MME_CURRICULUM_2016_17
-REQ_MM_ML4L007,BTECH_MM,8,Crystallography and x-ray diffraction,elective,3.0,3.0,mme_elective_pool,ML4L007,elective,verified,IITBBS_MME_CURRICULUM_2016_17
-REQ_MM_ML4L008,BTECH_MM,8,Micro Electro Mechanical Systems,elective,3.0,3.0,mme_elective_pool,ML4L008,elective,verified,IITBBS_MME_CURRICULUM_2016_17
-REQ_MM_ML4L009,BTECH_MM,8,Physics of materials,elective,3.0,3.0,mme_elective_pool,ML4L009,elective,verified,IITBBS_MME_CURRICULUM_2016_17
-REQ_MM_ML4L010,BTECH_MM,8,Science and technology of composite materials,elective,3.0,3.0,mme_elective_pool,ML4L010,elective,verified,IITBBS_MME_CURRICULUM_2016_17
-REQ_MM_ML4L011,BTECH_MM,8,Biomaterials,elective,3.0,3.0,mme_elective_pool,ML4L011,elective,verified,IITBBS_MME_CURRICULUM_2016_17
-REQ_MM_ML4L012,BTECH_MM,8,Materials in archaeology,elective,3.0,3.0,mme_elective_pool,ML4L012,elective,verified,IITBBS_MME_CURRICULUM_2016_17
-REQ_MM_ML4L013,BTECH_MM,8,Mineral process plant design,elective,3.0,3.0,mme_elective_pool,ML4L013,elective,verified,IITBBS_MME_CURRICULUM_2016_17
-REQ_MM_ML4L014,BTECH_MM,8,"Fuels, furnaces and refractories",elective,3.0,3.0,mme_elective_pool,ML4L014,elective,verified,IITBBS_MME_CURRICULUM_2016_17
-REQ_MM_ML4L015,BTECH_MM,8,Materials recycling and sustainability,elective,3.0,3.0,mme_elective_pool,ML4L015,elective,verified,IITBBS_MME_CURRICULUM_2016_17
-REQ_MM_ID2L001,BTECH_MM,4,Introduction to Material Science and Engineering,lateral,2.0,2.0,mme_lateral_pool,ID2L001,lateral,verified,IITBBS_MME_CURRICULUM_2016_17
-REQ_MM_ID2L002,BTECH_MM,4,Introduction to Bio Science and Technology,lateral,2.0,2.0,mme_lateral_pool,ID2L002,lateral,verified,IITBBS_MME_CURRICULUM_2016_17
-REQ_MM_ID2L003,BTECH_MM,4,"Environmental Science, Technology and Management",lateral,2.0,2.0,mme_lateral_pool,ID2L003,lateral,verified,IITBBS_MME_CURRICULUM_2016_17
+SLOT_SEM3_BREADTH_1,BTECH_EE,3,Breadth – 1,breadth,3.0,3.0,,,breadth,verified,INST_EE_CURRICULUM_2016_17
+SLOT_SEM4_LATERAL_1,BTECH_EE,4,Lateral – 1,lateral,3.0,4.0,Lateral – 1 options,,lateral,verified,INST_EE_CURRICULUM_2016_17
+SLOT_SEM4_BREADTH_2,BTECH_EE,4,Breadth – 2,breadth,3.0,4.0,,,breadth,verified,INST_EE_CURRICULUM_2016_17
+SLOT_SEM5_LATERAL_2,BTECH_EE,5,Lateral – 2,lateral,3.0,4.0,Lateral – 2 options,,lateral,verified,INST_EE_CURRICULUM_2016_17
+SLOT_SEM5_BREADTH_3,BTECH_EE,5,Breadth – 3,breadth,3.0,3.0,,,breadth,verified,INST_EE_CURRICULUM_2016_17
+SLOT_SEM6_LATERAL_3,BTECH_EE,6,Lateral – 3,lateral,3.0,4.0,Lateral – 3 options,,lateral,verified,INST_EE_CURRICULUM_2016_17
+SLOT_SEM6_BREADTH_4,BTECH_EE,6,Breadth – 4,breadth,3.0,4.0,,,breadth,verified,INST_EE_CURRICULUM_2016_17
+SLOT_SEM7_ELECTIVE_1,BTECH_EE,7,Elective – 1,elective,3.0,4.0,"Elective – 1, 2 pool",,elective,verified,INST_EE_CURRICULUM_2016_17
+SLOT_SEM7_ELECTIVE_2,BTECH_EE,7,Elective – 2,elective,3.0,3.0,"Elective – 1, 2 pool",,elective,verified,INST_EE_CURRICULUM_2016_17
+SLOT_SEM8_ELECTIVE_3,BTECH_EE,8,Elective – 3,elective,3.0,4.0,"Elective – 3, 4, 5, 6 pool",,elective,verified,INST_EE_CURRICULUM_2016_17
+SLOT_SEM8_ELECTIVE_4,BTECH_EE,8,Elective – 4,elective,3.0,3.0,"Elective – 3, 4, 5, 6 pool",,elective,verified,INST_EE_CURRICULUM_2016_17
+SLOT_SEM8_ELECTIVE_5,BTECH_EE,8,Elective – 5,elective,3.0,3.0,"Elective – 3, 4, 5, 6 pool",,elective,verified,INST_EE_CURRICULUM_2016_17
+SLOT_SEM8_ELECTIVE_6,BTECH_EE,8,Elective – 6,elective,3.0,3.0,"Elective – 3, 4, 5, 6 pool",,elective,verified,INST_EE_CURRICULUM_2016_17
+MM_BREADTH_1,BTECH_MM,3,Breadth – I,breadth,3.0,4.0,institute_breadth_pool,,breadth,verified,INST_MME_CURRICULUM_2016_17
+MM_BREADTH_2,BTECH_MM,4,Breadth – II,breadth,3.0,4.0,institute_breadth_pool,,breadth,verified,INST_MME_CURRICULUM_2016_17
+MM_LATERAL_1,BTECH_MM,4,Lateral – 1,lateral,3.0,4.0,mme_lateral_pool,,lateral,verified,INST_MME_CURRICULUM_2016_17
+MM_BREADTH_3,BTECH_MM,5,Breadth – III,breadth,3.0,4.0,institute_breadth_pool,,breadth,verified,INST_MME_CURRICULUM_2016_17
+MM_LATERAL_2,BTECH_MM,5,Lateral – II,lateral,3.0,4.0,mme_lateral_pool,,lateral,verified,INST_MME_CURRICULUM_2016_17
+MM_BREADTH_4,BTECH_MM,6,Breadth – IV,breadth,3.0,4.0,institute_breadth_pool,,breadth,verified,INST_MME_CURRICULUM_2016_17
+MM_LATERAL_3,BTECH_MM,6,Lateral – III,lateral,3.0,4.0,mme_lateral_pool,,lateral,verified,INST_MME_CURRICULUM_2016_17
+MM_ELECTIVE_1,BTECH_MM,7,Elective – I,elective,3.0,3.0,mme_elective_pool,,elective,verified,INST_MME_CURRICULUM_2016_17
+MM_ELECTIVE_2,BTECH_MM,8,Elective – II,elective,3.0,3.0,mme_elective_pool,,elective,verified,INST_MME_CURRICULUM_2016_17
+MM_ELECTIVE_3,BTECH_MM,8,Elective – III,elective,3.0,3.0,mme_elective_pool,,elective,verified,INST_MME_CURRICULUM_2016_17
+MM_ELECTIVE_4,BTECH_MM,8,Elective – IV,elective,3.0,3.0,mme_elective_pool,,elective,verified,INST_MME_CURRICULUM_2016_17
+MM_ELECTIVE_5,BTECH_MM,8,Elective – V,elective,3.0,3.0,mme_elective_pool,,elective,verified,INST_MME_CURRICULUM_2016_17
+REQ_EE_MA1L001,BTECH_EE,1,Mathematics – 1,core,4.0,4.0,,MA1L001,common core,verified,INST_EE_CURRICULUM_2016_17
+REQ_EE_ID1T001,BTECH_EE,1,Extra Academic Activity – 1,extra academic activity,1.0,1.0,,ID1T001,extra academic activity,verified,INST_EE_CURRICULUM_2016_17
+REQ_EE_MA1L002,BTECH_EE,2,Mathematics – 2,core,4.0,4.0,,MA1L002,common core,verified,INST_EE_CURRICULUM_2016_17
+REQ_EE_ID1T002,BTECH_EE,2,Extra Academic Activity – 2,extra academic activity,1.0,1.0,,ID1T002,extra academic activity,verified,INST_EE_CURRICULUM_2016_17
+REQ_EE_EC2L001,BTECH_EE,3,Introduction to Electronics,core,4.0,4.0,,EC2L001,common core,verified,INST_EE_CURRICULUM_2016_17
+REQ_EE_ID2L001,BTECH_EE,3,Introduction to Material Science and Engineering,core,2.0,2.0,,ID2L001,institute core,verified,INST_EE_CURRICULUM_2016_17
+REQ_EE_ID2L002,BTECH_EE,3,Introduction to Bio Science and Technology,core,2.0,2.0,,ID2L002,institute core,verified,INST_EE_CURRICULUM_2016_17
+REQ_EE_MA2L003,BTECH_EE,3,Probability Statistics and Stochastic Processes,core,4.0,4.0,,MA2L003,institute core,verified,INST_EE_CURRICULUM_2016_17
+REQ_EE_EC2L002,BTECH_EE,3,Signals and Systems,core,4.0,4.0,,EC2L002,vertical core,verified,INST_EE_CURRICULUM_2016_17
+REQ_EE_EC2P001,BTECH_EE,3,Introduction to Electronics Laboratory,laboratory,2.0,2.0,,EC2P001,laboratory,verified,INST_EE_CURRICULUM_2016_17
+REQ_EE_EC2P002,BTECH_EE,3,Signals and Systems Laboratory,laboratory,2.0,2.0,,EC2P002,laboratory,verified,INST_EE_CURRICULUM_2016_17
+REQ_EE_EE2S001,BTECH_EE,3,Seminar,seminar,2.0,2.0,,EE2S001,seminar,verified,INST_EE_CURRICULUM_2016_17
+REQ_EE_ID2L003,BTECH_EE,4,"Environmental Science, Technology and Management",core,2.0,2.0,,ID2L003,institute core,verified,INST_EE_CURRICULUM_2016_17
+REQ_EE_EE2L001,BTECH_EE,4,Network Theory,core,4.0,4.0,,EE2L001,vertical core,verified,INST_EE_CURRICULUM_2016_17
+REQ_EE_EE2L003,BTECH_EE,4,Electric Machines,core,4.0,4.0,,EE2L003,vertical core,verified,INST_EE_CURRICULUM_2016_17
+REQ_EE_EC2L006,BTECH_EE,4,Digital Electronics and Microprocessor,core,4.0,4.0,,EC2L006,vertical core,verified,INST_EE_CURRICULUM_2016_17
+REQ_EE_EE2P003,BTECH_EE,4,Electric Machines Laboratory,laboratory,2.0,2.0,,EE2P003,laboratory,verified,INST_EE_CURRICULUM_2016_17
+REQ_EE_EC2P006,BTECH_EE,4,Digital Electronics and Microprocessor Laboratory,laboratory,2.0,2.0,,EC2P006,laboratory,verified,INST_EE_CURRICULUM_2016_17
+REQ_EE_EE2L002,BTECH_EE,4,"Transducers, Sensors and Measurement",lateral,3.0,3.0,,EE2L002,lateral,verified,INST_EE_CURRICULUM_2016_17
+REQ_EE_EE2L004,BTECH_EE,4,Introduction to Electromagnetic Engineering,lateral,3.0,3.0,,EE2L004,lateral,verified,INST_EE_CURRICULUM_2016_17
+REQ_EE_EE3L004,BTECH_EE,5,Power Electronics,core,4.0,4.0,,EE3L004,vertical core,verified,INST_EE_CURRICULUM_2016_17
+REQ_EE_EE3L007,BTECH_EE,5,Electrical Power Transmission and Distribution,core,4.0,4.0,,EE3L007,vertical core,verified,INST_EE_CURRICULUM_2016_17
+REQ_EE_EE3L010,BTECH_EE,5,Measurement and Instrumentation,core,3.0,3.0,,EE3L010,vertical core,verified,INST_EE_CURRICULUM_2016_17
+REQ_EE_EE3L011,BTECH_EE,5,Electromagnetic Field Theory,core,3.0,3.0,,EE3L011,vertical core,verified,INST_EE_CURRICULUM_2016_17
+REQ_EE_EE3P004,BTECH_EE,5,Power Electronics Laboratory,laboratory,2.0,2.0,,EE3P004,laboratory,verified,INST_EE_CURRICULUM_2016_17
+REQ_EE_EE3P005,BTECH_EE,5,Measurement and Instrumentation Laboratory,laboratory,2.0,2.0,,EE3P005,laboratory,verified,INST_EE_CURRICULUM_2016_17
+REQ_EE_EE3L005,BTECH_EE,5,Control System Technology,lateral,3.0,3.0,,EE3L005,lateral,verified,INST_EE_CURRICULUM_2016_17
+REQ_EE_EE3L006,BTECH_EE,5,Signals and Circuits,lateral,3.0,3.0,,EE3L006,lateral,verified,INST_EE_CURRICULUM_2016_17
+REQ_EE_EE3L003,BTECH_EE,6,Control Systems,core,4.0,4.0,,EE3L003,vertical core,verified,INST_EE_CURRICULUM_2016_17
+REQ_EE_EC3L003,BTECH_EE,6,Digital Signal Processing,core,4.0,4.0,,EC3L003,vertical core,verified,INST_EE_CURRICULUM_2016_17
+REQ_EE_EE3L012,BTECH_EE,6,Power System Operation and Control,core,4.0,4.0,,EE3L012,vertical core,verified,INST_EE_CURRICULUM_2016_17
+REQ_EE_EE3P002,BTECH_EE,6,Control Systems Laboratory,laboratory,2.0,2.0,,EE3P002,laboratory,verified,INST_EE_CURRICULUM_2016_17
+REQ_EE_EC3P002,BTECH_EE,6,Digital Signal Processing Laboratory,laboratory,2.0,2.0,,EC3P002,laboratory,verified,INST_EE_CURRICULUM_2016_17
+REQ_EE_EE3P006,BTECH_EE,6,Power Systems Laboratory,laboratory,2.0,2.0,,EE3P006,laboratory,verified,INST_EE_CURRICULUM_2016_17
+REQ_EE_EE3L008,BTECH_EE,6,Soft Computing and Applications,lateral,3.0,3.0,,EE3L008,lateral,verified,INST_EE_CURRICULUM_2016_17
+REQ_EE_EE3L009,BTECH_EE,6,Utilization of Electric Power,lateral,3.0,3.0,,EE3L009,lateral,verified,INST_EE_CURRICULUM_2016_17
+REQ_EE_EE4L005,BTECH_EE,7,Digital Control Systems,core,3.0,3.0,,EE4L005,vertical core,verified,INST_EE_CURRICULUM_2016_17
+REQ_EE_EE4L006,BTECH_EE,7,Renewable Energy Systems,core,3.0,3.0,,EE4L006,vertical core,verified,INST_EE_CURRICULUM_2016_17
+REQ_EE_EE4T001,BTECH_EE,7,Industrial Training Defence,training,2.0,2.0,,EE4T001,training,verified,INST_EE_CURRICULUM_2016_17
+REQ_EE_EE4D001,BTECH_EE,7,Project – Part 1,project,4.0,4.0,,EE4D001,project,verified,INST_EE_CURRICULUM_2016_17
+REQ_EE_CS4L003,BTECH_EE,7,Artificial Intelligence,elective,3.0,3.0,,CS4L003,elective,verified,INST_EE_CURRICULUM_2016_17
+REQ_EE_CS6L001,BTECH_EE,7,Computational Intelligence,elective,3.0,3.0,,CS6L001,elective,verified,INST_EE_CURRICULUM_2016_17
+REQ_EE_EC4L001,BTECH_EE,7,Semiconductor Devices,elective,3.0,3.0,,EC4L001,elective,verified,INST_EE_CURRICULUM_2016_17
+REQ_EE_EC4L002,BTECH_EE,7,Opto-Electronics,elective,3.0,3.0,,EC4L002,elective,verified,INST_EE_CURRICULUM_2016_17
+REQ_EE_EC6L002,BTECH_EE,7,Image and Video Processing,elective,4.0,4.0,,EC6L002,elective,verified,INST_EE_CURRICULUM_2016_17
+REQ_EE_EC6L005,BTECH_EE,7,Statistical Signal Processing,elective,3.0,3.0,,EC6L005,elective,verified,INST_EE_CURRICULUM_2016_17
+REQ_EE_EC6L012,BTECH_EE,7,Optical Communication,elective,3.0,3.0,,EC6L012,elective,verified,INST_EE_CURRICULUM_2016_17
+REQ_EE_EE6L002,BTECH_EE,7,Electric Power Quality,elective,3.0,3.0,,EE6L002,elective,verified,INST_EE_CURRICULUM_2016_17
+REQ_EE_EE6L007,BTECH_EE,7,Industrial Instrumentation,elective,3.0,3.0,,EE6L007,elective,verified,INST_EE_CURRICULUM_2016_17
+REQ_EE_EE6L009,BTECH_EE,7,High Voltage Engineering,elective,3.0,3.0,,EE6L009,elective,verified,INST_EE_CURRICULUM_2016_17
+REQ_EE_EE6L010,BTECH_EE,7,Advanced Power Electronics,elective,3.0,3.0,,EE6L010,elective,verified,INST_EE_CURRICULUM_2016_17
+REQ_EE_EE6L011,BTECH_EE,7,Energy Storage Systems,elective,3.0,3.0,,EE6L011,elective,verified,INST_EE_CURRICULUM_2016_17
+REQ_EE_EE4P002,BTECH_EE,8,Renewable Energy Systems Laboratory,laboratory,2.0,2.0,,EE4P002,laboratory,verified,INST_EE_CURRICULUM_2016_17
+REQ_EE_EE4D002,BTECH_EE,8,Project – Part 2,project,6.0,6.0,,EE4D002,project,verified,INST_EE_CURRICULUM_2016_17
+REQ_EE_EC4L003,BTECH_EE,8,VLSI Design,elective,3.0,3.0,,EC4L003,elective,verified,INST_EE_CURRICULUM_2016_17
+REQ_EE_EC6L015,BTECH_EE,8,Biomedical Signal Processing,elective,3.0,3.0,,EC6L015,elective,verified,INST_EE_CURRICULUM_2016_17
+REQ_EE_EC6L016,BTECH_EE,8,Computational Electromagnetics,elective,3.0,3.0,,EC6L016,elective,verified,INST_EE_CURRICULUM_2016_17
+REQ_EE_EC6L017,BTECH_EE,8,Semiconductor Device Modelling,elective,3.0,3.0,,EC6L017,elective,verified,INST_EE_CURRICULUM_2016_17
+REQ_EE_EC6L019,BTECH_EE,8,Fiber Optic Sensors,elective,3.0,3.0,,EC6L019,elective,verified,INST_EE_CURRICULUM_2016_17
+REQ_EE_EC6L023,BTECH_EE,8,Adaptive Signal Processing,elective,3.0,3.0,,EC6L023,elective,verified,INST_EE_CURRICULUM_2016_17
+REQ_EE_EC6L024,BTECH_EE,8,Array Signal Processing,elective,3.0,3.0,,EC6L024,elective,verified,INST_EE_CURRICULUM_2016_17
+REQ_EE_EC6L027,BTECH_EE,8,Pattern Recognition,elective,3.0,3.0,,EC6L027,elective,verified,INST_EE_CURRICULUM_2016_17
+REQ_EE_EC6L030,BTECH_EE,8,Embedded Systems,elective,3.0,3.0,,EC6L030,elective,verified,INST_EE_CURRICULUM_2016_17
+REQ_EE_EC6L031,BTECH_EE,8,Computer Vision,elective,3.0,3.0,,EC6L031,elective,verified,INST_EE_CURRICULUM_2016_17
+REQ_EE_EE4L003,BTECH_EE,8,Electric Drives,elective,3.0,3.0,,EE4L003,elective,verified,INST_EE_CURRICULUM_2016_17
+REQ_EE_EE4L004,BTECH_EE,8,Advanced Electric Machines,elective,3.0,3.0,,EE4L004,elective,verified,INST_EE_CURRICULUM_2016_17
+REQ_EE_EE6L004,BTECH_EE,8,Power System Protection,elective,4.0,4.0,,EE6L004,elective,verified,INST_EE_CURRICULUM_2016_17
+REQ_EE_EE6L005,BTECH_EE,8,HVDC and Flexible AC Transmission Systems,elective,3.0,3.0,,EE6L005,elective,verified,INST_EE_CURRICULUM_2016_17
+REQ_EE_EE6L014,BTECH_EE,8,Smart Grid Technology,elective,3.0,3.0,,EE6L014,elective,verified,INST_EE_CURRICULUM_2016_17
+REQ_EE_EE6L015,BTECH_EE,8,Advanced High Voltage Engineering,elective,3.0,3.0,,EE6L015,elective,verified,INST_EE_CURRICULUM_2016_17
+REQ_EE_EE6L017,BTECH_EE,8,Distribution System Engineering,elective,3.0,3.0,,EE6L017,elective,verified,INST_EE_CURRICULUM_2016_17
+REQ_EE_EE6L018,BTECH_EE,8,Power System Planning,elective,3.0,3.0,,EE6L018,elective,verified,INST_EE_CURRICULUM_2016_17
+REQ_EE_EC2L005,BTECH_EE,3,Basic Electronics,common_core,4.0,4.0,,EC2L005,common core,syllabus_only,INST_EE_CURRICULUM_2016_17
+REQ_EE_EC6L004,BTECH_EE,7,Advanced Digital Signal Processing,elective,3.0,3.0,,EC6L004,vertical elective,verified,INST_EE_CURRICULUM_2016_17
+REQ_MM_EC2L005,BTECH_MM,3,Basic Electronics,common_core,4.0,4.0,,EC2L005,common core,verified,INST_MME_CURRICULUM_2016_17
+REQ_MM_ML2L002,BTECH_MM,3,Thermodynamics of Materials,core,3.0,3.0,,ML2L002,core,verified,INST_MME_CURRICULUM_2016_17
+REQ_MM_ML2L003,BTECH_MM,3,Materials Processing,core,3.0,3.0,,ML2L003,core,verified,INST_MME_CURRICULUM_2016_17
+REQ_MM_ML2P001,BTECH_MM,3,Introduction to Materials Laboratory,core,2.0,2.0,,ML2P001,core,verified,INST_MME_CURRICULUM_2016_17
+REQ_MM_ML2P002,BTECH_MM,3,Materials Processing Laboratory,core,2.0,2.0,,ML2P002,core,verified,INST_MME_CURRICULUM_2016_17
+REQ_MM_ML2L004,BTECH_MM,4,Transport Phenomena and Kinetics of Metallurgical Processes,core,4.0,4.0,,ML2L004,core,verified,INST_MME_CURRICULUM_2016_17
+REQ_MM_ML2L005,BTECH_MM,4,Physical Metallurgy,core,3.0,3.0,,ML2L005,core,verified,INST_MME_CURRICULUM_2016_17
+REQ_MM_ML2L006,BTECH_MM,4,Advances in nanoscience and nanotechnology,core,3.0,3.0,,ML2L006,core,verified,INST_MME_CURRICULUM_2016_17
+REQ_MM_ML2P003,BTECH_MM,4,Physical Metallurgy Laboratory,core,2.0,2.0,,ML2P003,core,verified,INST_MME_CURRICULUM_2016_17
+REQ_MM_ML2P004,BTECH_MM,4,Thermodynamics of Materials Laboratory,core,2.0,2.0,,ML2P004,core,verified,INST_MME_CURRICULUM_2016_17
+REQ_MM_ML3L001,BTECH_MM,5,Mineral processing,core,3.0,3.0,,ML3L001,core,verified,INST_MME_CURRICULUM_2016_17
+REQ_MM_ML3L002,BTECH_MM,5,Corrosion and surface engineering,core,3.0,3.0,,ML3L002,core,verified,INST_MME_CURRICULUM_2016_17
+REQ_MM_ML3L003,BTECH_MM,5,Mechanical properties and testing of materials,core,3.0,3.0,,ML3L003,core,verified,INST_MME_CURRICULUM_2016_17
+REQ_MM_ML3P001,BTECH_MM,5,Mechanical testing & working laboratory,core,2.0,2.0,,ML3P001,core,verified,INST_MME_CURRICULUM_2016_17
+REQ_MM_ML3P002,BTECH_MM,5,Materials characterization laboratory – I,core,2.0,2.0,,ML3P002,core,verified,INST_MME_CURRICULUM_2016_17
+REQ_MM_ML3L004,BTECH_MM,6,Phase transformation of materials,core,3.0,3.0,,ML3L004,core,verified,INST_MME_CURRICULUM_2016_17
+REQ_MM_ML3L005,BTECH_MM,6,Chemical metallurgy,core,3.0,3.0,,ML3L005,core,verified,INST_MME_CURRICULUM_2016_17
+REQ_MM_ML3L006,BTECH_MM,6,Materials characterization,core,3.0,3.0,,ML3L006,core,verified,INST_MME_CURRICULUM_2016_17
+REQ_MM_ML3P003,BTECH_MM,6,Simulation and modeling laboratory,core,2.0,2.0,,ML3P003,core,verified,INST_MME_CURRICULUM_2016_17
+REQ_MM_ML4L001_CORE,BTECH_MM,7,Light metals and alloys,core,3.0,3.0,,ML4L001_CORE,core,verified,INST_MME_CURRICULUM_2016_17
+REQ_MM_ML4L002_CORE,BTECH_MM,7,Elements of electroceramics,core,3.0,3.0,,ML4L002_CORE,core,verified,INST_MME_CURRICULUM_2016_17
+REQ_MM_ML4L003_CORE,BTECH_MM,7,Polymers and nanocomposites,core,3.0,3.0,,ML4L003_CORE,core,verified,INST_MME_CURRICULUM_2016_17
+REQ_MM_ML4P001,BTECH_MM,7,Materials characterization laboratory – II,core,2.0,2.0,,ML4P001,core,verified,INST_MME_CURRICULUM_2016_17
+REQ_MM_ML4P002,BTECH_MM,7,Process control and instrumentation laboratory,core,2.0,2.0,,ML4P002,core,verified,INST_MME_CURRICULUM_2016_17
+REQ_MM_ML4L001_ELEC,BTECH_MM,7,Joining of metals and alloys,elective,3.0,3.0,mme_elective_pool,ML4L001_ELEC,elective,verified,INST_MME_CURRICULUM_2016_17
+REQ_MM_ML4L002_ELEC,BTECH_MM,7,Solidification of metals and alloys,elective,3.0,3.0,mme_elective_pool,ML4L002_ELEC,elective,verified,INST_MME_CURRICULUM_2016_17
+REQ_MM_ML4L003_ELEC,BTECH_MM,7,Electrochemical methods in metallurgy,elective,3.0,3.0,mme_elective_pool,ML4L003_ELEC,elective,verified,INST_MME_CURRICULUM_2016_17
+REQ_MM_ML4L004,BTECH_MM,8,Powder metallurgy,elective,3.0,3.0,mme_elective_pool,ML4L004,elective,verified,INST_MME_CURRICULUM_2016_17
+REQ_MM_ML4L005,BTECH_MM,8,Materials design and selection,elective,3.0,3.0,mme_elective_pool,ML4L005,elective,verified,INST_MME_CURRICULUM_2016_17
+REQ_MM_ML4L006,BTECH_MM,8,Energy materials,elective,3.0,3.0,mme_elective_pool,ML4L006,elective,verified,INST_MME_CURRICULUM_2016_17
+REQ_MM_ML4L007,BTECH_MM,8,Crystallography and x-ray diffraction,elective,3.0,3.0,mme_elective_pool,ML4L007,elective,verified,INST_MME_CURRICULUM_2016_17
+REQ_MM_ML4L008,BTECH_MM,8,Micro Electro Mechanical Systems,elective,3.0,3.0,mme_elective_pool,ML4L008,elective,verified,INST_MME_CURRICULUM_2016_17
+REQ_MM_ML4L009,BTECH_MM,8,Physics of materials,elective,3.0,3.0,mme_elective_pool,ML4L009,elective,verified,INST_MME_CURRICULUM_2016_17
+REQ_MM_ML4L010,BTECH_MM,8,Science and technology of composite materials,elective,3.0,3.0,mme_elective_pool,ML4L010,elective,verified,INST_MME_CURRICULUM_2016_17
+REQ_MM_ML4L011,BTECH_MM,8,Biomaterials,elective,3.0,3.0,mme_elective_pool,ML4L011,elective,verified,INST_MME_CURRICULUM_2016_17
+REQ_MM_ML4L012,BTECH_MM,8,Materials in archaeology,elective,3.0,3.0,mme_elective_pool,ML4L012,elective,verified,INST_MME_CURRICULUM_2016_17
+REQ_MM_ML4L013,BTECH_MM,8,Mineral process plant design,elective,3.0,3.0,mme_elective_pool,ML4L013,elective,verified,INST_MME_CURRICULUM_2016_17
+REQ_MM_ML4L014,BTECH_MM,8,"Fuels, furnaces and refractories",elective,3.0,3.0,mme_elective_pool,ML4L014,elective,verified,INST_MME_CURRICULUM_2016_17
+REQ_MM_ML4L015,BTECH_MM,8,Materials recycling and sustainability,elective,3.0,3.0,mme_elective_pool,ML4L015,elective,verified,INST_MME_CURRICULUM_2016_17
+REQ_MM_ID2L001,BTECH_MM,4,Introduction to Material Science and Engineering,lateral,2.0,2.0,mme_lateral_pool,ID2L001,lateral,verified,INST_MME_CURRICULUM_2016_17
+REQ_MM_ID2L002,BTECH_MM,4,Introduction to Bio Science and Technology,lateral,2.0,2.0,mme_lateral_pool,ID2L002,lateral,verified,INST_MME_CURRICULUM_2016_17
+REQ_MM_ID2L003,BTECH_MM,4,"Environmental Science, Technology and Management",lateral,2.0,2.0,mme_lateral_pool,ID2L003,lateral,verified,INST_MME_CURRICULUM_2016_17

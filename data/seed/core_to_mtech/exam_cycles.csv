@@ -1,0 +1,2 @@
+id,exam_id,cycle,organiser,reg_open,reg_close,exam_dates,admit_card_date,result_date,fee,source_url,source_type,retrieved_on,verified,verified_by
+GATE-CYCLE-2027,EXAM-GATE,2027,IIT Madras,2026-09-02 or 2026-10-05 (sources conflict; verify),2026-10-16 incl. late fee,"6, 7, 13, 14, 20, 21 Feb 2027",2027-01-04,2027-03-19,,https://gate2027.iitm.ac.in/,official,2026-11-14,FALSE,

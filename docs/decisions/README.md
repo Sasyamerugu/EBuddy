@@ -1,6 +1,6 @@
 # Architecture Decision Records (ADRs)
 
-This directory documents key architectural decisions for the Personalised Learning Buddy (IIT Bhubaneswar).
+This directory documents key architectural decisions for the Personalised Learning Buddy (the Institute).
 
 | ADR ID | Title | Date | Status |
 |---|---|---|---|

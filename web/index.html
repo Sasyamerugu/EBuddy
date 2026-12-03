@@ -3,51 +3,68 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Personalised Learning Buddy | IIT Bhubaneswar</title>
-  <link rel="stylesheet" href="./src/design/tokens.css">
+  <meta name="color-scheme" content="light dark">
+  <title>Ebuddy | Personalised Learning Buddy, the Institute</title>
+  <script>
+    // apply the saved theme before first paint (no flash); storage may be blocked
+    try { var t = localStorage.getItem('ebuddy_theme'); if (t === 'light' || t === 'dark') document.documentElement.dataset.theme = t; } catch (e) {}
+  </script>
   <link rel="stylesheet" href="./src/design/style.css">
+  <link rel="stylesheet" href="./src/design/theme.css">
 </head>
 <body>
-  <!-- Sidebar Navigation -->
-  <aside class="sidebar">
-    <div class="brand-header">
-      <div class="brand-title">Ebuddy • IIT BBS</div>
-      <div class="brand-subtitle">Personalised Learning Buddy</div>
-    </div>
-
+  <aside class="sidebar" id="sidebar" aria-label="Main navigation">
+    <a class="brand-header brand-link" href="#welcome" title="Back to the Ebuddy home page" aria-label="Ebuddy: go to the home page">
+      <div class="brand-mark" aria-hidden="true">E</div>
+      <div>
+        <div class="brand-title">Ebuddy</div>
+        <div class="brand-subtitle">Personalised Learning Buddy</div>
+      </div>
+    </a>
     <ul class="nav-menu">
-      <li class="nav-item"><a href="#onboard"><span>1.</span> Onboarding</a></li>
-      <li class="nav-item"><a href="#diagnostic"><span>2.</span> Diagnostic</a></li>
-      <li class="nav-item"><a href="#plan" class="active"><span>3.</span> Academic Plan</a></li>
-      <li class="nav-item"><a href="#learn"><span>4.</span> Learn & Practise</a></li>
-      <li class="nav-item"><a href="#progress"><span>5.</span> Mastery Matrix</a></li>
-      <li class="nav-item"><a href="#chat"><span>6.</span> Buddy Chat</a></li>
-      <li class="nav-item"><a href="#adapt"><span>7.</span> Adapt Simulator</a></li>
-      <li class="nav-item" style="margin-top: auto;"><a href="#admin"><span>⚙</span> Admin & Stats</a></li>
+      <li class="nav-item"><a href="#home"><span class="nav-ico" aria-hidden="true">⌂</span> Home</a></li>
+      <li class="nav-item"><a href="#diagnostic"><span class="nav-num">1</span> Check my level</a></li>
+      <li class="nav-item"><a href="#plan"><span class="nav-num">2</span> My plan</a></li>
+      <li class="nav-item"><a href="#electives"><span class="nav-ico" aria-hidden="true">✚</span> Choose electives</a></li>
+      <li class="nav-item"><a href="#learn"><span class="nav-num">3</span> Learn &amp; practise</a></li>
+      <li class="nav-item"><a href="#progress"><span class="nav-num">4</span> My progress</a></li>
+      <li class="nav-item"><a href="#adapt"><span class="nav-ico" aria-hidden="true">↻</span> What if…?</a></li>
+      <li class="nav-item"><a href="#chat"><span class="nav-ico" aria-hidden="true">✉</span> Ask the buddy</a></li>
+      <li class="nav-item"><a href="#pathways"><span class="nav-ico" aria-hidden="true">⊞</span> Career pathways</a></li>
     </ul>
-
     <div class="sidebar-footer">
-      <div>Air-Gapped • LiteLLM</div>
-      <div style="font-size: 0.75rem; color: #94a3b8; margin-top: 4px;">IIT BBS B.Tech EE & MME</div>
+      <a href="#start">New profile</a> · <a href="#onboard">Switch student</a> · <a href="#admin">Admin</a> · <a href="#reviewers">For reviewers</a>
+      <div style="margin-top: 6px;">The Institute · B.Tech EE &amp; MME · sample students</div>
     </div>
   </aside>
+  <div class="scrim" id="scrim"></div>
 
-  <!-- Main Container -->
   <div class="main-wrapper">
     <header class="top-nav">
-      <h1 id="screen-title" style="font-size: 1.2rem; font-weight: 700; color: #1e3a8a;">Academic Plan</h1>
-      <div style="display: flex; align-items: center; gap: 12px;">
-        <span id="active-student-pill" class="badge badge-neutral" style="text-transform: none; font-size: 0.85rem; padding: 6px 12px;">Student: None</span>
-        <a href="#onboard" class="btn btn-outline btn-sm">+ Switch / New</a>
+      <div class="top-left">
+        <button class="icon-btn menu-btn" id="menu-btn" aria-label="Open menu" aria-controls="sidebar">☰</button>
+        <h1 id="screen-title">Home</h1>
+      </div>
+      <div class="top-right">
+        <span class="badge badge-warning" title="All 75 students are made-up sample profiles; no real students">Sample students</span>
+        <div class="switcher" id="switcher">
+          <button class="switcher-btn" id="switcher-btn" aria-haspopup="listbox" aria-expanded="false" title="Switch student profile (Ctrl+K)">
+            <span class="avatar" id="sw-avatar">?</span>
+            <span class="switcher-text"><span class="switcher-name" id="sw-name">Choose a profile</span><span class="switcher-meta" id="sw-meta">75 sample students</span></span>
+            <span aria-hidden="true" class="muted">▾</span>
+          </button>
+          <div class="switcher-panel" id="switcher-panel" hidden>
+            <input id="sw-search" placeholder="Search by name or goal…" aria-label="Search profiles" autocomplete="off">
+            <div class="switcher-list" id="sw-list" role="listbox"></div>
+            <div class="switcher-foot"><span id="sw-count"></span><a href="#onboard">More options →</a></div>
+          </div>
+        </div>
+        <button class="icon-btn" id="theme-btn" aria-label="Toggle dark mode" title="Toggle light / dark">◐</button>
       </div>
     </header>
-
-    <main class="content-container">
-      <div id="app-screen"></div>
-    </main>
+    <nav class="journey" id="journey" aria-label="Learning loop progress" hidden></nav>
+    <main class="content-container"><div id="app-screen"></div></main>
   </div>
-
   <script type="module" src="./src/app.js"></script>
 </body>
 </html>
-

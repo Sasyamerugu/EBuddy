@@ -1,5 +1,5 @@
 """
-Ingestion script for IIT Bhubaneswar Electrical Engineering Curriculum & Research Data.
+Ingestion script for the Institute Electrical Engineering Curriculum & Research Data.
 Parses raw files from data/raw/ee/ and outputs structured seed files in data/seed/kb/.
 All transformations are deterministic and fully reproducible.
 """
@@ -200,7 +200,7 @@ def run_ingestion():
                     "mode": "offline",
                     "level": "UG",
                     "in_semester_table": True,
-                    "source_id": "IITBBS_EE_CURRICULUM_2016_17",
+                    "source_id": "INST_EE_CURRICULUM_2016_17",
                     "is_placeholder": False
                 }
             course_offerings.append((c, sem_num, parity, "ALL", "inferred_from_semester_table"))
@@ -267,7 +267,7 @@ def run_ingestion():
                         "mode": "offline",
                         "level": "UG",
                         "in_semester_table": True,
-                        "source_id": "IITBBS_EE_CURRICULUM_2016_17",
+                        "source_id": "INST_EE_CURRICULUM_2016_17",
                         "is_placeholder": False
                     }
                 course_offerings.append((sc, sem_num, parity, strack, "inferred_from_semester_table"))
@@ -308,7 +308,7 @@ def run_ingestion():
                     "mode": "offline",
                     "level": "UG",
                     "in_semester_table": True,
-                    "source_id": "IITBBS_EE_CURRICULUM_2016_17",
+                    "source_id": "INST_EE_CURRICULUM_2016_17",
                     "is_placeholder": False
                 }
             course_offerings.append((c, sem_num, parity, "ALL", "inferred_from_semester_table"))
@@ -343,7 +343,7 @@ def run_ingestion():
                 "mode": "offline",
                 "level": "UG",
                 "in_semester_table": False,
-                "source_id": "IITBBS_EE_CURRICULUM_2016_17",
+                "source_id": "INST_EE_CURRICULUM_2016_17",
                 "is_placeholder": False
             }
             # prereq
@@ -447,7 +447,7 @@ def run_ingestion():
                     "resource_type": res_type,
                     "coverage_status": cov,
                     "link_verified": False,
-                    "source_id": "IITBBS_EE_PLAYLISTS_2026"
+                    "source_id": "INST_EE_PLAYLISTS_2026"
                 }
 
             def add_resource_course_links(res_id, raw_code, role_name):
@@ -575,7 +575,7 @@ def run_ingestion():
                 "start_year": start_yr,
                 "end_year": end_yr,
                 "scope_text": scope,
-                "source_id": "IITBBS_RESEARCH_V2",
+                "source_id": "INST_RESEARCH_V2",
                 "detail_level": "full",
                 "verified": False,
                 "source_confidence": src
@@ -611,7 +611,7 @@ def run_ingestion():
                     role = "PI" if "(PI)" in p or len(parts) == 1 else ("Co-PI" if "(Co-PI)" in p else "unspecified")
                     p = re.sub(r"\(PI\)", "", p)
                     p = re.sub(r"\(Co-PI\)", "", p)
-                    p = re.sub(r"\(IITBBS Lead\)", "", p)
+                    p = re.sub(r"\(Institute Lead\)", "", p)
                     p = p.strip()
                     if not p:
                         continue
@@ -629,7 +629,7 @@ def run_ingestion():
                 "start_year": None,
                 "end_year": None,
                 "scope_text": "",
-                "source_id": "IITBBS_RESEARCH_ALL",
+                "source_id": "INST_RESEARCH_ALL",
                 "detail_level": "title_only",
                 "verified": False,
                 "source_confidence": "compiled_secondary"

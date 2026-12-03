@@ -1,6 +1,6 @@
 # UX Design & Frontend Shell Specification — Personalised Learning Buddy
 
-**Target Institute:** Indian Institute of Technology Bhubaneswar (IIT BBS)  
+**Target Institute:** the Institute (the Institute)  
 **Programmes:** B.Tech Electrical Engineering (EE) & B.Tech Metallurgical and Materials Engineering (MME)  
 **Document Status:** Complete (Phase F)  
 **Design Tokens:** `web/src/design/tokens.json` & `web/src/design/tokens.css`
@@ -14,7 +14,7 @@ The Personalised Learning Buddy frontend is designed to be **persona-agnostic, z
 ### Key Architectural Tenets:
 1. **Zero External CDN Dependencies:** All CSS, JavaScript, and fonts run strictly from local static assets, adhering to the mandatory air-gapped security policy.
 2. **Provenance & Verification Highlighting:** The UI explicitly differentiates between:
-   - `verified`: Formally confirmed against official IIT BBS curriculum / regulations.
+   - `verified`: Formally confirmed against official Institute curriculum / regulations.
    - `draft_for_review`: Drafted by the curriculum design team for student testing.
    - `unsourced_baseline`: Heuristic baseline; never asserted as an unyielding institute statute.
 3. **Transparent Reasoning ("Why This?"):** Every planned course, remedial recommendation, or elective schedule card exposes a structured explanation answering *why* it appears in the schedule (e.g. prerequisite chains, target skill requirements, or GATE core topic).
@@ -25,7 +25,7 @@ The Personalised Learning Buddy frontend is designed to be **persona-agnostic, z
 ## 2. Design Tokens (`tokens.json` / `tokens.css`)
 
 ### Color Palette
-- **Brand Primary:** `#1e3a8a` (IIT Bhubaneswar Deep Indigo)
+- **Brand Primary:** `#1e3a8a` (the Institute Deep Indigo)
 - **Brand Primary Hover:** `#172554`
 - **Brand Primary Light:** `#eff6ff` (Subtle selection highlight)
 - **Secondary / Accent:** `#0d9488` (Teal), `#f59e0b` (Amber warning)

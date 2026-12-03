@@ -245,7 +245,7 @@ def explain(
     }
 
     system_prompt = (
-        "You are EBuddy's academic advisor for IIT Bhubaneswar students.\n"
+        "You are EBuddy's academic advisor for the Institute students.\n"
         "STRICT RULES:\n"
         "1. Recommend ONLY courses present in recommendations and cite each exact course_id.\n"
         "2. Provide a 1-2 sentence reason for each recommended course using matched_skills and matched_terms.\n"

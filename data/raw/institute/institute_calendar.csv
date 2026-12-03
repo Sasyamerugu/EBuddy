@@ -1,0 +1,22 @@
+session,semester_label,event_key,event,start_date,end_date,source_url,retrieved_on,verified
+2026-27,Autumn,autumn_classes_start,Commencement of classes,2026-07-24,2026-07-24,https://www.institute.example/wp-content/uploads/2026/02/Academic-Schedule-2026-27.pdf,2026-11-14,TRUE
+2026-27,Autumn,mid_sem,Mid-semester examination,2026-09-16,2026-09-25,https://www.institute.example/wp-content/uploads/2026/02/Academic-Schedule-2026-27.pdf,2026-11-14,TRUE
+2026-27,Autumn,recess,Mid-semester recess,2026-10-17,2026-10-25,https://www.institute.example/wp-content/uploads/2026/02/Academic-Schedule-2026-27.pdf,2026-11-14,TRUE
+2026-27,Autumn,last_instruction,Last date of instruction,2026-11-20,2026-11-20,https://www.institute.example/wp-content/uploads/2026/02/Academic-Schedule-2026-27.pdf,2026-11-14,TRUE
+2026-27,Autumn,end_sem,End-semester examination,2026-11-23,2026-12-03,https://www.institute.example/wp-content/uploads/2026/02/Academic-Schedule-2026-27.pdf,2026-11-14,TRUE
+2026-27,Autumn,btp_deadline,B.Tech project evaluation (7th sem) last date,2026-12-04,2026-12-04,https://www.institute.example/wp-content/uploads/2026/02/Academic-Schedule-2026-27.pdf,2026-11-14,TRUE
+2026-27,Autumn,result,Declaration of Autumn result,2026-12-11,2026-12-11,https://www.institute.example/wp-content/uploads/2026/02/Academic-Schedule-2026-27.pdf,2026-11-14,TRUE
+2026-27,Autumn,supp_registration,Autumn supplementary exam registration,2026-12-08,2026-12-21,https://www.institute.example/wp-content/uploads/2026/02/Academic-Schedule-2026-27.pdf,2026-11-14,TRUE
+2026-27,Spring,supp_exam,Autumn supplementary exam,2027-01-04,2027-01-06,https://www.institute.example/wp-content/uploads/2026/02/Academic-Schedule-2026-27.pdf,2026-11-14,TRUE
+2026-27,Spring,spring_classes_start,Commencement of classes,2027-01-07,2027-01-07,https://www.institute.example/wp-content/uploads/2026/02/Academic-Schedule-2026-27.pdf,2026-11-14,TRUE
+2026-27,Spring,mid_sem,Mid-semester examination,2027-02-22,2027-03-03,https://www.institute.example/wp-content/uploads/2026/02/Academic-Schedule-2026-27.pdf,2026-11-14,TRUE
+2026-27,Spring,recess,Mid-semester recess,2027-03-20,2027-03-28,https://www.institute.example/wp-content/uploads/2026/02/Academic-Schedule-2026-27.pdf,2026-11-14,TRUE
+2026-27,Spring,summer_internship_applications,Summer internship online applications,2027-03-12,2027-04-15,https://www.institute.example/wp-content/uploads/2026/02/Academic-Schedule-2026-27.pdf,2026-11-14,TRUE
+2026-27,Spring,last_instruction,Last date of instruction,2027-05-04,2027-05-04,https://www.institute.example/wp-content/uploads/2026/02/Academic-Schedule-2026-27.pdf,2026-11-14,TRUE
+2026-27,Spring,spring_end_sem_start,End-semester examination,2027-05-06,2027-05-15,https://www.institute.example/wp-content/uploads/2026/02/Academic-Schedule-2026-27.pdf,2026-11-14,TRUE
+2026-27,Spring,btp_thesis,B.Tech final year project thesis submission,2027-05-18,2027-05-18,https://www.institute.example/wp-content/uploads/2026/02/Academic-Schedule-2026-27.pdf,2026-11-14,TRUE
+2026-27,Spring,btp_viva,B.Tech final year project viva-voce,2027-05-19,2027-05-19,https://www.institute.example/wp-content/uploads/2026/02/Academic-Schedule-2026-27.pdf,2026-11-14,TRUE
+2026-27,Spring,result,Declaration of Spring result,2027-05-25,2027-05-25,https://www.institute.example/wp-content/uploads/2026/02/Academic-Schedule-2026-27.pdf,2026-11-14,TRUE
+2026-27,Summer,summer_quarter,Summer quarter classes,2027-06-01,2027-07-16,https://www.institute.example/wp-content/uploads/2026/02/Academic-Schedule-2026-27.pdf,2026-11-14,TRUE
+2026-27,Summer,summer_supp_exam,Summer quarter / supplementary exam,2027-07-19,2027-07-21,https://www.institute.example/wp-content/uploads/2026/02/Academic-Schedule-2026-27.pdf,2026-11-14,TRUE
+2027-28,Autumn,autumn_classes_start,Autumn 2027-28 calendar,,,,2026-11-14,FALSE

@@ -1,123 +1,147 @@
+import { celebrateNewlyProven } from '../buddy.js';
 import { api } from '../api/client.js';
+import { plural, esc, badge, skill, needStudent, errorBox, link, md, codeWarning, courseNotes, pageHeader, section, tabs, wireTabs, empty, ring, doneBtn, doneScope, more, itemTitle, repeatLabels, plainText, codeLabel } from '../ui.js';
 
-export function renderLearn(container, state, navigate) {
-  if (!state.studentId) {
-    container.innerHTML = `
-      <div class="screen-card alert-warning">
-        <p>Please complete onboarding first.</p>
-        <button class="btn btn-primary" onclick="window.location.hash='#onboard'">Go to Onboarding</button>
-      </div>
-    `;
-    return;
-  }
+// Books the official syllabus lists for a course (additive). No holdings data exists, so nothing claims "in the library".
+const bookList = (title, list) => list.length ? `<div class="small muted" style="margin-top:6px;">${title}</div>
+  <ol class="book-list">${list.map((b) => `<li>${esc(b)}</li>`).join('')}</ol>` : '';
+const textbooksDropdown = (b) => {
+  if (!b) return '';
+  const n = (b.textbooks || []).length + (b.references || []).length;
+  if (!n) return '<div class="small muted" style="margin-top:6px;">No textbook list for this course in the syllabus source.</div>';
+  return `<details class="books-dd"><summary>Textbooks (${n})</summary>${bookList('Text books', b.textbooks || [])}${bookList('Reference books', b.references || [])}</details>`;
+};
+const goalBookCard = (r) => `<article class="course-tile">
+  <div class="pill-row"><span class="code">${esc(r.course_code)}</span>${r.semester ? `<span class="chip">Semester ${r.semester}</span>` : ''}</div>
+  <h4>${esc(r.title)}</h4>
+  ${(r.goal_skills || []).length ? `<div class="small muted">Builds for your goal: ${esc(r.goal_skills.join(', '))}</div>` : ''}
+  ${bookList('Text books', r.textbooks || [])}${bookList('Reference books', r.references || [])}
+</article>`;
+const instituteBook = (b) => `<li class="iit-book">
+  <div class="proj-title">${esc(b.title)}</div>
+  <div class="small muted">${esc(b.authors)}${b.book_title && b.document_type === 'Book Chapter' ? ` · in <em>${esc(b.book_title)}</em>` : ''}</div>
+  <div class="pill-row small" style="margin-top:4px;"><span class="chip">${esc(b.document_type)}</span><span class="chip">${esc(b.school)}</span>${b.doi ? link(b.doi, 'Publisher page') : ''}</div>
+  <div class="small muted" style="margin-top:2px;">Matched words: ${esc((b.matched_words || []).join(', '))}</div></li>`;
 
-  container.innerHTML = `
-    <div class="screen-card">
-      <div class="screen-header">
-        <h2>Active Learning & Practice</h2>
-        <p class="subtitle">Curated video lectures, reference materials, and targeted practice exercises.</p>
-      </div>
-
-      <div id="learn-loading" class="loading-state">Loading active modules & exercises...</div>
-      <div id="learn-content" style="display: none;"></div>
-    </div>
-  `;
-
-  loadLearnData();
-
-  async function loadLearnData() {
-    const loading = document.getElementById('learn-loading');
-    const content = document.getElementById('learn-content');
-
-    try {
-      const data = await api.getLearn(state.studentId);
-      loading.style.display = 'none';
-      content.style.display = 'block';
-
-      const resources = data.resources || [];
-      const exercises = data.exercises || [];
-
-      content.innerHTML = `
-        <div class="two-col-layout">
-          <div class="col-main">
-            <h3>Recommended Open Courseware & Playlists</h3>
-            ${resources.length === 0 ? `<p class="text-muted">No external resources mapped for this skill set yet.</p>` : `
-              <div class="resource-cards-list">
-                ${resources.map(res => `
-                  <div class="resource-card">
-                    <div class="res-top">
-                      <span class="res-title">${res.title}</span>
-                      <span class="badge ${res.coverage_status === 'playlist found' ? 'badge-success' : 'badge-neutral'}">
-                        ${res.coverage_status || 'available'}
-                      </span>
-                    </div>
-                    <p class="res-desc text-muted">${res.platform || 'NPTEL / YouTube'} • Channel: ${res.channel_or_instructor || 'IIT Faculty'}</p>
-                    <div class="res-link">
-                      <a href="${res.url || '#'}" target="_blank" rel="noopener noreferrer">Open Lecture Series ↗</a>
-                    </div>
-                  </div>
-                `).join('')}
-              </div>
-            `}
-          </div>
-
-          <div class="col-side">
-            <h3>Interactive Practice Exercises</h3>
-            ${exercises.length === 0 ? `<p class="text-muted">All active exercises for current milestone completed!</p>` : `
-              <div class="exercise-cards-list">
-                ${exercises.map(ex => `
-                  <div class="exercise-card" id="ex-card-${ex.exercise_id}">
-                    <div class="ex-header">
-                      <span class="badge badge-info">${ex.skill_id}</span>
-                      <span class="badge badge-neutral">Difficulty ${(ex.difficulty * 10).toFixed(0)}/10</span>
-                    </div>
-                    <p class="ex-prompt"><strong>${ex.prompt}</strong></p>
-                    
-                    <form class="ex-form" data-id="${ex.exercise_id}">
-                      <div class="ex-input-group">
-                        <input type="text" class="input-answer" placeholder="Enter numerical answer or choice..." required />
-                        <button type="submit" class="btn btn-secondary btn-sm">Submit</button>
-                      </div>
-                    </form>
-                    <div class="ex-feedback" id="feedback-${ex.exercise_id}" style="display:none;"></div>
-                  </div>
-                `).join('')}
-              </div>
-            `}
-          </div>
-        </div>
-      `;
-
-      // Attach submission handlers
-      document.querySelectorAll('.ex-form').forEach(form => {
-        form.addEventListener('submit', async (e) => {
-          e.preventDefault();
-          const exId = form.getAttribute('data-id');
-          const answer = form.querySelector('.input-answer').value;
-          const feedbackBox = document.getElementById(`feedback-${exId}`);
-
-          try {
-            const res = await api.submitExercise(state.studentId, {
-              exercise_id: exId,
-              answer: answer
-            });
-
-            feedbackBox.style.display = 'block';
-            feedbackBox.className = `ex-feedback ${res.correct ? 'feedback-success' : 'feedback-error'}`;
-            feedbackBox.innerHTML = `
-              <strong>${res.correct ? '✓ Correct!' : '✕ Needs Review'}</strong>
-              <p>${res.explanation || 'Result registered in student evidence ledger.'}</p>
-              <span class="score-pill">Score: ${(res.score * 100).toFixed(0)}%</span>
-            `;
-          } catch (err) {
-            alert(`Submission error: ${err.message}`);
-          }
-        });
-      });
-
-    } catch (err) {
-      loading.innerHTML = `<p class="text-error">Failed to load learning resources: ${err.message}</p>`;
-    }
-  }
+function booksSection(bk) {
+  if (!bk) return '';
+  const later = bk.for_your_goal.filter((r) => r.textbooks.length || r.references.length);
+  return section('Books', `
+    <details class="alert alert-info small"><summary><strong>Where to find them</strong> <span class="chev" aria-hidden="true">▾</span></summary><div style="margin-top:4px;">${esc(bk.library_note)}</div></details>
+    ${bk.coverage_note ? `<div class="alert alert-warning small">${esc(bk.coverage_note)}</div>` : ''}
+    <p class="small muted" style="margin-bottom:8px;">Books for this semester's courses are under each course above (<strong>Textbooks</strong>).</p>
+    ${tabs('books', [
+      { id: 'goal', label: `For your goal (${later.length})`, html: later.length
+        ? `<p class="small muted" style="margin-bottom:8px;">Upcoming courses in your plan that build skills ${esc(bk.goal_name)} needs, with the books their syllabus lists.</p><div class="course-grid">${later.map(goalBookCard).join('')}</div>`
+        : empty('No upcoming course for your goal has a textbook list in the syllabus source.') },
+      { id: 'institute', label: `Written at the Institute (${bk.written_at_institute.length})`, html: bk.written_at_institute.length
+        ? `<p class="small muted" style="margin-bottom:8px;">Books and book chapters by Institute authors whose titles share words with your goal (a keyword match, so check that each one is relevant).</p><ul class="proj-list" style="max-height:none;">${bk.written_at_institute.map(instituteBook).join('')}</ul>`
+        : empty('No book or chapter by Institute authors matches your goal.') }
+    ])}`, 'from your course syllabus and the library');
 }
 
+const courseTile = (c, books) => `<article class="course-tile${doneScope(`course:${c.course_id}`)}">
+  <div class="done-row"><div class="pill-row"><span class="code">${esc(c.display_code || c.course_id || '')}</span>${c.credits != null ? `<span class="chip">${c.credits} cr</span>` : ''}${c.weekly_hours != null ? `<span class="chip">${c.weekly_hours} h/wk</span>` : ''}</div>${doneBtn(`course:${c.course_id}`, c.title || c.course_id)}</div>
+  <h4 class="done-title">${esc(c.title || '')}</h4>
+  ${codeWarning(c.course_notes)}${courseNotes(c.course_notes)}
+  ${(c.skills || []).length ? `<div class="pill-row">${c.skills.map((s) => `<span class="chip">${skill(s)}</span>`).join('')}</div>` : ''}
+  <div class="res">${c.primary
+    ? `<div>${link(c.primary.url, c.primary.title)}</div><div class="small muted">${esc(c.primary.provider)} · ${esc(c.primary.coverage_status)}</div>`
+    : '<span class="small muted">No lecture resource in the knowledge base for this course.</span>'}
+    ${c.backups.length ? `<details style="margin-top:6px;"><summary class="small">Alternative resources (${c.backups.length})</summary>${c.backups.map((b) => `<div class="small" style="margin-top:4px;">${link(b.url, b.title)}</div>`).join('')}</details>` : ''}
+    ${books !== undefined ? textbooksDropdown(books) : ''}</div>
+</article>`;
+
+const questionCard = (q) => `<div class="q-card" id="q-${esc(q.question_id)}">
+  <div class="pill-row"><span class="chip">${esc(q.skill)}</span><span class="chip">difficulty ${q.difficulty_num}/3</span>${badge('counts as a test', 'info')}</div>
+  <p class="stem">${esc(q.stem)}</p>
+  ${q.options.map((o) => `<label class="option"><input type="radio" name="${esc(q.question_id)}" value="${esc(o)}"> <span>${esc(o)}</span></label>`).join('')}
+  <div class="filters"><button class="btn btn-primary btn-sm" data-q="${esc(q.question_id)}">Check my answer</button></div><div class="fb small"></div></div>`;
+
+function trackSection(t) {
+  const ph = t.current_phase;
+  if (!ph) return section(`${esc(t.track_name)} track`, '<div class="alert alert-success">Every phase of this track is demonstrated.</div>');
+  const resources = ph.resources.map((r) => `<div class="card res-card${doneScope(`res:${r.url || r.title}`)}"><div class="done-row"><strong class="done-title">${esc(r.title)}</strong>${doneBtn(`res:${r.url || r.title}`, r.title)}</div>
+      <div class="small muted">${esc(r.provider || 'provider not stated')}${r.topic ? ` · ${esc(r.topic)}` : ''} ${r.tier ? badge(r.tier) : ''}</div>
+      <div>${link(r.url, 'Open')}</div>${r.usage_guidance ? more(`<span class="small">${esc(plainText(r.usage_guidance))}</span>`, 'How to use it') : ''}</div>`).join('');
+  const checkpoints = `<ul style="margin-left:18px;">${ph.checkpoints.map((c, i) => `<li class="small${doneScope(`chk:${ph.phase_id}:${i}`)}" style="margin:4px 0;"><span class="done-title">${esc(c.text)}</span> ${c.type ? badge(codeLabel(c.type)) : ''}${doneBtn(`chk:${ph.phase_id}:${i}`, 'Checkpoint')}</li>`).join('')}</ul>
+    ${ph.projects.length ? `<h4 style="margin-top:12px;">Portfolio projects</h4>${ph.projects.map((p) => `<div class="card${doneScope(`proj:${p.title}`)}" style="margin-top:8px;"><div class="done-row"><strong class="done-title">${esc(p.title)}</strong>${doneBtn(`proj:${p.title}`, p.title)}</div><div class="small">${esc(p.why)}</div>${(p.rubric || []).length ? more(`<span class="small muted">${esc(p.rubric.join('; '))}</span>`, 'Rubric') : ''}</div>`).join('')}` : ''}`;
+  const problems = t.practice_problems.length ? `<ul style="margin-left:18px;">${t.practice_problems.map((p) => `<li class="small${doneScope(`prob:${p.url || p.title}`)}" style="margin:4px 0;"><span class="done-title">${link(p.url, p.title)}</span> ${badge(p.difficulty)} <span class="muted">${esc(p.topic)}</span>${doneBtn(`prob:${p.url || p.title}`, p.title)}</li>`).join('')}</ul>` : empty('No practice problems listed for this phase.');
+  const events = `<p class="small muted" style="margin-bottom:8px;">${esc(t.events.message || '')} (${t.events.locked_count} more unlock with later phases). Dates are expected windows, not confirmed: check the organiser's page.</p>
+    <div class="grid-2">${t.events.events.map((e) => `<div class="card"><strong>${esc(e.name)}</strong> <div class="pill-row" style="margin:4px 0;">${badge(e.category)} ${e.is_home_campus ? badge('the Institute', 'success') : ''}</div>
+      <div class="small muted">${esc(e.organiser)} · expected ${esc(e.window || 'window not stated')}</div></div>`).join('') || empty('Nothing unlocked yet.')}</div>`;
+  const quiz = t.practice_questions.length ? t.practice_questions.map(questionCard).join('') : empty(t.question_bank_note || 'No graded questions for this phase yet.');
+
+  return section(`${esc(t.track_name)} track`, `
+    <div class="phase-card">
+      ${ring(Math.round(100 * (t.phase_status || []).filter((x) => x.status === 'demonstrated').length / Math.max(1, (t.phase_status || []).length)), 'phases done', 84)}
+      <div><div class="eyebrow">Current phase ${ph.order}</div><h3 style="margin:2px 0 4px;">${esc(ph.name)}</h3>
+        <p class="small">${esc(ph.objective)}</p>
+        <div class="pill-row" style="margin-top:6px;"><span class="chip">~${ph.est_hours} h${ph.hours_basis !== 'source' ? ' (design default)' : ''}</span><span class="chip">checkpoint pass mark ${ph.pass_threshold_pct}%</span></div></div>
+    </div>
+    <div style="margin-top:14px;">${tabs('track', [
+      { id: 'quiz', label: `Quick check (${t.practice_questions.length})`, html: quiz },
+      { id: 'res', label: `Resources (${ph.resources.length})`, html: ph.resources.length ? `<div class="grid-2">${resources}</div>` : empty('No resources for this phase.') },
+      { id: 'chk', label: 'Checkpoints & projects', html: checkpoints },
+      { id: 'prob', label: `Practice problems (${t.practice_problems.length})`, html: problems },
+      { id: 'ev', label: `Events (${t.events.events.length})`, html: events }
+    ])}</div>`, 'current phase first');
+}
+
+function personaSection(ps) {
+  return section(ps.persona_id === 'student_startup' ? 'Startup roadmap' : 'UPSC roadmap', `
+    ${ps.advisories.map((a) => `<div class="alert alert-info">${esc(a)}</div>`).join('')}
+    ${tabs('persona', [
+      { id: 'ms', label: `Milestones (${ps.milestones.length})`, html: `<table class="table"><tbody>${ps.milestones.map((m) => `<tr class="${doneScope(`ms:${m.title}`)}"><td style="white-space:nowrap;"><span class="chip">Sem ${m.semester_target}</span></td><td><div class="done-row"><strong class="done-title">${esc(m.title)}</strong>${doneBtn(`ms:${m.title}`, m.title)}</div>${more(`<span class="small muted">${esc(m.description)}</span>`, 'Details')}</td></tr>`).join('')}</tbody></table>` },
+      { id: 'res', label: `Resources (${ps.resources.length})`, html: `<div class="grid-2">${ps.resources.map((r) => `<div class="card res-card${doneScope(`res:${r.url || r.title}`)}"><div class="done-row"><strong class="done-title">${esc(r.title)}</strong>${doneBtn(`res:${r.url || r.title}`, r.title)}</div> <div>${r.verified ? badge('verified', 'success') : badge('not confirmed yet', 'warning')}</div>
+          <div class="small muted">${esc(r.provider || '')} · ${skill(r.target_skill)}</div><div>${r.verified ? link(r.url, 'Open') : ''}</div><div class="small">${esc(r.note || '')}</div></div>`).join('')}</div>` },
+      ...(ps.incubation_and_club_pointers.length ? [{ id: 'inc', label: 'Institute pointers', html: `<div class="grid-2">${ps.incubation_and_club_pointers.map((r) => `<div class="card"><strong>${esc(r.title)}</strong><div class="small muted">${esc(r.provider)}</div><div>${link(r.url, 'Open official page')}</div><div class="small">${esc(r.note || '')}</div></div>`).join('')}</div>` }] : [])
+    ])}`);
+}
+
+export function renderLearn(container, state) {
+  if (!state.studentId) return needStudent(container);
+  container.innerHTML = `<div class="screen-card"><div id="learn-body" class="loading-state">Loading resources from the knowledge base…</div></div>`;
+  load();
+
+  async function load() {
+    const body = document.getElementById('learn-body');
+    try {
+      // books are extra: the screen still works if this call fails
+      const [d, bk] = await Promise.all([api.getLearnV2(state.studentId), api.books(state.studentId).catch(() => null)]);
+      const booksByCourse = {};
+      if (bk) bk.this_semester.forEach((r) => { booksByCourse[r.course_id] = r; });
+      body.className = '';
+      body.innerHTML = `
+        ${pageHeader({
+          eyebrow: 'Learn & practise',
+          title: esc(d.goal_name),
+          subtitle: 'What to study this semester, and quick checks that prove what you know.',
+          actions: '<a class="btn btn-outline" href="#progress">My progress →</a>'
+        })}
+        ${d.remediation.length ? `<div>${((rep) => d.remediation.map((r) => `<div class="priority"><span class="ico" aria-hidden="true">!</span>
+          <div class="${doneScope(`plan:${r.item_id || r.title}`)}" style="flex:1;"><div class="done-row"><div><div class="eyebrow" style="color:var(--color-error);">Do this first</div><strong class="done-title">${esc(itemTitle(r) + (rep[r.item_id] || ''))}</strong></div>${doneBtn(`plan:${r.item_id || r.title}`, itemTitle(r))}</div>${more(`<span class="small">${esc(plainText(r.reason.why_this))}</span>`, 'Why?')}
+          ${r.url ? `<div style="margin-top:6px;">${link(r.url, 'Open the course lectures')}</div>` : ''}</div></div>`).join(''))(repeatLabels(d.remediation))}</div>` : ''}
+
+        ${section("This semester's courses", d.courses.length ? `<div class="course-grid">${d.courses.map((c) => courseTile(c, bk ? (booksByCourse[c.course_id] || { textbooks: [], references: [] }) : undefined)).join('')}</div>` : empty('No courses this semester.'), plural(d.courses.length, 'course'))}
+        <p class="small muted" style="margin-top:8px;">${esc(d.disclaimer)}</p>
+        ${booksSection(bk)}
+        ${d.track ? trackSection(d.track) : ''}
+        ${d.persona ? personaSection(d.persona) : ''}`;
+
+      wireTabs(body);
+      body.querySelectorAll('button[data-q]').forEach((b) => b.addEventListener('click', async () => {
+        const qid = b.dataset.q; const sel = body.querySelector(`input[name="${CSS.escape(qid)}"]:checked`);
+        const fb = b.closest('.q-card').querySelector('.fb');
+        if (!sel) { fb.innerHTML = '<span class="muted">Choose an option first.</span>'; return; }
+        b.disabled = true;
+        try {
+          const r = await api.submitPractice(state.studentId, qid, sel.value);
+          fb.innerHTML = `<div class="alert ${r.is_correct ? 'alert-success' : 'alert-error'}"><strong>${r.is_correct ? 'Correct.' : `Not quite. Answer: ${esc(r.correct_answer)}.`}</strong> ${esc(r.explanation || '')}
+            <div style="margin-top:6px;" class="small">Your plan was updated.</div>${r.what_changed_and_why ? `<div class="small" style="margin-top:4px;">${md(r.what_changed_and_why)}</div>` : ''}</div>`;
+          if (r.is_correct) api.getProgress(state.studentId).then((pg) => celebrateNewlyProven(state.studentId, pg.proficiency.skills)).catch(() => {});
+        } catch (err) { fb.innerHTML = errorBox(err); b.disabled = false; }
+      }));
+    } catch (err) { body.className = ''; body.innerHTML = errorBox(err); }
+  }
+}

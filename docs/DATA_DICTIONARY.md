@@ -1,8 +1,8 @@
-# Data Dictionary — Personalised Learning Buddy (IIT Bhubaneswar)
+# Data Dictionary — Personalised Learning Buddy (the Institute)
 
 **Scope:** Schema and column specifications across the 4 PostgreSQL schemas: `kb`, `student`, `plan`, and `ops`.  
 **Last Updated:** Phase 1 (Foundation & Data Model)  
-**Target Institute:** Indian Institute of Technology Bhubaneswar (IIT BBS)
+**Target Institute:** the Institute (the Institute)
 
 ---
 
@@ -10,7 +10,7 @@
 
 ### Table: `kb.source`
 Stores provenance, licensing, and reliability metadata for every ingested curriculum, rule, and open educational resource.
-- `source_id` (VARCHAR(100), PK): Unique source identifier (e.g. `IITBBS_EE_CURRICULUM_2016_17`).
+- `source_id` (VARCHAR(100), PK): Unique source identifier (e.g. `INST_EE_CURRICULUM_2016_17`).
 - `title` (VARCHAR(255), NOT NULL): Official title of document/catalog.
 - `url` (TEXT): Public URL or canonical link.
 - `publisher` (VARCHAR(255)): Publishing institution or department.

@@ -1,4 +1,4 @@
-# FOUNDATION PHASE + TEAM PLAN — Personalised Learning Buddy (IIT Bhubaneswar)
+# FOUNDATION PHASE + TEAM PLAN — Personalised Learning Buddy (the Institute)
 
 Contents: (1) the prompt to paste into Antigravity, (2) the team split, (3) working rules.
 

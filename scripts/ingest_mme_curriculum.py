@@ -51,10 +51,10 @@ def run():
     
     new_sources = [
         {
-            "source_id": "IITBBS_MME_CURRICULUM_2016_17",
-            "title": "IIT Bhubaneswar B.Tech Metallurgical and Materials Engineering Curriculum (Sem III-VIII)",
-            "url": "https://www.iitbbs.ac.in/mme-curriculum/",
-            "publisher": "IIT Bhubaneswar SMMME",
+            "source_id": "INST_MME_CURRICULUM_2016_17",
+            "title": "the Institute B.Tech Metallurgical and Materials Engineering Curriculum (Sem III-VIII)",
+            "url": "https://www.institute.example/mme-curriculum/",
+            "publisher": "the Institute SMMME",
             "licence": "Public Academic Curriculum",
             "retrieved_on": "2026-11-14",
             "doc_type": "curriculum_pdf",
@@ -63,8 +63,8 @@ def run():
             "notes": "Official semester table and elective/lateral lists for B.Tech MME Sem III-VIII"
         },
         {
-            "source_id": "IITBBS_MME_PLAYLISTS_2026",
-            "title": "IIT Bhubaneswar MME Course Video Playlists (NPTEL & Open Courseware)",
+            "source_id": "INST_MME_PLAYLISTS_2026",
+            "title": "the Institute MME Course Video Playlists (NPTEL & Open Courseware)",
             "url": "https://www.youtube.com/channel/UC9sKRSg8Kn5axYdORJUnqFw",
             "publisher": "NPTEL / SMMME",
             "licence": "CC-BY / Public",
@@ -75,10 +75,10 @@ def run():
             "notes": "Curated video playlist directory for MME courses"
         },
         {
-            "source_id": "IITBBS_SMMME_PROJECTS_2026",
+            "source_id": "INST_SMMME_PROJECTS_2026",
             "title": "Projects Portfolio — School of Minerals, Metallurgical and Materials Engineering (SMMME)",
-            "url": "https://www.iitbbs.ac.in/smmme-projects/",
-            "publisher": "SMMME IIT Bhubaneswar",
+            "url": "https://www.institute.example/smmme-projects/",
+            "publisher": "SMMME the Institute",
             "licence": "Public Institutional Record",
             "retrieved_on": "2026-11-14",
             "doc_type": "course_page",
@@ -87,10 +87,10 @@ def run():
             "notes": "Consolidated record of Sponsored, Consultancy, and Seed Grant Projects"
         },
         {
-            "source_id": "IITBBS_SMMME_FACULTY_2026",
-            "title": "SMMME IIT Bhubaneswar — Faculty Research Profiles & Citations Catalog",
-            "url": "https://www.iitbbs.ac.in/smmme-faculty/",
-            "publisher": "SMMME IIT Bhubaneswar",
+            "source_id": "INST_SMMME_FACULTY_2026",
+            "title": "SMMME the Institute — Faculty Research Profiles & Citations Catalog",
+            "url": "https://www.institute.example/smmme-faculty/",
+            "publisher": "SMMME the Institute",
             "licence": "Public Institutional Profile",
             "retrieved_on": "2026-11-14",
             "doc_type": "course_page",
@@ -221,7 +221,7 @@ def run():
                     "start_year": sy if sy is not None else "",
                     "end_year": ey if ey is not None else "",
                     "scope_text": f"Sponsored project by {pi}. Funding: {r['funding_agency']}.",
-                    "source_id": "IITBBS_SMMME_PROJECTS_2026",
+                    "source_id": "INST_SMMME_PROJECTS_2026",
                     "detail_level": "full",
                     "verified": "false",
                     "source_confidence": "official_primary"
@@ -255,7 +255,7 @@ def run():
                     "start_year": sy if sy is not None else "",
                     "end_year": ey if ey is not None else "",
                     "scope_text": f"Consultancy service by {consultant} for {client}.",
-                    "source_id": "IITBBS_SMMME_PROJECTS_2026",
+                    "source_id": "INST_SMMME_PROJECTS_2026",
                     "detail_level": "full",
                     "verified": "false",
                     "source_confidence": "official_primary"
@@ -281,12 +281,12 @@ def run():
                     "project_id": pid,
                     "area_id": area,
                     "title": title,
-                    "funding_agency": "IIT Bhubaneswar (Seed Grant)",
+                    "funding_agency": "the Institute (Seed Grant)",
                     "grant_lakhs": grant_lakhs if grant_lakhs is not None else "",
                     "start_year": sy if sy is not None else "",
                     "end_year": ey if ey is not None else "",
                     "scope_text": f"Internal seed grant project by {pi}.",
-                    "source_id": "IITBBS_SMMME_PROJECTS_2026",
+                    "source_id": "INST_SMMME_PROJECTS_2026",
                     "detail_level": "full",
                     "verified": "false",
                     "source_confidence": "official_primary"
@@ -412,7 +412,7 @@ def run():
                     "mode": "offline",
                     "level": course_level,
                     "in_semester_table": "true",
-                    "source_id": "IITBBS_MME_CURRICULUM_2016_17",
+                    "source_id": "INST_MME_CURRICULUM_2016_17",
                     "is_placeholder": "false"
                 }
             else:
@@ -551,7 +551,7 @@ def run():
                     "resource_type": res_type,
                     "coverage_status": cov,
                     "link_verified": "false",
-                    "source_id": "IITBBS_MME_PLAYLISTS_2026"
+                    "source_id": "INST_MME_PLAYLISTS_2026"
                 }
 
             def link_mme_res_course(res_id, role_name):

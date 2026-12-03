@@ -1,5 +1,9 @@
+import logging
 import os
-import yaml
+try:
+    import yaml
+except ImportError:
+    yaml = None
 import importlib.util
 from typing import Dict, Any, List, Optional
 from app.contracts.persona import PersonaSpec
@@ -17,6 +21,8 @@ class PersonaPackage:
         self._load()
 
     def _load(self):
+        if yaml is None:
+            return
         # 1. persona.yaml
         pyaml = os.path.join(self.folder_path, "persona.yaml")
         if os.path.exists(pyaml):
@@ -72,7 +78,7 @@ class PersonaRegistry:
         if not os.path.exists(self.base_dir):
             return
 
-        for item in os.listdir(self.base_dir):
+        for item in sorted(os.listdir(self.base_dir)):
             item_path = os.path.join(self.base_dir, item)
             if os.path.isdir(item_path) and os.path.exists(os.path.join(item_path, "persona.yaml")):
                 try:
@@ -80,13 +86,26 @@ class PersonaRegistry:
                     if pkg.spec:
                         self._personas[pkg.spec.persona_id] = pkg
                 except Exception as e:
-                    print(f"Error loading persona plugin {item}: {e}")
+                    logging.getLogger("ebuddy.personas").error("Error loading persona plugin %s: %s", item, e, exc_info=True)
 
     def get(self, persona_id: str) -> Optional[PersonaPackage]:
         return self._personas.get(persona_id)
 
     def list_all(self) -> List[PersonaPackage]:
         return list(self._personas.values())
+
+    def for_goal(self, goal_id: Optional[str]) -> Optional[PersonaPackage]:
+        """Persona serving a goal: primary goal_id first, then additional_goal_ids (deterministic order)."""
+        if not goal_id:
+            return None
+        pkgs = sorted(self._personas.values(), key=lambda p: p.spec.persona_id)
+        for pkg in pkgs:
+            if pkg.spec and pkg.spec.goal_id == goal_id:
+                return pkg
+        for pkg in pkgs:
+            if pkg.spec and goal_id in (pkg.spec.additional_goal_ids or []):
+                return pkg
+        return None
 
 # Global singleton registry
 persona_registry = PersonaRegistry()

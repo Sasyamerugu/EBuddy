@@ -1,5 +1,5 @@
 """
-Parser and writer for raw MME data provided for IIT Bhubaneswar SMMME.
+Parser and writer for raw MME data provided for the Institute SMMME.
 Generates structured CSV files in data/raw/mme/.
 """
 
@@ -289,7 +289,7 @@ SPONSORED_PROJECTS = [
     (14, "Experimental and theoretical investigations into the local structure and magnetic phases vis-à-vis transitions in multicomponent AlCuFeMn alloy using ab-initio density functional theory calculations, high energy synchrotron and neutron diffractional techniques", "Amritendu Roy", "₹ 0.45 Lakhs", "2022–25", "UGC-DAE CSR"),
     (15, "Enhancing the formability of Mg alloys by microstructural engineering using CPFEM approach", "Rama Krushna Sabat", "₹ 28 Lakhs", "2021–23", "DST, SERB"),
     (16, "Band and nanostructural engineering of doped Mg2Si composite for optimized thermoelectric and mechanical properties", "Sivaiah Bathula", "₹ 15 Lakhs", "2021–23", "DST, SERB"),
-    (17, "FIST program – SMMME, IIT Bhubaneswar", "Animesh Mandal", "₹ 112 Lakhs", "2021–26", "DST"),
+    (17, "FIST program – SMMME, the Institute", "Animesh Mandal", "₹ 112 Lakhs", "2021–26", "DST"),
     (18, "Evaluation of Coal Tar Derived Hard/Soft Carbon Anodes for Power Li-ion Batteries", "Soobhankar Pati", "₹ 17 Lakhs", "2021–22", "Tata Steel"),
     (19, "Development of Piezoelectric ceramic - polymer flexible composite based energy harvester for smart automobiles", "Amritendu Roy", "₹ 10 Lakhs", "2021–24", "CSIR-HRDG"),
     (20, "Employing metallurgical silicon to develop new class of silicon composites for structural applications", "Srikant Gollapudi", "₹ 38 Lakhs", "2021–23", "Ministry of Mines"),
@@ -303,10 +303,10 @@ SPONSORED_PROJECTS = [
     (28, "Effect of laser shock peening on the fatigue behavior of Nitinol shape memory alloy", "Srikant Gollapudi", "₹ 35 Lakhs", "2019–22", "DST, SERB"),
     (29, "Low temperature electrorefining process for production of high purity aluminum (4N and above)", "Soobhankar Pati", "₹ 18 Lakhs", "2019–22", "NALCO"),
     (30, "Stress Corrosion Cracking (SCC) evaluation of materials for naval applications: New insights from Double Cantilever Beam (DCB) technique", "Kisor K. Sahu", "₹ 19 Lakhs", "2019–21", "NRB, DRDO"),
-    (31, "Development of stand-alone, cost-effective conversion coatings for Magnesium alloys", "Kisor K. Sahu", "₹ 70 Lakhs", "2019–22", "UAY (Volkswagen MHRD+IIT BBS)"),
+    (31, "Development of stand-alone, cost-effective conversion coatings for Magnesium alloys", "Kisor K. Sahu", "₹ 70 Lakhs", "2019–22", "UAY (Volkswagen MHRD+the Institute)"),
     (32, "Online corrosion monitoring of Naval Structures", "Soobhankar Pati", "₹ 32 Lakhs", "2018–21", "NRB, DRDO"),
     (33, "Improving damping capacity of cast Nickel aluminum Bronze (NAB) alloys", "Partha Sarathi De", "₹ 19 Lakhs", "2018–21", "NRB, DRDO"),
-    (34, "Value added electrochemical Devices from zircon obtained from Beach Sands of Odisha", "Soobhankar Pati", "₹ 36 Lakhs", "2018–20", "Ministry of Mines"),
+    (34, "Value added electrochemical Devices from zircon obtained from Beach Sands of [State]", "Soobhankar Pati", "₹ 36 Lakhs", "2018–20", "Ministry of Mines"),
     (35, "Optimization of silos, bins and hoppers designs through modeling, primarily intended for iron ore storage", "Kisor K. Sahu", "₹ 120 Lakhs", "2017–21", "UAY (NMDC+MHRD+Ministry of Steel)"),
     (36, "Dissimilar joining of Al with Ti and steel using friction stir welding", "Partha Sarathi De", "₹ 10 Lakhs", "2016–19", "NRB, DRDO"),
     (37, "Recycling of cast aluminium alloy scraps to produce alloys with comparable microstructure and properties as that of primary alloys (Two Years)", "Animesh Mandal", "₹ 38 Lakhs", "2016–19", "MHRD, India, NALCO, Ministry of Mines"),
@@ -317,7 +317,7 @@ SPONSORED_PROJECTS = [
     (42, "Portable augmented reality solution for Non-destructive testing and life time prediction for oil, natural gas and steel industries (PI)", "Kodanda Ram Mangipudi", "₹ 20 Lakhs", "—", "VARCOE"),
     (43, "Improving damping capacity of cast Nickel aluminum Bronze (NAB) alloys (duplicate listing in source)", "Partha Sarathi De", "₹ 19 Lakhs", "—", "NRB, DRDO"),
     (44, "Mechanical behavior of nanoporous gold: Influence of morphology (Co-PI)", "Kodanda Ram Mangipudi", "₹ 289 Lakhs", "—", "DFG, Germany"),
-    (45, "Virtual and Augmented Reality training modules for Metallurgical and Materials Science students", "Srikant Gollapudi", "₹ 6 Lakhs", "—", "VARCOE, IIT BBS")
+    (45, "Virtual and Augmented Reality training modules for Metallurgical and Materials Science students", "Srikant Gollapudi", "₹ 6 Lakhs", "—", "VARCOE, the Institute")
 ]
 
 with open(os.path.join(RAW_MME_DIR, "research_projects_sponsored.csv"), "w", encoding="utf-8", newline="") as f:
@@ -331,13 +331,13 @@ with open(os.path.join(RAW_MME_DIR, "research_projects_sponsored.csv"), "w", enc
 CONSULTANCY_PROJECTS = [
     (1, "Dr. Partha Sarathi De", "₹ 1.5 Lakhs", "2024", "Ratnamani Steels"),
     (2, "Dr. Rama Krushna Sabat", "₹ 5.20 Lakhs", "2023", "M/s Forge … Ltd"),
-    (3, "Dr. Soobhankar Pati", "₹ 4.8 Lakhs", "2023", "Chief Engineer, RD & QP (R & B), BBSR"),
+    (3, "Dr. Soobhankar Pati", "₹ 4.8 Lakhs", "2023", "Chief Engineer, RD & QP (R & B), [City]"),
     (4, "Dr. Rama Krushna Sabat", "₹ 6.2 Lakhs", "2022–23", "M/s Jindal Stainless Steel Ltd"),
     (5, "Prof. Brahma Deo", "₹ 13 Lakhs", "2022", "Shri Mahavir Ferro Alloys (P) Ltd"),
     (6, "Dr. Rama Krushna Sabat", "₹ 4.7 Lakhs", "2021", "M/s The Ramco Cements Ltd"),
     (7, "Dr. Partha Sarathi De", "₹ 3.8 Lakhs", "2021–22", "M/s Deem Roll Tech Ltd"),
     (8, "Dr. Rama Krushna Sabat", "₹ 2.9 Lakhs", "2021", "Indian Oil Corporation Ltd"),
-    (9, "Dr. Soobhankar Pati", "₹ 4.8 Lakhs", "2021", "M/s Rungta Mines Ltd c/o R&D & Q.P. (R&B), Govt. of Odisha"),
+    (9, "Dr. Soobhankar Pati", "₹ 4.8 Lakhs", "2021", "M/s Rungta Mines Ltd c/o R&D & Q.P. (R&B), Govt. of [State]"),
     (10, "Prof. Brahma Deo", "₹ 31.9 Lakhs", "2020–21", "Tata Steel Ltd"),
     (11, "Dr. Rama Krushna Sabat", "₹ 4.2 Lakhs", "—", "—"),
     (12, "Dr. Partha Sarathi De", "₹ 0.6 Lakhs", "2020–21", "Indian Oil Corporation Ltd"),

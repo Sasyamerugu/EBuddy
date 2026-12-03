@@ -26,7 +26,7 @@ def run_data_checks(release_mode: bool = False) -> bool:
     has_errors = False
     open_issues = []
 
-    report_lines.append("# Data Quality & Integrity Report — IIT Bhubaneswar (EE & MME)")
+    report_lines.append("# Data Quality & Integrity Report — the Institute (EE & MME)")
     report_lines.append("\n**Automated Audit Run via:** `scripts/check_data.py`")
     report_lines.append(f"**Mode:** {'RELEASE (Zero-Placeholder & Zero-Unsourced Enforcement)' if release_mode else 'DEVELOPMENT'}")
     report_lines.append("**Curriculum Batch Currency:** `2016-17` (Warning: Confirm applicability to current target batch)\n")
@@ -241,7 +241,8 @@ def run_data_checks(release_mode: bool = False) -> bool:
             open_issues.append(r)
 
     # All High severity issues
-    all_high_issues = [i for i in open_issues if i["severity"] == "high"]
+    # high-severity entries that are still open (a team decision marks an entry "resolved"; the row is kept as history)
+    all_high_issues = [i for i in open_issues if i["severity"] == "high" and i["status"].strip().lower() != "resolved"]
     report_lines.append("\n## 6. Open Data Issues Register")
     report_lines.append(f"- **Total Cataloged Issues:** {len(open_issues)}")
     report_lines.append(f"- **High-Severity Blockers:** {len(all_high_issues)}")
@@ -259,7 +260,7 @@ def run_data_checks(release_mode: bool = False) -> bool:
     }
     table_status_breakdown = {}
 
-    for fn in os.listdir(seed_kb):
+    for fn in sorted(os.listdir(seed_kb)):  # sorted: listdir order varies by filesystem, which reshuffled the report
         fpath = os.path.join(seed_kb, fn)
         tname = fn.replace(".csv", "").replace(".json", "")
         if fn.endswith(".csv"):
@@ -317,6 +318,79 @@ def run_data_checks(release_mode: bool = False) -> bool:
     if release_mode and (all_high_issues or status_audit["unsourced_baseline"] > 0 or status_audit["draft_for_review"] > 0 or status_audit["placeholder"] > 0):
         print("\n[RELEASE MODE FAILED]: Cannot release with unsourced baseline rows, drafts, or high-severity issues!")
         return False
+
+    # Enforce docs/REVIEWERS.md check: verified=TRUE (or reviewed=TRUE) with verified_by/reviewed_by
+    # requires a non-empty reviewer name listed in docs/REVIEWERS.md
+    reviewers_path = os.path.join(os.path.dirname(__file__), "..", "docs", "REVIEWERS.md")
+    confirmed_reviewers = set()
+    if os.path.exists(reviewers_path):
+        with open(reviewers_path, "r", encoding="utf-8") as rf:
+            for line in rf:
+                s = line.strip()
+                if s.startswith("- "):
+                    name = s[2:].strip()
+                    if name:
+                        confirmed_reviewers.add(name)
+
+    reviewer_violations = []
+    for root, _, files in os.walk(os.path.join(os.path.dirname(__file__), "..", "data", "seed")):
+        for fn in sorted(files):
+            if not fn.endswith(".csv"):
+                continue
+            fpath = os.path.join(root, fn)
+            with open(fpath, "r", encoding="utf-8") as cf:
+                reader = csv.DictReader(cf)
+                cols = reader.fieldnames or []
+                check_pairs = []
+                if "verified" in cols and "verified_by" in cols:
+                    check_pairs.append(("verified", "verified_by"))
+                if "reviewed" in cols and "reviewed_by" in cols:
+                    check_pairs.append(("reviewed", "reviewed_by"))
+                if not check_pairs:
+                    continue
+                for line_no, r in enumerate(reader, start=2):
+                    for flag_col, by_col in check_pairs:
+                        flag_val = (r.get(flag_col) or "").strip().lower()
+                        if flag_val in ("true", "t", "1"):
+                            reviewer = (r.get(by_col) or "").strip()
+                            if not reviewer:
+                                reviewer_violations.append(
+                                    f"{os.path.relpath(fpath)}:{line_no} {flag_col}=TRUE with empty {by_col}"
+                                )
+                            elif reviewer not in confirmed_reviewers:
+                                reviewer_violations.append(
+                                    f"{os.path.relpath(fpath)}:{line_no} {flag_col}=TRUE by '{reviewer}' not in docs/REVIEWERS.md"
+                                )
+
+    if reviewer_violations:
+        print("\n[REVIEWER ATTRIBUTION CHECK FAILED]:")
+        for v in reviewer_violations[:20]:
+            print(f"  - {v}")
+        has_errors = True
+
+    # Enforce table-level SAMPLE- mixing rule across seed CSVs (D4)
+    sample_mix_violations = []
+    seed_root = os.path.join(os.path.dirname(__file__), "..", "data", "seed")
+    for root, _, files in os.walk(seed_root):
+        for fname in sorted(files):
+            if not fname.endswith(".csv"):
+                continue
+            fpath = os.path.join(root, fname)
+            with open(fpath, "r", encoding="utf-8") as cf:
+                rows = list(csv.reader(cf))
+            if len(rows) <= 1:
+                continue
+            has_sample = any(any(str(c).startswith("SAMPLE-") for c in r) for r in rows[1:])
+            has_real = any(not any(str(c).startswith("SAMPLE-") for c in r) for r in rows[1:])
+            if has_sample and has_real:
+                sample_mix_violations.append(
+                    f"{os.path.relpath(fpath)} mixes SAMPLE- rows with non-SAMPLE rows"
+                )
+    if sample_mix_violations:
+        print("\n[SAMPLE MIXING CHECK FAILED]:")
+        for v in sample_mix_violations:
+            print(f"  - {v}")
+        has_errors = True
 
     return not has_errors
 

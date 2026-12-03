@@ -1,88 +1,171 @@
-from fastapi import FastAPI
-from fastapi.staticfiles import StaticFiles
-from fastapi.responses import HTMLResponse
 import os
+from contextlib import asynccontextmanager
+from fastapi import FastAPI, Request
+from fastapi.staticfiles import StaticFiles
+from fastapi.responses import HTMLResponse, RedirectResponse
+from fastapi.templating import Jinja2Templates
 
 from app.config import settings
 from app.api.health import router as health_router
+from app.api.ui_routes import router as ui_router
 from app.api.student import router as student_router
 from app.api.simulator import router as simulator_router
 from app.api.admin import router as admin_router
+from app.api.mba import router as mba_router
+from app.api.buddy import router as buddy_router
+from app.services.reprocess_service import reprocess_service
+from app.services.onboarding_service import StudentNotFoundError
+from app.engine.grader import EmptyAnswerError
+from app.api.limits import RequestSizeLimitMiddleware
+from fastapi.responses import JSONResponse
+
+
+@asynccontextmanager
+async def lifespan(_app: FastAPI):
+    """Starts the worker that re-processes plans after direct database edits (Adminer / SQL), stops it on shutdown."""
+    reprocess_service.start_worker()
+    try:
+        yield
+    finally:
+        reprocess_service.stop_worker()
+
 from app.recommender.api import router as recommender_router
 
 app = FastAPI(
     title="Adobe Personalised Learning Buddy",
-    description="Adaptive academic planning and mastery buddy for IIT Bhubaneswar (B.Tech EE & B.Tech Metallurgical Engineering)",
+    description="Adaptive academic planning and mastery buddy for the Institute (B.Tech EE & B.Tech Metallurgical Engineering)",
     version="1.0.0",
     docs_url="/docs",
-    redoc_url=None
+    redoc_url=None,
+    lifespan=lifespan,
 )
+
+
+app.add_middleware(RequestSizeLimitMiddleware)
+
+
+@app.exception_handler(EmptyAnswerError)
+async def _empty_answer(_request: Request, exc: EmptyAnswerError):
+    """A blank answer is a client error (422), never a graded 'incorrect' and never a 500."""
+    return JSONResponse(status_code=422, content={"detail": "empty_answer"})
+
+
+@app.exception_handler(StudentNotFoundError)
+async def _student_not_found(_request: Request, exc: StudentNotFoundError):
+    """Any endpoint that looks up an unknown student (path or request body) answers 404, never a 500."""
+    return JSONResponse(status_code=404, content={"detail": str(exc)})
 
 # Include core routers
 app.include_router(health_router, prefix="", tags=["System"])
+app.include_router(ui_router)
 app.include_router(student_router)
 app.include_router(simulator_router)
 app.include_router(admin_router)
+app.include_router(mba_router)
+app.include_router(buddy_router)
 app.include_router(recommender_router)
 
-# Ensure static directory exists
+# Ensure static directory exists and mount
 static_dir = os.path.join(os.path.dirname(__file__), "static")
 os.makedirs(static_dir, exist_ok=True)
 app.mount("/static", StaticFiles(directory=static_dir), name="static")
 
-# Mount web frontend shell
+# Setup Jinja2 Templates
+templates_dir = os.path.join(os.path.dirname(__file__), "templates")
+templates = Jinja2Templates(directory=templates_dir)
+
+# Mount optional web frontend if present
+# Learning Buddy web app (zero-CDN single page app in web/): served at /app/ (alias /legacy-web/)
 web_dir = os.path.join(os.path.dirname(os.path.dirname(__file__)), "web")
+
+
+class RevalidatingStaticFiles(StaticFiles):
+    """The web app is plain ES modules without hashed names: browsers must revalidate (ETag) instead of reusing a stale
+    module after an update, which used to leave old screens in place until a hard refresh."""
+    async def get_response(self, path, scope):
+        response = await super().get_response(path, scope)
+        response.headers["Cache-Control"] = "no-cache"
+        return response
+
+
 if os.path.exists(web_dir):
-    app.mount("/app", StaticFiles(directory=web_dir, html=True), name="web_app")
+    app.mount("/app", RevalidatingStaticFiles(directory=web_dir, html=True), name="buddy_web")
+    app.mount("/legacy-web", RevalidatingStaticFiles(directory=web_dir, html=True), name="legacy_web")
 
-@app.get("/", response_class=HTMLResponse)
-def root():
-    return f"""
-    <!DOCTYPE html>
-    <html lang="en">
-    <head>
-        <meta charset="UTF-8">
-        <meta name="viewport" content="width=device-width, initial-scale=1.0">
-        <title>Personalised Learning Buddy - IIT Bhubaneswar</title>
-        <style>
-            body {{ font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; margin: 40px; line-height: 1.6; background-color: #f8fafc; color: #0f172a; }}
-            .container {{ max-width: 800px; margin: 0 auto; background: white; padding: 32px; border-radius: 12px; box-shadow: 0 4px 6px -1px rgb(0 0 0 / 0.1); }}
-            h1 {{ color: #1e3a8a; margin-top: 0; }}
-            .badge {{ display: inline-block; padding: 4px 10px; background: #e0e7ff; color: #3730a3; border-radius: 6px; font-weight: 600; font-size: 0.85rem; margin-bottom: 16px; }}
-            .card {{ background: #f1f5f9; padding: 16px; border-radius: 8px; margin: 16px 0; border-left: 4px solid #3b82f6; }}
-            .btn-cta {{ display: inline-block; background: #1e3a8a; color: white; padding: 10px 20px; border-radius: 8px; text-decoration: none; font-weight: 600; margin: 12px 0; }}
-            .btn-cta:hover {{ background: #172554; }}
-            a {{ color: #2563eb; text-decoration: none; font-weight: 500; }}
-            a:hover {{ text-decoration: underline; }}
-            ul {{ padding-left: 20px; }}
-            li {{ margin-bottom: 8px; }}
-        </style>
-    </head>
-    <body>
-        <div class="container">
-            <span class="badge">Phase F Foundation Complete</span>
-            <h1>Personalised Learning Buddy</h1>
-            <p><strong>Target Institute:</strong> Indian Institute of Technology Bhubaneswar (IIT BBS)</p>
-            <p><strong>Target Programmes:</strong> B.Tech Electrical Engineering & B.Tech Metallurgical and Materials Engineering</p>
-            
-            <div style="margin: 20px 0;">
-                <a href="/app" class="btn-cta">🚀 Open Learning Buddy App (/app)</a>
-            </div>
+# -----------------------------------------------------------------------------
+# 7 UI Shell Pages (Plain HTML + Vanilla JS + CSS / Jinja2)
+# -----------------------------------------------------------------------------
+@app.get("/", include_in_schema=False)
+def root_to_web_app():
+    """The site root opens the web app: new visitors meet the 3D landing page, returning students land on Home."""
+    return RedirectResponse(url="/app/", status_code=307)
 
-            <div class="card">
-                <strong>System Health & Navigation:</strong>
-                <ul>
-                    <li><a href="/app">Interactive Web Application (/app)</a></li>
-                    <li><a href="/health">Health & Seed Entity Status (/health)</a></li>
-                    <li><a href="/docs">OpenAPI Documentation (/docs)</a></li>
-                    <li><a href="http://localhost:{settings.ADMINER_PORT}" target="_blank">Adminer Database Viewer (:8080)</a></li>
-                </ul>
-            </div>
 
-            <h3>Configured Gateway:</h3>
-            <p>Model: <code>{settings.LLM_MODEL}</code> | Zero-Outbound Airgap: <strong>Enforced</strong></p>
-        </div>
-    </body>
-    </html>
-    """
+@app.get("/legacy-home", response_class=HTMLResponse)
+def page_home(request: Request):
+    """Page 1: Home — Choose synthetic profile from dropdown, show academic summary."""
+    return templates.TemplateResponse(
+        request=request,
+        name="index.html",
+        context={"active_page": "home"}
+    )
 
+@app.get("/goals", response_class=HTMLResponse)
+def page_goals(request: Request):
+    """Page 2: Goal — Filter by student's branch plus cross-branch, Build roadmap."""
+    return templates.TemplateResponse(
+        request=request,
+        name="goals.html",
+        context={"active_page": "goals"}
+    )
+
+@app.get("/roadmap", response_class=HTMLResponse)
+def page_roadmap(request: Request):
+    """Page 3: Roadmap — Semester plan from deterministic planner, badges, warnings, version."""
+    return templates.TemplateResponse(
+        request=request,
+        name="roadmap.html",
+        context={"active_page": "roadmap"}
+    )
+
+@app.get("/diagnostic", response_class=HTMLResponse)
+def page_diagnostic(request: Request):
+    """Page 4: Diagnostic — CAT adaptive quiz (1 question at a time), progress, ability estimate."""
+    return templates.TemplateResponse(
+        request=request,
+        name="diagnostic.html",
+        context={"active_page": "diagnostic"}
+    )
+
+@app.get("/chat", response_class=HTMLResponse)
+def page_chat(request: Request):
+    """Page 5: Tutor Chat — IntentRouter -> Explainer via app/llm/client.py, clear LLM warning, cited KB codes."""
+    return templates.TemplateResponse(
+        request=request,
+        name="chat.html",
+        context={"active_page": "chat"}
+    )
+
+@app.get("/approvals", response_class=HTMLResponse)
+def page_approvals(request: Request):
+    """Page 6: Approvals — List Agent 2-4 ChangeProposals, approve/reject triggers Agent 1 replanning."""
+    return templates.TemplateResponse(
+        request=request,
+        name="approvals.html",
+        context={"active_page": "approvals"}
+    )
+
+@app.get("/admin", response_class=HTMLResponse)
+def page_admin(request: Request):
+    """Page 7: Admin — Status panel, link to Adminer, read-only KB table viewer, reload seed."""
+    return templates.TemplateResponse(
+        request=request,
+        name="admin.html",
+        context={"active_page": "admin"}
+    )
+
+@app.get("/adminer")
+def adminer_redirect(request: Request):
+    """Redirects to the bundled Adminer on the same host the browser used (port from ADMINER_PORT)."""
+    host = (request.url.hostname or "localhost")
+    return RedirectResponse(url=f"{request.url.scheme}://{host}:{settings.ADMINER_PORT}/?pgsql=db&username={os.getenv('POSTGRES_USER', 'ebuddy_user')}&db={os.getenv('POSTGRES_DB', 'ebuddy')}&ns=student")

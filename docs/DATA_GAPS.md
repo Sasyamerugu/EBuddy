@@ -1,6 +1,6 @@
 # Data Gaps & Open Ambiguities Register
 
-**Scope:** Formally records missing information, unverified fields, and data discrepancies identified in raw source files for **B.Tech Electrical Engineering** and **B.Tech Metallurgical and Materials Engineering (SMMME)** at IIT Bhubaneswar.  
+**Scope:** Formally records missing information, unverified fields, and data discrepancies identified in raw source files for **B.Tech Electrical Engineering** and **B.Tech Metallurgical and Materials Engineering (SMMME)** at the Institute.  
 **Release Constraint:** `make check-data --release` must fail if any placeholder remains unresolved.
 
 ---
@@ -9,23 +9,27 @@
 
 | Issue ID | Entity / Field | Description | Proposed Resolution | Status |
 |---|---|---|---|---|
-| `ISSUE_PREREQ_EE6L007` | `kb.course_prerequisite`<br>(`EE6L007`) | Prerequisite is listed as `"Measurement and Electronic Instruments"`, which does not exist in the course table. | Map to `EE3L010` (*Measurement and Instrumentation*) or `EE2L002` (*Transducers, Sensors and Measurement*). | **UNRESOLVED**<br>(Awaiting user decision) |
-| `ISSUE_MME_CURR_03` | `kb.course`<br>(`ML4L001`–`ML4L003`) | Semester VII core courses (*Light metals and alloys*, *Elements of electroceramics*, *Polymers and nanocomposites*) clash with 3 Metallurgical electives (*Joining of metals and alloys*, *Solidification of metals and alloys*, *Electrochemical methods in metallurgy*). | Both courses keep printed `display_code` (`ML4L001`–`003`) and `code_conflict = true`. Distinct surrogate keys assigned (`ML4L001_CORE` vs `ML4L001_ELEC`). Neither course is designated "canonical"; both flagged in data issue register. | **ACKNOWLEDGED & OPEN**<br>(Awaiting departmental clarification) |
+| `ISSUE_PREREQ_EE6L007` | `kb.course_prerequisite`<br>(`EE6L007`) | Prerequisite is listed as `"Measurement and Electronic Instruments"`, which does not exist in the course table. | Team decision: prerequisite set to `EE3L010` (*Measurement and Instrumentation*, the closest course). The official wording is kept as a student-facing note (`data/seed/kb/course_note.csv`). | **RESOLVED**<br>(team decision) |
+| `ISSUE_MME_CURR_03` | `kb.course`<br>(`ML4L001`–`ML4L003`) | Semester VII core courses (*Light metals and alloys*, *Elements of electroceramics*, *Polymers and nanocomposites*) clash with 3 Metallurgical electives (*Joining of metals and alloys*, *Solidification of metals and alloys*, *Electrochemical methods in metallurgy*). | Team decision: keep all six courses under separate internal ids (`ML4L001_CORE` / `ML4L001_ELEC`, ...); codes are never treated as unique (lookups resolve a code to every matching course and refuse ambiguous input); students see "The official curriculum uses this code for two different courses. Please confirm with the department." wherever these courses appear. | **ACKNOWLEDGED & OPEN**<br>(department confirmation still needed) |
 | `ISSUE_MME_SUSPECT_AMOUNT_045` | `kb.research_project`<br>(`PROJ_MM_SPON_14`) | Suspect project amount: ₹ 0.45 Lakhs for UGC-DAE CSR project. May be travel contingency or print typo for ₹45 L or ₹4.5 L. | Flagged `amount_suspect = true`. Preserved as printed. | **UNRESOLVED** |
-| `ISSUE_MME_SUSPECT_AMOUNT_289` | `kb.research_project`<br>(`PROJ_MM_SPON_44`) | Suspect project amount: ₹ 289 Lakhs for DFG Germany project. Likely international consortium funding in Euros rather than direct IIT BBS grant. | Flagged `amount_suspect = true`. Preserved as printed. | **UNRESOLVED** |
+| `ISSUE_MME_SUSPECT_AMOUNT_289` | `kb.research_project`<br>(`PROJ_MM_SPON_44`) | Suspect project amount: ₹ 289 Lakhs for DFG Germany project. Likely international consortium funding in Euros rather than direct the Institute grant. | Flagged `amount_suspect = true`. Preserved as printed. | **UNRESOLVED** |
 | `ISSUE_MME_DUPLICATE_NAB` | `kb.research_project`<br>(`PROJ_MM_SPON_43`) | Duplicate project entry in source catalog: *Improving damping capacity of cast NAB alloys* listed as row 33 and row 43. | Flagged `duplicate_of = 'PROJ_MM_SPON_33'`. Kept distinct to preserve source numbering. | **UNRESOLVED** |
 | `ISSUE_MME_PULSATOR_CONFLICT` | `kb.research_project`<br>(`PROJ_MM_SPON_01`) | Conflict on pulsator thickener project: Catalog lists duration and agency as '—'; Faculty profile lists *Ministry of Mines, ₹45 L, 2026–28*. | Alternate values stored in `alt_value` column. | **UNRESOLVED** |
 | `ISSUE_MME_WATERMARK_LEGIBILITY` | `kb.research_project`<br>(`PROJ_MM_SPON_02`) | Project title contains watermark bracket artifact: `[Development] of Design...` | Flagged `legibility = 'partial'`. | **ACKNOWLEDGED** |
 | `ISSUE_FACULTY_NAME_VARIANTS` | `kb.faculty`<br>(SMMME Faculty) | Name variants between catalog and profiles (e.g. *Partha Sarathi De* vs *Partha S. De*, *Rama Krushna Sabat* vs *R. K. Sabat*). | Profiles used as canonical; variants cataloged. | **ACKNOWLEDGED** |
+| `ISSUE_MOD_EE3L002` | `kb.module`<br>(`EE3L002`) | Course code `EE3L002` referenced by `MOD_EE3L002_01` and `02` not found in the Institute curriculum or raw catalogs. | Dropped orphan module rows from `kb.module.csv` per FK integrity rules. Flagged as unverified course code gap. | **RESOLVED & DROPPED** |
+| `ISSUE_MBA_SAMPLE_STU` | `student.student`<br>(`SAMPLE-STU-01`) | Synthetic placeholder `student_id` `SAMPLE-STU-01` in `story_drafts.csv` and `decision_options.csv` without corresponding `student.student` row. | Dropped orphan rows from `core_to_mba` seed files to enforce strict foreign key integrity with `student.student`. | **RESOLVED & DROPPED** |
 
 ---
+
+Every discrepancy in section 3 keeps the value listed first in the official source and has a student-facing note in `data/seed/kb/course_note.csv`, shown on the roadmap, the Learn cards and in chat.
 
 ## 2. Curriculum Content Gaps
 
 | Issue ID | Scope | Impact | Status |
 |---|---|---|---|
 | `GAP_SYLLABUS_TEXT` | Detailed syllabus topics & learning objectives | `syllabus_text = NULL` on courses; derived modules set to `is_placeholder = true`. | User to provide syllabus text / course booklet. |
-| `GAP_MME_SEM_I_II` | MME Curriculum Sem I–II | Source PDF covers Sem III–VIII only. Sem I–II curriculum is completely absent. | **No courses or slots inferred or inherited.** Exactly 0 rows exist in `kb.course_offering` and `kb.programme_requirement` for MME in Semesters I–II. Official curriculum document for Sem I–II is required from SMMME. |
+| `GAP_MME_SEM_I_II` | MME Curriculum Sem I–II | Sem I–II is simply missing from SMMME raw documents. Source PDF covers Sem III–VIII only. | **Sem I–II is simply missing.** Zero courses, completions, or common first-year curriculum assumptions made. Exactly 0 rows exist in `kb.course_offering` and `kb.programme_requirement` for MME in Semesters I–II. Official curriculum document for Sem I–II is required from SMMME. |
 | `GAP_ACADEMIC_RULES` | Official UG Regulations document | Credit caps, minor eligibility, and backlog policies currently use initial baseline rules. | User to provide UG ordinances document. |
 | `GAP_CURRENCY_2016_17` | Academic Batch Currency | Raw curriculum reflects 2016-17 batch. | Flagged with warning label in UI and reports. |
 

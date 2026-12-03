@@ -233,7 +233,7 @@ def run_verifications():
     print("\nResearch Projects distribution in kb.research_project:")
     for pd in proj_dist:
         print(f"  {pd['source_id']:<32} | {pd['detail_level']:<12} | {pd['count']}")
-    print("  -> EE: 68 full (IITBBS_EE_RESEARCH_V2) + 70 title-only (IITBBS_EE_RESEARCH_ALL) = 138")
+    print("  -> EE: 68 full (INST_EE_RESEARCH_V2) + 70 title-only (INST_EE_RESEARCH_ALL) = 138")
     print("  -> SMMME: 45 sponsored + 13 seed = 58 projects in kb.research_project (17 consultancy entries live in kb.consultancy_engagement). Total: 196")
 
     # Consultancy engagements table

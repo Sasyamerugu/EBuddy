@@ -92,6 +92,7 @@ class GoalRepo:
                     goal_id=gid,
                     name=r["name"],
                     category=r["category"],
+                    track=r.get("track", "core_course"),
                     description=r["description"],
                     status=r.get("status", "draft_for_review"),
                     source_id=r["source_id"],
@@ -108,34 +109,93 @@ class ResourceRepo:
     def __init__(self, seed_dir: str = "data/seed/kb"):
         self.seed_dir = seed_dir
         self._resources: Dict[str, Resource] = {}
+        self._course_resources: Dict[str, Dict[str, str]] = {} # course_id -> {role: resource_id}
+        self._resource_to_course: Dict[str, str] = {} # resource_id -> course_id
         self._load()
 
     def _load(self):
+        # 1. Load resources
         path = os.path.join(self.seed_dir, "resource.csv")
-        if not os.path.exists(path):
-            return
-        with open(path, "r", encoding="utf-8") as f:
-            reader = csv.DictReader(f)
-            for r in reader:
-                rid = r["resource_id"]
-                self._resources[rid] = Resource(
-                    resource_id=rid,
-                    title=r["title"],
-                    url=r["url"],
-                    provider=r["provider"],
-                    media_type=r["media_type"],
-                    coverage_status=r["coverage_status"],
-                    link_verified=r.get("link_verified", "").lower() == "true",
-                    status=r.get("status", "verified"),
-                    source_id=r["source_id"],
-                    verified=r.get("status", "verified") == "verified"
-                )
+        if os.path.exists(path):
+            with open(path, "r", encoding="utf-8") as f:
+                reader = csv.DictReader(f)
+                for r in reader:
+                    rid = r["resource_id"]
+                    self._resources[rid] = Resource(
+                        resource_id=rid,
+                        title=r["title"],
+                        url=r["url"],
+                        provider=r["provider"],
+                        media_type=r.get("media_type") or r.get("resource_type", "playlist"),
+                        coverage_status=r["coverage_status"],
+                        link_verified=r.get("link_verified", "").lower() == "true",
+                        status=r.get("status", "verified"),
+                        source_id=r["source_id"],
+                        verified=r.get("status", "verified") == "verified"
+                    )
+
+        # 2. Load resource_course mappings
+        rc_path = os.path.join(self.seed_dir, "resource_course.csv")
+        if os.path.exists(rc_path):
+            with open(rc_path, "r", encoding="utf-8") as f:
+                reader = csv.DictReader(f)
+                for r in reader:
+                    cid = r["course_id"].strip()
+                    rid = r["resource_id"].strip()
+                    role = r.get("role", "primary").strip()
+                    self._course_resources.setdefault(cid, {})[role] = rid
+                    self._resource_to_course[rid] = cid
+
+        # 3. Load resource_skill mappings
+        self._skill_resources: Dict[str, List[str]] = {}
+        rs_path = os.path.join(self.seed_dir, "resource_skill.csv")
+        if os.path.exists(rs_path):
+            with open(rs_path, "r", encoding="utf-8") as f:
+                reader = csv.DictReader(f)
+                for r in reader:
+                    sid = r["skill_id"].strip()
+                    rid = r["resource_id"].strip()
+                    self._skill_resources.setdefault(sid, []).append(rid)
 
     def get_by_id(self, resource_id: str) -> Optional[Resource]:
         return self._resources.get(resource_id)
 
     def list_all(self) -> List[Resource]:
         return list(self._resources.values())
+
+    def get_primary_resource_for_course(self, course_id: str) -> Optional[Resource]:
+        """Returns the verified primary courseware resource for a course from the KB."""
+        c_map = self._course_resources.get(course_id, {})
+        rid = c_map.get("primary")
+        return self._resources.get(rid) if rid else None
+
+    def get_resources_for_skill(self, skill_id: str) -> List[Resource]:
+        """Returns verified open resources mapping to a specific skill."""
+        rids = self._skill_resources.get(skill_id, [])
+        return [self._resources[rid] for rid in rids if rid in self._resources]
+
+    def get_backup_resources_for_course(self, course_id: str) -> List[Resource]:
+        """Returns secondary / backup resources for a course."""
+        c_map = self._course_resources.get(course_id, {})
+        backups = []
+        for role in ["backup1", "backup2", "lab_theory"]:
+            rid = c_map.get(role)
+            if rid and rid in self._resources:
+                backups.append(self._resources[rid])
+        return backups
+
+    def get_alternative_resource(self, current_resource_id: str, course_id: Optional[str] = None) -> Optional[Resource]:
+        """
+        Finds a suitable backup resource for the given course/resource from the KB.
+        Returns None if no matching alternative exists (never fabricates URLs).
+        """
+        cid = course_id or self._resource_to_course.get(current_resource_id)
+        if cid:
+            backups = self.get_backup_resources_for_course(cid)
+            for b in backups:
+                if b.resource_id != current_resource_id:
+                    return b
+        return None
 
 class RuleRepo:
     def __init__(self, seed_dir: str = "data/seed/kb"):

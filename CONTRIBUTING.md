@@ -1,4 +1,4 @@
-# Contributing to Personalised Learning Buddy (IIT Bhubaneswar)
+# Contributing to Personalised Learning Buddy (the Institute)
 
 Welcome! This repository is built for multi-agent and multi-developer collaboration on the Inter IIT Tech Meet 15.0 Personalised Learning Buddy. To ensure zero conflicts and maintain strict regulatory compliance, all contributors must follow these guidelines.
 
@@ -64,4 +64,10 @@ Use `scripts/dev.ps1` (PowerShell on Windows) or `make` (Linux/macOS):
 # Run full CI validation pipeline
 .\scripts\dev.ps1 ci
 ```
+
+### Running Tests (Isolated `ebuddy_test` Database)
+- Ensure PostgreSQL is running (e.g. `docker compose up -d db`).
+- Run `python -m pytest -q` (or `.\scripts\ci.ps1` for the full CI pipeline).
+- Tests automatically target `ebuddy_test` (configurable via `TEST_DATABASE_URL`, must end in `/ebuddy_test`) and recreate/seed it once per pytest session, leaving the dev database `ebuddy` untouched.
+
 

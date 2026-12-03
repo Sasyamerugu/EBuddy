@@ -1,142 +1,213 @@
 import { api } from '../api/client.js';
+import { celebrateClearedCatchUps } from '../buddy.js';
+import { codeLabel, skillName, plainText, intentLabel, plural, proposalLabel, proposalWhy, esc, badge, skill, needStudent, errorBox, md, link, codeWarning, courseNotes, pageHeader, section, stat, stackBar, tabs, wireTabs, empty, doneBtn, doneScope, itemTitle, repeatLabels } from '../ui.js';
 
-export function renderPlan(container, state, navigate) {
-  if (!state.studentId) {
-    container.innerHTML = `
-      <div class="screen-card alert-warning">
-        <p>No active student profile found. Please complete onboarding first.</p>
-        <button class="btn btn-primary" onclick="window.location.hash='#onboard'">Go to Onboarding</button>
-      </div>
-    `;
-    return;
-  }
+const PROPOSAL_STATUS = { ineligible_explanation: 'not open yet', pending_student_approval: 'your choice' };
+const TYPE_LABEL = { course: 'Course', remediation: 'Catch-up', exercise: 'Practice', resource: 'Resource', milestone: 'Milestone', track_phase: 'Track step' };
 
-  container.innerHTML = `
-    <div class="screen-card">
-      <div class="screen-header flex-between">
-        <div>
-          <h2>Adaptive Academic Plan</h2>
-          <p class="subtitle">Semestral course schedule tailored to your goal and validated against IIT BBS curriculum regulations.</p>
-        </div>
-        <div>
-          <button class="btn btn-outline" id="btn-refresh-plan">Re-generate / Validate</button>
-        </div>
-      </div>
+const itemRow = (it, rep = {}) => {
+  const r = it.reason || {};
+  // printed code (display_code), not the internal id: ML4L001_CORE / ML4L001_ELEC are both printed as ML4L001
+  const code = it.display_code || it.course_id;
+  const title = (it.item_type === 'course' ? plainText(it.title || '') : itemTitle(it)) + (rep[it.item_id] || '');
+  const rules = (r.rule_compliance || []).map((x) => `<li>${esc(plainText(x))}</li>`).join('');
+  const warn = (r.rule_compliance || []).some((x) => x.includes('WARNING'));
+  const dk = `plan:${it.item_id}`;
+  return `<details class="item-row${doneScope(dk)}"><summary>
+      <span class="lhs"><span class="type-dot ${esc(it.item_type)}" aria-hidden="true"></span>
+        ${it.item_type === 'course' && code ? `<span class="code">${esc(code)}</span>` : `<span class="chip">${esc(TYPE_LABEL[it.item_type] || it.item_type)}</span>`}
+        <strong>${esc(title)}</strong>
+        ${warn ? badge('check this', 'warning') : ''} ${it.planning_status === 'beyond_horizon' ? badge('does not fit before Semester 8', 'error') : ''}</span>
+      <span class="rhs">${it.credits ? `<span>${it.credits} cr</span>` : ''}${it.prep_hours_weekly != null && it.planning_status === 'current' ? `<span>${it.prep_hours_weekly} h/wk</span>` : ''}${doneBtn(dk, title)}<span class="chev" aria-hidden="true">▾</span></span>
+      ${it.item_type === 'course' ? codeWarning(it.course_notes) : ''}</summary>
+    <div class="why">${it.item_type === 'course' ? courseNotes(it.course_notes) : ''}
+      ${r.intent ? `<div class="eyebrow" style="margin-bottom:4px;">${esc(intentLabel(r.intent))}</div>` : ''}<strong>Why this is here:</strong> ${esc(plainText(r.why_this || ''))}
+      ${(r.target_skills || []).length ? `<div class="pill-row" style="margin-top:6px;">${r.target_skills.map((s) => `<span class="chip">${skill(s)}</span>`).join('')}</div>` : ''}
+      ${(r.prerequisite_for || []).length ? `<div style="margin-top:6px;">Unlocks: ${esc(r.prerequisite_for.join(', '))}</div>` : ''}
+      ${rules ? `<details style="margin-top:6px;"><summary class="small">Rules this follows</summary><ul style="margin:4px 0 0 18px;">${rules}</ul></details>` : ''}${it.url ? `<div style="margin-top:6px;">${link(it.url, 'Open resource')}</div>` : ''}</div></details>`;
+};
 
-      <div id="plan-loading" class="loading-state">Generating verified academic plan...</div>
-      <div id="plan-content" style="display: none;"></div>
-    </div>
-  `;
-
-  document.getElementById('btn-refresh-plan').addEventListener('click', loadPlan);
-  loadPlan();
-
-  async function loadPlan() {
-    const loading = document.getElementById('plan-loading');
-    const content = document.getElementById('plan-content');
-    loading.style.display = 'block';
-    content.style.display = 'none';
-
-    try {
-      const data = await api.getPlan(state.studentId);
-      loading.style.display = 'none';
-      content.style.display = 'block';
-
-      const plan = data.plan;
-      const validation = data.validation || { passed: true, checks: [] };
-
-      // Render validation status bar
-      const statusBadge = validation.passed 
-        ? `<span class="badge badge-success">✓ ALL REGULATORY CHECKS PASSED</span>`
-        : `<span class="badge badge-error">✕ VALIDATION FAILED (${validation.violations?.length || 0} issues)</span>`;
-
-      // Group plan items by semester
-      const semGroups = {};
-      (plan.items || []).forEach(item => {
-        const sem = item.semester || 1;
-        if (!semGroups[sem]) semGroups[sem] = [];
-        semGroups[sem].push(item);
-      });
-
-      content.innerHTML = `
-        <div class="plan-summary-bar">
-          <div class="summary-metric">
-            <span class="metric-label">Goal ID</span>
-            <span class="metric-val">${plan.goal_id || 'N/A'}</span>
-          </div>
-          <div class="summary-metric">
-            <span class="metric-label">Plan Version</span>
-            <span class="metric-val">v${plan.version || 1}</span>
-          </div>
-          <div class="summary-metric">
-            <span class="metric-label">Planned Credits</span>
-            <span class="metric-val">${plan.total_credits || 0} cr</span>
-          </div>
-          <div class="summary-metric">
-            <span class="metric-label">Status</span>
-            <span class="metric-val">${statusBadge}</span>
-          </div>
-        </div>
-
-        ${!validation.passed ? `
-          <div class="alert-box alert-error">
-            <strong>Rule Violations Detected:</strong>
-            <ul>
-              ${(validation.violations || []).map(v => `<li>${v}</li>`).join('')}
-            </ul>
-          </div>
-        ` : ''}
-
-        <div class="schedule-container">
-          ${Object.keys(semGroups).sort((a,b) => a-b).map(sem => {
-            const items = semGroups[sem];
-            const semCredits = items.reduce((sum, it) => sum + (it.credits || 0), 0);
-            return `
-              <div class="semester-block">
-                <div class="semester-header">
-                  <h3>Semester ${sem}</h3>
-                  <span class="badge badge-neutral">${semCredits} Credits</span>
-                </div>
-                <div class="course-cards-list">
-                  ${items.map(item => `
-                    <div class="course-card ${item.code_conflict ? 'has-conflict' : ''}">
-                      <div class="course-card-top">
-                        <div class="course-identity">
-                          <span class="course-code">${item.display_code || item.course_id}</span>
-                          <span class="course-name">${item.title || item.course_id}</span>
-                        </div>
-                        <div class="course-badges">
-                          ${item.code_conflict ? `<span class="badge badge-warning" title="Clashing code in catalog">⚠️ Code Conflict</span>` : ''}
-                          <span class="badge ${item.status === 'verified' ? 'badge-success' : 'badge-warning'}">
-                            ${item.status || 'verified'}
-                          </span>
-                          <span class="badge badge-info">${item.credits || 3} cr</span>
-                        </div>
-                      </div>
-
-                      ${item.reason ? `
-                        <div class="course-why">
-                          <strong>Why this?</strong> ${item.reason}
-                        </div>
-                      ` : ''}
-
-                      ${item.target_skills && item.target_skills.length ? `
-                        <div class="course-skills">
-                          <span class="skills-label">Develops:</span>
-                          ${item.target_skills.map(sk => `<span class="tag-skill">${sk}</span>`).join(' ')}
-                        </div>
-                      ` : ''}
-                    </div>
-                  `).join('')}
-                </div>
-              </div>
-            `;
-          }).join('')}
-        </div>
-      `;
-    } catch (err) {
-      loading.innerHTML = `<p class="text-error">Failed to load plan: ${err.message}</p>`;
-    }
-  }
+function semesterBlock(s) {
+  // only the current semester is open by default; later semesters are one click away
+  return `<div class="tl-sem${s.is_current ? ' current' : ''}" id="sem-${s.semester_number}">
+    <details class="sem-block ${s.is_current ? 'current' : ''}" ${s.is_current ? 'open' : ''}>
+      <summary class="sem-head"><h4>Semester ${s.semester_number} ${s.is_current ? badge('now', 'info') : ''}</h4>
+        <span class="small muted">${plural(s.courses.length, 'course')} · ${s.credits} credits${s.goal_items.length ? ` · ${plural(s.goal_items.length, 'goal step')}` : ''} <span class="chev" aria-hidden="true">▾</span></span></summary>
+      ${s.remediation.length ? `<div class="group-label">Catch up first</div>${(() => { const rep = repeatLabels(s.remediation); return s.remediation.map((it) => itemRow(it, rep)).join(''); })()}` : ''}
+      ${s.courses.length ? `<div class="group-label">Courses</div>${s.courses.map((it) => itemRow(it)).join('')}` : ''}
+      ${s.goal_items.length ? `<div class="group-label">For your goal</div>${s.goal_items.map((it) => itemRow(it)).join('')}` : ''}
+      ${s.practice.length ? `<details class="item-row"><summary><span class="lhs"><span class="type-dot practice"></span><span class="chip">Practice</span> <strong>${plural(s.practice.length, 'practice set')}</strong></span><span class="rhs"><span class="chev">▾</span></span></summary>${(() => { const rep = repeatLabels(s.practice); return s.practice.map((it) => itemRow(it, rep)).join(''); })()}</details>` : ''}
+    </details></div>`;
 }
 
+// ------------------------------------------------------------------ "what if I had more time?" slider
+// Drag to see how much of the career track fits before graduation. Previews are built in memory; nothing is saved
+// until the student presses "Use … h a week".
+const savedHours = (h) => (h.weekly_hours_cap != null ? Number(h.weekly_hours_cap) : null);
+function hoursTryHtml(tr, h) {
+  const start = Math.round(savedHours(h) ?? 15);
+  return `<div class="card hours-try" id="hours-try">
+    <div class="flex-between"><label for="hrs" class="hrs-label">What if I had more time? <span class="muted small">Drag to try, nothing is saved</span></label>
+      <strong class="hrs-val" id="hrs-val">${start} h a week</strong></div>
+    <input type="range" id="hrs" min="2" max="60" step="1" value="${start}" aria-valuetext="${start} hours a week">
+    <div class="hrs-scale small muted" aria-hidden="true"><span>2 h</span><span>20 h</span><span>40 h</span><span>60 h</span></div>
+    <div id="hrs-out" aria-live="polite"><div class="small muted">Working it out…</div></div>
+    <div class="filters" id="hrs-actions" hidden></div>
+  </div>`;
+}
+function hoursResult(r) {
+  if (!r.steps_open) return `<p class="small">Every step of this track is already proven. Nice work.</p>`;
+  const all = r.steps_fit === r.steps_open;
+  const pct = Math.round((100 * r.steps_fit) / r.steps_open);
+  return `<p class="hrs-head"><strong>${all ? 'Everything fits' : `${r.steps_fit} of ${r.steps_open} steps fit`}</strong> before you graduate at ${r.weekly_hours} h a week.</p>
+    <div class="progress hrs-meter" aria-hidden="true"><span style="width:${pct}%"></span></div>
+    <div class="hrs-steps">${r.schedule.filter((x) => !x.done).map((x) => {
+      const fits = x.status !== 'beyond_horizon';
+      const when = fits ? `Sem ${x.start_semester}${x.end_semester && x.end_semester !== x.start_semester ? '-' + x.end_semester : ''}` : 'after Sem 8';
+      return `<span class="hrs-step ${fits ? 'fits' : 'no'}"><b>${fits ? '✓' : '·'}</b> ${esc(x.name)} <small>${when}</small></span>`; }).join('')}</div>
+    <p class="small muted" style="margin-top:6px;">Your courses always come first; the hours left over go to your goal.</p>`;
+}
+function wireHoursTry(body, state, h, reload) {
+  const range = body.querySelector('#hrs'); if (!range) return;
+  const out = body.querySelector('#hrs-out'), val = body.querySelector('#hrs-val'), act = body.querySelector('#hrs-actions');
+  const saved = savedHours(h);
+  let seq = 0, timer = 0;
+  const run = async () => {
+    const hours = Number(range.value), my = ++seq;
+    try {
+      const r = await api.previewWeeklyHours(state.studentId, hours);
+      if (my !== seq) return;  // a newer drag position already asked
+      out.innerHTML = hoursResult(r);
+    } catch (err) { if (my === seq) out.innerHTML = errorBox(err); }
+    const changed = saved == null || Math.round(saved) !== hours;
+    act.hidden = !changed;
+    act.innerHTML = changed ? `<button class="btn btn-primary btn-sm" id="hrs-save">Use ${hours} h a week</button>
+      ${saved != null ? `<button class="btn btn-outline btn-sm" id="hrs-reset">Back to ${Math.round(saved)} h</button>` : ''}` : '';
+    const sv = act.querySelector('#hrs-save'), rs = act.querySelector('#hrs-reset');
+    if (sv) sv.addEventListener('click', async () => {
+      sv.disabled = true; sv.textContent = 'Updating your plan…';
+      try { await api.setWeeklyHours(state.studentId, hours); reload(); } catch (err) { act.insertAdjacentHTML('beforeend', errorBox(err)); sv.disabled = false; }
+    });
+    if (rs) rs.addEventListener('click', () => { range.value = Math.round(saved); range.dispatchEvent(new Event('input')); });
+  };
+  range.addEventListener('input', () => {
+    val.textContent = `${range.value} h a week`;
+    range.setAttribute('aria-valuetext', `${range.value} hours a week`);
+    range.style.setProperty('--fill', `${((range.value - range.min) / (range.max - range.min)) * 100}%`);
+    clearTimeout(timer); timer = setTimeout(run, 120);
+  });
+  range.dispatchEvent(new Event('input'));
+}
+
+export function renderPlan(container, state) {
+  if (!state.studentId) return needStudent(container);
+  container.innerHTML = `<div class="screen-card"><div id="plan-body" class="loading-state">Loading validated roadmap…</div></div>`;
+  load();
+
+  async function load() {
+    const body = document.getElementById('plan-body');
+    try {
+      const [p, props] = await Promise.all([api.getPlanV2(state.studentId), api.getProposals(state.studentId).catch(() => ({ proposals: [] }))]);
+      const v = p.validation || { passed: true, checks: [] };
+      const h = p.horizon || {}; const wb = h.weekly_budget || {}; const tr = h.track;
+      const es = p.evidence_summary || { skills: [] };
+      const cur = p.semesters.find((s) => s.is_current) || p.semesters[0];
+      const warnings = (v.checks || []).filter((c) => c.severity === 'warning').length;
+
+      const trackHtml = tr ? `<div style="overflow-x:auto;"><table class="table"><thead><tr><th>Step</th><th>Status</th><th>Hours</th><th>When</th><th>Skills needed</th></tr></thead><tbody>
+          ${tr.phase_status.map((ph) => { const sc = (tr.schedule || []).find((x) => x.phase_id === ph.phase_id);
+            return `<tr class="${doneScope(`track:${ph.phase_id}`)}"><td><div class="done-row"><span class="done-title">${ph.order}. ${esc(ph.name)}</span>${doneBtn(`track:${ph.phase_id}`, ph.name)}</div></td><td>${badge(ph.status.replace('_', ' '), ph.status === 'demonstrated' ? 'success' : (ph.status === 'in_progress' ? 'info' : 'neutral'))}</td>
+              <td>${sc ? sc.est_hours : '-'}</td><td>${sc ? (sc.status === 'beyond_horizon' ? badge('does not fit by Sem 8', 'error') : `Sem ${sc.start_semester}${sc.end_semester !== sc.start_semester ? '-' + sc.end_semester : ''}`) : 'tested out'}</td>
+              <td class="small">${ph.skills.map((s) => `${skill(s.skill_id)} ≥ ${s.required_level} (you: ${s.assessed_level != null ? Math.round(s.assessed_level) : 'not tested'})`).join('; ')}</td></tr>`; }).join('')}
+          </tbody></table></div>` : '';
+
+      const evidenceHtml = `<p class="small muted" style="margin-bottom:8px;">${esc(es.rule || '')}</p>
+        <div style="overflow-x:auto;"><table class="table"><thead><tr><th>Goal skill</th><th>Target</th><th>Estimate</th><th>Evidence</th><th>Planner treatment</th></tr></thead><tbody>
+          ${es.skills.map((s) => `<tr><td>${esc(s.skill_name)}</td><td>${s.target_level ?? '-'}</td><td>${s.estimated_level ?? '-'}</td>
+            <td>${badge(s.strong_evidence + ' strong', 'success')} ${badge(s.weak_evidence + ' weak', 'warning')} <div class="small muted">${esc((s.sources || []).join(', '))}</div></td><td class="small">${esc(s.planner_treatment)}</td></tr>`).join('')}
+        </tbody></table></div>`;
+      const checksHtml = `<table class="table"><thead><tr><th>Check</th><th>Severity</th><th>Result</th></tr></thead><tbody>${(v.checks || []).map((c) => `<tr><td>${c.passed ? '✓' : '✕'} ${esc(codeLabel(c.check_name))}</td>
+          <td>${badge(c.severity, c.severity === 'error' ? 'error' : (c.severity === 'warning' ? 'warning' : 'neutral'))}</td><td class="small">${esc(plainText(c.message))}</td></tr>`).join('')}</tbody></table>`;
+      const versionsHtml = `<table class="table"><thead><tr><th>Version</th><th>Trigger</th><th>Summary</th></tr></thead><tbody>${p.versions.slice().reverse().map((x) => `<tr><td>v${x.version}</td><td><span class="chip">${esc(codeLabel(x.trigger))}</span></td>
+          <td class="small">${esc(x.summary)}${(x.reasons || []).length ? '<br/><em>' + esc(x.reasons.join(' ')) + '</em>' : ''}</td></tr>`).join('')}</tbody></table>`;
+      const pointersHtml = p.official_pointers.length ? `<div class="grid-2">${p.official_pointers.map((r) => `<div class="card"><strong>${esc(r.title)}</strong><div class="small muted">${esc(r.provider || '')}</div>
+          <div>${r.verified ? link(r.url, 'Open official page') : '<span class="muted small">not confirmed yet</span>'}</div><div class="small">${esc(r.note || '')}</div></div>`).join('')}</div>` : '';
+      const proposalsHtml = (p.proposals || []).map((x) => `<div class="alert ${x.status.includes('explanation') ? 'alert-info' : 'alert-warning'}"><strong>${esc(x.course_id || x.title || (x.status === 'ineligible_explanation' ? 'Minor in Computer Science' : 'Note'))}</strong> ${x.title && x.course_id ? esc(x.title) : ''} ${badge(PROPOSAL_STATUS[x.status] || x.status.replace(/_/g, ' '))}<br/>${esc(x.reason)}
+        ${String(x.proposal_id || '').startsWith('PROP_OPTIONAL_') && x.course_id ? `<div class="filters" style="margin-top:6px;"><button class="btn btn-outline btn-sm" data-optin="${esc(x.course_id)}">Add it anyway</button></div>` : ''}</div>`).join('');
+
+      body.className = '';
+      body.innerHTML = `
+        ${pageHeader({
+          eyebrow: `My plan · ${esc(p.goal_family)}`,
+          title: esc(p.goal_name),
+          subtitle: 'Your courses for every semester left, built from your transcript and results. Tap any item to see why it is there.',
+          actions: `<a class="btn btn-primary" href="#learn">Start learning →</a>`
+        })}
+        <div class="stat-row" style="margin-top:0;">
+          ${stat('This semester', `${cur ? cur.courses.length : 0} courses`, `${cur ? cur.credits : 0} credits`)}
+          ${stat('Study time per week', `${wb.allocated_hours ?? '—'} h`, wb.cap_hours ? `you have ${wb.cap_hours} h${wb.compressed ? ' · squeezed to fit' : ''}` : 'no limit set')}
+          ${stat('Plan check', !v.passed ? 'Needs attention' : (warnings ? 'OK' : 'All good'), !v.passed ? 'see Show details below' : (warnings ? `${plural(warnings, 'note')} under Show details` : 'every rule satisfied'))}
+        </div>
+        ${wb.allocated_hours != null ? `<div class="card" style="margin-top:12px;"><div class="small muted">How your weekly study time is split</div>
+          ${stackBar([{ label: 'Courses', value: wb.academic_hours, cls: 's1' }, { label: 'Practice', value: wb.practice_hours, cls: 's2' },
+                      { label: 'Catch-up', value: wb.remediation_hours, cls: 's3' }, { label: 'Your goal', value: wb.goal_prep_hours, cls: 's4' }])}</div>` : ''}
+
+        ${p.mismatch_warning ? `<div class="alert alert-warning"><strong>Basics first.</strong> Your interests and your results so far point in different directions, so the plan builds the missing basics before the advanced topics.
+          <details style="margin-top:6px;"><summary class="small">Why?</summary><p class="small" style="margin-top:4px;">${esc(p.mismatch_warning.explanation)}</p><p class="small"><strong>Trade-off:</strong> ${esc(p.mismatch_warning.tradeoff)}</p></details></div>` : ''}
+        ${(p.advisories || []).length ? `<details class="alert alert-info"><summary><strong>${plural(p.advisories.length, 'note')} about your plan</strong>${p.advisories.some((a) => /do not fit|does not fit/.test(a)) ? ' <span class="small">· some steps do not fit before you graduate</span>' : ''} <span class="chev" aria-hidden="true">▾</span></summary>${p.advisories.map((a) => `<p class="small" style="margin-top:6px;">${esc(plainText(a.replace(/^Honest pacing note:\s*(.)/, (m, c) => c.toUpperCase())))}</p>`).join('')}${tr && p.advisories.some((a) => /do not fit|does not fit/.test(a)) ? '<p style="margin-top:8px;"><a href="#plan" class="btn btn-outline btn-sm" data-jump-hours>Try more hours a week →</a></p>' : ''}</details>` : ''}
+        ${p.version > 1 && p.what_changed_and_why ? `<details class="alert alert-success"><summary><strong>What changed last time, and why</strong> <span class="small">· version ${p.version}</span> <span class="chev" aria-hidden="true">▾</span></summary><div style="margin-top:6px;">${md(p.what_changed_and_why)}</div></details>` : ''}
+        <div id="prop-box"></div>
+
+        ${section('Semester by semester', `
+          <div class="sem-strip">${p.semesters.map((s) => `<a class="sem-chip${s.is_current ? ' current' : ''}" href="#plan" data-sem="${s.semester_number}">
+            <div class="t">Semester ${s.semester_number}${s.is_current ? ' · now' : ''}</div><div class="v">${s.courses.length} courses</div><div class="s">${s.credits} credits${s.remediation.length ? ` · ${s.remediation.length} catch-up` : ''}</div></a>`).join('')}</div>
+          <div class="timeline">${p.semesters.map(semesterBlock).join('')}</div>`, 'tap a semester to open it')}
+
+        ${tr ? section(`${esc(tr.track_name)} track`, hoursTryHtml(tr, h) + trackHtml, 'steps of your career track') : ''}
+        ${proposalsHtml ? section('Options for you to decide', proposalsHtml) : ''}
+        ${pointersHtml ? section('Useful official links', pointersHtml) : ''}
+
+        <details class="card details-card"><summary><strong>Show details</strong> <span class="small muted">what the plan is based on, rule checks, past versions</span></summary>
+          <div style="margin-top:12px;">${tabs('plan-detail', [
+          { id: 'ev', label: 'What it is based on', html: es.skills.length ? evidenceHtml : empty('No results for your goal skills yet.') },
+          { id: 'chk', label: `Rule checks (${(v.checks || []).length})`, html: checksHtml },
+          { id: 'ver', label: `Past versions (${p.versions.length})`, html: versionsHtml }
+        ])}</div></details>`;
+
+      wireTabs(body);
+      if (tr) wireHoursTry(body, state, h, load);
+      celebrateClearedCatchUps(state.studentId, p, skillName);
+      body.querySelectorAll('[data-jump-hours]').forEach((x) => x.addEventListener('click', (e) => {
+        e.preventDefault();
+        const box = document.getElementById('hours-try');
+        if (box) { box.scrollIntoView({ behavior: 'smooth', block: 'center' }); setTimeout(() => box.querySelector('#hrs').focus({ preventScroll: true }), 400); }
+      }));
+      body.querySelectorAll('.sem-chip').forEach((a) => a.addEventListener('click', (e) => {
+        e.preventDefault();
+        const el = document.getElementById(`sem-${a.dataset.sem}`);
+        if (el) { const dt = el.querySelector('details'); if (dt) dt.open = true; el.scrollIntoView({ behavior: 'smooth', block: 'start' }); }
+      }));
+
+      body.querySelectorAll('[data-optin]').forEach((b) => b.addEventListener('click', async () => {
+        b.disabled = true; b.textContent = 'Adding…';
+        try { await api.acceptOptionalCourse(state.studentId, b.dataset.optin); load(); }
+        catch (err) { b.insertAdjacentHTML('afterend', errorBox(err)); b.disabled = false; b.textContent = 'Add it anyway'; }
+      }));
+
+      const pb = document.getElementById('prop-box');
+      if ((props.proposals || []).length) {
+        pb.innerHTML = `<div class="alert alert-warning"><strong>Suggested changes (${props.proposals.length})</strong>. Nothing changes until you approve.
+          ${props.proposals.map((x) => `<div class="card" style="margin-top:8px;"><div class="pill-row">${badge(proposalLabel(x), 'info')}</div><div class="small" style="margin-top:6px;">${esc(proposalWhy(x))}</div>
+            <div class="small"><strong>Effect:</strong> ${esc(x.impact_summary)}</div><div class="filters"><button class="btn btn-primary btn-sm" data-p="${esc(x.proposal_id)}" data-a="1">Approve</button><button class="btn btn-outline btn-sm" data-p="${esc(x.proposal_id)}" data-a="0">Reject</button></div></div>`).join('')}</div>`;
+        pb.querySelectorAll('button[data-p]').forEach((b) => b.addEventListener('click', async () => {
+          b.disabled = true;
+          try { await api.decideProposal(state.studentId, b.dataset.p, b.dataset.a === '1', 'Decided on the roadmap screen'); load(); }
+          catch (err) { pb.insertAdjacentHTML('beforeend', errorBox(err)); }
+        }));
+        // arriving from Home's "Review it": jump straight to the suggestions
+        let focus = null; try { focus = sessionStorage.getItem('ebuddy_focus'); sessionStorage.removeItem('ebuddy_focus'); } catch (e) { /* storage blocked */ }
+        if (focus === 'changes') { pb.style.scrollMarginTop = '72px'; pb.scrollIntoView({ behavior: 'smooth', block: 'start' }); }
+      }
+    } catch (err) { body.className = ''; body.innerHTML = errorBox(err); }
+  }
+}

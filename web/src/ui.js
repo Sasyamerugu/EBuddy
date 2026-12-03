@@ -1,0 +1,223 @@
+import { buddy } from './buddy.js';
+// Small shared rendering helpers (no dependencies).
+
+// Browser storage can be blocked (private windows, strict settings): never let that stop the app from loading.
+export const store = {
+  get(key) { try { return localStorage.getItem(key); } catch (e) { return null; } },
+  set(key, value) { try { localStorage.setItem(key, value); } catch (e) { /* storage unavailable */ } },
+  remove(key) { try { localStorage.removeItem(key); } catch (e) { /* storage unavailable */ } },
+};
+export const esc = (v) => String(v ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+export const plural = (n, one, many = one + 's') => `${n} ${Number(n) === 1 ? one : many}`;
+const PROPOSAL_LABEL = { goal_pivot: 'Change your goal', workload_reduction: 'Lighter week', credit_overload: 'Extra credits',
+  schedule_adjustment: 'Schedule change', resource_swap: 'Different resource', remediation_insertion: 'Extra practice' };
+export const proposalLabel = (p) => PROPOSAL_LABEL[p && p.proposal_type] || String((p && p.proposal_type) || 'Change').replace(/_/g, ' ');
+// the reasoning is written for the audit log ("Student requested ..."); show the student's own words instead
+export const proposalWhy = (p) => String((p && p.reasoning) || '')
+  .replace(/^Student requested target goal modification: '(.*)'\.?$/s, (m, q) => `You asked: "${q.replace(/ -> /g, ' → ')}"`)
+  .replace(/^Student requested workload reduction due to examination\/time constraints \('(.*)'\)\.?$/s, (m, q) => `You asked: "${q}"`);
+let SKILL_NAMES = {};
+export const setSkillNames = (m) => { SKILL_NAMES = m || {}; };
+let RESOURCE_NAMES = {};
+export const setResourceNames = (m) => { RESOURCE_NAMES = m || {}; };
+// real name when known (loaded once at start-up), otherwise a readable form of the id
+export const skillName = (s) => SKILL_NAMES[s] || String(s || '').replace('SKILL_', '').replace(/_/g, ' ').toLowerCase();
+export const skill = (s) => esc(skillName(s));
+// Engine labels and reasons are kept as they are (tests and the audit trail use them); this only makes them readable.
+const PROG_NAMES = { BTECH_EE: 'B.Tech EE', BTECH_MM: 'B.Tech MME' };
+// institute rules by id, in words (others: the id without RULE_, in lower case)
+const RULE_NAMES = {
+  RULE_SEM_CREDIT_CAP_REGULAR: 'the semester credit limit', RULE_SEM_CREDIT_CAP_PROBATION: 'the credit limit on probation',
+  RULE_MINOR_ELIGIBILITY: 'the minor eligibility rule', RULE_ONLINE_CREDIT_NPTEL: 'the NPTEL online-credit rule',
+  RULE_NO_ACTIVE_BACKLOGS: 'the no-active-backlog rule', RULE_MIN_QUALIFYING_CGPA: 'the minimum CGPA rule',
+  RULE_GATE_YEAR_ELIGIBILITY: 'the GATE year-of-study rule', RULE_GATE_ELIGIBLE: 'GATE eligibility',
+  RULE_DIRECT_PHD_MIN_CGPA: 'the direct-PhD CGPA rule', RULE_PSU_MIN_PERCENTAGE: 'the PSU minimum-marks rule'
+};
+const WARN_WORDS = { unsourced_baseline: 'limit not yet confirmed by the Institute' };
+export const SOURCE_WORDS = {
+  timed_quiz: 'timed test', quiz: 'quiz', diagnostic: 'level check', course_grade: 'course grade', exercise: 'practice exercise',
+  project_rubric: 'graded project', mock_interview: 'mock interview', self_declaration: 'self-rating', topic_test: 'topic test',
+  full_mock: 'full mock', official_gate: 'official GATE score'
+};
+const PROPOSAL_WORDS = { remediation_insertion: 'extra practice', course_rejection: 'drop a course', goal_switch: 'goal change',
+  pacing_adjustment: 'pace change', course_addition: 'add a course' };
+// an ALL_CAPS label such as OUTCOME_CHECK, in words ("Outcome check")
+const CODE_WORDS = { TIMED_TEST_PLUS_EXERCISE: 'Timed test + exercise', BUILD_OR_SHIP: 'Build or ship', MCQ: 'Multiple choice' };
+export const codeLabel = (t) => {
+  const k = String(t || '');
+  if (CODE_WORDS[k]) return CODE_WORDS[k];
+  if (!/^[A-Z0-9_]+$/.test(k)) return k.replace(/_/g, ' ');
+  const w = k.replace(/_/g, ' ').toLowerCase();
+  return w.charAt(0).toUpperCase() + w.slice(1);
+};
+export const plainText = (t) => String(t || '')
+  .replace(/\bSKILL_[A-Z0-9_]+\b/g, (id) => SKILL_NAMES[id] || id.replace('SKILL_', '').replace(/_/g, ' ').toLowerCase())
+  .replace(/\b([A-Z]{2}\d[A-Z]\d{3})_(?:CORE|ELEC)\b/g, '$1')
+  .replace(/\bRULE_[A-Z0-9_]+\b/g, (id) => RULE_NAMES[id] || id.replace(/^RULE_/, '').replace(/_/g, ' ').toLowerCase())
+  // plan item ids in older change summaries: named from the skill in the id where there is one
+  .replace(/\bITEM_REM_PREREQ_(SKILL_[A-Z0-9_]+?)_S\d+\b/g, (m, sk) => `catch-up: ${skillName(sk)}`)
+  .replace(/\bITEM_EX_[A-Z0-9_]*?_(SKILL_[A-Z0-9_]+)\b/g, (m, sk) => `practice: ${skillName(sk)}`)
+  .replace(/\bITEM_REM_[0-9a-f]{6,}\b/g, 'an extra-practice block')
+  .replace(/\bITEM_[A-Za-z0-9_]+\b/g, 'a plan item')
+  .replace(/\bYou approved an? ([a-z_]+) proposal from [a-z0-9_ ]+?:/g, (m, k) => `You approved a suggestion (${PROPOSAL_WORDS[k] || k.replace(/_/g, ' ')}):`)
+  .replace(/\bNew ([a-z_]+) evidence \((\w+) reliability\)/g, (m, k) => `New ${SOURCE_WORDS[k] || k.replace(/_/g, ' ')} result`)
+  .replace(/\b(timed_quiz|project_rubric|mock_interview|self_declaration|course_grade|topic_test|full_mock|official_gate)\b/g, (m) => SOURCE_WORDS[m])
+  .replace(/\bother_eligible\b/g, 'the other eligible list')
+  .replace(/\bRS\d{2,}\b/g, (id) => (RESOURCE_NAMES[id] ? `“${RESOURCE_NAMES[id]}”` : id))
+  .replace(/\s*\(link_verified=(?:true|false)\)/g, '')
+  .replace(/\bfrom future_options\b/g, 'in later semesters')
+  .replace(/\bfuture_options\b/g, 'later semesters')
+  .replace(/\[WARNING: ([a-z_]+)\]\s*/g, (m, w) => `Note (${WARN_WORDS[w] || w.replace(/_/g, ' ')}): `)
+  .replace(/(?<![\w/.=?&#:-])(?=[A-Za-z0-9_]*[a-z])[A-Za-z][A-Za-z0-9]*(?:_[A-Za-z0-9]+){2,}\b(?![/.]\w)/g, (m) => m.replace(/_/g, ' '))
+  .replace(/\bBTECH_(EE|MM)\b/g, (id) => PROG_NAMES[id])
+  .replace(/\bslot (?:SLOT_SEM\d+_|MM_)?(ELECTIVE|LATERAL|BREADTH)_?\d*\b/gi, (m, k) => `${{ elective: 'an elective', lateral: 'a lateral', breadth: 'a breadth' }[k.toLowerCase()]} slot`)
+  .replace(/\s*\[Status: [^\]]*\]/g, '')
+  .replace(/\(([^:()]+): \1\)/g, '($1)');
+export const intentLabel = (intent) => {
+  const t = String(intent || '');
+  let m;
+  if (/^Branch Core Degree Requirement/.test(t)) return 'Compulsory course for your branch';
+  if (/^Core Course Practice/.test(t)) return 'Practice for a compulsory course';
+  if (/^Elective Practice/.test(t)) return 'Practice for an elective';
+  if ((m = t.match(/^Recommended Elective \((.+)\)$/))) return `Suggested elective · ${m[1]}`;
+  if ((m = t.match(/^Open Breadth Slot \((.+)\)$/))) return `Breadth slot · ${m[1]}`;
+  if (/^Goal Milestone/.test(t)) return 'Goal milestone';
+  if ((m = t.match(/^Career Track Phase \((.+)\)$/))) return `${m[1]} track step`;
+  if ((m = t.match(/^\[Phase \d+: Foundation[^\]]*\]\s*(.*)$/))) {
+    const rest = m[1];
+    if ((m = rest.match(/^Address Interest vs\. Evidence Gap in (.+)$/))) return `Basics first · ${plainText(m[1])}`;
+    if ((m = rest.match(/^Weak assessed result: catch-up for (.+)$/))) return `Catch-up after a low test result · ${plainText(m[1])}`;
+    return `Catch-up first · ${plainText(rest)}`;
+  }
+  return plainText(t);
+};
+export const badge = (text, kind = 'neutral') => `<span class="badge badge-${kind}">${esc(text)}</span>`;
+export const TAG_LABELS = {
+  ACTIVE_BACKLOG: 'Active backlog', CGPA_ON_MINOR_CUTOFF: 'CGPA on minor cutoff', CGPA_ON_OVERLOAD_CUTOFF: 'CGPA on overload cutoff',
+  INTEREST_EVIDENCE_CLASH: 'Interest vs evidence clash', MID_DEGREE_GOAL_SWITCH: 'Mid-degree goal switch',
+  TIGHT_WEEKLY_HOURS: 'Tight weekly hours', TIGHT_CREDIT_CAP: 'Tight credit cap'
+};
+export const tagBadges = (tags) => (tags || []).map((t) => badge(TAG_LABELS[t] || t, 'warning')).join(' ');
+export const needStudent = (container) => {
+  container.innerHTML = `<div class="screen-card"><h3>Tell us about yourself first</h3><p class="muted" style="margin-top:4px;">This screen needs a profile. Sign up in a few steps, or explore one of the sample students.</p>
+    <p class="filters" style="margin-top:12px;"><a class="btn btn-primary" href="#start">Create my profile</a><a class="btn btn-outline" href="#onboard">Explore a sample student</a></p></div>`;
+};
+export const link = (url, label) => url ? `<a href="${esc(url)}" target="_blank" rel="noopener noreferrer">${esc(label)} ↗</a>` : `<span class="text-muted">${esc(label)} (no link in knowledge base)</span>`;
+export const errorBox = (err) => `<div class="alert alert-error"><p>${esc(err.message || err)}</p></div>`;
+export const md = (text) => esc(text).replace(/\*\*(.+?)\*\*/g, '<strong>$1</strong>').replace(/\n/g, '<br/>');
+// Notes from the official sources (course_note.csv). The duplicate-code warning is shown on the visible line;
+// codeWarning() returns just that warning, courseNotes() renders every note for a course's details.
+export const codeWarning = (notes) => (notes || []).filter((n) => n.type === 'code_conflict')
+  .map((n) => `<div class="alert alert-warning small" style="margin:4px 0;">⚠ ${esc(n.text)}</div>`).join('');
+export const courseNotes = (notes) => (notes || []).filter((n) => n.type !== 'code_conflict')
+  .map((n) => `<details class="more-dd curriculum-note"><summary>Note from the official curriculum</summary><div class="more-body small">${esc(n.text)}</div></details>`).join('');
+const TIER_WORD = { strong: 'tested', medium: 'practice', weak: 'self-rated', mixed: 'tested' };
+export const tierBadge = (tier) => badge(TIER_WORD[tier] || tier, tier === 'strong' || tier === 'mixed' ? 'success' : (tier === 'weak' ? 'warning' : 'info'));
+
+// The learning loop of the problem statement. Learn and Practise share one screen.
+export const STAGES = [
+  { id: 'assess', label: 'Assess', hint: 'adaptive diagnostic', href: '#diagnostic' },
+  { id: 'personalise', label: 'Personalise', hint: 'validated roadmap', href: '#plan' },
+  { id: 'learn', label: 'Learn', hint: 'resources', href: '#learn' },
+  { id: 'practise', label: 'Practise', hint: 'graded checks', href: '#learn', same: 'learn' },
+  { id: 'adapt', label: 'Adapt', hint: 're-plan with diff', href: '#adapt' },
+  { id: 'mastery', label: 'Mastery', hint: 'demonstrated', href: '#progress' }
+];
+
+// ------------------------------------------------------------------ layout helpers (design system)
+export const pageHeader = ({ eyebrow = '', title = '', subtitle = '', actions = '' }) => `
+  <header class="page-head">
+    <div class="page-head-text">${eyebrow ? `<div class="eyebrow">${eyebrow}</div>` : ''}<h2>${title}</h2>${subtitle ? `<p class="subtitle">${subtitle}</p>` : ''}</div>
+    ${actions ? `<div class="page-head-actions">${actions}</div>` : ''}
+  </header>`;
+
+export const section = (title, body, sub = '') => `
+  <section class="section"><div class="section-head"><h3>${title}</h3>${sub ? `<span class="small muted">${sub}</span>` : ''}</div>${body}</section>`;
+
+export const stat = (label, value, sub = '') => `<div class="stat"><div class="label">${label}</div><div class="value">${value}</div>${sub ? `<div class="sub">${sub}</div>` : ''}</div>`;
+
+export const empty = (text) => `<div class="empty with-buddy">${buddy('idle', 40)}<span>${esc(text)}</span></div>`;
+
+// Progress ring (SVG). pct 0-100; colours come from CSS variables through the style attribute.
+export const ring = (pct, label = '', size = 96) => {
+  const p = Math.max(0, Math.min(100, Number(pct) || 0));
+  const r = 42; const c = 2 * Math.PI * r;
+  return `<div class="ring" style="width:${size}px;height:${size}px;" role="img" aria-label="${esc(label)} ${Math.round(p)}%">
+    <svg viewBox="0 0 100 100" width="${size}" height="${size}">
+      <circle cx="50" cy="50" r="${r}" style="fill:none;stroke:var(--bg-subtle);stroke-width:9;"></circle>
+      ${p > 0 ? `<circle cx="50" cy="50" r="${r}" style="fill:none;stroke:var(--color-primary);stroke-width:9;stroke-linecap:round;"
+        stroke-dasharray="${(c * p / 100).toFixed(1)} ${c.toFixed(1)}" transform="rotate(-90 50 50)"></circle>` : ''}
+    </svg><div class="ring-text"><strong>${Math.round(p)}%</strong>${label ? `<span>${esc(label)}</span>` : ''}</div></div>`;
+};
+
+// Horizontal stacked bar: parts = [{label, value, cls}]
+export const stackBar = (parts) => {
+  const total = parts.reduce((a, p) => a + (Number(p.value) || 0), 0) || 1;
+  return `<div class="stack" role="img" aria-label="${esc(parts.map((p) => `${p.label} ${p.value}`).join(', '))}">${parts.map((p) => (Number(p.value) || 0) > 0
+    ? `<span class="${p.cls}" style="width:${(100 * p.value / total).toFixed(1)}%" title="${esc(p.label)}: ${esc(p.value)}"></span>` : '').join('')}</div>
+    <div class="stack-legend">${parts.map((p) => `<span><i class="${p.cls}"></i>${esc(p.label)} <strong>${esc(p.value)}</strong></span>`).join('')}</div>`;
+};
+
+// Simple tabs: tabs = [{id, label, html}]; call wireTabs(root) after inserting.
+export const tabs = (id, list) => `<div class="tabs" data-tabs="${id}">
+  <div class="tab-list" role="tablist">${list.map((t, i) => `<button role="tab" class="tab${i === 0 ? ' active' : ''}" data-tab="${t.id}" aria-selected="${i === 0}">${t.label}</button>`).join('')}</div>
+  ${list.map((t, i) => `<div class="tab-panel" role="tabpanel" data-panel="${t.id}" ${i === 0 ? '' : 'hidden'}>${t.html}</div>`).join('')}</div>`;
+export const wireTabs = (root) => root.querySelectorAll('[data-tabs]').forEach((box) => {
+  box.querySelectorAll(':scope > .tab-list .tab').forEach((b) => b.addEventListener('click', () => {
+    box.querySelectorAll(':scope > .tab-list .tab').forEach((x) => { x.classList.toggle('active', x === b); x.setAttribute('aria-selected', x === b); });
+    box.querySelectorAll(':scope > .tab-panel').forEach((p) => { p.hidden = p.dataset.panel !== b.dataset.tab; });
+  }));
+});
+
+
+// ------------------------------------------------------------------ "Mark as done" (the student's own checklist)
+// Kept per student in this browser. It never changes the plan or proves a skill: only test results do that.
+// Any element made with doneBtn() works on every screen; app.js handles the clicks in one place.
+let DONE_SID = null;
+export const setDoneStudent = (sid) => { DONE_SID = sid || null; };
+const doneStoreKey = () => `ebuddy_done_${DONE_SID || 'guest'}`;
+export function doneSet() {
+  try { return new Set(JSON.parse(localStorage.getItem(doneStoreKey()) || '[]')); } catch (e) { return new Set(); }
+}
+export function setDone(key, on) {
+  const s = doneSet(); if (on) s.add(key); else s.delete(key);
+  try { localStorage.setItem(doneStoreKey(), JSON.stringify([...s])); } catch (e) { /* storage blocked */ }
+  return s.size;
+}
+export const isDone = (key) => doneSet().has(key);
+// class for the element that holds the button, so the whole card or row can look finished
+export const doneScope = (key) => ` done-scope${isDone(key) ? ' is-done' : ''}`;
+export const doneBtn = (key, label = '') => {
+  const on = isDone(key);
+  return `<button type="button" class="done-btn${on ? ' on' : ''}" data-done="${esc(key)}" data-done-label="${esc(label)}" aria-pressed="${on}"
+    title="${on ? 'Done. Tap to undo' : 'Mark as done'}"><span class="done-tick" aria-hidden="true">✓</span><span class="done-txt">${on ? 'Done' : 'Mark as done'}</span></button>`;
+};
+// a short "Why?" / "More" dropdown for long text, so screens show the headline and keep detail one tap away
+export const more = (text, label = 'More') => (text ? `<details class="more-dd"><summary>${esc(label)}</summary><div class="more-body">${text}</div></details>` : '');
+
+
+// ------------------------------------------------------------------ readable names for plan items
+// Some stored items (extra practice approved under an older version) have no title, only an internal id such as
+// ITEM_REM_acd2ce. Name them from what they are for: the skill they target, or the course they revise.
+export function itemTitle(it) {
+  if (!it) return '';
+  if (it.title) return plainText(it.title);
+  const skills = ((it.reason || {}).target_skills || []).filter((x) => x && x !== 'REMEDIATION');
+  const what = skills.map(skillName).join(', ');
+  switch (it.item_type) {
+    case 'remediation': return what ? `Extra practice: ${what}` : (it.course_id ? `Catch-up: revise ${it.course_id}` : 'Catch-up practice');
+    case 'exercise': return what ? `Practice: ${what}` : 'Practice set';
+    case 'resource': return what ? `Study material: ${what}` : 'Study material';
+    case 'milestone': return what ? `Milestone: ${what}` : 'Milestone';
+    case 'track_phase': return what ? `Career-track step: ${what}` : 'Career-track step';
+    default: return it.course_id || what || 'Plan step';
+  }
+}
+// "(set 2 of 4)" for items that would otherwise show the same name, keyed by item_id
+export function repeatLabels(items) {
+  const groups = {};
+  (items || []).forEach((it) => { const t = itemTitle(it); (groups[t] = groups[t] || []).push(it.item_id); });
+  const out = {};
+  Object.values(groups).forEach((ids) => { if (ids.length > 1) ids.forEach((id, i) => { out[id] = ` (set ${i + 1} of ${ids.length})`; }); });
+  return out;
+}
