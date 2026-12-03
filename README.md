@@ -8,9 +8,9 @@ Submission overview: [`docs/INTER_IIT_MASTER_SUBMISSION.md`](docs/INTER_IIT_MAST
 
 ---
 
-## This branch: `mix-of-features`
+## What is in this version (`main`, merged from `mix-of-features`)
 
-All features of `ebuddy-full-upgrade` with the data and quiz accuracy work of `updating-model`, plus a redesigned web app. Every merge decision is in [`docs/MERGE_NOTES.md`](docs/MERGE_NOTES.md).
+All features of `ebuddy-full-upgrade` with the data and quiz accuracy work of `updating-model`, the course recommender from `main`, plus a redesigned web app and the end-term submission material. Every merge decision is in [`docs/MERGE_NOTES.md`](docs/MERGE_NOTES.md).
 
 | Area | What changed |
 |---|---|
@@ -23,8 +23,21 @@ All features of `ebuddy-full-upgrade` with the data and quiz accuracy work of `u
 | Core to M.Tech | Rebuilt on a student API (`GET /api/student/{id}/mtech`, mocks, post-result): eligibility, weeks to GATE from the published dates, weekly guidance, mock score band, honest readiness (missing data is "not assessed"), shortlist with excluded programmes explained |
 | Core to MBA | Aptitude check no longer hangs at the end and no longer shows an inverted range; unverified-data notice on every tab |
 | Web app | Student-first and plain-language: short sidebar, Home with one next step, technical detail behind "Show details", Career pathways hub, light and dark themes, works on phones; files are served with `Cache-Control: no-cache` so updates show without a hard refresh |
+| Landing page and sign-up | The site opens on a landing page (`#welcome`) with a 3D eBuddy mascot that turns, says hi and changes colour per career path; the background glow follows the mascot's colour and the pointer. New students fill in their own profile (`#start`) before entering the app; the Ebuddy logo at the top left of the app goes back to the landing page |
+| One look across the app | `web/src/design/theme.css` gives every app screen the landing page's look (bold type, pill buttons, glass cards, dotted backdrop). The glow follows the student's career path in the mascot's colours. Removing that one stylesheet brings back the earlier look |
+| eBuddy inside the app | A small SVG eBuddy (`web/src/buddy.js`) in the career colours with idle, wave, think and cheer moods: waves on Home (tap it to cheer), thinks while the chat and the level check work, and sits next to empty sections |
+| Celebrations | Confetti in the career colour plus an eBuddy message when a skill is newly proven, a catch-up is cleared, the level check ends, or an item is marked done. Each fires once; no confetti under reduced motion or when no skill went up |
+| Mark as done | Every to-do in the app has a "Mark as done" button: plan items and track steps, Learn catch-ups, courses, resources, checkpoints, projects and practice problems, milestones, weekly focus items (Core, M.Tech), GATE phases and milestones, MBA weeks and goals, viva topics and essay prompts. Done items are struck through, stay in step across screens, and Home counts them. The list is the student's own checklist, kept in their browser: it never changes the plan or proves a skill |
+| Shorter screens | Long explanations sit behind small dropdowns ("Why?", "What counts?", "More"): plan notes and "what changed", curriculum notes, catch-up reasons, rubrics, the books note, the faculty-data warning, the electives explanation, and the MBA 16-week plan (one week open at a time) |
+| Plan: hours slider | "What if I had more time?" on My plan: drag from 2 to 60 hours a week and see how many career-track steps fit before graduation (`POST /api/v2/students/{id}/preview/weekly-hours`, nothing stored); "Use N h a week" saves it as a new plan version (`POST /api/v2/students/{id}/weekly-hours`, 1 to 80 h) |
+| Level check | Ends with before/after bars for every skill whose level moved. Single answers (level check, Learn questions) count as a test only as an average of 3 or more, so one lucky answer cannot prove a skill |
+| Progress | "Open" goal criteria (projects, timed tests, mock interviews) are buttons that open the Add-a-result form with the right type and skill; each unproven skill says what it still needs ("To prove it: level 75, now 71") |
+| Chat | Remembers the student across sessions, handles follow-ups and side questions and comes back to the plan, asks when a goal is vague; plain skill names in answers |
+| Plain wording | Plan reasons, change summaries ("Plan updated (version 6 to 7)"), suggestion labels and what-if reasons in everyday words; honest notes when a replacement elective has nothing to do with the goal, and the real reason a minor is out of reach (CGPA or backlog) |
+| Admin and search | Add a new course processed on its own (skill tagging or UNMAPPED); precomputed KB embeddings with a model guard (`scripts/build_embeddings.py`) |
+| Submission material | End-term report, UX design document, survey summary, data package and the encrypted submission archive script (see section 9) |
 
-Verified on this branch: 429 tests pass locally (including the course recommender's), `scripts/ci.sh` passes, and all 75 profiles pass the 16 planner checks. The suite also passed inside the Docker image (356 tests at the time of that check).
+Verified on this version: 491 tests pass locally (765 subtests, including the course recommender's) and all 75 profiles pass the 16 planner checks. Earlier checks: `scripts/ci.sh` passed, and the suite passed inside the Docker image (356 tests at the time of that check).
 
 ---
 
@@ -36,6 +49,7 @@ docker compose up
 
 | What | Where |
 |---|---|
+| Landing page | http://localhost:8000/app/#welcome |
 | Web app (the site root http://localhost:8000/ opens it too) | http://localhost:8000/app/ |
 | API docs | http://localhost:8000/docs |
 | Health | http://localhost:8000/health |
@@ -74,14 +88,16 @@ A local PostgreSQL 16 with the user and database from `.env.example` is needed f
 
 | Screen | What it does |
 |---|---|
-| Home | For the selected student: one clear next step and three cards (this semester, study time per week, skills proven). Without a student it offers one-click sample students. The six-minute walkthrough for reviewers is under **For reviewers** |
+| Landing page (`#welcome`) | 3D eBuddy mascot (drag to spin, tap to say hi, double-tap or the colour button for a new colour), eight career paths, and the way into the app. The background follows the mascot's colour and the pointer |
+| Get started (`#start`) | Sign-up: a new student fills in branch, semester, CGPA, backlogs, earlier courses (the common first year is marked as assumed) and goal before entering the app |
+| Home | For the selected student: a waving eBuddy greeting, how many things are marked done, one clear next step and three cards (this semester, study time per week, skills proven). Without a student it offers one-click sample students. The six-minute walkthrough for reviewers is under **For reviewers** |
 | Switch student | Pick one of 75 sample students (filters for branch, year, goal, edge case), switch goal, or add a new student. Also in the top bar (Ctrl+K) |
-| Check my level | Adaptive test, one question at a time; the start comes from past results, self-ratings carry no weight |
-| My plan | Every remaining semester (current one open): courses with the reason for each, catch-up blocks, career-track steps; rule checks, evidence and past versions under "Show details" |
+| Check my level | Adaptive test, one question at a time; the start comes from past results, self-ratings carry no weight. Ends with before/after bars for the skills that moved and a celebration |
+| My plan | Every remaining semester (current one open): courses with the reason for each, catch-up blocks, career-track steps, each with "Mark as done"; the "What if I had more time?" hours slider; notes and "what changed" in dropdowns; rule checks, evidence and past versions under "Show details" |
 | Choose electives | Course recommender: electives this student can take this semester, ranked against their goal or what they type, with credit room, other eligible options, upcoming electives and courses they cannot take yet; an explanation written by the configured LLM or a fixed template |
 | Learn & practise | Resource cards for this semester's courses and the current track phase, checkpoints, projects, graded quick checks, unlocked hackathons; milestones and institute pointers for UPSC and startup; a "Textbooks" dropdown on each course (syllabus text and reference books) and a Books section with "For your goal" (books for upcoming plan courses that build goal skills) and "Written at the Institute" (books and book chapters by Institute authors from the Central Library publications list, keyword-matched to the goal). The app has no library holdings data, so it says to check the Central Library catalogue |
 | What if…? | **Strong vs weak mid-semester quiz, side by side** (`POST /api/sim/{id}/compare/quiz`): the same student and skill with a 92% and a 28% quiz, each branch showing the new skill level, practice and catch-up hours this semester and every added or removed item with its reason. It is a preview (no evidence, plan version or database row is stored); "Apply this result for real" runs the matching preset. Also one click: "I aced a quiz", "I struggled in a quiz", "I don't want this course", "I want a different goal". Shows what was added, removed or moved, and why |
-| My progress | Courses passed and skills proven in a test, shown separately; add a result; all results |
+| My progress | Courses passed and skills proven in a test, shown separately; open goal criteria are buttons that open "Add a result" with the right type; each unproven skill says what it still needs; all results |
 | Ask the buddy | Answers grounded in the plan ("why is EE3L004 in my plan"), suggested changes you approve or decline, refusal of off-topic requests and attempts to trick it; suggested questions in a side panel |
 | Career pathways | All six pathways (Core to Core, Core to Non-core, Higher Studies / M.Tech, MBA, UPSC, Startup): who each is for, what the buddy does, its goals, and a one-click goal switch that keeps all evidence |
 | Core to Core | Research route: readiness gate per research area, deterministic faculty ranking, taster tasks and paper summaries scored by a named mentor (only reviewed scores count), guided paper reader with a self-check. Each professor card has a **Projects** dropdown listing their research projects (title, role, funder, grant, years) from the institute project lists, each labelled "institute list" or "compiled, not verified". Industry route: GATE phases, design tools, core internships and PSUs. This week: budget and focus from the official calendar, CGPA protection in exam weeks |
@@ -89,6 +105,8 @@ A local PostgreSQL 16 with the user and database from `.env.example` is needed f
 | Core to MBA | Five routes compared, career map, aptitude self-check and profile audit, weekly guidance, story builder, mocks and shortlist, interview and WAT practice, re-plan and pivot. MBA data is unverified and labelled |
 | Admin | Edit profiles, scores, course data and rules with immediate re-processing; **add a new course** (`POST /api/admin/courses`): only that course is processed: tagged against the skill list from its title and syllabus (keyword overlap; an LLM, if configured, may only suggest skills that code then checks), linked to prerequisites, an elective slot and goal relevance, embedded, and only affected students are re-planned. A course that fits no skill is stored as **unmapped**, listed, and never recommended; the admin can extend the skill list instead; reset; re-processing log; link to Adminer; mentor reviews of Core-to-Core work (API) |
 | For reviewers | Six-minute walkthrough, how the buddy decides, and the data caveats |
+
+Every to-do has **Mark as done** (a celebration with confetti; tap again to undo), long text sits behind small dropdowns, and the Ebuddy logo goes back to the landing page.
 
 Navigation is a short sidebar in learning order (Home, Check my level, My plan, Learn & practise, My progress, What if…?, Ask the buddy, Career pathways) with Switch student, Admin and For reviewers in its footer. Screens use plain language and keep technical detail (rule checks, evidence weights, past versions) behind "Show details". There is a student quick-switcher in the top bar (Ctrl+K), light and dark themes (follows the system, toggle in the top bar) and a mobile navigation drawer. The UI uses no CDN, web font or external script.
 
@@ -247,11 +265,34 @@ Run the suite inside the Docker image (it uses `ebuddy_test` on the compose data
 docker exec ebuddy_app python -m pytest tests -q
 ```
 
-Last results on this branch: 429 tests passed (765 subtests) locally (356 also passed inside the Docker image at an earlier commit); `scripts/ci.sh` passed; 75/75 profiles passed all 16 checks (`docs/evaluation/verify_75_profiles_report.md`); `scripts/check_data.py` reports 56 logged issues, 3 of them acknowledged high-severity (the ML4L001-ML4L003 code clash, the EE3L002 orphan module, the removed MBA reviewer attributions).
+Last results: 491 tests passed (765 subtests) locally on 3 Dec 2026 (356 also passed inside the Docker image at an earlier commit); `scripts/ci.sh` passed at an earlier commit; 75/75 profiles passed all 16 checks (`docs/evaluation/verify_75_profiles_report.md`); `scripts/check_data.py` reports 56 logged issues, 3 of them acknowledged high-severity (the ML4L001-ML4L003 code clash, the EE3L002 orphan module, the removed MBA reviewer attributions).
 
 ---
 
-## 9. Feature modules documented before the latest upgrade
+## 9. End-term submission (team 0000)
+
+| File | What it is | Built by |
+|---|---|---|
+| `report/0000_endterm_report.pdf` | End-term report | |
+| `product/0000_ux_design.pdf` | UX design document (source in `product/ux_design_source/`) | |
+| `data/survey_summary.pdf` | Summary of the student survey responses | `scripts/build_survey_summary.py` |
+| `data/student_profiles.csv`, `data/sources.csv`, `data/schema.md`, `data/data_quality_report.md` | Data package: the 75 profiles, 468 sources with access dates, all database tables, a computed data-quality report | `scripts/build_data_package.py` (kept in step by `tests/test_data_package.py`) |
+| `demo/0000_demo.mp4` | Demo video (not in git: too large) | recorded separately |
+
+Build the password-protected archive `0000_endterm_submission.zip` (AES-256) one folder above the repository:
+
+```bash
+python scripts/package_submission.py --dry-run
+```
+```bash
+python scripts/package_submission.py --require-demo
+```
+
+It packs every file tracked by git plus the demo video under `0000_endterm_submission/`, and refuses to write anything if `.env`, `backups/`, `.claude/` or `.git/` would be packed, if a file names the institute, if a file holds something that looks like a real API key, or if a required PDF is missing. The password comes from `EBUDDY_ZIP_PASSWORD` or is asked for twice; it is never printed or stored. Encryption uses pyzipper (`requirements-dev.txt`) or 7-Zip, and the script never writes an unencrypted archive. Share the password separately from the file.
+
+---
+
+## 10. Feature modules documented before the latest upgrade
 
 The three sections below were written for earlier work on the Core to Core, Core to MBA and Core to M.Tech modules, and the figures in them were **not re-verified**. On this branch, Core to Core has its own screen and review-based scoring (section 2), and all MBA rows are unverified because the earlier reviewer names could not be confirmed. Other rows described as "verified" in these seeds have no confirmable verifier (see the changelog and `docs/MERGE_NOTES.md`).
 
@@ -446,7 +487,7 @@ Four dedicated endpoints allow instant end-to-end testing of dynamic adaptation 
 
 ---
 
-## 10. Course recommender (`app/recommender/`, merged from `main`)
+## 11. Course recommender (`app/recommender/`, merged from `main`)
 
 Recommends electives for the current semester. Everything that decides is rule-based: the credit limit (`academic_rule.json`), core credits and open slots, prerequisites, odd/even offering, completed courses minus active backlogs, the avoid list, and the ranking (70% skill match + 30% title/keyword match; below 0.20 a course is listed as "other eligible", not recommended). The LLM only writes the explanation from the validated shortlist; a guard checks every course code it cites and falls back to a fixed template if one is not in the shortlist. With no model configured the template is always used.
 
@@ -458,7 +499,7 @@ Recommends electives for the current semester. Everything that decides is rule-b
 
 ---
 
-## 11. Repository layout
+## 12. Repository layout
 
 ```
 app/
@@ -475,19 +516,22 @@ app/
   recommender/ course recommender: credits, eligibility, retrieval and scoring, explanation with hallucination guard
   services/    plan, adapt, mastery, reprocess, onboarding, diagnostic, chat, orchestrator, core_progress (mentor reviews)
   templates/, static/   older server-rendered pages
-web/           web app (vanilla JS modules, no build step): src/screens/*.js, src/design/{tokens,style}.css
+web/           web app (vanilla JS modules, no build step): src/screens/*.js, src/buddy.js (in-app eBuddy, celebrations),
+               src/landing/ (3D mascot), src/design/{tokens,style,theme,landing}.css
+report/ product/ end-term report and UX design document
+demo/          demo video (not tracked)
 data/raw/      source material
 data/seed/     seeds loaded by scripts/seed_loader.py
 sde/ da/ aiml/ career-track workbooks, pipelines and generated CSVs
 docker/        Dockerfile, entrypoint.sh, wait_for_db.py, init.sql
-scripts/       seed loader, generators, verifiers, ingestion
+scripts/       seed loader, generators, verifiers, ingestion, submission builders (package_submission.py, build_data_package.py)
 tests/         unit, integration, conformance, API and upgrade tests
 docs/          submission document, changelogs, evaluation reports, decisions
 ```
 
 ---
 
-## 11. Course Recommendation Engine
+## 13. Course Recommendation Engine
 
 The Course Recommendation Engine is an academic advisory module tailored for the Institute B.Tech students in Electrical Engineering (EE) and Metallurgical and Materials Engineering (MME).
 
