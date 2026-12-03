@@ -72,7 +72,7 @@ export function renderLanding(container, state, navigate) {
     <section class="ld-sec ld-hero" data-look="sky" data-pose="wave" data-x="1.9">
       <div class="ld-hero-copy">
         <p class="ld-eyebrow">Personalised learning buddy</p>
-        <h1 class="ld-display">Your plan.<br>Your pace.</h1>
+        <h1 class="ld-display">Your plan.<br><span class="accent">Your pace.</span></h1>
         <p class="ld-lede">One buddy that checks your level, plans every semester to your goal, and changes the plan when life does.</p>
         <div class="ld-cta">
           <a class="ld-btn solid" href="${startHref}">${startText} →</a>
@@ -80,6 +80,7 @@ export function renderLanding(container, state, navigate) {
         </div>
         <p class="ld-scroll" aria-hidden="true">Scroll to meet eBuddy ↓</p>
       </div>
+      <div class="ld-ticker" aria-hidden="true"><div>${'<span>Check my level</span><span>Plan every semester</span><span>Learn &amp; practise</span><span>Prove your skills</span>'.repeat(6)}</div></div>
     </section>
 
     <section class="ld-sec" data-look="sky" data-pose="idle" data-x="1.7">
