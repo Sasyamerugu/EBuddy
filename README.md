@@ -95,7 +95,8 @@ A local PostgreSQL 16 with the user and database from `.env.example` is needed f
 | Check my level | Adaptive test, one question at a time; the start comes from past results, self-ratings carry no weight. Ends with before/after bars for the skills that moved and a celebration |
 | My plan | Every remaining semester (current one open): courses with the reason for each, catch-up blocks, career-track steps, each with "Mark as done"; the "What if I had more time?" hours slider; notes and "what changed" in dropdowns; rule checks, evidence and past versions under "Show details" |
 | Choose electives | Course recommender: electives this student can take this semester, ranked against their goal or what they type, with credit room, other eligible options, upcoming electives and courses they cannot take yet; an explanation written by the configured LLM or a fixed template |
-| Learn & practise | Resource cards for this semester's courses and the current track phase, checkpoints, projects, graded quick checks, unlocked hackathons; milestones and institute pointers for UPSC and startup; a "Textbooks" dropdown on each course (syllabus text and reference books) and a Books section with "For your goal" (books for upcoming plan courses that build goal skills) and "Written at the Institute" (books and book chapters by Institute authors from the Central Library publications list, keyword-matched to the goal). The app has no library holdings data, so it says to check the Central Library catalogue |
+| Learn & practise | Resource cards for this semester's courses and the current track phase, checkpoints, projects, graded quick checks, unlocked hackathons; milestones and institute pointers for UPSC and startup; SDE video cards also link to per-video **Take Test** quizzes (`Video Quizzes` tab); a "Textbooks" dropdown on each course (syllabus text and reference books) and a Books section with "For your goal" (books for upcoming plan courses that build goal skills) and "Written at the Institute" (books and book chapters by Institute authors from the Central Library publications list, keyword-matched to the goal). The app has no library holdings data, so it says to check the Central Library catalogue |
+| Video MCQ Test (`#video-test`) | Per-video reviewable MCQ quiz: test overview with past scores/attempts, single-question runner with progress bar, optional countdown timer, question palette (answered/marked/unanswered), keyboard shortcuts, autosave across refresh, confirmation dialog, and post-submission review with concept breakdown, solution explanations, source links, and filters (`All` / `Correct` / `Incorrect` / `Unattempted`). Submitting updates skill evidence (`topic_test`) and re-plans |
 | What if…? | **Strong vs weak mid-semester quiz, side by side** (`POST /api/sim/{id}/compare/quiz`): the same student and skill with a 92% and a 28% quiz, each branch showing the new skill level, practice and catch-up hours this semester and every added or removed item with its reason. It is a preview (no evidence, plan version or database row is stored); "Apply this result for real" runs the matching preset. Also one click: "I aced a quiz", "I struggled in a quiz", "I don't want this course", "I want a different goal". Shows what was added, removed or moved, and why |
 | My progress | Courses passed and skills proven in a test, shown separately; open goal criteria are buttons that open "Add a result" with the right type; each unproven skill says what it still needs; all results |
 | Ask the buddy | Answers grounded in the plan ("why is EE3L004 in my plan"), suggested changes you approve or decline, refusal of off-topic requests and attempts to trick it; suggested questions in a side panel |
@@ -177,6 +178,7 @@ Behaviour API clients should know:
 | `data/seed/student/` | 75 synthetic profiles: transcript with grades, goals, declared interests, evidence with reliability tier, constraints |
 | `data/seed/personas/<id>/students.csv` | Per-persona rosters used by the conformance tests |
 | `data/seed/core_to_core`, `mba`, `core_to_mba`, `core_to_mtech` | Feature-module seeds from earlier work |
+| `data/seed/video_tests/` | Canonical SDE concepts (35), cleaned/deduplicated 4-option MCQs (412), `video_concept_map.json` (121 links), and `video_tests.json` (105 SDE videos; 100 published `>= 8` Qs) |
 | `sde/`, `da/`, `aiml/` | Career tracks: `data/` (source workbooks), `scripts/` (pipelines), `output/{curriculum,events,quiz}/` (generated CSVs read by the app) |
 
 Career tracks as loaded by `app/kb/track_repo.py`:
@@ -503,21 +505,22 @@ Recommends electives for the current semester. Everything that decides is rule-b
 
 ```
 app/
-  api/         FastAPI routers (buddy.py = web app API, simulator.py, admin.py, student.py, ui_routes.py, mba.py)
+  api/         FastAPI routers (buddy.py = web app API, video_tests.py, simulator.py, admin.py, student.py, ui_routes.py, mba.py)
   agents/      the four agents
   contracts/   Pydantic contracts (version 1.4.0)
   core/        Asia/Kolkata clock and current institute week
-  db/          session and best-effort persistence
+  db/          session, best-effort persistence (persistence.py, video_test_persistence.py)
   engine/      deterministic core: planner, validator, skill_state, gaps, mastery, diagnostic, grader, rules, relevance,
                key_dates, calendar_gen
-  kb/          read-only repositories, including track_repo.py and mba_items.py (CAT items as exercises)
+  kb/          read-only repositories, including track_repo.py, video_test_repo.py, and mba_items.py (CAT items as exercises)
   llm/         LiteLLM gateway, guardrails, prompts, tasks
   personas/    nine persona packages
   recommender/ course recommender: credits, eligibility, retrieval and scoring, explanation with hallucination guard
-  services/    plan, adapt, mastery, reprocess, onboarding, diagnostic, chat, orchestrator, core_progress (mentor reviews)
+  services/    plan, adapt, mastery, reprocess, onboarding, diagnostic, chat, orchestrator, core_progress, video_test_service
   templates/, static/   older server-rendered pages
-web/           web app (vanilla JS modules, no build step): src/screens/*.js, src/buddy.js (in-app eBuddy, celebrations),
+web/           web app (vanilla JS modules, no build step): src/screens/*.js (including video_test.js), src/buddy.js (in-app eBuddy, celebrations),
                src/landing/ (3D mascot), src/design/{tokens,style,theme,landing}.css
+migrations/    reversible SQL migrations (001_video_mcq_tests_up.sql / _down.sql)
 report/ product/ end-term report and UX design document
 demo/          demo video (not tracked)
 data/raw/      source material
@@ -699,4 +702,55 @@ $body = @{
 $response = Invoke-RestMethod -Uri "http://127.0.0.1:8000/recommend" -Method Post -ContentType "application/json" -Body $body
 $response | ConvertTo-Json -Depth 5
 ```
+
+---
+
+## 14. Video-Wise MCQ Tests (`SDE` scope, domain-extensible)
+
+Each SDE playlist in `sde/output/curriculum/02_phase_learning_content.csv` maps to 1–3 canonical concepts (`kb.concept`) and a per-video 4-option MCQ quiz (`kb.video_test`), with full attempt tracking, autosave, server-side grading, solution explanations, and automatic `topic_test` skill/plan integration.
+
+### Schema, Migrations & Seeding
+- Reversible SQL migrations in [`migrations/001_video_mcq_tests_up.sql`](migrations/001_video_mcq_tests_up.sql) and [`migrations/001_video_mcq_tests_down.sql`](migrations/001_video_mcq_tests_down.sql) (also mirrored in `docker/init.sql`), adding `kb.concept`, `kb.mcq_question`, `kb.mcq_option`, `kb.mcq_question_concept`, `kb.video_concept_map`, `kb.video_test`, `kb.video_test_question`, `student.video_test_attempt`, and `student.video_test_attempt_answer` with single-correct partial unique index (`uq_mcq_one_correct_option`) and domain column for future tracks.
+- Apply or roll back migrations when PostgreSQL is running:
+
+```bash
+python scripts/migrate_video_tests.py --status
+python scripts/migrate_video_tests.py --up
+```
+
+- Validate and load seed JSON files (`data/seed/video_tests/`, also wired into `scripts/seed_loader.py`):
+
+```bash
+python scripts/seed_video_tests.py --validate-only
+```
+
+### Scraping, Cleaning & Video-Concept Mapping
+- Ethical, cached, idempotent ingestion script (`scripts/scrape_sde_mcqs.py`) checking `robots.txt`, rate-limiting per host, using `.cache/mcq_scraper/`, rejecting positional/duplicate options and unverified answers, deduplicating by order-independent SHA-256 hash + Jaccard similarity:
+
+```bash
+python scripts/scrape_sde_mcqs.py --delay 0.35
+```
+
+- Permitted public sources: `CS-Bench (PRIS-NLP)` (`CC BY-NC 4.0`), `tuandunghcmut/coding-mcq-reasoning` (`MIT`), `OpenDSA` (`MIT`), `cais/mmlu` (`MIT`), `gabrieljimenez/epfl-computer-science-mcqa` (`CC BY 4.0`), `Ebazhanov/linkedin-skill-assessments-quizzes` (`AGPL-3.0`), and `Open Trivia Database` (`CC BY-SA 4.0`).
+- Rebuild video-to-concept mappings and flag low-confidence (`< 0.80`) or thin (`< 8` questions) videos (saved in `docs/video_concept_mapping_report.md`):
+
+```bash
+python scripts/map_videos_to_concepts.py --min-questions 8 --max-questions 12 --low-conf 0.80
+```
+
+### Backend API & Verification
+- Endpoints under `app/api/video_tests.py` (ownership checked, no pre-submission answer/explanation leakage, reproducible per-attempt question/option shuffling, idempotent re-submission, 30 submits/min sliding-window rate limit):
+  - `GET /api/v2/students/{student_id}/videos/tests`
+  - `GET /api/v2/students/{student_id}/videos/{video_id}/test`
+  - `POST /api/v2/students/{student_id}/videos/{video_id}/attempts`
+  - `GET /api/v2/students/{student_id}/videos/{video_id}/attempts`
+  - `PUT /api/v2/students/{student_id}/video-test-attempts/{attempt_id}/answer`
+  - `POST /api/v2/students/{student_id}/video-test-attempts/{attempt_id}/submit`
+  - `GET /api/v2/students/{student_id}/video-test-attempts/{attempt_id}/review`
+- Run the feature unit & API test suite:
+
+```bash
+python -m pytest tests/unit/test_video_mcq_scraper_and_mapping.py tests/unit/test_video_test_scoring.py tests/api/test_video_tests_api.py -v
+```
+
 
