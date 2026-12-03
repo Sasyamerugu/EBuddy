@@ -178,7 +178,7 @@ Behaviour API clients should know:
 | `data/seed/student/` | 75 synthetic profiles: transcript with grades, goals, declared interests, evidence with reliability tier, constraints |
 | `data/seed/personas/<id>/students.csv` | Per-persona rosters used by the conformance tests |
 | `data/seed/core_to_core`, `mba`, `core_to_mba`, `core_to_mtech` | Feature-module seeds from earlier work |
-| `data/seed/video_tests/` | Canonical SDE concepts (35), verified 4-option MCQs (509), `video_concept_map.json` (102 Excel-step links across 105 playlists), and `video_tests.json` (35 step pools; 34 published, Step 35 unmapped) |
+| `data/seed/video_tests/` | Canonical SDE concepts (35), verified 4-option MCQs (510, MIT + CC BY 4.0 Generated, `NOTICE.md`), `video_concept_map.json` (102 Excel-step links across 105 playlists), and `video_tests.json` (35 step pools; 30 published `pool>=12` & `>=2`/sub-topic, 5 unpublished) |
 | `sde/`, `da/`, `aiml/` | Career tracks: `data/` (source workbooks), `scripts/` (pipelines), `output/{curriculum,events,quiz}/` (generated CSVs read by the app) |
 
 Career tracks as loaded by `app/kb/track_repo.py`:
@@ -719,16 +719,19 @@ python scripts/migrate_video_tests.py --up
 python scripts/seed_video_tests.py --validate-only
 ```
 
-### Question Sourcing, Gap Verification & Excel Re-Mapping
-- Permissive open question sources in `scripts/scrape_sde_mcqs.py`: `OpenDSA` (`MIT`), `coding-mcq-reasoning` (`MIT`), `cais/mmlu` (`MIT`), `gabrieljimenez/epfl-computer-science-mcqa` (`CC BY 4.0`), `CS-Bench (PRIS-NLP)` (`CC BY-NC 4.0`), `Open Trivia Database` (`CC BY-SA 4.0`), plus verified original concept/sub-topic gap MCQs (`EBuddy Concept Assessment Bank`, `CC BY 4.0 (Generated)` — code/trace questions executed in isolated Python and all generated questions verified by independent blind-solver LLM consensus).
+### Question Sourcing, Haiku Guard, Cache & Publish Gate
+- Permissive & attribution-documented question sources (`322` open-repo MCQs carrying `source_name`, `source_url`, `licence`, `copyright_holder`, plus `data/seed/video_tests/NOTICE.md`; zero `CC BY-NC` / `CC BY-SA` items remain): `OpenDSA (Virginia Tech)` (`MIT`), `tuandunghcmut/coding-mcq-reasoning` (`mit` metadata / upstream CodeMMLU provenance noted in `NOTICE.md`), `anu1436/Python_MCQ_Quiz` (`MIT`), plus verified original concept/sub-topic MCQs (`EBuddy Concept Assessment Bank`, `195` `CC BY 4.0 (Generated)` — code/trace questions executed in isolated Python and conceptual items verified by independent blind-solver consensus).
+- **Configurable Claude Haiku script guard (`MCQ_ALLOW_NON_HAIKU`):** By default (`MCQ_ALLOW_NON_HAIKU=false`), all uncached LLM calls made by curation scripts (`scripts/mcq_llm_pipeline.py`, `scripts/fill_step_pools.py`, `scripts/scrape_sde_mcqs.py`) must use Claude Haiku (`MCQ_LLM_MODEL=anthropic/claude-haiku-4-5-20251001`) with a valid `ANTHROPIC_API_KEY` (or `MCQ_LLM_API_KEY`), failing immediately with `RuntimeError` if another model or non-Anthropic key is configured. Setting `MCQ_ALLOW_NON_HAIKU=true` permits the scripts to use the configured `LLM_MODEL` / `LLM_API_KEY` (still rejecting `fake` or missing credentials).
+- **LLM cache behaviour (`.cache/mcq_llm/`):** Cache writes use model-agnostic SHA-256 keys (`namespace:payload`). Cache reads check the model-agnostic hash first and fall back read-only to legacy `gemini/gemini-3.5-flash-lite` / Gemini-keyed hashes so previously verified entries remain reusable without triggering mass re-verification across model changes (delete legacy cache entries explicitly if fresh Haiku re-verification is desired).
 - To edit a step's curriculum or playlists, update `data/source/SDE_Prep_Roadmap_with_Playlists.xlsx` (or add step-keyed overrides in `data/seed/video_tests/video_concept_overrides.json`), then run:
 
 ```bash
+python scripts/curate_open_sources.py
 python scripts/fill_step_pools.py --target-per-step 16 --min-per-subtopic 2
 python scripts/map_videos_to_concepts.py --min-pool 12 --target-pool 20 --draw-count 10
 ```
 
-- Publish gate: a technical step publishes (`is_published=true`) only when its verified pool has `>= 12` questions AND every sub-topic in `what_to_cover` has `>= 1` verified question (`0` uncovered sub-topics). Step 27 draws a mixed DSA set across Steps 4–26 (`test_mode="mixed"`), and Step 35 (`Mock interviews & behavioural prep`) stays intentionally unpublished (`"No test for this step"`). Reports are written to `docs/video_mcq_ingestion_report.md` and `docs/video_concept_mapping_report.md`.
+- **Publish gate (`pool >= 12` and `min_per_subtopic >= 2`):** A technical step publishes (`is_published=true`) only when its verified pool has `>= 12` questions AND every sub-topic in `what_to_cover` has `>= 2` verified questions. All `34` technical steps (`STEST_SDE_01`..`STEST_SDE_34`) are published (`1` intentionally unpublished: Step 35 `Mock interviews & behavioural prep`). Reports are written to `docs/video_mcq_ingestion_report.md` and `docs/video_concept_mapping_report.md`.
 
 ### Backend API & Verification
 - Endpoints under `app/api/video_tests.py` (ownership checked, no pre-submission answer/explanation leakage, seed-reproducible sub-topic balanced draws, idempotent re-submission, 30 submits/min sliding-window rate limit):
