@@ -1,0 +1,127 @@
+/*
+ * Ebuddy app theme, matched to the landing page.
+ * Loaded after style.css: it only overrides tokens and the look of shared components, so removing this
+ * one import brings back the earlier "calm academic" look. The landing page itself is not affected.
+ *
+ * Landing language carried over:
+ *   bold, tight sans headlines · pill buttons in the text colour · rounded glass cards · a dotted page with a soft
+ *   colour glow · sky-blue and amber accents. The glow follows the student's career path (data-look on <body>),
+ *   using the same colourways as the mascot on the landing page.
+ */
+
+/* colours that animate smoothly when the look changes */
+@property --glow { syntax: "<color>"; inherits: true; initial-value: #3d7fe0; }
+@property --glow2 { syntax: "<color>"; inherits: true; initial-value: #f0b43c; }
+
+:root {
+  --color-primary: #2a66c4;          /* landing sky, darkened to 5.5:1 on white for text and links */
+  --color-primary-hover: #1f55a8;
+  --color-primary-light: #e7effc;
+  --color-info: #2a66c4;
+  --info-soft: #e9f0fb;
+  --focus-ring: 0 0 0 3px rgb(61 127 224 / 0.35);
+  --glow: #3d7fe0;
+  --glow2: #f0b43c;
+
+  /* one type family, as on the landing page */
+  --font-serif: var(--font-sans);
+
+  --radius-sm: 10px;
+  --radius-md: 16px;
+  --radius-lg: 24px;
+  --shadow-sm: 0 1px 2px rgb(10 14 30 / 0.04), 0 6px 18px rgb(10 14 30 / 0.04);
+  --shadow-md: 0 12px 32px rgb(10 14 30 / 0.08);
+
+  --glass: color-mix(in oklab, var(--bg-surface) 82%, transparent);
+  --glass-strong: color-mix(in oklab, var(--bg-surface) 92%, transparent);
+  --ink: var(--text-main);
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    --color-primary: #7fb0ff; --color-primary-hover: #a3c6ff; --color-primary-light: #1d2a3e;
+    --color-info: #7fb0ff; --info-soft: #1b2738;
+    --focus-ring: 0 0 0 3px rgb(127 176 255 / 0.35);
+  }
+}
+:root[data-theme="dark"] {
+  --color-primary: #7fb0ff; --color-primary-hover: #a3c6ff; --color-primary-light: #1d2a3e;
+  --color-info: #7fb0ff; --info-soft: #1b2738;
+  --focus-ring: 0 0 0 3px rgb(127 176 255 / 0.35);
+}
+
+/* career looks: the same pairs as the landing page sections and the mascot colourways */
+body[data-look="sky"] { --glow: #3d7fe0; --glow2: #f0b43c; }
+body[data-look="sunrise"] { --glow: #ff7a1a; --glow2: #40d8ff; }
+body[data-look="mint"] { --glow: #28bfa1; --glow2: #ffd88a; }
+body[data-look="coral"] { --glow: #ff5f6d; --glow2: #ffcf5a; }
+body[data-look="lavender"] { --glow: #9a8bff; --glow2: #ff8fc8; }
+body[data-look="midnight"] { --glow: #8fbf20; --glow2: #5b6577; }
+body[data-look="scholar"] { --glow: #3a5fa8; --glow2: #e2b04a; }
+body[data-look="ember"] { --glow: #ff7b29; --glow2: #ffd36b; }
+body[data-look="civic"] { --glow: #2f9d6b; --glow2: #f2c14e; }
+
+/* ------------------------------------------------------------------ page backdrop (app screens only) */
+body:not(.landing-mode) {
+  background:
+    radial-gradient(circle at 1px 1px, color-mix(in oklab, var(--text-main) 10%, transparent) 1px, transparent 1.4px) 0 0 / 22px 22px fixed,
+    radial-gradient(ellipse 55% 50% at 85% 8%, color-mix(in oklab, var(--glow) 22%, transparent) 0%, transparent 70%) fixed,
+    radial-gradient(ellipse 45% 40% at 20% 100%, color-mix(in oklab, var(--glow2) 13%, transparent) 0%, transparent 70%) fixed,
+    var(--bg-page);
+  transition: --glow 0.8s ease, --glow2 0.8s ease;
+}
+
+/* ------------------------------------------------------------------ type */
+h1, h2, h3, h4 { font-family: var(--font-sans); font-weight: 750; letter-spacing: -0.02em; }
+h2 { font-size: 1.6rem; letter-spacing: -0.03em; line-height: 1.1; }
+.page-head h2, .screen-header h2 { font-size: clamp(1.7rem, 2.6vw, 2.3rem); font-weight: 800; letter-spacing: -0.035em; line-height: 1.04; }
+.top-nav h1 { font-weight: 800; letter-spacing: -0.03em; }
+.eyebrow { letter-spacing: 0.14em; color: var(--text-muted); }
+.eyebrow::before { content: ""; display: inline-block; width: 7px; height: 7px; border-radius: 50%; background: var(--glow); margin-right: 7px; vertical-align: 1px; transition: background 0.8s; }
+.kpi, .stat .value, .loop-card .val, .sem-chip .v, .ring-text strong { font-weight: 800; letter-spacing: -0.03em; }
+
+/* ------------------------------------------------------------------ shell */
+.sidebar { background: var(--glass); backdrop-filter: blur(14px); -webkit-backdrop-filter: blur(14px); }
+.brand-mark {
+  background: var(--ink); color: var(--bg-page); border-radius: 12px; font-weight: 800;
+  box-shadow: 0 6px 18px color-mix(in oklab, var(--glow) 35%, transparent);
+}
+.brand-title { font-weight: 800; letter-spacing: -0.02em; }
+.nav-item a { border-radius: 999px; padding: 8px 14px; }
+.nav-item a.active { background: var(--ink); color: var(--bg-page); }
+.nav-item a.active .nav-ico { color: var(--bg-page); }
+.nav-item a.active .nav-num { background: var(--glow); border-color: var(--glow); color: #fff; }
+.top-nav { background: color-mix(in oklab, var(--bg-page) 72%, transparent); backdrop-filter: blur(14px); -webkit-backdrop-filter: blur(14px); }
+.icon-btn { border-radius: 999px; background: var(--glass); }
+.switcher-btn { background: var(--glass); }
+
+/* ------------------------------------------------------------------ surfaces */
+.screen-card {
+  background: var(--glass); backdrop-filter: blur(14px); -webkit-backdrop-filter: blur(14px);
+  border-radius: 28px; box-shadow: 0 20px 50px rgb(10 14 30 / 0.06);
+}
+.card, .stat, .course-card, .course-tile, .sem-block, .preset-btn, .profile-card, .loop-card { border-radius: var(--radius-md); }
+.card, .stat, .course-tile, .course-card, .sem-block { background: var(--glass-strong); }
+.sem-block.current { border-left-color: var(--glow); }
+.alert { border-radius: var(--radius-md); }
+
+/* ------------------------------------------------------------------ buttons: pills, solid ones in the text colour */
+.btn { border-radius: 999px; padding: 10px 18px; font-weight: 700; transition: background 0.15s, border-color 0.15s, box-shadow 0.15s, transform 0.15s; }
+.btn-sm { padding: 6px 13px; }
+.btn-lg { padding: 13px 24px; }
+.btn-primary { background: var(--ink); color: var(--bg-page); border-color: var(--ink); }
+.btn-primary:hover { background: var(--ink); color: var(--bg-page); transform: translateY(-1px); box-shadow: 0 8px 22px color-mix(in oklab, var(--glow) 40%, transparent); }
+.btn-outline, .btn-secondary { background: var(--glass); border-color: color-mix(in oklab, var(--ink) 30%, transparent); color: var(--ink); }
+.btn-outline:hover, .btn-secondary:hover { border-color: var(--ink); background: var(--glass); color: var(--ink); transform: translateY(-1px); }
+.btn:disabled, .btn:disabled:hover { transform: none; box-shadow: none; }
+
+/* ------------------------------------------------------------------ forms */
+input, select, textarea, .form-input, .form-select, .filters select, .filters input, .inline-input { border-radius: 12px; }
+input:focus, select:focus, textarea:focus { border-color: var(--glow); }
+
+/* ------------------------------------------------------------------ progress bars and rings pick up the glow */
+.progress > span { background: var(--glow); }
+
+@media (prefers-reduced-motion: reduce) {
+  body:not(.landing-mode), .eyebrow::before { transition: none; }
+  .btn:hover { transform: none; }
+}

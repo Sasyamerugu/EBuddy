@@ -25,9 +25,19 @@ body.landing-mode { overflow-x: clip; }
   position: fixed; inset: 0; z-index: 0; overflow: hidden;
   background:
     radial-gradient(circle at 1px 1px, color-mix(in oklab, var(--ld-ink) 16%, transparent) 1px, transparent 1.4px) 0 0 / 22px 22px,
-    radial-gradient(ellipse 60% 55% at 60% 48%, color-mix(in oklab, var(--glow) 32%, var(--bg-page)) 0%, color-mix(in oklab, var(--glow2) 8%, var(--bg-page)) 45%, var(--bg-page) 78%);
-  transition: background 0.7s ease;
+    radial-gradient(ellipse 60% 55% at var(--mx, 60%) var(--my, 48%),
+      color-mix(in oklab, var(--glow) calc(32% + var(--pulse) * 22%), var(--ld-wash)) 0%,
+      color-mix(in oklab, var(--glow2) calc(8% + var(--pulse) * 10%), var(--ld-wash)) 45%, var(--ld-wash) 78%);
 }
+/* the whole page takes a slight tint of the mascot's colour, and every colour change eases in */
+@property --pulse { syntax: "<number>"; inherits: true; initial-value: 0; }
+.landing {
+  --ld-wash: color-mix(in oklab, var(--glow) 7%, var(--bg-page));
+  --pulse: 0;
+  transition: --glow 0.9s ease, --glow2 0.9s ease, --pulse 0.6s ease-out;
+}
+.landing.pulse { --pulse: 1; transition: --glow 0.9s ease, --glow2 0.9s ease, --pulse 0.12s ease-in; }
+.ld-pill .ld-dot { width: 14px; height: 14px; border-radius: 50%; background: var(--glow); box-shadow: 5px 0 0 -2px var(--glow2); transition: background 0.9s, box-shadow 0.9s; margin-right: 4px; }
 .ld-stage canvas { position: absolute; inset: 0; width: 100%; height: 100%; display: block; cursor: grab; touch-action: pan-y; }
 .ld-stage canvas:active { cursor: grabbing; }
 .ld-load { position: absolute; inset: 0; display: grid; place-items: center; color: var(--ld-mute); font-weight: 600; letter-spacing: 0.02em; }
@@ -150,6 +160,7 @@ body.landing-mode { overflow-x: clip; }
   .ld-scroll { display: none; }
 }
 @media (prefers-reduced-motion: reduce) {
+  .landing, .landing.pulse { transition: none; }
   .ld-card, .ld-pill, .ld-btn, .ld-stage, .ld-progress span { transition: none; }
   .ld-scroll, .ld-bubble { animation: none; }
 }

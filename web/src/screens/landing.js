@@ -52,6 +52,7 @@ export function renderLanding(container, state, navigate) {
       <div class="ld-pills" aria-label="Mascot controls">
         <button type="button" class="ld-pill" id="ld-wave">Say hi</button>
         <button type="button" class="ld-pill" id="ld-spin" aria-pressed="false">Spin: off</button>
+        <button type="button" class="ld-pill" id="ld-colour" aria-label="Change eBuddy's colour (now Sky)"><span class="ld-dot" aria-hidden="true"></span>Colour</button>
       </div>
       <div class="ld-actions">
         <a class="ld-pill ghost" href="#onboard">Explore a sample</a>
@@ -65,7 +66,7 @@ export function renderLanding(container, state, navigate) {
       <ol>${PATHS.map((p, i) => `<li><button type="button" data-jump="${i + 2}" style="--sw:${esc(p.look)}">${esc(p.label)}</button></li>`).join('')}</ol>
     </nav>
 
-    <div class="ld-hint" aria-hidden="true">Drag to spin · tap to say hi</div>
+    <div class="ld-hint" aria-hidden="true">Drag to spin · tap to say hi · double-tap for a new colour</div>
     <div class="ld-progress" aria-hidden="true"><span id="ld-bar"></span></div>
 
     <section class="ld-sec ld-hero" data-look="sky" data-pose="wave" data-x="1.9">
@@ -126,6 +127,46 @@ export function renderLanding(container, state, navigate) {
   const bubble = root.querySelector('#ld-bubble');
   const bar = root.querySelector('#ld-bar');
   let mascot = null, disposed = false, current = -1, bubbleTimer = 0, raf = 0;
+  // colourways in the order the Colour button cycles them (same keys as the mascot's COLOURWAYS)
+  const LOOKS = ['sky', 'sunrise', 'mint', 'coral', 'lavender', 'midnight', 'scholar', 'ember', 'civic'];
+  const LOOK_NAMES = { sky: 'Sky', sunrise: 'Sunrise', mint: 'Mint', coral: 'Coral', lavender: 'Lavender', midnight: 'Midnight', scholar: 'Scholar', ember: 'Ember', civic: 'Civic' };
+  const colourBtn = root.querySelector('#ld-colour');
+  let pulseTimer = 0;
+
+  // one place that changes the bot's colour: the page background eases to the same colour
+  function applyLook(look, instant = false) {
+    if (mascot) mascot.setColourway(look, instant);
+    root.dataset.look = look;
+    colourBtn.setAttribute('aria-label', `Change eBuddy's colour (now ${LOOK_NAMES[look] || look})`);
+  }
+  function pulse() {
+    if (reduced) return;
+    root.classList.add('pulse');
+    clearTimeout(pulseTimer);
+    pulseTimer = setTimeout(() => root.classList.remove('pulse'), 160);
+  }
+  // a picked colour holds until the next section, which brings back that section's colour
+  function nextColour() {
+    const now = root.dataset.look || 'sky';
+    applyLook(LOOKS[(LOOKS.indexOf(now) + 1) % LOOKS.length]);
+    pulse();
+  }
+
+  // the glow drifts a little toward the pointer
+  const glowAt = { x: 60, y: 48, tx: 60, ty: 48 };
+  let glowRaf = 0;
+  function onPointer(e) {
+    if (reduced) return;
+    glowAt.tx = 60 + (e.clientX / window.innerWidth - 0.5) * 26;
+    glowAt.ty = 48 + (e.clientY / window.innerHeight - 0.5) * 20;
+    if (!glowRaf) glowRaf = requestAnimationFrame(stepGlow);
+  }
+  function stepGlow() {
+    glowRaf = 0;
+    glowAt.x += (glowAt.tx - glowAt.x) * 0.08; glowAt.y += (glowAt.ty - glowAt.y) * 0.08;
+    stage.style.setProperty('--mx', glowAt.x.toFixed(2) + '%'); stage.style.setProperty('--my', glowAt.y.toFixed(2) + '%');
+    if (!disposed && (Math.abs(glowAt.tx - glowAt.x) > 0.05 || Math.abs(glowAt.ty - glowAt.y) > 0.05)) glowRaf = requestAnimationFrame(stepGlow);
+  }
 
   // colour the rail swatches from the colourway table once the mascot module is loaded
   const narrow = () => window.innerWidth < 860;
@@ -173,12 +214,11 @@ export function renderLanding(container, state, navigate) {
   function setSection(idx) {
     current = idx;
     const s = sections[idx];
+    applyLook(s.dataset.look);
     if (mascot) {
-      mascot.setColourway(s.dataset.look);
       mascot.setPose(reduced ? 'idle' : s.dataset.pose);
       layout();
     }
-    root.dataset.look = s.dataset.look;
     railBtns.forEach((b) => { const on = Number(b.dataset.jump) === idx; b.classList.toggle('on', on); if (on) b.setAttribute('aria-current', 'step'); else b.removeAttribute('aria-current'); });
     sections.forEach((x, i) => x.classList.toggle('in', i === idx));
     // on phones the careers are a sideways strip: keep the active one in view
@@ -230,6 +270,8 @@ export function renderLanding(container, state, navigate) {
     spinBtn.setAttribute('aria-pressed', mascot.autoSpin); spinBtn.textContent = mascot.autoSpin ? 'Spin: on' : 'Spin: off';
   });
   root.querySelector('#ld-wave').addEventListener('click', () => mascot && mascot.cheer());
+  colourBtn.addEventListener('click', nextColour);
+  stage.addEventListener('dblclick', nextColour);
   root.querySelector('#ld-theme').addEventListener('click', () => {
     const el = document.documentElement;
     const cur = el.dataset.theme || (window.matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light');
@@ -255,6 +297,7 @@ export function renderLanding(container, state, navigate) {
   }
 
   window.addEventListener('scroll', onScroll, { passive: true });
+  window.addEventListener('pointermove', onPointer, { passive: true });
   window.addEventListener('resize', layout);
   const onHash = () => { if (window.location.hash !== '#welcome') dispose(); };
   window.addEventListener('hashchange', onHash);
@@ -263,7 +306,8 @@ export function renderLanding(container, state, navigate) {
     if (disposed) return;
     disposed = true;
     window.removeEventListener('scroll', onScroll); window.removeEventListener('resize', layout); window.removeEventListener('hashchange', onHash);
-    clearTimeout(bubbleTimer); cancelAnimationFrame(raf);
+    window.removeEventListener('pointermove', onPointer);
+    clearTimeout(bubbleTimer); clearTimeout(pulseTimer); cancelAnimationFrame(raf); cancelAnimationFrame(glowRaf);
     if (mascot) mascot.dispose();
     if (active && active.dispose === dispose) active = null;
   }
@@ -283,9 +327,8 @@ export function renderLanding(container, state, navigate) {
     }
     if (disposed) { mascot.dispose(); mascot = null; return; }
     root.querySelector('#ld-load').remove();
-    mascot.onCheer(showBubble);
-    const s = sections[current];
-    mascot.setColourway(s.dataset.look, true);
+    mascot.onCheer(() => { showBubble(); pulse(); });
+    mascot.setColourway(root.dataset.look || sections[current].dataset.look, true);
     current = -1; onScroll();
     if (!reduced) setTimeout(() => { if (!disposed && window.scrollY < 40) showBubble(); }, 900);
   }).catch(() => { stage.classList.add('no-3d'); });

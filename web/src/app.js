@@ -62,8 +62,13 @@ function renderJourney(stage) {
 const initials = (name) => String(name || '?').split(/\s+/).filter(Boolean).slice(0, 2).map((w) => w[0].toUpperCase()).join('');
 const branch = (p) => String(p || '').replace('BTECH_', '').replace('MM', 'MME');
 
+// the app glow follows the student's career path, in the same colours as that path on the landing page
+const FAMILY_LOOK = { 'Core': 'sunrise', 'AI / ML': 'lavender', 'Data Analyst': 'mint', 'SDE': 'midnight',
+  'Higher Studies': 'scholar', 'MBA': 'coral', 'Startup': 'ember', 'UPSC': 'civic' };
+
 export function refreshPill() {
   const p = state.profile;
+  document.body.dataset.look = (p && FAMILY_LOOK[p.goal_family]) || 'sky';
   document.getElementById('sw-avatar').textContent = p ? initials(p.name) : '?';
   document.getElementById('sw-name').textContent = p ? p.name : (state.studentId || 'Choose a profile');
   document.getElementById('sw-meta').textContent = p
