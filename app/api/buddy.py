@@ -161,6 +161,13 @@ def skill_names():
     return {"skills": dict(plan_service.planner.skill_names)}
 
 
+@router.get("/resources/names")
+def resource_names():
+    """Resource id -> title, so a stored note such as "Added: RS01" can be shown as the resource's name."""
+    repo = plan_service.agent_1.resource_repo
+    return {"resources": {r.resource_id: r.title for r in repo.list_all() if getattr(r, "title", None)}}
+
+
 @router.get("/programmes/{programme_id}/earlier-courses")
 def earlier_courses(programme_id: str, semester: int):
     """Compulsory courses of the semesters before `semester`, for the sign-up's "which have you passed?" step."""

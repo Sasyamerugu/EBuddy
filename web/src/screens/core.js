@@ -1,5 +1,5 @@
 import { api } from '../api/client.js';
-import { esc, badge, skill, needStudent, errorBox, link, pageHeader, section, tabs, wireTabs, empty, ring, doneBtn, doneScope, more } from '../ui.js';
+import { esc, badge, skill, needStudent, errorBox, link, pageHeader, section, tabs, wireTabs, empty, ring, doneBtn, doneScope, more, plainText } from '../ui.js';
 
 const pct = (x) => Math.round((Number(x) || 0) * 100);
 
@@ -22,7 +22,7 @@ function gateCard(g, areaName) {
         <div><div class="bar"><span style="width:${Math.min(100, d.current_level)}%"></span><i style="left:${Math.min(100, d.required_level)}%"></i></div>
           <div class="nums"><span>level ${d.current_level}</span><span>required ${d.required_level}</span></div></div>
         <div>${d.passed ? badge('met', 'success') : (d.has_tested_evidence ? badge('below target', 'warning') : badge('no assessed evidence', 'neutral'))}</div></div>`).join('')}</div>` : ''}
-    ${(g.reasons || []).length ? `<details style="margin-top:10px;"><summary class="small">What is missing (${g.reasons.length})</summary><ul style="margin:6px 0 0 18px;">${g.reasons.map((r) => `<li class="small">${esc(r)}</li>`).join('')}</ul></details>` : ''}
+    ${(g.reasons || []).length ? `<details style="margin-top:10px;"><summary class="small">What is missing (${g.reasons.length})</summary><ul style="margin:6px 0 0 18px;">${g.reasons.map((r) => `<li class="small">${esc(plainText(r))}</li>`).join('')}</ul></details>` : ''}
   </div>`;
 }
 

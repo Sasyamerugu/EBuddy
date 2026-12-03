@@ -36,10 +36,26 @@ def item_key(it: PlanItem) -> Tuple[str, str]:
     return (it.item_type, str(ident))
 
 
+_UNTITLED_KIND = {"remediation": "Extra practice", "exercise": "Practice", "resource": "Study material",
+                  "milestone": "Milestone", "track_phase": "Career-track step"}
+
+
 def item_label(it: PlanItem) -> str:
     if it.item_type == "course" and it.course_id:
         return f"{it.course_id} {it.title or ''}".strip()
-    return it.title or it.course_id or it.resource_id or it.item_id
+    if it.title:
+        return it.title
+    # Untitled items (extra practice approved under an older version, generated practice) are named from the skill
+    # they target, so a student never reads an internal id such as ITEM_REM_acd2ce.
+    skills = [s for s in ((it.reason.target_skills if it.reason else None) or []) if s and s != "REMEDIATION"]
+    if skills:
+        names = ", ".join(plan_service.planner.skill_names.get(s, s) for s in skills) if "plan_service" in globals() else ", ".join(skills)
+        return f"{_UNTITLED_KIND.get(it.item_type, 'Plan step')}: {names}"
+    if it.resource_id and "plan_service" in globals():
+        res = plan_service.agent_1.resource_repo.get_by_id(it.resource_id)
+        if res is not None and getattr(res, "title", None):
+            return res.title
+    return it.course_id or it.resource_id or it.item_id
 
 
 class PlanService:

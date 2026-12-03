@@ -15,7 +15,7 @@ import { renderElectives } from './screens/electives.js';
 import { renderSignup } from './screens/signup.js';
 import { renderLanding } from './screens/landing.js';
 import { api } from './api/client.js';
-import { store, esc, badge, TAG_LABELS, STAGES, setSkillNames, setDoneStudent, setDone } from './ui.js';
+import { store, esc, badge, TAG_LABELS, STAGES, setSkillNames, setResourceNames, setDoneStudent, setDone, plainText, codeLabel } from './ui.js';
 import { celebrate } from './buddy.js';
 
 const state = { studentId: store.get('ebuddy_student_id') || null, profile: null, activeRoute: '#home' };
@@ -183,7 +183,10 @@ async function handleRoute() {
 window.addEventListener('hashchange', handleRoute);
 // skill names first (short wait at most), so no screen shows a raw skill tag
 const skillNamesReady = Promise.race([
-  api.skillNames().then((r) => setSkillNames(r.skills)).catch(() => {}),
+  Promise.all([
+    api.skillNames().then((r) => setSkillNames(r.skills)).catch(() => {}),
+    api.resourceNames().then((r) => setResourceNames(r.resources)).catch(() => {})
+  ]),
   new Promise((ok) => setTimeout(ok, 1500)),
 ]);
 window.addEventListener('DOMContentLoaded', () => { wireChrome(); skillNamesReady.then(handleRoute); });
@@ -212,3 +215,35 @@ document.addEventListener('click', (e) => {
   celebrate({ title: DONE_CHEERS[total % DONE_CHEERS.length], text: label ? `${label}: done. ${milestone}` : milestone });
   announce();
 }, true);
+
+
+// ------------------------------------------------------------------ no internal codes on screen
+// Engine text keeps its ids (tests and the audit trail use them). As a last step before the student reads it, any
+// text on screen that still holds one (SKILL_..., RULE_..., ML4L001_CORE, OUTCOME_CHECK, file_names_like_this) is
+// put into words. Only text is touched, never attributes, so keys, form values and links stay exact.
+// Admin is left alone: staff there edit the real ids.
+const CODEY = /\bRS\d{2,}\b|\bITEM_|proposal from |evidence \(\w+ reliability\)|\b(?:timed_quiz|project_rubric|mock_interview|self_declaration|course_grade|topic_test|full_mock|official_gate|other_eligible)\b|link_verified=|\bfuture_options\b|\b(?:SKILL|RULE|BTECH)_[A-Z0-9_]+\b|\b[A-Z]{2}\d[A-Z]\d{3}_(?:CORE|ELEC)\b|\[WARNING: [a-z_]+\]|[A-Za-z][A-Za-z0-9]*(?:_[A-Za-z0-9]+){2,}|^\s*[A-Z][A-Z0-9]*(?:_[A-Z0-9]+)+\s*$|^\s*[a-z]+(?:_[a-z]+)+\s*$/;
+const SKIP_TAGS = new Set(['SCRIPT', 'STYLE', 'TEXTAREA', 'INPUT', 'PRE', 'OPTION', 'SELECT']);
+function tidyText(root) {
+  if (location.hash === '#admin') return;
+  const walker = document.createTreeWalker(root, NodeFilter.SHOW_TEXT, {
+    acceptNode: (n) => (n.nodeValue && CODEY.test(n.nodeValue) && !(n.parentElement && (SKIP_TAGS.has(n.parentElement.tagName) || n.parentElement.closest('a[href^="http"] .url, [data-raw]')))
+      ? NodeFilter.FILTER_ACCEPT : NodeFilter.FILTER_REJECT)
+  });
+  const nodes = []; while (walker.nextNode()) nodes.push(walker.currentNode);
+  for (const n of nodes) {
+    const v = n.nodeValue;
+    const whole = v.trim();
+    const out = /^[A-Z][A-Z0-9]*(?:_[A-Z0-9]+)+$|^[a-z]+(?:_[a-z]+)+$/.test(whole) && !/^(SKILL|RULE|BTECH)_/.test(whole)
+      ? v.replace(whole, codeLabel(whole)) : plainText(v);
+    if (out !== v) n.nodeValue = out;
+  }
+}
+const screenEl = document.getElementById('app-screen');
+if (screenEl) {
+  let queued = false;
+  new MutationObserver(() => {
+    if (queued) return; queued = true;
+    requestAnimationFrame(() => { queued = false; tidyText(screenEl); });
+  }).observe(screenEl, { childList: true, subtree: true, characterData: false });
+}

@@ -1,6 +1,6 @@
 import { api } from '../api/client.js';
 import { celebrateClearedCatchUps } from '../buddy.js';
-import { skillName, plainText, intentLabel, plural, proposalLabel, proposalWhy, esc, badge, skill, needStudent, errorBox, md, link, codeWarning, courseNotes, pageHeader, section, stat, stackBar, tabs, wireTabs, empty, doneBtn, doneScope, itemTitle, repeatLabels } from '../ui.js';
+import { codeLabel, skillName, plainText, intentLabel, plural, proposalLabel, proposalWhy, esc, badge, skill, needStudent, errorBox, md, link, codeWarning, courseNotes, pageHeader, section, stat, stackBar, tabs, wireTabs, empty, doneBtn, doneScope, itemTitle, repeatLabels } from '../ui.js';
 
 const PROPOSAL_STATUS = { ineligible_explanation: 'not open yet', pending_student_approval: 'your choice' };
 const TYPE_LABEL = { course: 'Course', remediation: 'Catch-up', exercise: 'Practice', resource: 'Resource', milestone: 'Milestone', track_phase: 'Track step' };
@@ -126,9 +126,9 @@ export function renderPlan(container, state) {
           ${es.skills.map((s) => `<tr><td>${esc(s.skill_name)}</td><td>${s.target_level ?? '-'}</td><td>${s.estimated_level ?? '-'}</td>
             <td>${badge(s.strong_evidence + ' strong', 'success')} ${badge(s.weak_evidence + ' weak', 'warning')} <div class="small muted">${esc((s.sources || []).join(', '))}</div></td><td class="small">${esc(s.planner_treatment)}</td></tr>`).join('')}
         </tbody></table></div>`;
-      const checksHtml = `<table class="table"><thead><tr><th>Check</th><th>Severity</th><th>Result</th></tr></thead><tbody>${(v.checks || []).map((c) => `<tr><td>${c.passed ? '✓' : '✕'} ${esc(c.check_name)}</td>
-          <td>${badge(c.severity, c.severity === 'error' ? 'error' : (c.severity === 'warning' ? 'warning' : 'neutral'))}</td><td class="small">${esc(c.message)}</td></tr>`).join('')}</tbody></table>`;
-      const versionsHtml = `<table class="table"><thead><tr><th>Version</th><th>Trigger</th><th>Summary</th></tr></thead><tbody>${p.versions.slice().reverse().map((x) => `<tr><td>v${x.version}</td><td><span class="chip">${esc(x.trigger)}</span></td>
+      const checksHtml = `<table class="table"><thead><tr><th>Check</th><th>Severity</th><th>Result</th></tr></thead><tbody>${(v.checks || []).map((c) => `<tr><td>${c.passed ? '✓' : '✕'} ${esc(codeLabel(c.check_name))}</td>
+          <td>${badge(c.severity, c.severity === 'error' ? 'error' : (c.severity === 'warning' ? 'warning' : 'neutral'))}</td><td class="small">${esc(plainText(c.message))}</td></tr>`).join('')}</tbody></table>`;
+      const versionsHtml = `<table class="table"><thead><tr><th>Version</th><th>Trigger</th><th>Summary</th></tr></thead><tbody>${p.versions.slice().reverse().map((x) => `<tr><td>v${x.version}</td><td><span class="chip">${esc(codeLabel(x.trigger))}</span></td>
           <td class="small">${esc(x.summary)}${(x.reasons || []).length ? '<br/><em>' + esc(x.reasons.join(' ')) + '</em>' : ''}</td></tr>`).join('')}</tbody></table>`;
       const pointersHtml = p.official_pointers.length ? `<div class="grid-2">${p.official_pointers.map((r) => `<div class="card"><strong>${esc(r.title)}</strong><div class="small muted">${esc(r.provider || '')}</div>
           <div>${r.verified ? link(r.url, 'Open official page') : '<span class="muted small">not confirmed yet</span>'}</div><div class="small">${esc(r.note || '')}</div></div>`).join('')}</div>` : '';

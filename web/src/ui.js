@@ -18,13 +18,57 @@ export const proposalWhy = (p) => String((p && p.reasoning) || '')
   .replace(/^Student requested workload reduction due to examination\/time constraints \('(.*)'\)\.?$/s, (m, q) => `You asked: "${q}"`);
 let SKILL_NAMES = {};
 export const setSkillNames = (m) => { SKILL_NAMES = m || {}; };
+let RESOURCE_NAMES = {};
+export const setResourceNames = (m) => { RESOURCE_NAMES = m || {}; };
 // real name when known (loaded once at start-up), otherwise a readable form of the id
 export const skillName = (s) => SKILL_NAMES[s] || String(s || '').replace('SKILL_', '').replace(/_/g, ' ').toLowerCase();
 export const skill = (s) => esc(skillName(s));
 // Engine labels and reasons are kept as they are (tests and the audit trail use them); this only makes them readable.
 const PROG_NAMES = { BTECH_EE: 'B.Tech EE', BTECH_MM: 'B.Tech MME' };
+// institute rules by id, in words (others: the id without RULE_, in lower case)
+const RULE_NAMES = {
+  RULE_SEM_CREDIT_CAP_REGULAR: 'the semester credit limit', RULE_SEM_CREDIT_CAP_PROBATION: 'the credit limit on probation',
+  RULE_MINOR_ELIGIBILITY: 'the minor eligibility rule', RULE_ONLINE_CREDIT_NPTEL: 'the NPTEL online-credit rule',
+  RULE_NO_ACTIVE_BACKLOGS: 'the no-active-backlog rule', RULE_MIN_QUALIFYING_CGPA: 'the minimum CGPA rule',
+  RULE_GATE_YEAR_ELIGIBILITY: 'the GATE year-of-study rule', RULE_GATE_ELIGIBLE: 'GATE eligibility',
+  RULE_DIRECT_PHD_MIN_CGPA: 'the direct-PhD CGPA rule', RULE_PSU_MIN_PERCENTAGE: 'the PSU minimum-marks rule'
+};
+const WARN_WORDS = { unsourced_baseline: 'limit not yet confirmed by the Institute' };
+export const SOURCE_WORDS = {
+  timed_quiz: 'timed test', quiz: 'quiz', diagnostic: 'level check', course_grade: 'course grade', exercise: 'practice exercise',
+  project_rubric: 'graded project', mock_interview: 'mock interview', self_declaration: 'self-rating', topic_test: 'topic test',
+  full_mock: 'full mock', official_gate: 'official GATE score'
+};
+const PROPOSAL_WORDS = { remediation_insertion: 'extra practice', course_rejection: 'drop a course', goal_switch: 'goal change',
+  pacing_adjustment: 'pace change', course_addition: 'add a course' };
+// an ALL_CAPS label such as OUTCOME_CHECK, in words ("Outcome check")
+const CODE_WORDS = { TIMED_TEST_PLUS_EXERCISE: 'Timed test + exercise', BUILD_OR_SHIP: 'Build or ship', MCQ: 'Multiple choice' };
+export const codeLabel = (t) => {
+  const k = String(t || '');
+  if (CODE_WORDS[k]) return CODE_WORDS[k];
+  if (!/^[A-Z0-9_]+$/.test(k)) return k.replace(/_/g, ' ');
+  const w = k.replace(/_/g, ' ').toLowerCase();
+  return w.charAt(0).toUpperCase() + w.slice(1);
+};
 export const plainText = (t) => String(t || '')
   .replace(/\bSKILL_[A-Z0-9_]+\b/g, (id) => SKILL_NAMES[id] || id.replace('SKILL_', '').replace(/_/g, ' ').toLowerCase())
+  .replace(/\b([A-Z]{2}\d[A-Z]\d{3})_(?:CORE|ELEC)\b/g, '$1')
+  .replace(/\bRULE_[A-Z0-9_]+\b/g, (id) => RULE_NAMES[id] || id.replace(/^RULE_/, '').replace(/_/g, ' ').toLowerCase())
+  // plan item ids in older change summaries: named from the skill in the id where there is one
+  .replace(/\bITEM_REM_PREREQ_(SKILL_[A-Z0-9_]+?)_S\d+\b/g, (m, sk) => `catch-up: ${skillName(sk)}`)
+  .replace(/\bITEM_EX_[A-Z0-9_]*?_(SKILL_[A-Z0-9_]+)\b/g, (m, sk) => `practice: ${skillName(sk)}`)
+  .replace(/\bITEM_REM_[0-9a-f]{6,}\b/g, 'an extra-practice block')
+  .replace(/\bITEM_[A-Za-z0-9_]+\b/g, 'a plan item')
+  .replace(/\bYou approved an? ([a-z_]+) proposal from [a-z0-9_ ]+?:/g, (m, k) => `You approved a suggestion (${PROPOSAL_WORDS[k] || k.replace(/_/g, ' ')}):`)
+  .replace(/\bNew ([a-z_]+) evidence \((\w+) reliability\)/g, (m, k) => `New ${SOURCE_WORDS[k] || k.replace(/_/g, ' ')} result`)
+  .replace(/\b(timed_quiz|project_rubric|mock_interview|self_declaration|course_grade|topic_test|full_mock|official_gate)\b/g, (m) => SOURCE_WORDS[m])
+  .replace(/\bother_eligible\b/g, 'the other eligible list')
+  .replace(/\bRS\d{2,}\b/g, (id) => (RESOURCE_NAMES[id] ? `“${RESOURCE_NAMES[id]}”` : id))
+  .replace(/\s*\(link_verified=(?:true|false)\)/g, '')
+  .replace(/\bfrom future_options\b/g, 'in later semesters')
+  .replace(/\bfuture_options\b/g, 'later semesters')
+  .replace(/\[WARNING: ([a-z_]+)\]\s*/g, (m, w) => `Note (${WARN_WORDS[w] || w.replace(/_/g, ' ')}): `)
+  .replace(/(?<![\w/.=?&#:-])(?=[A-Za-z0-9_]*[a-z])[A-Za-z][A-Za-z0-9]*(?:_[A-Za-z0-9]+){2,}\b(?![/.]\w)/g, (m) => m.replace(/_/g, ' '))
   .replace(/\bBTECH_(EE|MM)\b/g, (id) => PROG_NAMES[id])
   .replace(/\bslot (?:SLOT_SEM\d+_|MM_)?(ELECTIVE|LATERAL|BREADTH)_?\d*\b/gi, (m, k) => `${{ elective: 'an elective', lateral: 'a lateral', breadth: 'a breadth' }[k.toLowerCase()]} slot`)
   .replace(/\s*\[Status: [^\]]*\]/g, '')
@@ -41,9 +85,9 @@ export const intentLabel = (intent) => {
   if ((m = t.match(/^Career Track Phase \((.+)\)$/))) return `${m[1]} track step`;
   if ((m = t.match(/^\[Phase \d+: Foundation[^\]]*\]\s*(.*)$/))) {
     const rest = m[1];
-    if ((m = rest.match(/^Address Interest vs\. Evidence Gap in (.+)$/))) return `Basics first · ${m[1]}`;
-    if ((m = rest.match(/^Weak assessed result: catch-up for (.+)$/))) return `Catch-up after a low test result · ${m[1]}`;
-    return `Catch-up first · ${rest}`;
+    if ((m = rest.match(/^Address Interest vs\. Evidence Gap in (.+)$/))) return `Basics first · ${plainText(m[1])}`;
+    if ((m = rest.match(/^Weak assessed result: catch-up for (.+)$/))) return `Catch-up after a low test result · ${plainText(m[1])}`;
+    return `Catch-up first · ${plainText(rest)}`;
   }
   return plainText(t);
 };
