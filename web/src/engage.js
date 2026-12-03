@@ -1,6 +1,6 @@
 // Things that bring a student back each week: a weekly checklist with a streak, a goal-readiness meter, and a
 // first-run tour with eBuddy. Display only: nothing here changes the plan or proves a skill.
-import { esc, plural, doneBtn, doneScope, isDone, more, ring, itemTitle } from './ui.js';
+import { esc, plural, doneBtn, doneScope, isDone, isDoneAny, twinsOf, more, ring, itemTitle } from './ui.js';
 import { buddy, celebrate } from './buddy.js';
 
 const read = (k, d) => { try { const v = localStorage.getItem(k); return v == null ? d : JSON.parse(v); } catch (e) { return d; } };
@@ -29,11 +29,19 @@ export function streak(sid) {
 
 // ------------------------------------------------------------------ "This week" checklist
 // Up to five things from the current semester of the plan: catch-ups first, then goal steps, then the courses
-// that need the most self-study. Items already marked done for good in the plan are left out.
-export function weeklyItems(plan) {
+// that need the most self-study. The list is picked once a week (items already done are skipped) and then kept for
+// the whole week. Each tick is the item's own tick, so it shows in My plan and Learn & practise and moves every tracker.
+const weekListKey = (sid, wk) => `ebuddy_weeklist_${sid}_${wk}`;
+export function weeklyItems(plan, sid = 'guest') {
   const cur = (plan.semesters || []).find((s) => s.is_current);
   if (!cur) return [];
-  const open = (it) => !isDone(`plan:${it.item_id}`) && it.planning_status !== 'beyond_horizon';
+  const wkNow = weekId();
+  const byId = new Map([...(cur.remediation || []), ...(cur.goal_items || []), ...(cur.courses || [])].map((it) => [it.item_id, it]));
+  const kept = read(weekListKey(sid, wkNow), null);
+  if (Array.isArray(kept) && kept.length && kept.every((x) => byId.has(x.id))) {
+    return kept.map((x) => weekItem(byId.get(x.id), x.label));
+  }
+  const open = (it) => !isDoneAny(`plan:${it.item_id}`) && it.planning_status !== 'beyond_horizon';
   const seen = new Set();   // several stored blocks can share one name: list it once
   const once = (it) => { const t = itemTitle(it); if (seen.has(t)) return false; seen.add(t); return true; };
   const kind = (label) => (it) => ({ it, label });
@@ -42,24 +50,31 @@ export function weeklyItems(plan) {
     ...(cur.goal_items || []).filter(open).filter((it) => it.item_type !== 'milestone').slice(0, 2).map(kind('Goal step')),
     ...(cur.courses || []).filter(open).sort((a, b) => (b.prep_hours_weekly || 0) - (a.prep_hours_weekly || 0)).slice(0, 3).map(kind('Course'))
   ].slice(0, 5);
-  const wk = weekId();
-  return pick.map(({ it, label }) => {
-    const title = it.item_type === 'course' ? `${it.display_code || it.course_id} ${it.title || ''}` : itemTitle(it);
-    const h = it.prep_hours_weekly != null ? it.prep_hours_weekly : it.estimated_hours;
-    const hrs = h != null ? `${h} h` : '';
-    const what = label === 'Course' ? `Study ${title}` : title;
-    return { key: `wk:${wk}:${it.item_id}`, label, text: what.replace(/\s+/g, ' ').trim(), hrs };
-  });
+  write(weekListKey(sid, wkNow), pick.map(({ it, label }) => ({ id: it.item_id, label })));
+  return pick.map(({ it, label }) => weekItem(it, label));
+}
+
+function weekItem(it, label) {
+  const title = it.item_type === 'course' ? `${it.display_code || it.course_id} ${it.title || ''}` : itemTitle(it);
+  const h = it.prep_hours_weekly != null ? it.prep_hours_weekly : it.estimated_hours;
+  const hrs = h != null ? `${h} h` : '';
+  const what = label === 'Course' ? `Study ${title}` : title;
+  // where the item lives: a course or catch-up has its lectures in Learn & practise; a goal step sits in My plan's
+  // Career goal view, with its resource link and why it is there
+  const go = label === 'Course' && it.course_id ? { href: '#learn', view: 'academic', key: `course:${it.course_id}` }
+    : label === 'Catch-up' ? { href: '#learn', view: 'academic', key: `plan:${it.item_id}` }
+    : { href: '#plan', view: 'career', key: `plan:${it.item_id}` };
+  return { key: `plan:${it.item_id}`, label, text: what.replace(/\s+/g, ' ').trim(), hrs, go };
 }
 
 export function weekCardHtml(sid, plan) {
-  const items = weeklyItems(plan);
+  const items = weeklyItems(plan, sid);
   const st = streak(sid);
   if (!items.length) {
     return `<div class="card week-card" id="week-card"><div class="eyebrow">This week</div><h3>Nothing left on your list</h3>
       <p class="small muted">Everything this semester is marked done. Try a quick check in Learn &amp; practise to prove what you know.</p></div>`;
   }
-  const done = items.filter((x) => isDone(x.key)).length;
+  const done = items.filter((x) => isDoneAny(x.key)).length;
   return `<div class="card week-card" id="week-card" data-total="${items.length}">
     <div class="week-head">
       <div class="week-ring">${ring(Math.round((100 * done) / items.length), 'done', 74)}</div>
@@ -67,7 +82,7 @@ export function weekCardHtml(sid, plan) {
         <div class="streak ${st.weeks ? 'on' : ''}" title="Weeks in a row with at least one item ticked">${streakText(st)}</div></div>
     </div>
     <ul class="week-list">${items.map((x) => `<li class="${doneScope(x.key).trim()}"><div class="done-row">
-        <div><span class="chip">${esc(x.label)}</span> <span class="done-title">${esc(x.text)}</span>${x.hrs ? ` <span class="small muted">· ${esc(x.hrs)}</span>` : ''}</div>
+        <div><span class="chip">${esc(x.label)}</span> <a class="done-title week-go" href="${x.go.href}" data-ws-view="${x.go.view}" data-focus-key="${esc(x.go.key)}" title="Open it in ${x.go.href === '#learn' ? 'Learn &amp; practise' : 'My plan'}">${esc(x.text)}</a>${x.hrs ? ` <span class="small muted">· ${esc(x.hrs)}</span>` : ''}</div>
         ${doneBtn(x.key, x.text)}</div></li>`).join('')}</ul>
     <p class="small muted" style="margin-top:8px;">A fresh list every Monday, from your plan. Tick one thing each week to keep your streak.</p>
   </div>`;
@@ -79,10 +94,14 @@ const streakText = (st) => (st.weeks
 // keeps the card in step when a tick happens anywhere on the page (the click itself is handled in app.js)
 document.addEventListener('ebuddy:done', (e) => {
   const { key, on, sid } = e.detail || {};
-  if (!key || !key.startsWith('wk:')) return;
-  if (on) recordWeek(sid, key.split(':')[1]);
   const card = document.getElementById('week-card');
-  if (!card) return;
+  // one tick arrives once per twin key: react to the key the weekly list itself uses
+  if (!key || !card || ![...card.querySelectorAll('[data-done]')].some((b) => b.dataset.done === key)) {
+    // ticked on another screen: still counts for the streak if it is on this week's list
+    if (on && key && sid) { const kept = read(weekListKey(sid, weekId()), []); if (kept.some((x) => twinsOf(`plan:${x.id}`).includes(key))) recordWeek(sid); }
+    return;
+  }
+  if (on) recordWeek(sid);
   const total = Number(card.dataset.total) || 0;
   const done = [...card.querySelectorAll('.done-btn')].filter((b) => b.classList.contains('on')).length;
   card.querySelector('.week-count').textContent = `${done} of ${total} done`;
@@ -133,8 +152,8 @@ const TOUR = [
   { sel: '.home-greeting .buddy', title: "Hi, I'm eBuddy!", text: 'Let me show you around. It takes 20 seconds.' },
   { sel: '.next-card', title: 'Your next step', text: 'I always pick the one thing that helps you most right now. Start here.' },
   { sel: '#week-card', title: 'This week', text: 'A short list from your plan, fresh every Monday. Tick things off to keep your streak going.' },
-  { sel: '#readiness-card', title: 'How ready you are', text: 'How close you are to your goal, and the one thing that would raise it most.' },
-  { sel: '.nav-item a[href="#plan"]', title: 'Your plan', text: 'Every semester until you graduate, with the reason for each course. Tap any item to see why.' },
+  { sel: '#home-trackers', title: 'How far you have come', text: 'Your career goal and your degree, Semester 1 to 8. Both grow each time you tap Mark as done in My plan or Learn & practise.' },
+  { sel: '.nav-item a[href="#plan"]', title: 'Your plan', text: 'Your academic path and your career goal, each with its own view. Tap any item to see why it is there.' },
   { sel: '.nav-item a[href="#chat"]', title: 'Ask me anything', text: 'Ask about your plan or a course. I can suggest changes, but nothing changes until you say yes.' }
 ];
 const TOUR_KEY = 'ebuddy_tour_seen';

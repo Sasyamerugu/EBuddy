@@ -10,6 +10,7 @@ from typing import Any, Dict, List, Optional
 from fastapi import APIRouter, HTTPException
 from pydantic import BaseModel
 from app.kb.track_repo import track_repo, GOAL_TRACKS
+from app.kb.aiml_quiz_repo import aiml_quiz_repo
 from app.personas.registry import persona_registry
 from app.services.onboarding_service import onboarding_service
 from app.services.diagnostic_service import diagnostic_service
@@ -159,6 +160,35 @@ def select_student(student_id: str, req: SelectRequest = SelectRequest()):
 def skill_names():
     """Skill id -> display name, so screens never show raw tags such as "databases sql"."""
     return {"skills": dict(plan_service.planner.skill_names)}
+
+
+# ------------------------------------------------------------------ AI/ML resource quizzes (read only)
+class QuizAnswers(BaseModel):
+    answers: Dict[str, str] = {}
+
+
+@router.get("/quizzes")
+def quiz_index():
+    """Resources that have a quiz: id -> title and number of questions (used to put a quiz link on each card)."""
+    return {"resources": aiml_quiz_repo.index()}
+
+
+@router.get("/quizzes/{resource_id}")
+def quiz_for_resource(resource_id: str):
+    """All questions of one resource's quiz. Correct answers are not included; they come back only after grading."""
+    q = aiml_quiz_repo.quiz(resource_id)
+    if not q:
+        raise HTTPException(status_code=404, detail="There is no quiz for this resource.")
+    return q
+
+
+@router.post("/quizzes/{resource_id}/grade")
+def grade_quiz(resource_id: str, body: QuizAnswers):
+    """Grades by the text of the chosen option (options are shuffled on screen). Saves nothing."""
+    r = aiml_quiz_repo.grade(resource_id, body.answers)
+    if not r:
+        raise HTTPException(status_code=404, detail="There is no quiz for this resource.")
+    return r
 
 
 @router.get("/resources/names")

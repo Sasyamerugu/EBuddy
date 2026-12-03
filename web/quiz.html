@@ -1,0 +1,34 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="color-scheme" content="light dark">
+  <title>Quiz · Ebuddy</title>
+  <script>
+    // apply the saved theme before first paint (no flash); storage may be blocked
+    try { var t = localStorage.getItem('ebuddy_theme'); if (t === 'light' || t === 'dark') document.documentElement.dataset.theme = t; } catch (e) {}
+  </script>
+  <link rel="stylesheet" href="./src/design/style.css">
+  <link rel="stylesheet" href="./src/design/theme.css">
+</head>
+<body class="quiz-page" data-look="lavender">
+  <div class="main-wrapper">
+    <header class="top-nav">
+      <div class="top-left">
+        <a class="brand-header brand-link quiz-brand" href="./#learn" title="Back to Learn &amp; practise">
+          <div class="brand-mark" aria-hidden="true">E</div>
+          <div><div class="brand-title">Ebuddy</div><div class="brand-subtitle">Resource quiz</div></div>
+        </a>
+      </div>
+      <div class="top-right">
+        <button class="icon-btn" id="theme-btn" type="button" aria-label="Toggle light or dark" title="Light or dark">◐</button>
+      </div>
+    </header>
+    <main class="content-container quiz-container" id="quiz-root" aria-live="polite">
+      <div class="screen-card"><div class="loading-state">Loading the quiz…</div></div>
+    </main>
+  </div>
+  <script type="module" src="./src/quiz.js"></script>
+</body>
+</html>

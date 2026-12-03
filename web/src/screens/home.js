@@ -2,7 +2,45 @@ import { api } from '../api/client.js';
 import { renderSignup } from './signup.js';
 import { buddy, play, celebrateNewlyProven, celebrateClearedCatchUps } from '../buddy.js';
 import { weekCardHtml, readinessCardHtml, startTour, tourSeen } from '../engage.js';
-import { plural, esc, badge, TAG_LABELS, errorBox, ring, pageHeader, section, store, skillName, doneSet } from '../ui.js';
+import { computeTrackers, semBars } from '../tracker.js';
+
+// a tick on this screen (the weekly list) redraws the trackers at once
+let homeCtx = null;
+document.addEventListener('ebuddy:done', () => {
+  if (!homeCtx || !document.getElementById('home-trackers')) return;
+  clearTimeout(homeCtx.timer);
+  homeCtx.timer = setTimeout(() => {
+    const el = document.getElementById('home-trackers'); if (!el) return;
+    const c = homeCtx; const trk = computeTrackers(c.sid, c.plan, c.learn, c.passed);
+    el.outerHTML = trackersCardHtml(trk, c.goalName, c.pf);
+  }, 60);
+});
+
+// Right of the weekly list: how far the student is from their role, and through their degree, Semesters 1-8.
+// Both move when "Mark as done" is tapped in My plan or Learn & practise (career and academic items respectively).
+function trackersCardHtml(trk, goalName, pf) {
+  const g = trk.goal; const d = trk.degree; const left = Math.max(0, g.total - g.done);
+  return `<div class="card home-trackers" id="home-trackers">
+    <div class="ht-block">
+      <div class="eyebrow">Career goal · Semesters 1-8</div>
+      <div class="ht-top"><strong class="ht-pct">${g.pct}%</strong><div class="small">of the way to <strong>${esc(goalName || 'your goal')}</strong>
+        <div class="muted">${g.total ? (left ? `${plural(left, 'step')} left · ${g.done} of ${g.total} done` : 'Every goal step is done!') : 'No goal steps in your plan yet'}</div></div></div>
+      <div class="progress gp-bar" role="progressbar" aria-valuemin="0" aria-valuemax="100" aria-valuenow="${g.pct}" aria-label="Career goal progress"><span style="width:${g.pct}%"></span></div>
+      ${semBars(g.bySem)}
+      <a class="small ht-link" href="#learn" data-ws-view="career">Work on my goal →</a>
+    </div>
+    <div class="ht-block">
+      <div class="eyebrow">Academic · Semesters 1-8</div>
+      <div class="ht-top"><strong class="ht-pct">${d.pct}%</strong><div class="small">of your degree courses done
+        <div class="muted">${d.done} of ${plural(d.total, 'course')}${d.passed ? ` · ${d.passed} already passed` : ''} · this semester ${trk.academic.done} of ${trk.academic.total}</div></div></div>
+      <div class="progress gp-bar" role="progressbar" aria-valuemin="0" aria-valuemax="100" aria-valuenow="${d.pct}" aria-label="Academic progress"><span style="width:${d.pct}%"></span></div>
+      ${semBars(d.bySem)}
+      <a class="small ht-link" href="#plan" data-ws-view="academic">See my semesters →</a>
+    </div>
+    ${pf && (pf.skills || []).length ? `<details class="more-dd"><summary>Skill readiness from your tests</summary><div class="more-body">${readinessCardHtml(pf, goalName)}</div></details>` : ''}
+  </div>`;
+}
+import { plural, esc, badge, TAG_LABELS, errorBox, ring, pageHeader, section, store, skillName, doneSet, doneCount } from '../ui.js';
 
 const branchName = (p) => (p === 'BTECH_EE' ? 'Electrical Engineering' : 'Metallurgical & Materials Engineering');
 const first = (name) => String(name || '').split(/\s+/)[0] || 'there';
@@ -18,7 +56,6 @@ const DEMO = [
   ['Pick a student with a twist', 'Use the student switcher (Ctrl+K). Try one with a backlog, or whose interests do not match their results.', '#onboard', 'Switch student'],
   ['Check their level', 'A short adaptive test. It starts from their past results and gets harder or easier with each answer.', '#diagnostic', 'Check my level'],
   ['See the plan', 'Semester by semester. Open any course to see why it is there.', '#plan', 'My plan'],
-  ['Change something', 'Try "Weak quiz": the plan adds a catch-up block and explains every change.', '#adapt', 'What if…?'],
   ['See real progress', 'Courses passed and skills proven in tests are shown separately.', '#progress', 'My progress'],
   ['Ask the buddy', 'Ask "Why is this course in my plan?". Attempts to trick it are refused.', '#chat', 'Ask the buddy']
 ];
@@ -46,7 +83,7 @@ function nextStep(prog, plan, proposals) {
   if (plan && plan.validation && !plan.validation.passed) return { title: 'Look at your plan', why: 'Something in the latest version needs attention.', href: '#plan', cta: 'Open my plan' };
   if ((pf.completed_but_not_demonstrated || []).length) return { title: 'Prove a skill you have studied', why: `You passed the course for ${plural(pf.completed_but_not_demonstrated.length, 'skill')} but have not shown it in a test yet.`, href: '#learn', cta: 'Practise now' };
   if ((pf.skills_demonstrated || 0) < (pf.skills_total || 0)) return { title: "Continue this semester's learning", why: `${plural((pf.skills_total || 0) - (pf.skills_demonstrated || 0), 'skill')} for your goal still to prove.`, href: '#learn', cta: 'Learn & practise' };
-  return { title: 'You are on track', why: 'Every skill for your goal is proven. See how the plan would react to a change.', href: '#adapt', cta: 'Try "What if…?"' };
+  return { title: 'You are on track', why: 'Every skill for your goal is proven. Keep ticking off goal steps to finish the whole goal.', href: '#progress', cta: 'See my progress' };
 }
 
 export function renderHome(container, state, navigate) {
@@ -74,10 +111,13 @@ async function renderStudent(container, state) {
   const fresh = store.get('ebuddy_just_signed_up') === '1';
   store.remove('ebuddy_just_signed_up');
   try {
-    const [ov, prog, plan, props] = await Promise.all([
+    const [ov, prog, plan, props, learn] = await Promise.all([
       api.getOverview(state.studentId), api.getProgress(state.studentId), api.getPlanV2(state.studentId),
-      api.getProposals(state.studentId).catch(() => ({ proposals: [] }))
+      api.getProposals(state.studentId).catch(() => ({ proposals: [] })), api.getLearnV2(state.studentId).catch(() => null)
     ]);
+    const passed = (prog.course_completion || {}).completed_courses;
+    const trk = computeTrackers(state.studentId, plan, learn, passed);
+    homeCtx = { sid: state.studentId, plan, learn, passed, goalName: ov.goal_name, pf: prog.proficiency || {} };
     const next = nextStep(prog, plan, props.proposals || []);
     const wb = (plan.horizon && plan.horizon.weekly_budget) || {};
     const cur = (plan.semesters || []).find((s) => s.is_current);
@@ -88,7 +128,7 @@ async function renderStudent(container, state) {
         <div><h2>Hi ${esc(first(ov.name))}</h2>
         <p class="subtitle">Semester ${ov.current_semester}, ${esc(branchName(ov.programme_id))} · Goal: <strong>${esc(ov.goal_name)}</strong></p>
         <button type="button" class="link-btn tour-link" id="tour-again">Show me around</button>
-        ${doneSet().size ? `<p class="small done-count"><span class="done-tick-sm" aria-hidden="true">✓</span> You have marked ${plural(doneSet().size, 'thing')} as done. Keep going!</p>` : ''}</div>
+        ${doneCount() ? `<p class="small done-count"><span class="done-tick-sm" aria-hidden="true">✓</span> You have marked ${plural(doneCount(), 'thing')} as done. Keep going!</p>` : ''}</div>
       </div>
 
       ${fresh ? `<div class="alert alert-success"><strong>Your plan is ready.</strong> It is built from what you told us. Start with
@@ -98,7 +138,7 @@ async function renderStudent(container, state) {
         <span class="btn btn-primary">${esc(next.cta)} →</span>
       </a>
 
-      <div class="engage-row">${weekCardHtml(state.studentId, plan)}${readinessCardHtml(pf, ov.goal_name)}</div>
+      <div class="engage-row">${weekCardHtml(state.studentId, plan)}${trackersCardHtml(trk, ov.goal_name, pf)}</div>
 
       <div class="home-cards">
         <a class="home-card" href="#plan">

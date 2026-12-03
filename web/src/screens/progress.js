@@ -1,7 +1,8 @@
 import { api } from '../api/client.js';
 import { celebrateNewlyProven } from '../buddy.js';
 import { readinessCardHtml } from '../engage.js';
-import { esc, badge, skill, needStudent, errorBox, tierBadge, md, pageHeader, section, ring, stackBar, tabs, wireTabs, empty } from '../ui.js';
+import { computeTrackers, trackerList } from '../tracker.js';
+import { plural, esc, badge, skill, needStudent, errorBox, tierBadge, md, pageHeader, section, ring, stackBar, tabs, wireTabs, empty } from '../ui.js';
 
 const STATUS = {
   demonstrated: ['Proven', 'success'], course_completed_only: ['Passed, not proven yet', 'warning'],
@@ -56,7 +57,10 @@ export function renderProgress(container, state) {
   async function load(flash = '') {
     const body = document.getElementById('pg-body');
     try {
-      const d = await api.getProgress(state.studentId);
+      const [d, plan, learn] = await Promise.all([api.getProgress(state.studentId),
+        api.getPlanV2(state.studentId).catch(() => null), api.getLearnV2(state.studentId).catch(() => null)]);
+      const trk = computeTrackers(state.studentId, plan, learn);
+      const semName = trk.semester != null ? `Semester ${trk.semester}` : 'This semester';
       const cc = d.course_completion; const pf = d.proficiency; const th = pf.thresholds;
       const relevant = cc.goal_relevant_completed.length + cc.goal_relevant_in_progress.length;
       const tierCount = (t) => d.evidence.filter((e) => e.reliability_tier === t).length;
@@ -69,20 +73,38 @@ export function renderProgress(container, state) {
           actions: '<a class="btn btn-primary" href="#learn">Practise →</a>'
         })}
         ${flash}
-        ${readinessCardHtml(pf, d.goal_name)}
+        <div class="card goal-progress" id="goal-progress">
+          <div class="gp-top"><div class="gp-pct"><strong>${trk.goal.pct}%</strong><span>of your goal done</span></div>
+            <div><div class="eyebrow">Goal progress · Semesters 1-8</div><h3 style="margin:2px 0 2px;">${esc(d.goal_name)}</h3>
+              <div class="small muted">${trk.goal.done} of ${plural(trk.goal.total, 'goal step')} marked done, across every semester. It grows each time you tap <strong>Mark as done</strong> on a goal step in My plan or Learn &amp; practise.</div></div></div>
+          <div class="progress gp-bar" role="progressbar" aria-valuemin="0" aria-valuemax="100" aria-valuenow="${trk.goal.pct}" aria-label="Goal progress"><span style="width:${trk.goal.pct}%"></span></div>
+          ${trk.goal.bySem.length ? `<div class="gp-sems">${trk.goal.bySem.map((x) => `<div class="gp-sem${x.current ? ' now' : ''}" title="Semester ${x.semester}: ${x.done} of ${x.total} done"><div class="gp-sem-bar"><span style="height:${Math.round((100 * x.done) / x.total)}%"></span></div><small>S${x.semester}</small></div>`).join('')}</div>` : ''}
+          ${pf ? `<details class="more-dd" style="margin-top:10px;"><summary>Skill readiness from your tests</summary><div class="more-body">${readinessCardHtml(pf, d.goal_name)}</div></details>` : ''}
+        </div>
         <div class="two-ledgers">
           <div class="card"><div class="ledger">
-            ${ring(relevant ? 100 * cc.goal_relevant_completed.length / relevant : 0, 'passed', 104)}
-            <div><h3>Courses passed</h3>
-              <div class="small">${cc.goal_relevant_completed.length} of ${relevant} courses that matter for your goal · ${cc.completed_courses} passed in total · ${cc.registered_this_semester} this semester</div></div></div>
+            ${ring(trk.academic.pct, 'done', 104)}
+            <div><div class="eyebrow">${semName}</div><h3>Academic progress</h3>
+              <div class="small">${trk.academic.done} of ${plural(trk.academic.total, 'item')} done this semester: courses, catch-ups and practice from My plan and Learn &amp; practise.</div>
+              <div class="small muted" style="margin-top:4px;">Starts again at 0% when the next semester begins.</div></div></div>
+            ${trackerList(trk.academic)}
+            <div class="filters" style="margin-top:8px;"><a class="btn btn-outline btn-sm" href="#plan" data-ws-view="academic">Mark items done in My plan →</a></div>
+            <details class="more-dd" style="margin-top:8px;"><summary>Courses that matter for your goal</summary><div class="more-body">
+            <div class="small">${cc.goal_relevant_completed.length} of ${relevant} courses that matter for your goal · ${cc.completed_courses} passed in total · ${cc.registered_this_semester} this semester</div>
             <table class="table" style="margin-top:12px;"><thead><tr><th>Course for your goal</th><th></th></tr></thead><tbody>
               ${cc.goal_relevant_completed.map((c) => `<tr><td><span class="code">${esc(c.course_id)}</span> ${esc(c.title)}<div class="small muted">${c.skills.map(skill).join(', ')}</div></td><td>${badge('passed', 'success')}</td></tr>`).join('')}
               ${cc.goal_relevant_in_progress.map((c) => `<tr><td><span class="code">${esc(c.course_id)}</span> ${esc(c.title)}<div class="small muted">${c.skills.map(skill).join(', ')}</div></td><td>${badge('this semester', 'info')}</td></tr>`).join('')}
-              ${relevant === 0 ? '<tr><td colspan="2" class="muted">No degree course maps to this goal\'s skills; the goal is pursued through its own roadmap.</td></tr>' : ''}</tbody></table></div>
+              ${relevant === 0 ? '<tr><td colspan="2" class="muted">No degree course maps to this goal\'s skills; the goal is pursued through its own roadmap.</td></tr>' : ''}</tbody></table></div></details></div>
 
           <div class="card"><div class="ledger">
-            ${ring(pf.percentage, 'proven', 104)}
-            <div><h3>Skills proven</h3>
+            ${ring(trk.career.pct, 'done', 104)}
+            <div><div class="eyebrow">${semName}</div><h3>Career progress</h3>
+              <div class="small">${trk.career.done} of ${plural(trk.career.total, 'item')} done this semester: goal steps, track resources, checkpoints and projects.</div>
+              <div class="small muted" style="margin-top:4px;">Starts again at 0% when the next semester begins.</div></div></div>
+            ${trackerList(trk.career)}
+            <div class="filters" style="margin-top:8px;"><a class="btn btn-outline btn-sm" href="#learn" data-ws-view="career">Mark items done in Learn &amp; practise →</a></div>
+            <details class="more-dd" style="margin-top:8px;"><summary>Skills proven by tests (${pf.skills_demonstrated} of ${pf.skills_total})</summary><div class="more-body">
+            <div class="ledger"><div><h3>Skills proven</h3>
               <div class="small">${pf.skills_demonstrated} of ${pf.skills_total} skills for your goal ${pf.goal_demonstrated ? badge('goal reached', 'success') : ''}</div>
               <p class="small muted" style="margin-top:6px;">A skill counts as proven when you score ${th.timed_quiz}% or more in a timed test and reach the level your goal needs.</p></div></div>
             <div class="criteria" style="margin-top:12px;">${pf.goal_level.map((g, i) => {
@@ -92,7 +114,7 @@ export function renderProgress(container, state) {
                   : type ? `<button type="button" class="btn btn-sm btn-primary" data-add-result="${type}">${cta} →</button>` : badge('open', 'warning')}</span></div>`;
             }).join('')}</div>
             ${pf.completed_but_not_demonstrated.length ? `<div class="alert alert-warning small"><strong>Passed but not proven yet:</strong> ${pf.completed_but_not_demonstrated.map((x) => `<button type="button" class="link-btn" data-add-result="timed_quiz" data-skill="${esc(x)}">${skill(x)}</button>`).join(', ')}.
-              Answer 3 questions on it in <a href="#learn">Learn &amp; practise</a>, or add a timed test score you got elsewhere (tap a skill).</div>` : ''}</div>
+              Answer 3 questions on it in <a href="#learn">Learn &amp; practise</a>, or add a timed test score you got elsewhere (tap a skill).</div>` : ''}</div></details></div>
         </div>
 
         ${section('Skill by skill', pf.skills.length ? `<div class="card">${pf.skills.map(skillRow).join('')}</div>

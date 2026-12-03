@@ -120,7 +120,6 @@ export const STAGES = [
   { id: 'personalise', label: 'Personalise', hint: 'validated roadmap', href: '#plan' },
   { id: 'learn', label: 'Learn', hint: 'resources', href: '#learn' },
   { id: 'practise', label: 'Practise', hint: 'graded checks', href: '#learn', same: 'learn' },
-  { id: 'adapt', label: 'Adapt', hint: 're-plan with diff', href: '#adapt' },
   { id: 'mastery', label: 'Mastery', hint: 'demonstrated', href: '#progress' }
 ];
 
@@ -133,6 +132,9 @@ export const pageHeader = ({ eyebrow = '', title = '', subtitle = '', actions = 
 
 export const section = (title, body, sub = '') => `
   <section class="section"><div class="section-head"><h3>${title}</h3>${sub ? `<span class="small muted">${sub}</span>` : ''}</div>${body}</section>`;
+
+// marks a block as part of the Academic path or Career goal view of the workspace tab (workspace.js); a plain wrapper elsewhere
+export const wsPart = (group, label, html) => html ? `<div class="ws-part" data-ws="${group}" data-ws-label="${esc(label)}">${html}</div>` : '';
 
 export const stat = (label, value, sub = '') => `<div class="stat"><div class="label">${label}</div><div class="value">${value}</div>${sub ? `<div class="sub">${sub}</div>` : ''}</div>`;
 
@@ -185,10 +187,46 @@ export function setDone(key, on) {
   return s.size;
 }
 export const isDone = (key) => doneSet().has(key);
+
+// One item can have a tick in several places: a course in My plan (plan:ITEM…) and in Learn (course:EE3L004), a goal
+// resource in My plan and in Learn (res:<url>), a track step in its table (track:<phase>). Those keys are "twins":
+// ticking one ticks them all, so every screen, the weekly list and every progress tracker agree.
+const twinStoreKey = () => `ebuddy_twins_${DONE_SID || 'guest'}`;
+let twinCache = null; let twinFor;
+function twinMap() {
+  if (!twinCache || twinFor !== DONE_SID) {
+    twinFor = DONE_SID;
+    try { twinCache = JSON.parse(localStorage.getItem(twinStoreKey()) || '{}') || {}; } catch (e) { twinCache = {}; }
+  }
+  return twinCache;
+}
+export function registerTwins(groups) {
+  const m = twinMap(); let changed = false;
+  groups.forEach((g) => {
+    const keys = [...new Set((g || []).filter(Boolean))];
+    if (keys.length < 2) return;
+    const all = new Set(keys); keys.forEach((k) => (m[k] || []).forEach((x) => all.add(x)));
+    const arr = [...all].sort(); const sig = arr.join('');
+    arr.forEach((k) => { if ((m[k] || []).join('') !== sig) { m[k] = arr; changed = true; } });
+  });
+  if (changed) { try { localStorage.setItem(twinStoreKey(), JSON.stringify(m)); } catch (e) { /* storage blocked */ } }
+}
+export const twinsOf = (key) => twinMap()[key] || [key];
+export const isDoneAny = (key) => { const s = doneSet(); return twinsOf(key).some((k) => s.has(k)); };
+/** Things marked done, counting an item ticked in two places once. */
+export function doneCount() { const seen = new Set(); doneSet().forEach((k) => seen.add(twinsOf(k)[0])); return seen.size; }
+export function paintDone(x, on) {
+  x.classList.toggle('on', on); x.setAttribute('aria-pressed', String(on));
+  x.title = on ? 'Done. Tap to undo' : 'Mark as done';
+  const t = x.querySelector('.done-txt'); if (t) t.textContent = on ? 'Done' : 'Mark as done';
+  const scope = x.closest('.done-scope'); if (scope) scope.classList.toggle('is-done', on);
+}
+/** Redraws every tick on screen from what is saved (e.g. after new twins are learnt). */
+export function syncDoneButtons(root = document) { root.querySelectorAll('[data-done]').forEach((x) => paintDone(x, isDoneAny(x.dataset.done))); }
 // class for the element that holds the button, so the whole card or row can look finished
-export const doneScope = (key) => ` done-scope${isDone(key) ? ' is-done' : ''}`;
+export const doneScope = (key) => ` done-scope${isDoneAny(key) ? ' is-done' : ''}`;
 export const doneBtn = (key, label = '') => {
-  const on = isDone(key);
+  const on = isDoneAny(key);
   return `<button type="button" class="done-btn${on ? ' on' : ''}" data-done="${esc(key)}" data-done-label="${esc(label)}" aria-pressed="${on}"
     title="${on ? 'Done. Tap to undo' : 'Mark as done'}"><span class="done-tick" aria-hidden="true">✓</span><span class="done-txt">${on ? 'Done' : 'Mark as done'}</span></button>`;
 };

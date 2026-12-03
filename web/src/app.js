@@ -5,7 +5,6 @@ import { renderPlan } from './screens/plan.js';
 import { renderLearn } from './screens/learn.js';
 import { renderProgress } from './screens/progress.js';
 import { renderChat } from './screens/chat.js';
-import { renderAdapt } from './screens/adapt.js';
 import { renderAdmin } from './screens/admin.js';
 import { renderMBA } from './screens/mba.js';
 import { renderMTechScreen } from './screens/mtech.js';
@@ -15,8 +14,10 @@ import { renderElectives } from './screens/electives.js';
 import { renderSignup } from './screens/signup.js';
 import { renderLanding } from './screens/landing.js';
 import { api } from './api/client.js';
-import { store, esc, badge, TAG_LABELS, STAGES, setSkillNames, setResourceNames, setDoneStudent, setDone, plainText, codeLabel } from './ui.js';
+import { store, esc, badge, TAG_LABELS, STAGES, setSkillNames, setResourceNames, setDoneStudent, setDone, plainText, codeLabel, twinsOf, doneCount, paintDone } from './ui.js';
 import { celebrate } from './buddy.js';
+import { syncWorkspace } from './workspace.js';
+import { setTrackerStudent } from './tracker.js';
 
 const state = { studentId: store.get('ebuddy_student_id') || null, profile: null, activeRoute: '#home' };
 
@@ -29,7 +30,6 @@ const routes = {
   '#plan': { title: 'My plan', render: renderPlan },
   '#electives': { title: 'Choose electives', render: renderElectives },
   '#learn': { title: 'Learn & practise', render: renderLearn },
-  '#adapt': { title: 'What if…?', render: renderAdapt },
   '#progress': { title: 'My progress', render: renderProgress },
   '#chat': { title: 'Ask the buddy', render: renderChat },
   '#pathways': { title: 'Career pathways', render: renderPathways },
@@ -70,6 +70,7 @@ const FAMILY_LOOK = { 'Core': 'sunrise', 'AI / ML': 'lavender', 'Data Analyst': 
 export function refreshPill() {
   const p = state.profile;
   setDoneStudent(state.studentId);
+  setTrackerStudent(state.studentId, p ? p.current_semester : null);
   document.body.dataset.look = (p && FAMILY_LOOK[p.goal_family]) || 'sky';
   document.getElementById('sw-avatar').textContent = p ? initials(p.name) : '?';
   document.getElementById('sw-name').textContent = p ? p.name : (state.studentId || 'Choose a profile');
@@ -163,7 +164,7 @@ async function handleRoute() {
   state.activeRoute = hash;
   const navHash = route.nav || hash;
   document.querySelectorAll('.nav-item a').forEach((a) => {
-    const on = a.getAttribute('href') === navHash;
+    const on = (a.dataset.nav || a.getAttribute('href')) === navHash;
     a.classList.toggle('active', on);
     if (on) a.setAttribute('aria-current', 'page'); else a.removeAttribute('aria-current');
   });
@@ -176,6 +177,7 @@ async function handleRoute() {
     catch (e) { state.studentId = null; store.remove('ebuddy_student_id'); }
   }
   refreshPill();
+  syncWorkspace(hash, state);
   window.scrollTo(0, 0);
   route.render(document.getElementById('app-screen'), state, navigate);
 }
@@ -200,14 +202,11 @@ document.addEventListener('click', (e) => {
   e.preventDefault();            // the button often sits in a dropdown's summary: do not open or close it
   e.stopPropagation();
   const on = !b.classList.contains('on');
-  const total = setDone(b.dataset.done, on);
-  document.querySelectorAll(`[data-done="${CSS.escape(b.dataset.done)}"]`).forEach((x) => {
-    x.classList.toggle('on', on); x.setAttribute('aria-pressed', String(on));
-    x.title = on ? 'Done. Tap to undo' : 'Mark as done';
-    x.querySelector('.done-txt').textContent = on ? 'Done' : 'Mark as done';
-    const scope = x.closest('.done-scope'); if (scope) scope.classList.toggle('is-done', on);
-  });
-  const announce = () => document.dispatchEvent(new CustomEvent('ebuddy:done', { detail: { key: b.dataset.done, on, sid: state.studentId } }));
+  const keys = twinsOf(b.dataset.done);   // the same item ticked here is ticked on every other screen too
+  keys.forEach((k) => setDone(k, on));
+  const total = doneCount();
+  document.querySelectorAll('[data-done]').forEach((x) => { if (keys.includes(x.dataset.done)) paintDone(x, on); });
+  const announce = () => keys.forEach((k) => document.dispatchEvent(new CustomEvent('ebuddy:done', { detail: { key: k, on, sid: state.studentId, from: b.dataset.done } })));
   if (!on) { announce(); return; }
   const full = b.dataset.doneLabel || '';
   const label = full.length > 60 ? full.slice(0, 57).replace(/\s+\S*$/, '') + '…' : full;
