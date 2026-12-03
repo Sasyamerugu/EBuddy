@@ -27,7 +27,8 @@ PROJECT_SOURCES = ("project_rubric",)
 # One-question answers (scored 0 or 100) from the in-app diagnostic and the track question bank. They move the skill
 # level, but count as a test only together: their average, once a skill has at least MIN_SINGLE_ANSWERS of them.
 # Otherwise one lucky answer would read as "best test 100%" and could mark a skill as proven.
-SINGLE_ANSWER_NOTES = ("Diagnostic item", "Track question")
+# "Adaptive item" is how the level check and Learn questions are saved by the orchestrator.
+SINGLE_ANSWER_NOTES = ("Diagnostic item", "Track question", "Adaptive item")
 MIN_SINGLE_ANSWERS = 3
 
 

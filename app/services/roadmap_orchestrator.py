@@ -158,6 +158,10 @@ class RoadmapOrchestrator:
             else:
                 self.proposals[proposal.proposal_id] = proposal
                 self.student_proposals.setdefault(student_id, []).append(proposal.proposal_id)
+            if exercise.exercise_type in ("mcq", "numeric"):
+                # One question is not a test score: say how many questions went wrong, not "you scored 0%".
+                proposal = self._single_question_wording(proposal, exercise.skill_id)
+                self.proposals[proposal.proposal_id] = proposal
             self._persist_proposal_to_db(proposal)
 
         return {
@@ -236,6 +240,16 @@ class RoadmapOrchestrator:
             self._persist_proposal_to_db(proposal)
 
         return res
+
+    @staticmethod
+    def _single_question_wording(proposal: ChangeProposal, skill_id: str) -> ChangeProposal:
+        from app.agents.agent_3_assessment import _skill_name
+        n = int((proposal.proposed_modifications or {}).get("weak_answers", 1))
+        name = _skill_name(skill_id)
+        wrong = f"a question on {name}" if n == 1 else f"{n} questions on {name}"
+        return proposal.model_copy(update={"reasoning": (
+            f"You got {wrong} wrong. One question is not a full test, but a little extra practice now "
+            f"will make the next topics easier.")})
 
     @staticmethod
     def _remediation_skill(p: ChangeProposal) -> Optional[str]:

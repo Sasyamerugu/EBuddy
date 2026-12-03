@@ -125,8 +125,9 @@ export function renderSignup(container, state, navigate) {
       <p class="su-help">These are the compulsory courses of your earlier semesters. <strong>Untick any you have not passed yet</strong>;
         they are planned as backlog courses to clear.</p>
       <div class="su-count" id="su-count"></div>
-      ${earlier.semesters.map((s) => `<fieldset class="su-sem"><legend>Semester ${s.semester}</legend>
-        ${s.courses.map((c) => `<label class="su-course"><input type="checkbox" data-cid="${esc(c.course_id)}" ${f.notPassed.has(c.course_id) ? '' : 'checked'} />
+      ${earlier.semesters.map((s) => `<fieldset class="su-sem"><legend>Semester ${s.semester}${s.common_first_year_assumed ? ' <span class="muted small">(common first year)</span>' : ''}</legend>
+        ${s.common_first_year_assumed ? '<p class="su-help small">Our course list for your branch starts at Semester 3, so this is the Institute&rsquo;s common first year. Untick anything you did not take or have not passed.</p>' : ''}
+        ${s.courses.map((c) => `<label class="su-course"><input type="checkbox" data-cid="${esc(c.course_id)}" aria-label="${esc(c.display_code)} ${esc(c.title)}: passed" ${f.notPassed.has(c.course_id) ? '' : 'checked'} />
           <span class="code">${esc(c.display_code)}</span><span class="t">${esc(c.title)}</span>${c.credits ? `<span class="muted small">${c.credits} cr</span>` : ''}</label>`).join('')}
       </fieldset>`).join('')}`;
     const count = () => {

@@ -332,7 +332,7 @@ def submit_diagnostic_answer_ui(student_id: str, req: DiagnosticAnswerRequest):
     if state["is_complete"]:
         # the diagnostic is assessed (strong) evidence: re-plan as soon as it converges
         rp = plan_service.create_or_update_plan(student_id, trigger="diagnostic_complete",
-                                                reasons=[f"Adaptive diagnostic finished after {state['answers_count']} items (ability estimate {state['ability_estimate']})."])
+                                                reasons=[f"You finished the level check ({state['answers_count']} questions; overall level about {float(state['ability_estimate'] or 0):.0f} out of 100)."])
         res["replanned"] = {"version": rp["version"], "what_changed_and_why": rp["what_changed_and_why"]}
     return res
 

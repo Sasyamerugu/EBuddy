@@ -119,12 +119,12 @@ class PlanService:
 
         parts = []
         if added:
-            parts.append(f"Added {len(added)} learning item(s): " + ", ".join(item_label(it) for it in added[:6]) + (" ..." if len(added) > 6 else ""))
+            parts.append(f"Added {len(added)}: " + ", ".join(item_label(it) for it in added[:6]) + (" ..." if len(added) > 6 else ""))
         if removed:
-            parts.append(f"Removed/Satisfied {len(removed)} item(s): " + ", ".join(item_label(it) for it in removed[:6]) + (" ..." if len(removed) > 6 else ""))
+            parts.append(f"No longer needed ({len(removed)}): " + ", ".join(item_label(it) for it in removed[:6]) + (" ..." if len(removed) > 6 else ""))
         if modified:
-            parts.append(f"Pacing updated for {len(modified)} item(s)")
-        summary = "; ".join(parts) if parts else "Plan validated and refreshed with identical curriculum items."
+            parts.append(f"Weekly hours or timing changed for {len(modified)} item(s)")
+        summary = "; ".join(parts) if parts else "No change to your courses; the plan was checked again."
         return PlanDiff(previous_plan_id=old_plan.plan_id, new_plan_id=new_plan.plan_id, added_items=added, removed_items=removed,
                         modified_items=modified, summary=summary, trigger=trigger, reasons=list(reasons or []))
 
@@ -174,9 +174,9 @@ class PlanService:
         for sid in sorted(set(old["skills"]) | set(new["skills"])):
             a, b = old["skills"].get(sid), new["skills"].get(sid)
             if a is None and b is not None:
-                out.append(f"New test result for {self.planner.skill_names.get(sid, sid)}: level {b:.1f}.")
+                out.append(f"New test result for {self.planner.skill_names.get(sid, sid)}: level {b:.0f} out of 100.")
             elif a is not None and b is not None and abs(a - b) >= 1.0:
-                out.append(f"Your level in {self.planner.skill_names.get(sid, sid)} moved from {a:.1f} to {b:.1f}.")
+                out.append(f"Your level in {self.planner.skill_names.get(sid, sid)} moved from {a:.0f} to {b:.0f}.")
         return out
 
     def _generate_explanation(self, old_plan: Optional[Plan], new_plan: Plan, diff: PlanDiff, mismatch: Optional[Dict[str, Any]]) -> str:
@@ -186,15 +186,15 @@ class PlanService:
             if mismatch and mismatch.get("mismatch_detected"):
                 base += f" Note: {mismatch['explanation']}"
             return base
-        lines = [f"**Plan Version Adaptation (v{old_plan.version} -> v{new_plan.version}):**",
-                 f"- **What Changed:** {diff.summary}"]
+        lines = [f"**Plan updated (version {old_plan.version} to {new_plan.version})**",
+                 f"- **What changed:** {diff.summary}"]
         if diff.reasons:
             lines.append("- **Why:** " + " ".join(diff.reasons))
         elif mismatch and mismatch.get("mismatch_detected"):
             lines.append(f"- **Why:** {mismatch['explanation']}")
         else:
-            lines.append("- **Why:** Re-planned deterministically from the current evidence ledger, constraints and curriculum rules; "
-                         "no input that affects the plan has changed.")
+            lines.append("- **Why:** Rebuilt from your current results, limits and the course rules; "
+                         "nothing that affects the plan has changed.")
         return "\n".join(lines)
 
     # ------------------------------------------------------------------ build

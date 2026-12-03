@@ -186,6 +186,26 @@ class Planner(IPlanner):
                     fy = trk if cid in track_of else "ALL"
                     add("BTECH_MM", sem, cid, fy, "assumed_common_first_year", "INST_EE_CURRICULUM_2016_17")
 
+    @staticmethod
+    def _minor_ineligible_reason(student, cg: str) -> str:
+        """Names the actual cause (CGPA, backlogs or both) instead of "below the cutoff or has backlogs"."""
+        low = student.cgpa is None or student.cgpa < 8.0
+        backlogs = int(student.backlogs or 0)
+        causes = []
+        if student.cgpa is None:
+            causes.append("your CGPA is not entered yet (the cutoff is 8.00)")
+        elif low:
+            causes.append(f"your CGPA ({cg}) is below the 8.00 cutoff, {8.0 - student.cgpa:.2f} points short")
+        if backlogs:
+            causes.append(f"you have {backlogs} active backlog{'s' if backlogs != 1 else ''}")
+        fix = []
+        if backlogs:
+            fix.append("clear the backlog" + ("s" if backlogs != 1 else ""))
+        if low:
+            fix.append("update your CGPA")
+        return (f"The Minor in Computer Science is not open to you yet: {' and '.join(causes)}. "
+                f"It is checked again automatically when you {' and '.join(fix)}.")
+
     # ======================================================================= requirement helpers
     def requirement_rows(self, prog_id: str, sem: int, fy_track: str = "A") -> List[Dict[str, Any]]:
         """Requirement rows for a programme semester, with the first-year A/B track swap applied."""
@@ -956,10 +976,7 @@ class Planner(IPlanner):
                     cg = f"{student.cgpa:.2f}" if student.cgpa is not None else "not provided"
                     proposals.append({
                         "proposal_id": "PROP_MINOR_INELIGIBLE",
-                        "reason": (f"Student CGPA ({cg}) is below the required 8.00 cutoff or has active backlogs ({student.backlogs}). "
-                                   f"Ineligible for Minor in Computer Science per academic regulations."
-                                   + (f" You are {8.0 - student.cgpa:.2f} grade points short of the cutoff; the minor is re-evaluated automatically if your CGPA is updated."
-                                      if student.cgpa is not None and student.backlogs == 0 and student.cgpa < 8.0 else "")),
+                        "reason": self._minor_ineligible_reason(student, cg),
                         "status": "ineligible_explanation"
                     })
 

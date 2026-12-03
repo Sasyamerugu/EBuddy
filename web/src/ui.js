@@ -15,7 +15,10 @@ export const proposalLabel = (p) => PROPOSAL_LABEL[p && p.proposal_type] || Stri
 export const proposalWhy = (p) => String((p && p.reasoning) || '')
   .replace(/^Student requested target goal modification: '(.*)'\.?$/s, (m, q) => `You asked: "${q.replace(/ -> /g, ' → ')}"`)
   .replace(/^Student requested workload reduction due to examination\/time constraints \('(.*)'\)\.?$/s, (m, q) => `You asked: "${q}"`);
-export const skill = (s) => esc(String(s || '').replace('SKILL_', '').replace(/_/g, ' ').toLowerCase());
+let SKILL_NAMES = {};
+export const setSkillNames = (m) => { SKILL_NAMES = m || {}; };
+// real name when known (loaded once at start-up), otherwise a readable form of the id
+export const skill = (s) => esc(SKILL_NAMES[s] || String(s || '').replace('SKILL_', '').replace(/_/g, ' ').toLowerCase());
 export const badge = (text, kind = 'neutral') => `<span class="badge badge-${kind}">${esc(text)}</span>`;
 export const TAG_LABELS = {
   ACTIVE_BACKLOG: 'Active backlog', CGPA_ON_MINOR_CUTOFF: 'CGPA on minor cutoff', CGPA_ON_OVERLOAD_CUTOFF: 'CGPA on overload cutoff',

@@ -1,6 +1,7 @@
 import { api } from '../api/client.js';
 import { plural, proposalLabel, proposalWhy, esc, badge, skill, needStudent, errorBox, md, link, codeWarning, courseNotes, pageHeader, section, stat, stackBar, tabs, wireTabs, empty } from '../ui.js';
 
+const PROPOSAL_STATUS = { ineligible_explanation: 'not open yet', pending_student_approval: 'your choice' };
 const TYPE_LABEL = { course: 'Course', remediation: 'Catch-up', exercise: 'Practice', resource: 'Resource', milestone: 'Milestone', track_phase: 'Track step' };
 
 const itemRow = (it) => {
@@ -56,7 +57,7 @@ export function renderPlan(container, state) {
           ${tr.phase_status.map((ph) => { const sc = (tr.schedule || []).find((x) => x.phase_id === ph.phase_id);
             return `<tr><td>${ph.order}. ${esc(ph.name)}</td><td>${badge(ph.status.replace('_', ' '), ph.status === 'demonstrated' ? 'success' : (ph.status === 'in_progress' ? 'info' : 'neutral'))}</td>
               <td>${sc ? sc.est_hours : '-'}</td><td>${sc ? (sc.status === 'beyond_horizon' ? badge('after Sem 8 / breaks', 'error') : `Sem ${sc.start_semester}${sc.end_semester !== sc.start_semester ? '-' + sc.end_semester : ''}`) : 'tested out'}</td>
-              <td class="small">${ph.skills.map((s) => `${skill(s.skill_id)} ≥ ${s.required_level} (${s.assessed_level ?? 'no evidence'})`).join('; ')}</td></tr>`; }).join('')}
+              <td class="small">${ph.skills.map((s) => `${skill(s.skill_id)} ≥ ${s.required_level} (you: ${s.assessed_level != null ? Math.round(s.assessed_level) : 'not tested'})`).join('; ')}</td></tr>`; }).join('')}
           </tbody></table></div>` : '';
 
       const evidenceHtml = `<p class="small muted" style="margin-bottom:8px;">${esc(es.rule || '')}</p>
@@ -70,7 +71,7 @@ export function renderPlan(container, state) {
           <td class="small">${esc(x.summary)}${(x.reasons || []).length ? '<br/><em>' + esc(x.reasons.join(' ')) + '</em>' : ''}</td></tr>`).join('')}</tbody></table>`;
       const pointersHtml = p.official_pointers.length ? `<div class="grid-2">${p.official_pointers.map((r) => `<div class="card"><strong>${esc(r.title)}</strong><div class="small muted">${esc(r.provider || '')}</div>
           <div>${r.verified ? link(r.url, 'Open official page') : '<span class="muted small">not confirmed yet</span>'}</div><div class="small">${esc(r.note || '')}</div></div>`).join('')}</div>` : '';
-      const proposalsHtml = (p.proposals || []).map((x) => `<div class="alert ${x.status.includes('explanation') ? 'alert-info' : 'alert-warning'}"><strong>${esc(x.course_id || x.title || 'Note')}</strong> ${x.title && x.course_id ? esc(x.title) : ''} ${badge(x.status.replace(/_/g, ' '))}<br/>${esc(x.reason)}
+      const proposalsHtml = (p.proposals || []).map((x) => `<div class="alert ${x.status.includes('explanation') ? 'alert-info' : 'alert-warning'}"><strong>${esc(x.course_id || x.title || (x.status === 'ineligible_explanation' ? 'Minor in Computer Science' : 'Note'))}</strong> ${x.title && x.course_id ? esc(x.title) : ''} ${badge(PROPOSAL_STATUS[x.status] || x.status.replace(/_/g, ' '))}<br/>${esc(x.reason)}
         ${String(x.proposal_id || '').startsWith('PROP_OPTIONAL_') && x.course_id ? `<div class="filters" style="margin-top:6px;"><button class="btn btn-outline btn-sm" data-optin="${esc(x.course_id)}">Add it anyway</button></div>` : ''}</div>`).join('');
 
       body.className = '';

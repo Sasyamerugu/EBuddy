@@ -44,7 +44,7 @@ export function renderDiagnostic(container, state) {
         try {
           const r = await api.answerDiagnostic(state.studentId, ex.exercise_id, ex.skill_id, sel.value);
           const fb = `<div class="alert ${r.is_correct ? 'alert-success' : 'alert-error'} small">${r.is_correct ? 'Correct - the next question is harder.' : 'Incorrect - the next question is easier.'} ${r.feedback && !/^(correct|incorrect)\.?$/i.test(r.feedback.trim()) ? esc(r.feedback) : ''}
-            ${r.replanned ? `<br/><strong>Roadmap re-planned to v${r.replanned.version}.</strong><br/>${md(r.replanned.what_changed_and_why || '')}` : ''}</div>`;
+            ${r.replanned ? `<br/><strong>Your plan was updated (version ${r.replanned.version}).</strong><br/>${md(r.replanned.what_changed_and_why || '')}` : ''}</div>`;
           next(fb);
         } catch (err) { body.insertAdjacentHTML('beforeend', errorBox(err)); }
       });

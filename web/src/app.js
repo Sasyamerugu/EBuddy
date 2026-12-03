@@ -15,7 +15,7 @@ import { renderElectives } from './screens/electives.js';
 import { renderSignup } from './screens/signup.js';
 import { renderLanding } from './screens/landing.js';
 import { api } from './api/client.js';
-import { store, esc, badge, TAG_LABELS, STAGES } from './ui.js';
+import { store, esc, badge, TAG_LABELS, STAGES, setSkillNames } from './ui.js';
 
 const state = { studentId: store.get('ebuddy_student_id') || null, profile: null, activeRoute: '#home' };
 
@@ -174,4 +174,9 @@ async function handleRoute() {
 }
 
 window.addEventListener('hashchange', handleRoute);
-window.addEventListener('DOMContentLoaded', () => { wireChrome(); handleRoute(); });
+// skill names first (short wait at most), so no screen shows a raw skill tag
+const skillNamesReady = Promise.race([
+  api.skillNames().then((r) => setSkillNames(r.skills)).catch(() => {}),
+  new Promise((ok) => setTimeout(ok, 1500)),
+]);
+window.addEventListener('DOMContentLoaded', () => { wireChrome(); skillNamesReady.then(handleRoute); });

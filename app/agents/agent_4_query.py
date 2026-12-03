@@ -66,6 +66,17 @@ class QueryAdaptationAgent:
 
     _catalogue_codes: Optional[set] = None
 
+    @staticmethod
+    def _skill_label(gap: Dict[str, Any]) -> str:
+        sid = gap.get("skill_id") or ""
+        if gap.get("skill_name"):
+            return gap["skill_name"]
+        try:
+            from app.services.plan_service import plan_service
+            return plan_service.planner.skill_names.get(sid, sid)
+        except Exception:
+            return sid
+
     @classmethod
     def catalogue_course_codes(cls) -> set:
         """Every code a student may legitimately see (internal id, printed code, display code) from the course KB."""
@@ -442,7 +453,8 @@ class QueryAdaptationAgent:
                     from app.agents.conversation import conversation
                     resp_text += "\n\n" + conversation.focus_line(context_card)
             else:
-                focus = ", ".join(f"{g['skill_id']} ({g.get('estimated_level')})" for g in context_card.skill_gaps[:3]) or "no assessed skills yet"
+                focus = ", ".join(f"{self._skill_label(g)} (level {float(g.get('estimated_level') or 0):.0f})"
+                                  for g in context_card.skill_gaps[:3]) or "no assessed skills yet"
                 resp_text = (
                     f"I can answer from your plan and the knowledge base. For {context_card.goal_name} in Semester "
                     f"{context_card.current_semester}, your current assessed focus skills are: {focus}. "

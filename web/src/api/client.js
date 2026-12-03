@@ -37,6 +37,7 @@ class ApiClient {
   listStudents() { return this._get('/api/v2/students'); }
   listGoals(programmeId) { return this._get(`/api/v2/goals${programmeId ? `?programme_id=${encodeURIComponent(programmeId)}` : ''}`); }
   listTracks() { return this._get('/api/v2/tracks'); }
+  skillNames() { return this._get('/api/v2/skills'); }
   selectStudent(id, goalId = null) { return this._send('POST', `/api/v2/students/${encodeURIComponent(id)}/select`, { goal_id: goalId }); }
   createStudent(data) { return this._send('POST', '/api/v2/students', data); }
   earlierCourses(prog, sem) { return this._get(`/api/v2/programmes/${encodeURIComponent(prog)}/earlier-courses?semester=${sem}`); }

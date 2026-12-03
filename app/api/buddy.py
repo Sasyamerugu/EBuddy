@@ -155,6 +155,12 @@ def select_student(student_id: str, req: SelectRequest = SelectRequest()):
     return overview(student_id)
 
 
+@router.get("/skills")
+def skill_names():
+    """Skill id -> display name, so screens never show raw tags such as "databases sql"."""
+    return {"skills": dict(plan_service.planner.skill_names)}
+
+
 @router.get("/programmes/{programme_id}/earlier-courses")
 def earlier_courses(programme_id: str, semester: int):
     """Compulsory courses of the semesters before `semester`, for the sign-up's "which have you passed?" step."""
@@ -166,17 +172,21 @@ def earlier_courses(programme_id: str, semester: int):
     planner = plan_service.planner
     out = []
     for s in range(1, semester):
-        seen, courses = set(), []
+        seen, courses, assumed = set(), [], False
         for r in planner.requirement_rows(programme_id, s, "A"):
             cid = (r.get("course_id") or "").strip()
-            if not cid or cid in seen or (r.get("status") or "verified") == "assumed_common_first_year":
+            if not cid or cid in seen:
                 continue
+            # The source has no first-year list for this branch: show the Institute's common first year, marked as
+            # such. The planner still never assumes these were passed; only the student's own tick records them.
+            is_assumed = (r.get("status") or "verified") == "assumed_common_first_year"
+            assumed = assumed or is_assumed
             seen.add(cid)
             info = planner.course_info.get(cid, {})
             courses.append({"course_id": cid, "display_code": course_notes.display_code(cid),
-                            "title": info.get("title") or cid, "credits": info.get("credits")})
+                            "title": info.get("title") or cid, "credits": info.get("credits"), "assumed": is_assumed})
         if courses:
-            out.append({"semester": s, "courses": courses})
+            out.append({"semester": s, "courses": courses, "common_first_year_assumed": assumed})
     return {"programme_id": programme_id, "semester": semester, "semesters": out,
             "note": "First-year courses follow group A; students from group B can untick and add courses later in Admin."}
 
