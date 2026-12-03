@@ -1,0 +1,317 @@
+[
+  {
+    "concept_id": "CONCEPT_SDE_PROGRAMMING_BASICS",
+    "name": "Programming Language Fundamentals & OOP Basics",
+    "domain": "sde",
+    "category": "Programming & Dev Basics",
+    "description": "Syntax, control flow, functions, basic OOP, standard collections (STL/lists/dicts), and file I/O in Python, C++, or Java.",
+    "kb_skill_id": "SKILL_PROGRAMMING_DS",
+    "status": "draft_for_review"
+  },
+  {
+    "concept_id": "CONCEPT_SDE_GIT_GITHUB",
+    "name": "Git & Version Control Workflows",
+    "domain": "sde",
+    "category": "Programming & Dev Basics",
+    "description": "Git commits, staging index, branching, merging, rebasing, conflict resolution, and GitHub pull requests.",
+    "kb_skill_id": "SKILL_PROGRAMMING_DS",
+    "status": "draft_for_review"
+  },
+  {
+    "concept_id": "CONCEPT_SDE_COMPLEXITY_ANALYSIS",
+    "name": "Asymptotic Complexity Analysis (Big-O)",
+    "domain": "sde",
+    "category": "DSA Foundations",
+    "description": "Time and space complexity, Big-O/Theta/Omega, best/worst/average case, loop analysis, and recurrence relations.",
+    "kb_skill_id": "SKILL_DATA_STRUCTURES_ALGO",
+    "status": "draft_for_review"
+  },
+  {
+    "concept_id": "CONCEPT_SDE_ARRAYS_MATRICES",
+    "name": "Arrays, Prefix Sums & 2D Matrices",
+    "domain": "sde",
+    "category": "DSA Foundations",
+    "description": "Static/dynamic arrays, traversal, prefix sums, Kadane's algorithm, 2D matrix transformations, and in-place operations.",
+    "kb_skill_id": "SKILL_DATA_STRUCTURES_ALGO",
+    "status": "draft_for_review"
+  },
+  {
+    "concept_id": "CONCEPT_SDE_STRINGS",
+    "name": "Strings & Pattern Matching",
+    "domain": "sde",
+    "category": "DSA Foundations",
+    "description": "String manipulation, palindromes, anagrams, KMP, Rabin-Karp, Z-algorithm, and string builders.",
+    "kb_skill_id": "SKILL_DATA_STRUCTURES_ALGO",
+    "status": "draft_for_review"
+  },
+  {
+    "concept_id": "CONCEPT_SDE_HASHING",
+    "name": "Hashing, Hash Maps & Hash Sets",
+    "domain": "sde",
+    "category": "DSA Foundations",
+    "description": "Hash functions, collision resolution (chaining, open addressing, linear probing), load factor, frequency maps, and O(1) lookup.",
+    "kb_skill_id": "SKILL_DATA_STRUCTURES_ALGO",
+    "status": "draft_for_review"
+  },
+  {
+    "concept_id": "CONCEPT_SDE_SORTING",
+    "name": "Sorting Algorithms & Stability",
+    "domain": "sde",
+    "category": "DSA Foundations",
+    "description": "Bubble, selection, insertion, merge, quick, heap, counting, radix sort; stability, in-place behavior, and comparison lower bounds.",
+    "kb_skill_id": "SKILL_DATA_STRUCTURES_ALGO",
+    "status": "draft_for_review"
+  },
+  {
+    "concept_id": "CONCEPT_SDE_BINARY_SEARCH",
+    "name": "Binary Search & Monotonic Search",
+    "domain": "sde",
+    "category": "DSA Foundations",
+    "description": "Classic binary search, lower/upper bound, rotated sorted arrays, and binary search on monotonic answer spaces.",
+    "kb_skill_id": "SKILL_DATA_STRUCTURES_ALGO",
+    "status": "draft_for_review"
+  },
+  {
+    "concept_id": "CONCEPT_SDE_TWO_POINTERS",
+    "name": "Two Pointers Technique",
+    "domain": "sde",
+    "category": "DSA Core Techniques",
+    "description": "Opposite-end and same-direction pointers on sorted arrays/sequences, pair-sum problems, and in-place partitioning.",
+    "kb_skill_id": "SKILL_DATA_STRUCTURES_ALGO",
+    "status": "draft_for_review"
+  },
+  {
+    "concept_id": "CONCEPT_SDE_SLIDING_WINDOW",
+    "name": "Sliding Window & Monotonic Deque",
+    "domain": "sde",
+    "category": "DSA Core Techniques",
+    "description": "Fixed-size and variable-size sliding windows, frequency window tracking, and monotonic deque window extrema.",
+    "kb_skill_id": "SKILL_DATA_STRUCTURES_ALGO",
+    "status": "draft_for_review"
+  },
+  {
+    "concept_id": "CONCEPT_SDE_LINKED_LISTS",
+    "name": "Linked Lists & Pointer Manipulation",
+    "domain": "sde",
+    "category": "DSA Core Techniques",
+    "description": "Singly, doubly, and circular linked lists, reversal, Floyd cycle detection, merging, and LRU cache design.",
+    "kb_skill_id": "SKILL_DATA_STRUCTURES_ALGO",
+    "status": "draft_for_review"
+  },
+  {
+    "concept_id": "CONCEPT_SDE_STACKS",
+    "name": "Stacks & Monotonic Stack Applications",
+    "domain": "sde",
+    "category": "DSA Core Techniques",
+    "description": "LIFO stack mechanics, expression evaluation (postfix/infix), balanced parentheses, call stack, and monotonic stacks.",
+    "kb_skill_id": "SKILL_DATA_STRUCTURES_ALGO",
+    "status": "draft_for_review"
+  },
+  {
+    "concept_id": "CONCEPT_SDE_QUEUES_DEQUES",
+    "name": "Queues, Circular Buffers & Deques",
+    "domain": "sde",
+    "category": "DSA Core Techniques",
+    "description": "FIFO queue semantics, circular queues, double-ended queues (deques), queue using stacks, and BFS queues.",
+    "kb_skill_id": "SKILL_DATA_STRUCTURES_ALGO",
+    "status": "draft_for_review"
+  },
+  {
+    "concept_id": "CONCEPT_SDE_RECURSION",
+    "name": "Recursion & Divide and Conquer",
+    "domain": "sde",
+    "category": "DSA Core Techniques",
+    "description": "Base cases, recursion trees, tail recursion, stack overflow, and divide-and-conquer decomposition.",
+    "kb_skill_id": "SKILL_DATA_STRUCTURES_ALGO",
+    "status": "draft_for_review"
+  },
+  {
+    "concept_id": "CONCEPT_SDE_BACKTRACKING",
+    "name": "Backtracking & Combinatorial Search",
+    "domain": "sde",
+    "category": "DSA Core Techniques",
+    "description": "Decision trees, subsets, permutations, combinations, N-Queens, Sudoku, and pruning state-space search.",
+    "kb_skill_id": "SKILL_DATA_STRUCTURES_ALGO",
+    "status": "draft_for_review"
+  },
+  {
+    "concept_id": "CONCEPT_SDE_BIT_MANIPULATION",
+    "name": "Bit Manipulation & Binary Representation",
+    "domain": "sde",
+    "category": "DSA Core Techniques",
+    "description": "Bitwise AND/OR/XOR/shifts, two's complement, bitmasks, parity, and bit-level optimizations.",
+    "kb_skill_id": "SKILL_DATA_STRUCTURES_ALGO",
+    "status": "draft_for_review"
+  },
+  {
+    "concept_id": "CONCEPT_SDE_GREEDY",
+    "name": "Greedy Algorithms & Interval Scheduling",
+    "domain": "sde",
+    "category": "DSA Core Techniques",
+    "description": "Greedy choice property, exchange arguments, interval scheduling, Huffman coding, fractional knapsack.",
+    "kb_skill_id": "SKILL_DATA_STRUCTURES_ALGO",
+    "status": "draft_for_review"
+  },
+  {
+    "concept_id": "CONCEPT_SDE_BINARY_TREES",
+    "name": "Binary Trees & Tree Traversals",
+    "domain": "sde",
+    "category": "Trees & Graphs",
+    "description": "Preorder/inorder/postorder/level-order traversals, tree height, diameter, LCA, complete/full binary trees, and reconstruction.",
+    "kb_skill_id": "SKILL_DATA_STRUCTURES_ALGO",
+    "status": "draft_for_review"
+  },
+  {
+    "concept_id": "CONCEPT_SDE_BST",
+    "name": "Binary Search Trees & Balanced Trees",
+    "domain": "sde",
+    "category": "Trees & Graphs",
+    "description": "BST search/insert/delete, inorder monotonicity, AVL rotations, Red-Black trees, and B-trees.",
+    "kb_skill_id": "SKILL_DATA_STRUCTURES_ALGO",
+    "status": "draft_for_review"
+  },
+  {
+    "concept_id": "CONCEPT_SDE_HEAPS",
+    "name": "Heaps & Priority Queues",
+    "domain": "sde",
+    "category": "Trees & Graphs",
+    "description": "Min-heap/max-heap invariants, heapify, priority queue operations, top-K extraction, and K-way merge.",
+    "kb_skill_id": "SKILL_DATA_STRUCTURES_ALGO",
+    "status": "draft_for_review"
+  },
+  {
+    "concept_id": "CONCEPT_SDE_TRIES",
+    "name": "Tries (Prefix Trees)",
+    "domain": "sde",
+    "category": "Trees & Graphs",
+    "description": "Trie structure, prefix insertion/lookup, autocomplete, dictionary matching, and space-time trade-offs.",
+    "kb_skill_id": "SKILL_DATA_STRUCTURES_ALGO",
+    "status": "draft_for_review"
+  },
+  {
+    "concept_id": "CONCEPT_SDE_GRAPHS_TRAVERSAL",
+    "name": "Graphs: Representations, BFS, DFS & Topological Sort",
+    "domain": "sde",
+    "category": "Trees & Graphs",
+    "description": "Adjacency list/matrix, BFS, DFS, connected components, cycle detection, bipartite check, and DAG topological sorting.",
+    "kb_skill_id": "SKILL_DATA_STRUCTURES_ALGO",
+    "status": "draft_for_review"
+  },
+  {
+    "concept_id": "CONCEPT_SDE_GRAPHS_SHORTEST_MST",
+    "name": "Graphs: Shortest Paths & Minimum Spanning Trees",
+    "domain": "sde",
+    "category": "Trees & Graphs",
+    "description": "Dijkstra, Bellman-Ford, Floyd-Warshall, Prim's and Kruskal's minimum spanning tree algorithms.",
+    "kb_skill_id": "SKILL_DATA_STRUCTURES_ALGO",
+    "status": "draft_for_review"
+  },
+  {
+    "concept_id": "CONCEPT_SDE_UNION_FIND",
+    "name": "Disjoint Set Union (Union-Find)",
+    "domain": "sde",
+    "category": "Trees & Graphs",
+    "description": "Union-Find data structure, union by rank/size, path compression, inverse Ackermann complexity, and Kruskal DSU.",
+    "kb_skill_id": "SKILL_DATA_STRUCTURES_ALGO",
+    "status": "draft_for_review"
+  },
+  {
+    "concept_id": "CONCEPT_SDE_DP_FUNDAMENTALS",
+    "name": "Dynamic Programming Fundamentals (1D & Knapsack)",
+    "domain": "sde",
+    "category": "Dynamic Programming & Practice",
+    "description": "Overlapping subproblems, optimal substructure, memoisation vs tabulation, 1D DP, and 0/1 & unbounded knapsack.",
+    "kb_skill_id": "SKILL_DATA_STRUCTURES_ALGO",
+    "status": "draft_for_review"
+  },
+  {
+    "concept_id": "CONCEPT_SDE_DP_2D_STRINGS",
+    "name": "2D Dynamic Programming (LCS, Edit Distance & Grids)",
+    "domain": "sde",
+    "category": "Dynamic Programming & Practice",
+    "description": "Longest Common Subsequence (LCS), edit distance, matrix chain multiplication, grid paths, and interval DP.",
+    "kb_skill_id": "SKILL_DATA_STRUCTURES_ALGO",
+    "status": "draft_for_review"
+  },
+  {
+    "concept_id": "CONCEPT_SDE_INTERVIEW_PATTERNS",
+    "name": "Mixed Algorithmic Patterns & Complexity Trade-offs",
+    "domain": "sde",
+    "category": "Dynamic Programming & Practice",
+    "description": "Cross-topic algorithmic problem solving, NP-completeness basics, Amortized/space-time trade-offs, and pattern selection.",
+    "kb_skill_id": "SKILL_DATA_STRUCTURES_ALGO",
+    "status": "draft_for_review"
+  },
+  {
+    "concept_id": "CONCEPT_SDE_OOP_LLD",
+    "name": "Object-Oriented Programming & Low-Level Design",
+    "domain": "sde",
+    "category": "CS Core Subjects",
+    "description": "Encapsulation, inheritance, polymorphism, abstraction, SOLID principles, GoF design patterns, and class design.",
+    "kb_skill_id": "SKILL_SYSTEM_DESIGN",
+    "status": "draft_for_review"
+  },
+  {
+    "concept_id": "CONCEPT_SDE_DBMS",
+    "name": "DBMS: ER Model, Normalisation, ACID & Indexing",
+    "domain": "sde",
+    "category": "CS Core Subjects",
+    "description": "Relational model, keys, ER diagrams, 1NF/2NF/3NF/BCNF normalization, ACID transactions, isolation levels, locking, and B+ tree indexes.",
+    "kb_skill_id": "SKILL_DATABASES_SQL",
+    "status": "draft_for_review"
+  },
+  {
+    "concept_id": "CONCEPT_SDE_SQL",
+    "name": "SQL Queries, Joins, Aggregations & Window Functions",
+    "domain": "sde",
+    "category": "CS Core Subjects",
+    "description": "SELECT, WHERE, INNER/LEFT/RIGHT/FULL joins, GROUP BY, HAVING, subqueries, CTEs, window functions, and query optimization.",
+    "kb_skill_id": "SKILL_DATABASES_SQL",
+    "status": "draft_for_review"
+  },
+  {
+    "concept_id": "CONCEPT_SDE_OS",
+    "name": "Operating Systems: Processes, Scheduling, Deadlocks & Memory",
+    "domain": "sde",
+    "category": "CS Core Subjects",
+    "description": "Processes vs threads, context switching, CPU scheduling, semaphores/mutexes, deadlocks, paging, virtual memory, and file systems.",
+    "kb_skill_id": "SKILL_OPERATING_SYSTEMS",
+    "status": "draft_for_review"
+  },
+  {
+    "concept_id": "CONCEPT_SDE_NETWORKS",
+    "name": "Computer Networks: OSI/TCP-IP, TCP/UDP, HTTP & DNS",
+    "domain": "sde",
+    "category": "CS Core Subjects",
+    "description": "OSI and TCP/IP layers, IP/MAC addressing, routing, TCP 3-way handshake & congestion control, UDP, HTTP/HTTPS, TLS, DNS, sockets.",
+    "kb_skill_id": "SKILL_SYSTEM_DESIGN",
+    "status": "draft_for_review"
+  },
+  {
+    "concept_id": "CONCEPT_SDE_SYSTEM_DESIGN_HLD",
+    "name": "High-Level System Design & Distributed Systems",
+    "domain": "sde",
+    "category": "System Design & Backend",
+    "description": "Horizontal vs vertical scaling, caching (write-through/aside), load balancing, CDN, consistent hashing, message queues, CAP theorem.",
+    "kb_skill_id": "SKILL_SYSTEM_DESIGN",
+    "status": "draft_for_review"
+  },
+  {
+    "concept_id": "CONCEPT_SDE_BACKEND_DOCKER",
+    "name": "Backend APIs, Auth & Containers (Docker)",
+    "domain": "sde",
+    "category": "System Design & Backend",
+    "description": "RESTful API design, HTTP status codes/methods, JWT/OAuth2 authentication, relational DB integration, Docker images/containers/compose.",
+    "kb_skill_id": "SKILL_SYSTEM_DESIGN",
+    "status": "draft_for_review"
+  },
+  {
+    "concept_id": "CONCEPT_SDE_INTERVIEW_READINESS",
+    "name": "Engineering Best Practices & Technical Interview Readiness",
+    "domain": "sde",
+    "category": "Interview Readiness",
+    "description": "Software engineering lifecycle, testing, debugging, agile collaboration, code quality, security fundamentals, and technical interview communication.",
+    "kb_skill_id": "SKILL_PROGRAMMING_DS",
+    "status": "draft_for_review"
+  }
+]

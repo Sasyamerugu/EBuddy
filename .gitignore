@@ -52,3 +52,7 @@ playwright-report/
 docs/screenshots/
 *.tmp.png
 
+# Scraper HTTP response cache
+.cache/
+
+
