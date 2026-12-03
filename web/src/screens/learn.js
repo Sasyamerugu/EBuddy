@@ -1,6 +1,8 @@
 import { celebrateNewlyProven } from '../buddy.js';
 import { api } from '../api/client.js';
-import { plural, esc, badge, skill, needStudent, errorBox, link, md, codeWarning, courseNotes, pageHeader, section, tabs, wireTabs, empty, ring, doneBtn, doneScope, more, itemTitle, repeatLabels, plainText, codeLabel } from '../ui.js';
+import { pathwayLink } from '../workspace.js';
+import { registerPlanTwins } from '../tracker.js';
+import { plural, esc, badge, skill, needStudent, errorBox, link, md, codeWarning, courseNotes, pageHeader, section, tabs, wireTabs, empty, ring, doneBtn, doneScope, more, itemTitle, repeatLabels, plainText, codeLabel, wsPart, syncDoneButtons } from '../ui.js';
 
 // Books the official syllabus lists for a course (additive). No holdings data exists, so nothing claims "in the library".
 const bookList = (title, list) => list.length ? `<div class="small muted" style="margin-top:6px;">${title}</div>
@@ -70,7 +72,6 @@ function trackSection(t) {
   const events = `<p class="small muted" style="margin-bottom:8px;">${esc(t.events.message || '')} (${t.events.locked_count} more unlock with later phases). Dates are expected windows, not confirmed: check the organiser's page.</p>
     <div class="grid-2">${t.events.events.map((e) => `<div class="card"><strong>${esc(e.name)}</strong> <div class="pill-row" style="margin:4px 0;">${badge(e.category)} ${e.is_home_campus ? badge('the Institute', 'success') : ''}</div>
       <div class="small muted">${esc(e.organiser)} · expected ${esc(e.window || 'window not stated')}</div></div>`).join('') || empty('Nothing unlocked yet.')}</div>`;
-  const quiz = t.practice_questions.length ? t.practice_questions.map(questionCard).join('') : empty(t.question_bank_note || 'No graded questions for this phase yet.');
 
   return section(`${esc(t.track_name)} track`, `
     <div class="phase-card">
@@ -80,7 +81,6 @@ function trackSection(t) {
         <div class="pill-row" style="margin-top:6px;"><span class="chip">~${ph.est_hours} h${ph.hours_basis !== 'source' ? ' (design default)' : ''}</span><span class="chip">checkpoint pass mark ${ph.pass_threshold_pct}%</span></div></div>
     </div>
     <div style="margin-top:14px;">${tabs('track', [
-      { id: 'quiz', label: `Quick check (${t.practice_questions.length})`, html: quiz },
       { id: 'res', label: `Resources (${ph.resources.length})`, html: ph.resources.length ? `<div class="grid-2">${resources}</div>` : empty('No resources for this phase.') },
       { id: 'chk', label: 'Checkpoints & projects', html: checkpoints },
       { id: 'prob', label: `Practice problems (${t.practice_problems.length})`, html: problems },
@@ -98,6 +98,12 @@ function personaSection(ps) {
       ...(ps.incubation_and_club_pointers.length ? [{ id: 'inc', label: 'Institute pointers', html: `<div class="grid-2">${ps.incubation_and_club_pointers.map((r) => `<div class="card"><strong>${esc(r.title)}</strong><div class="small muted">${esc(r.provider)}</div><div>${link(r.url, 'Open official page')}</div><div class="small">${esc(r.note || '')}</div></div>`).join('')}</div>` }] : [])
     ])}`);
 }
+
+// Career goal view (workspace tab): a short line on the goal, and where to go when it has no track here
+const goalIntro = (d) => section('Your career goal', `<div class="card ws-goal"><div class="eyebrow">Learning for your goal</div><h3 style="margin:2px 0 6px;">${esc(d.goal_name)}</h3>
+  <p class="small">${d.track ? `Work through the <strong>${esc(d.track.track_name)}</strong> track below, current step first. Its resources open first.`
+    : (d.persona ? 'Your roadmap is below: milestones by semester, and resources for each.' : 'There is no learning track for this goal here yet. Your career pathway page has the full roadmap for it.')}</p>
+  <div class="filters" style="margin-top:8px;"><a class="btn btn-outline btn-sm" href="#plan">See it in My plan →</a>${pathwayLink(d.goal_family)}</div></div>`, 'what you are working towards');
 
 export function renderLearn(container, state) {
   if (!state.studentId) return needStudent(container);
@@ -119,17 +125,20 @@ export function renderLearn(container, state) {
           subtitle: 'What to study this semester, and quick checks that prove what you know.',
           actions: '<a class="btn btn-outline" href="#progress">My progress →</a>'
         })}
-        ${d.remediation.length ? `<div>${((rep) => d.remediation.map((r) => `<div class="priority"><span class="ico" aria-hidden="true">!</span>
+        ${wsPart('academic', 'Do this first', d.remediation.length ? `<div>${((rep) => d.remediation.map((r) => `<div class="priority"><span class="ico" aria-hidden="true">!</span>
           <div class="${doneScope(`plan:${r.item_id || r.title}`)}" style="flex:1;"><div class="done-row"><div><div class="eyebrow" style="color:var(--color-error);">Do this first</div><strong class="done-title">${esc(itemTitle(r) + (rep[r.item_id] || ''))}</strong></div>${doneBtn(`plan:${r.item_id || r.title}`, itemTitle(r))}</div>${more(`<span class="small">${esc(plainText(r.reason.why_this))}</span>`, 'Why?')}
-          ${r.url ? `<div style="margin-top:6px;">${link(r.url, 'Open the course lectures')}</div>` : ''}</div></div>`).join(''))(repeatLabels(d.remediation))}</div>` : ''}
+          ${r.url ? `<div style="margin-top:6px;">${link(r.url, 'Open the course lectures')}</div>` : ''}</div></div>`).join(''))(repeatLabels(d.remediation))}</div>` : '')}
 
-        ${section("This semester's courses", d.courses.length ? `<div class="course-grid">${d.courses.map((c) => courseTile(c, bk ? (booksByCourse[c.course_id] || { textbooks: [], references: [] }) : undefined)).join('')}</div>` : empty('No courses this semester.'), plural(d.courses.length, 'course'))}
-        <p class="small muted" style="margin-top:8px;">${esc(d.disclaimer)}</p>
-        ${booksSection(bk)}
-        ${d.track ? trackSection(d.track) : ''}
-        ${d.persona ? personaSection(d.persona) : ''}`;
+        ${wsPart('academic', "This semester's courses", section("This semester's courses", d.courses.length ? `<div class="course-grid">${d.courses.map((c) => courseTile(c, bk ? (booksByCourse[c.course_id] || { textbooks: [], references: [] }) : undefined)).join('')}</div>` : empty('No courses this semester.'), plural(d.courses.length, 'course'))
+          + `<p class="small muted" style="margin-top:8px;">${esc(d.disclaimer)}</p>`)}
+        ${wsPart('academic', 'Books', booksSection(bk))}
+        ${wsPart('career', 'Your goal', goalIntro(d))}
+        ${d.track ? wsPart('career', `${d.track.track_name} track`, trackSection(d.track)) : ''}
+        ${d.persona ? wsPart('career', d.persona.persona_id === 'student_startup' ? 'Startup roadmap' : 'UPSC roadmap', personaSection(d.persona)) : ''}`;
 
       wireTabs(body);
+      // learn which Learn ticks are the same items as My plan's, then redraw the ticks to match
+      api.getPlanV2(state.studentId).then((p) => { registerPlanTwins(p); syncDoneButtons(body); }).catch(() => {});
       body.querySelectorAll('button[data-q]').forEach((b) => b.addEventListener('click', async () => {
         const qid = b.dataset.q; const sel = body.querySelector(`input[name="${CSS.escape(qid)}"]:checked`);
         const fb = b.closest('.q-card').querySelector('.fb');
