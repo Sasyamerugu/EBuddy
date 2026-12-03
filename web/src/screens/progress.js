@@ -1,5 +1,6 @@
 import { api } from '../api/client.js';
 import { celebrateNewlyProven } from '../buddy.js';
+import { readinessCardHtml } from '../engage.js';
 import { esc, badge, skill, needStudent, errorBox, tierBadge, md, pageHeader, section, ring, stackBar, tabs, wireTabs, empty } from '../ui.js';
 
 const STATUS = {
@@ -68,6 +69,7 @@ export function renderProgress(container, state) {
           actions: '<a class="btn btn-primary" href="#learn">Practise →</a>'
         })}
         ${flash}
+        ${readinessCardHtml(pf, d.goal_name)}
         <div class="two-ledgers">
           <div class="card"><div class="ledger">
             ${ring(relevant ? 100 * cc.goal_relevant_completed.length / relevant : 0, 'passed', 104)}

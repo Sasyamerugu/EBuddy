@@ -305,3 +305,44 @@ details.card > summary .pill-row, .sem-head .pill-row { flex-wrap: nowrap; align
 details.card > summary::-webkit-details-marker { display: none; }
 details.card > summary .chev { transition: transform 0.2s; }
 details.card[open] > summary .chev { transform: rotate(180deg); }
+
+/* ------------------------------------------------------------------ Home: this week + goal readiness */
+.engage-row { display: grid; grid-template-columns: 1.35fr 1fr; gap: 14px; margin: 14px 0; }
+@media (max-width: 860px) { .engage-row { grid-template-columns: 1fr; } }
+.week-card h3, .readiness-card h3 { margin: 2px 0; }
+.week-head { display: flex; align-items: center; gap: 14px; margin-bottom: 8px; }
+.week-list { list-style: none; margin: 0; padding: 0; display: grid; gap: 6px; }
+.week-list li { padding: 8px 10px; border-radius: 12px; background: color-mix(in oklab, var(--ink) 4%, transparent); transition: background 0.2s; }
+.week-list li .chip { font-size: 0.72rem; }
+.streak { font-size: 0.85rem; color: var(--text-muted); display: inline-flex; align-items: center; gap: 6px; }
+.streak.on { color: var(--ink); font-weight: 700; }
+.flame { width: 12px; height: 16px; border-radius: 50% 50% 45% 45% / 60% 60% 40% 40%; background: linear-gradient(to top, var(--glow2), var(--glow)); display: inline-block; animation: flame 1.6s ease-in-out infinite; }
+@keyframes flame { 50% { transform: scaleY(1.12) rotate(-4deg); } }
+.readiness-card { display: flex; flex-direction: column; gap: 8px; margin-bottom: 14px; }
+.engage-row .readiness-card { margin-bottom: 0; }
+.rd-top { display: flex; align-items: center; gap: 14px; }
+.rd-num { display: flex; flex-direction: column; line-height: 1; }
+.rd-num strong { font-size: 2.6rem; font-weight: 800; letter-spacing: -0.04em; }
+.rd-num span { font-size: 0.78rem; font-weight: 700; color: var(--glow); margin-top: 4px; text-transform: uppercase; letter-spacing: 0.06em; }
+.rd-bar { height: 10px; border-radius: 999px; background: color-mix(in oklab, var(--ink) 10%, transparent); overflow: hidden; }
+.rd-bar span { display: block; height: 100%; border-radius: inherit; background: linear-gradient(90deg, var(--glow2), var(--glow)); transition: width 1s cubic-bezier(.2,.8,.2,1); }
+.rd-boost { display: flex; align-items: center; gap: 10px; padding: 10px 12px; border-radius: 14px; text-decoration: none; color: var(--ink);
+  background: color-mix(in oklab, var(--glow) 12%, var(--bg-surface)); border: 1px solid color-mix(in oklab, var(--glow) 35%, transparent); transition: transform 0.15s; }
+.rd-boost:hover { transform: translateY(-1px); }
+.rd-boost > span:nth-child(2) { flex: 1; font-size: 0.9rem; }
+.rd-boost b { white-space: nowrap; color: var(--glow); font-weight: 800; }
+.rd-up { display: inline-grid; place-items: center; width: 26px; height: 26px; border-radius: 50%; background: var(--glow); color: #fff; font-weight: 800; flex: none; }
+.tour-link { padding: 0; margin-top: 4px; font-size: 0.85rem; }
+
+/* ------------------------------------------------------------------ first-run tour */
+.tour { position: fixed; inset: 0; z-index: 1300; }
+.tour-hole { position: fixed; border-radius: 16px; box-shadow: 0 0 0 9999px rgb(8 12 24 / 0.62), 0 0 0 3px var(--glow); transition: all 0.35s cubic-bezier(.2,.8,.2,1); pointer-events: none; }
+.tour-bubble { position: fixed; display: flex; gap: 12px; align-items: flex-start; padding: 14px 16px; border-radius: 20px; color: var(--ink);
+  background: var(--bg-surface); box-shadow: 0 20px 50px rgb(0 0 0 / 0.3); border: 1px solid color-mix(in oklab, var(--glow) 40%, var(--border-color));
+  transition: left 0.35s cubic-bezier(.2,.8,.2,1), top 0.35s cubic-bezier(.2,.8,.2,1); animation: bd-toast-in 0.4s both; }
+.tour-body { flex: 1; min-width: 0; }
+.tour-body strong { font-size: 1.05rem; font-weight: 800; }
+.tour-body p { margin: 4px 0 10px; font-size: 0.92rem; }
+.tour-foot { display: flex; align-items: center; justify-content: space-between; gap: 8px; flex-wrap: wrap; }
+.tour-btns { display: inline-flex; gap: 6px; }
+@media (prefers-reduced-motion: reduce) { .tour-hole, .tour-bubble, .rd-bar span { transition: none; animation: none; } .flame { animation: none; } }

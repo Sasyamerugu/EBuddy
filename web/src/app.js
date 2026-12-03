@@ -204,9 +204,11 @@ document.addEventListener('click', (e) => {
     x.querySelector('.done-txt').textContent = on ? 'Done' : 'Mark as done';
     const scope = x.closest('.done-scope'); if (scope) scope.classList.toggle('is-done', on);
   });
-  if (!on) return;
+  const announce = () => document.dispatchEvent(new CustomEvent('ebuddy:done', { detail: { key: b.dataset.done, on, sid: state.studentId } }));
+  if (!on) { announce(); return; }
   const full = b.dataset.doneLabel || '';
   const label = full.length > 60 ? full.slice(0, 57).replace(/\s+\S*$/, '') + '…' : full;
   const milestone = total % 10 === 0 ? `${total} things done. That is a real streak.` : `${total} done so far.`;
   celebrate({ title: DONE_CHEERS[total % DONE_CHEERS.length], text: label ? `${label}: done. ${milestone}` : milestone });
+  announce();
 }, true);

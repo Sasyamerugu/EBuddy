@@ -1,6 +1,7 @@
 import { api } from '../api/client.js';
 import { renderSignup } from './signup.js';
 import { buddy, play, celebrateNewlyProven, celebrateClearedCatchUps } from '../buddy.js';
+import { weekCardHtml, readinessCardHtml, startTour, tourSeen } from '../engage.js';
 import { plural, esc, badge, TAG_LABELS, errorBox, ring, pageHeader, section, store, skillName, doneSet } from '../ui.js';
 
 const branchName = (p) => (p === 'BTECH_EE' ? 'Electrical Engineering' : 'Metallurgical & Materials Engineering');
@@ -86,6 +87,7 @@ async function renderStudent(container, state) {
         ${buddy('wave', 58, 'eBuddy waving hello')}
         <div><h2>Hi ${esc(first(ov.name))}</h2>
         <p class="subtitle">Semester ${ov.current_semester}, ${esc(branchName(ov.programme_id))} · Goal: <strong>${esc(ov.goal_name)}</strong></p>
+        <button type="button" class="link-btn tour-link" id="tour-again">Show me around</button>
         ${doneSet().size ? `<p class="small done-count"><span class="done-tick-sm" aria-hidden="true">✓</span> You have marked ${plural(doneSet().size, 'thing')} as done. Keep going!</p>` : ''}</div>
       </div>
 
@@ -95,6 +97,8 @@ async function renderStudent(container, state) {
         <div><div class="eyebrow">Your next step</div><h3>${esc(next.title)}</h3><p class="small muted">${esc(next.why)}</p></div>
         <span class="btn btn-primary">${esc(next.cta)} →</span>
       </a>
+
+      <div class="engage-row">${weekCardHtml(state.studentId, plan)}${readinessCardHtml(pf, ov.goal_name)}</div>
 
       <div class="home-cards">
         <a class="home-card" href="#plan">
@@ -123,6 +127,8 @@ async function renderStudent(container, state) {
     if (!celebrateNewlyProven(state.studentId, pf.skills)) celebrateClearedCatchUps(state.studentId, plan, skillName);
     const hb = container.querySelector('.home-greeting .buddy');
     if (hb) hb.addEventListener('click', () => play(hb, 'cheer', 2400));
+    container.querySelector('#tour-again').addEventListener('click', () => startTour());
+    if (!tourSeen()) setTimeout(() => { if (container.isConnected && container.querySelector('.next-card')) startTour(); }, 700);
     container.querySelectorAll('[data-focus]').forEach((a) => a.addEventListener('click', () => {
       try { sessionStorage.setItem('ebuddy_focus', a.dataset.focus); } catch (e) { /* storage blocked: plain link */ }
     }));
