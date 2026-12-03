@@ -1,15 +1,15 @@
 import { api } from '../api/client.js';
 import { celebrateClearedCatchUps } from '../buddy.js';
-import { skillName, plainText, intentLabel, plural, proposalLabel, proposalWhy, esc, badge, skill, needStudent, errorBox, md, link, codeWarning, courseNotes, pageHeader, section, stat, stackBar, tabs, wireTabs, empty, doneBtn, doneScope } from '../ui.js';
+import { skillName, plainText, intentLabel, plural, proposalLabel, proposalWhy, esc, badge, skill, needStudent, errorBox, md, link, codeWarning, courseNotes, pageHeader, section, stat, stackBar, tabs, wireTabs, empty, doneBtn, doneScope, itemTitle, repeatLabels } from '../ui.js';
 
 const PROPOSAL_STATUS = { ineligible_explanation: 'not open yet', pending_student_approval: 'your choice' };
 const TYPE_LABEL = { course: 'Course', remediation: 'Catch-up', exercise: 'Practice', resource: 'Resource', milestone: 'Milestone', track_phase: 'Track step' };
 
-const itemRow = (it) => {
+const itemRow = (it, rep = {}) => {
   const r = it.reason || {};
   // printed code (display_code), not the internal id: ML4L001_CORE / ML4L001_ELEC are both printed as ML4L001
   const code = it.display_code || it.course_id;
-  const title = plainText(it.item_type === 'course' ? (it.title || '') : (it.title || it.course_id || it.item_id));
+  const title = (it.item_type === 'course' ? plainText(it.title || '') : itemTitle(it)) + (rep[it.item_id] || '');
   const rules = (r.rule_compliance || []).map((x) => `<li>${esc(plainText(x))}</li>`).join('');
   const warn = (r.rule_compliance || []).some((x) => x.includes('WARNING'));
   const dk = `plan:${it.item_id}`;
@@ -33,10 +33,10 @@ function semesterBlock(s) {
     <details class="sem-block ${s.is_current ? 'current' : ''}" ${s.is_current ? 'open' : ''}>
       <summary class="sem-head"><h4>Semester ${s.semester_number} ${s.is_current ? badge('now', 'info') : ''}</h4>
         <span class="small muted">${plural(s.courses.length, 'course')} · ${s.credits} credits${s.goal_items.length ? ` · ${plural(s.goal_items.length, 'goal step')}` : ''} <span class="chev" aria-hidden="true">▾</span></span></summary>
-      ${s.remediation.length ? `<div class="group-label">Catch up first</div>${s.remediation.map(itemRow).join('')}` : ''}
-      ${s.courses.length ? `<div class="group-label">Courses</div>${s.courses.map(itemRow).join('')}` : ''}
-      ${s.goal_items.length ? `<div class="group-label">For your goal</div>${s.goal_items.map(itemRow).join('')}` : ''}
-      ${s.practice.length ? `<details class="item-row"><summary><span class="lhs"><span class="type-dot practice"></span><span class="chip">Practice</span> <strong>${plural(s.practice.length, 'practice set')}</strong></span><span class="rhs"><span class="chev">▾</span></span></summary>${s.practice.map(itemRow).join('')}</details>` : ''}
+      ${s.remediation.length ? `<div class="group-label">Catch up first</div>${(() => { const rep = repeatLabels(s.remediation); return s.remediation.map((it) => itemRow(it, rep)).join(''); })()}` : ''}
+      ${s.courses.length ? `<div class="group-label">Courses</div>${s.courses.map((it) => itemRow(it)).join('')}` : ''}
+      ${s.goal_items.length ? `<div class="group-label">For your goal</div>${s.goal_items.map((it) => itemRow(it)).join('')}` : ''}
+      ${s.practice.length ? `<details class="item-row"><summary><span class="lhs"><span class="type-dot practice"></span><span class="chip">Practice</span> <strong>${plural(s.practice.length, 'practice set')}</strong></span><span class="rhs"><span class="chev">▾</span></span></summary>${(() => { const rep = repeatLabels(s.practice); return s.practice.map((it) => itemRow(it, rep)).join(''); })()}</details>` : ''}
     </details></div>`;
 }
 

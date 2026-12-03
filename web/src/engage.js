@@ -1,6 +1,6 @@
 // Things that bring a student back each week: a weekly checklist with a streak, a goal-readiness meter, and a
 // first-run tour with eBuddy. Display only: nothing here changes the plan or proves a skill.
-import { esc, plural, doneBtn, doneScope, isDone, more, ring } from './ui.js';
+import { esc, plural, doneBtn, doneScope, isDone, more, ring, itemTitle } from './ui.js';
 import { buddy, celebrate } from './buddy.js';
 
 const read = (k, d) => { try { const v = localStorage.getItem(k); return v == null ? d : JSON.parse(v); } catch (e) { return d; } };
@@ -34,16 +34,19 @@ export function weeklyItems(plan) {
   const cur = (plan.semesters || []).find((s) => s.is_current);
   if (!cur) return [];
   const open = (it) => !isDone(`plan:${it.item_id}`) && it.planning_status !== 'beyond_horizon';
+  const seen = new Set();   // several stored blocks can share one name: list it once
+  const once = (it) => { const t = itemTitle(it); if (seen.has(t)) return false; seen.add(t); return true; };
   const kind = (label) => (it) => ({ it, label });
   const pick = [
-    ...(cur.remediation || []).filter(open).map(kind('Catch-up')),
+    ...(cur.remediation || []).filter(open).filter(once).map(kind('Catch-up')),
     ...(cur.goal_items || []).filter(open).filter((it) => it.item_type !== 'milestone').slice(0, 2).map(kind('Goal step')),
     ...(cur.courses || []).filter(open).sort((a, b) => (b.prep_hours_weekly || 0) - (a.prep_hours_weekly || 0)).slice(0, 3).map(kind('Course'))
   ].slice(0, 5);
   const wk = weekId();
   return pick.map(({ it, label }) => {
-    const title = it.item_type === 'course' ? `${it.display_code || it.course_id} ${it.title || ''}` : (it.title || it.course_id || it.item_id);
-    const hrs = it.prep_hours_weekly != null ? `${it.prep_hours_weekly} h` : '';
+    const title = it.item_type === 'course' ? `${it.display_code || it.course_id} ${it.title || ''}` : itemTitle(it);
+    const h = it.prep_hours_weekly != null ? it.prep_hours_weekly : it.estimated_hours;
+    const hrs = h != null ? `${h} h` : '';
     const what = label === 'Course' ? `Study ${title}` : title;
     return { key: `wk:${wk}:${it.item_id}`, label, text: what.replace(/\s+/g, ' ').trim(), hrs };
   });

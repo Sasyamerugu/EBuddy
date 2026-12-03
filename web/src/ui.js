@@ -150,3 +150,30 @@ export const doneBtn = (key, label = '') => {
 };
 // a short "Why?" / "More" dropdown for long text, so screens show the headline and keep detail one tap away
 export const more = (text, label = 'More') => (text ? `<details class="more-dd"><summary>${esc(label)}</summary><div class="more-body">${text}</div></details>` : '');
+
+
+// ------------------------------------------------------------------ readable names for plan items
+// Some stored items (extra practice approved under an older version) have no title, only an internal id such as
+// ITEM_REM_acd2ce. Name them from what they are for: the skill they target, or the course they revise.
+export function itemTitle(it) {
+  if (!it) return '';
+  if (it.title) return plainText(it.title);
+  const skills = ((it.reason || {}).target_skills || []).filter((x) => x && x !== 'REMEDIATION');
+  const what = skills.map(skillName).join(', ');
+  switch (it.item_type) {
+    case 'remediation': return what ? `Extra practice: ${what}` : (it.course_id ? `Catch-up: revise ${it.course_id}` : 'Catch-up practice');
+    case 'exercise': return what ? `Practice: ${what}` : 'Practice set';
+    case 'resource': return what ? `Study material: ${what}` : 'Study material';
+    case 'milestone': return what ? `Milestone: ${what}` : 'Milestone';
+    case 'track_phase': return what ? `Career-track step: ${what}` : 'Career-track step';
+    default: return it.course_id || what || 'Plan step';
+  }
+}
+// "(set 2 of 4)" for items that would otherwise show the same name, keyed by item_id
+export function repeatLabels(items) {
+  const groups = {};
+  (items || []).forEach((it) => { const t = itemTitle(it); (groups[t] = groups[t] || []).push(it.item_id); });
+  const out = {};
+  Object.values(groups).forEach((ids) => { if (ids.length > 1) ids.forEach((id, i) => { out[id] = ` (set ${i + 1} of ${ids.length})`; }); });
+  return out;
+}

@@ -1,6 +1,6 @@
 import { celebrateNewlyProven } from '../buddy.js';
 import { api } from '../api/client.js';
-import { plural, esc, badge, skill, needStudent, errorBox, link, md, codeWarning, courseNotes, pageHeader, section, tabs, wireTabs, empty, ring, doneBtn, doneScope, more } from '../ui.js';
+import { plural, esc, badge, skill, needStudent, errorBox, link, md, codeWarning, courseNotes, pageHeader, section, tabs, wireTabs, empty, ring, doneBtn, doneScope, more, itemTitle, repeatLabels, plainText } from '../ui.js';
 
 // Books the official syllabus lists for a course (additive). No holdings data exists, so nothing claims "in the library".
 const bookList = (title, list) => list.length ? `<div class="small muted" style="margin-top:6px;">${title}</div>
@@ -119,9 +119,9 @@ export function renderLearn(container, state) {
           subtitle: 'What to study this semester, and quick checks that prove what you know.',
           actions: '<a class="btn btn-outline" href="#progress">My progress →</a>'
         })}
-        ${d.remediation.length ? `<div>${d.remediation.map((r) => `<div class="priority"><span class="ico" aria-hidden="true">!</span>
-          <div class="${doneScope(`plan:${r.item_id || r.title}`)}" style="flex:1;"><div class="done-row"><div><div class="eyebrow" style="color:var(--color-error);">Do this first</div><strong class="done-title">${esc(r.title)}</strong></div>${doneBtn(`plan:${r.item_id || r.title}`, r.title)}</div>${more(`<span class="small">${esc(r.reason.why_this)}</span>`, 'Why?')}
-          ${r.url ? `<div style="margin-top:6px;">${link(r.url, 'Open the course lectures')}</div>` : ''}</div></div>`).join('')}</div>` : ''}
+        ${d.remediation.length ? `<div>${((rep) => d.remediation.map((r) => `<div class="priority"><span class="ico" aria-hidden="true">!</span>
+          <div class="${doneScope(`plan:${r.item_id || r.title}`)}" style="flex:1;"><div class="done-row"><div><div class="eyebrow" style="color:var(--color-error);">Do this first</div><strong class="done-title">${esc(itemTitle(r) + (rep[r.item_id] || ''))}</strong></div>${doneBtn(`plan:${r.item_id || r.title}`, itemTitle(r))}</div>${more(`<span class="small">${esc(plainText(r.reason.why_this))}</span>`, 'Why?')}
+          ${r.url ? `<div style="margin-top:6px;">${link(r.url, 'Open the course lectures')}</div>` : ''}</div></div>`).join(''))(repeatLabels(d.remediation))}</div>` : ''}
 
         ${section("This semester's courses", d.courses.length ? `<div class="course-grid">${d.courses.map((c) => courseTile(c, bk ? (booksByCourse[c.course_id] || { textbooks: [], references: [] }) : undefined)).join('')}</div>` : empty('No courses this semester.'), plural(d.courses.length, 'course'))}
         <p class="small muted" style="margin-top:8px;">${esc(d.disclaimer)}</p>
