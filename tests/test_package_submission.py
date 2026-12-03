@@ -49,6 +49,7 @@ def test_missing_required_files(tmp_path):
 
 def test_never_writes_without_encryption(tmp_path, monkeypatch):
     root = _tree(tmp_path, {"a.txt": b"x"})
+    monkeypatch.setattr(pkg, "backend", lambda: None)   # as on a machine with neither pyzipper nor 7-Zip
     with pytest.raises(SystemExit):
         pkg.build(["a.txt"], tmp_path / "out.zip", "password123", root, use=None)
     assert not (tmp_path / "out.zip").exists()

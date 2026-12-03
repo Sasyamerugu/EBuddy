@@ -9,7 +9,7 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[2]
 PATTERN = re.compile(rb"bhubaneswar|bhubaneshwar|iit[ _-]?bbs|iitbbs|odisha|\bbbsr\b", re.I)
-SKIP = {"tests/unit/test_no_institute_name.py"}
+SKIP = {"tests/unit/test_no_institute_name.py", "scripts/package_submission.py"}  # both hold the search pattern
 
 
 def test_no_tracked_file_names_the_institute():
