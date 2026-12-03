@@ -162,6 +162,18 @@ class ApiClient {
   adminReset() { return this._send('POST', '/api/admin/reset', {}); }
   adminReprocessLog(limit = 20) { return this._get(`/api/admin/reprocess-log?limit=${limit}`); }
   getPersonas() { return this._get('/api/admin/personas'); }
+  adminFaculty(dept) { return this._get(`/api/admin/faculty${dept ? `?department=${encodeURIComponent(dept)}` : ''}`); }
+  adminEditFaculty(id, data) { return this._send('PATCH', `/api/admin/faculty/${encodeURIComponent(id)}`, data); }
+  adminPapers(q, offset = 0, limit = 20) { return this._get(`/api/admin/papers?q=${encodeURIComponent(q || '')}&offset=${offset}&limit=${limit}`); }
+  adminMbaProgrammes() { return this._get('/api/admin/mba/programmes'); }
+  adminEditMbaProgramme(id, data) { return this._send('PATCH', `/api/admin/mba/programmes/${encodeURIComponent(id)}`, data); }
+  adminMbaStats() { return this._get('/api/admin/mba/admission_stats'); }
+  adminEditMbaStat(programmeId, category, data) { return this._send('PATCH', `/api/admin/mba/admission_stats/${encodeURIComponent(programmeId)}/${encodeURIComponent(category)}`, data); }
+  adminMbaPractice() { return this._get('/api/admin/mba/practice_items'); }
+  adminMtechProgrammes() { return this._get('/api/admin/mtech/programmes'); }
+  adminEditMtechProgramme(id, data) { return this._send('PATCH', `/api/admin/mtech/programmes/${encodeURIComponent(id)}`, data); }
+  adminExamCycles() { return this._get('/api/admin/mtech/exam-cycles'); }
+  adminEditExamCycle(id, data) { return this._send('PATCH', `/api/admin/mtech/exam-cycles/${encodeURIComponent(id)}`, data); }
   getHealth() { return this._get('/health'); }
 }
 

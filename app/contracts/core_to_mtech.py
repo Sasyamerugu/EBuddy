@@ -40,6 +40,7 @@ class ExamCycle(BaseModel):
     retrieved_on: Optional[str] = None
     verified: bool = False
     verified_by: Optional[str] = None
+    verified_at: Optional[str] = None  # ISO 8601 UTC, set by the server when the row is verified
 
 class ExamPaper(BaseModel):
     id: str
@@ -146,6 +147,7 @@ class HigherProgramme(BaseModel):
     cycle: Optional[str] = None
     verified: bool = False
     verified_by: Optional[str] = None
+    verified_at: Optional[str] = None  # ISO 8601 UTC, set by the server when the row is verified
 
 class AdmissionStat(BaseModel):
     id: str

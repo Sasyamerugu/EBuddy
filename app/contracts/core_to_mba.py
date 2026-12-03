@@ -98,6 +98,7 @@ class MBAProgramme(BaseModel):
     retrieved_on: Optional[str] = None
     verified: bool = False
     verified_by: Optional[str] = None
+    verified_at: Optional[str] = None  # ISO 8601 UTC, set by the server when the row is verified
 
 class MBAAdmissionStat(BaseModel):
     programme_id: str
@@ -111,6 +112,7 @@ class MBAAdmissionStat(BaseModel):
     retrieved_on: Optional[str] = None
     verified: bool = False
     verified_by: Optional[str] = None
+    verified_at: Optional[str] = None  # ISO 8601 UTC, set by the server when the row is verified
 
 class MBAMilestone(BaseModel):
     id: str

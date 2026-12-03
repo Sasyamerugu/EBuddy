@@ -1,7 +1,7 @@
 from fastapi import APIRouter, Depends, HTTPException
 from pydantic import BaseModel, Field
 from typing import Dict, Any, List, Optional
-from datetime import datetime
+from datetime import datetime, timezone
 from app.personas.registry import persona_registry
 from app.kb.repositories import CourseRepo, SkillRepo, GoalRepo
 from app.kb.core_to_core_repo import core_kb_repo
@@ -13,6 +13,30 @@ from app.engine.faculty_matcher import faculty_matcher_engine
 from app.api.security import require_admin_token
 
 router = APIRouter(prefix="/api/admin", tags=["Admin"], dependencies=[Depends(require_admin_token)])
+
+
+def _reviewer_name(name: Optional[str]) -> str:
+    """A named reviewer is required to mark data verified: 2 to 120 characters after trimming."""
+    n = (name or "").strip()
+    if not 2 <= len(n) <= 120:
+        raise HTTPException(status_code=400, detail="Reviewer name required: 2 to 120 characters.")
+    return n
+
+
+def _stamp_verified(d: Dict[str, Any], was_verified: bool, old_by: Optional[str], touched: bool) -> None:
+    """verified_at is set only here: stamped when a row becomes verified or is re-verified, cleared on un-verify.
+    Edits that do not touch verification (touched=False) leave it as it was."""
+    if not touched:
+        return
+    if not d.get("verified"):
+        d["verified_at"] = None
+    elif not was_verified or d.get("verified_by") != old_by or not d.get("verified_at"):
+        d["verified_at"] = datetime.now(timezone.utc).isoformat(timespec="seconds")
+
+
+def _non_negative(value: Optional[float], label: str) -> None:
+    if value is not None and value < 0:
+        raise HTTPException(status_code=400, detail=f"{label} cannot be negative.")
 
 class StudentProfileUpdateRequest(BaseModel):
     name: Optional[str] = None
@@ -79,6 +103,11 @@ def update_faculty(faculty_id: str, req: FacultyUpdateRequest):
     if not fac:
         raise HTTPException(status_code=404, detail="Faculty not found.")
     
+    if req.takes_ug_students is not None and req.takes_ug_students not in ("yes", "no", "unknown"):
+        raise HTTPException(status_code=400, detail="takes_ug_students must be yes, no or unknown.")
+    if req.profile_url is not None and req.profile_url.strip() and not req.profile_url.strip().startswith(("http://", "https://")):
+        raise HTTPException(status_code=400, detail="profile_url must start with http:// or https://")
+
     # Update faculty in memory
     updated_dict = fac.model_dump()
     if req.takes_ug_students is not None:
@@ -93,9 +122,15 @@ def update_faculty(faculty_id: str, req: FacultyUpdateRequest):
     return {"status": "success", "faculty": core_kb_repo.faculty[faculty_id].model_dump()}
 
 @router.get("/papers")
-def list_papers(limit: int = 20):
-    papers = list(core_kb_repo.papers.values())[:limit]
-    return {"count": len(papers), "papers": [p.model_dump() for p in papers]}
+def list_papers(limit: int = 20, offset: int = 0, q: Optional[str] = None):
+    limit = max(1, min(limit, 100))
+    offset = max(0, offset)
+    papers = list(core_kb_repo.papers.values())
+    if q:
+        ql = q.lower()
+        papers = [p for p in papers if ql in p.title.lower() or ql in (p.venue or "").lower()]
+    page = papers[offset:offset + limit]
+    return {"count": len(page), "total": len(papers), "offset": offset, "limit": limit, "papers": [p.model_dump() for p in page]}
 
 class StudentEditRequest(BaseModel):
     name: Optional[str] = None
@@ -496,12 +531,13 @@ def update_mba_programme(programme_id: str, req: MBAProgrammeUpdateRequest):
         d["application_deadline"] = req.application_deadline
     if req.fees is not None:
         d["fees"] = req.fees
+    if req.verified:
+        d["verified_by"] = _reviewer_name(req.verified_by)  # marking verified always names the reviewer
+    elif req.verified_by is not None:
+        d["verified_by"] = _reviewer_name(req.verified_by)
     if req.verified is not None:
-        if req.verified and not req.verified_by and not d.get("verified_by"):
-            raise HTTPException(status_code=400, detail="Data Integrity Rule: verified=TRUE requires verified_by with a valid reviewer name.")
         d["verified"] = req.verified
-    if req.verified_by is not None:
-        d["verified_by"] = req.verified_by
+    _stamp_verified(d, prog.verified, prog.verified_by, req.verified is not None or req.verified_by is not None)
 
     core_to_mba_repo.programmes[programme_id] = MBAProgramme(**d)
     return {
@@ -534,15 +570,17 @@ def update_mba_admission_stat(programme_id: str, category: str, req: MBAAdmissio
     if not target:
         raise HTTPException(status_code=404, detail="Admission stat record not found.")
 
+    _non_negative(req.cutoff_value, "cutoff_value")
     d = target.model_dump()
     if req.cutoff_value is not None:
         d["cutoff_value"] = req.cutoff_value
+    if req.verified:
+        d["verified_by"] = _reviewer_name(req.verified_by)  # marking verified always names the reviewer
+    elif req.verified_by is not None:
+        d["verified_by"] = _reviewer_name(req.verified_by)
     if req.verified is not None:
-        if req.verified and not req.verified_by and not d.get("verified_by"):
-            raise HTTPException(status_code=400, detail="Data Integrity Rule: verified=TRUE requires verified_by with a valid reviewer name.")
         d["verified"] = req.verified
-    if req.verified_by is not None:
-        d["verified_by"] = req.verified_by
+    _stamp_verified(d, target.verified, target.verified_by, req.verified is not None or req.verified_by is not None)
 
     core_to_mba_repo.admission_stats[target_idx] = MBAAdmissionStat(**d)
     return {
@@ -610,6 +648,7 @@ def update_mtech_programme(programme_id: str, req: ProgrammeUpdateRequest):
     if not prog:
         raise HTTPException(status_code=404, detail="Programme not found.")
 
+    _non_negative(req.fees, "fees")
     p_dict = prog.model_dump()
     if req.application_deadline is not None:
         p_dict["application_deadline"] = req.application_deadline
@@ -623,9 +662,10 @@ def update_mtech_programme(programme_id: str, req: ProgrammeUpdateRequest):
         p_dict["stipend_or_assistantship"] = req.stipend_or_assistantship
 
     if req.verified_by is not None:
-        vby = req.verified_by.strip()
+        vby = _reviewer_name(req.verified_by) if req.verified_by.strip() else ""  # "" un-verifies
         p_dict["verified_by"] = vby
         p_dict["verified"] = bool(vby) # True only when verified_by holds a name
+    _stamp_verified(p_dict, prog.verified, prog.verified_by, req.verified_by is not None)
 
     core_to_mtech_repo.programmes[programme_id] = HigherProgramme(**p_dict)
 
@@ -656,6 +696,7 @@ def update_exam_cycle(cycle_id: str, req: ExamCycleUpdateRequest):
     if not c:
         raise HTTPException(status_code=404, detail="Exam cycle not found.")
 
+    _non_negative(req.fee, "fee")
     c_dict = c.model_dump()
     if req.exam_dates is not None:
         c_dict["exam_dates"] = req.exam_dates
@@ -664,9 +705,10 @@ def update_exam_cycle(cycle_id: str, req: ExamCycleUpdateRequest):
     if req.fee is not None:
         c_dict["fee"] = req.fee
     if req.verified_by is not None:
-        vby = req.verified_by.strip()
+        vby = _reviewer_name(req.verified_by) if req.verified_by.strip() else ""  # "" un-verifies
         c_dict["verified_by"] = vby
         c_dict["verified"] = bool(vby)
+    _stamp_verified(c_dict, c.verified, c.verified_by, req.verified_by is not None)
 
     core_to_mtech_repo.exam_cycles[cycle_id] = ExamCycle(**c_dict)
     return {"status": "success", "exam_cycle": core_to_mtech_repo.exam_cycles[cycle_id].model_dump()}

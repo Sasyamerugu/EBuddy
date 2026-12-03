@@ -26,6 +26,8 @@ export function renderAdmin(container, state) {
     { id: 'students', label: 'Students', load: loadStudents },
     { id: 'courses', label: 'Courses', load: loadCourses },
     { id: 'rules', label: 'Rules', load: loadRules },
+    { id: 'faculty', label: 'Faculty & papers', load: loadFaculty },
+    { id: 'career', label: 'Career data', load: loadCareer },
     { id: 'system', label: 'System', load: loadSystem },
   ];
   container.innerHTML = `
@@ -36,6 +38,14 @@ export function renderAdmin(container, state) {
         <div class="tab-list" role="tablist">${TABS.map((t) => `<button role="tab" class="tab" id="ad-tab-${t.id}" data-tab="${t.id}" aria-controls="ad-panel-${t.id}" aria-selected="false">${esc(t.label)}</button>`).join('')}</div>
         ${TABS.map((t) => `<div class="tab-panel" role="tabpanel" id="ad-panel-${t.id}" aria-labelledby="ad-tab-${t.id}" hidden></div>`).join('')}
       </div>
+      <dialog id="ad-reviewer-dlg" class="admin-dialog" aria-labelledby="ad-reviewer-title">
+        <form method="dialog">
+          <h3 id="ad-reviewer-title">Mark as verified</h3>
+          <p class="small muted" id="ad-reviewer-what"></p>
+          <div class="form-group"><label for="ad-reviewer-input">Reviewer name (who checked it against the official source)</label><input id="ad-reviewer-input" autocomplete="name" minlength="2" maxlength="120" required /></div>
+          <div class="filters"><button class="btn btn-outline" value="cancel" formnovalidate>Cancel</button><button class="btn btn-primary" value="ok">Mark verified</button></div>
+        </form>
+      </dialog>
       <dialog id="ad-token-dlg" class="admin-dialog" aria-labelledby="ad-token-title">
         <form method="dialog">
           <h3 id="ad-token-title">Admin token</h3>
@@ -498,6 +508,222 @@ export function renderAdmin(container, state) {
     }));
   }
 
+  // ------------------------------------------------------------------ reviewer dialog (verifying always names a person)
+  function askReviewer(what) {
+    const d = $('ad-reviewer-dlg');
+    if (!d || !d.isConnected) return Promise.resolve(null);
+    $('ad-reviewer-what').textContent = what;
+    $('ad-reviewer-input').value = '';
+    return new Promise((resolve) => {
+      d.addEventListener('close', () => {
+        const n = $('ad-reviewer-input').value.trim();
+        resolve(d.returnValue === 'ok' && n.length >= 2 && n.length <= 120 ? n : null);
+      }, { once: true });
+      d.returnValue = '';
+      d.showModal();
+      $('ad-reviewer-input').focus();
+    });
+  }
+  const verifiedBadge = (on, by, at) => (on ? badge(`verified${by ? ` by ${by}` : ''}${at ? ` on ${String(at).slice(0, 10)}` : ''}`, 'success') : badge('not verified', 'warning'));
+  const srcLine = (r) => [r.source_type ? codeLabel(r.source_type) : '', r.retrieved_on ? `retrieved ${r.retrieved_on}` : ''].filter(Boolean).join(' · ');
+  const srcLink = (url) => (url ? ` · <a href="${esc(url)}" target="_blank" rel="noopener noreferrer">source ↗</a>` : '');
+
+  // Editable record cards with search, Save, Mark verified / Mark unverified; every change re-fetches the list.
+  // cfg: { load, key, title, meta, fields:[{k,label,type}], save(row, body), verify(row, name), unverify(row), verifiedOf(row), done(resp), emptyText }
+  function recordList(box, cfg) {
+    let rows = [];
+    let q = '';
+    const draw = (msg = '') => {
+      const shown = rows.filter((r) => !q || `${cfg.key(r)} ${cfg.titleText(r)}`.toLowerCase().includes(q));
+      box.innerHTML = `${msg}${cfg.note || ''}<div class="filters"><input class="inline-input" type="search" placeholder="Search" aria-label="Search" data-q value="${esc(q)}" /><span class="small muted">${shown.length} of ${rows.length}</span></div>
+        ${shown.length ? shown.map((r) => {
+          const v = cfg.verifiedOf ? cfg.verifiedOf(r) : null;
+          return `<div class="card admin-record" data-key="${esc(cfg.key(r))}">
+            <div class="pill-row"><strong>${cfg.title(r)}</strong> ${v ? verifiedBadge(v.on, v.by, v.at) : ''}</div>
+            <div class="small muted">${cfg.meta(r)}</div>
+            ${cfg.fields.length ? `<div class="form-grid" style="margin-top:8px;">${cfg.fields.map((f) => `<div class="form-group"><label>${esc(f.label)}<input class="inline-input" ${f.type === 'number' ? 'type="number" min="0" step="any"' : ''} data-f="${esc(f.k)}" value="${esc(r[f.k] ?? '')}" /></label></div>`).join('')}</div>` : ''}
+            ${cfg.extra ? cfg.extra(r) : ''}
+            <div class="filters">${cfg.fields.length ? '<button class="btn btn-primary btn-sm" data-act="save">Save</button>' : ''}
+              ${v ? (v.on ? '<button class="btn btn-outline btn-sm" data-act="unverify">Mark unverified</button>' : '<button class="btn btn-outline btn-sm" data-act="verify">Mark verified</button>') : ''}</div></div>`;
+        }).join('') : empty(rows.length ? 'Nothing matches this search.' : cfg.emptyText)}`;
+      const qi = box.querySelector('[data-q]');
+      qi.addEventListener('input', () => { q = qi.value.trim().toLowerCase(); const pos = qi.selectionStart; draw(); const n = box.querySelector('[data-q]'); n.focus(); n.setSelectionRange(pos, pos); });
+      box.querySelectorAll('.admin-record').forEach((card) => {
+        const row = rows.find((r) => String(cfg.key(r)) === card.dataset.key);
+        const run = async (btn, fn) => {
+          btn.disabled = true;
+          try { const resp = await fn(); await refresh(`<div class="alert alert-success small">${cfg.done ? cfg.done(resp, row) : 'Saved.'}</div>`); }
+          catch (err) { btn.disabled = false; card.insertAdjacentHTML('afterbegin', errorBox(err)); }
+        };
+        const save = card.querySelector('[data-act="save"]');
+        if (save) save.addEventListener('click', () => {
+          const body = {};
+          for (const inp of card.querySelectorAll('[data-f]')) {
+            const f = cfg.fields.find((x) => x.k === inp.dataset.f);
+            const raw = inp.value.trim();
+            if (f.type === 'number') {
+              if (raw === '') continue;
+              const n = parseFloat(raw);
+              if (!(n >= 0)) { card.insertAdjacentHTML('afterbegin', errorBox(new Error(`${f.label} must be a number of 0 or more.`))); return; }
+              if (n !== row[f.k]) body[f.k] = n;
+            } else if (raw !== String(row[f.k] ?? '')) body[f.k] = raw;
+          }
+          if (!Object.keys(body).length) { card.insertAdjacentHTML('afterbegin', '<div class="alert alert-info small">Nothing changed.</div>'); return; }
+          run(save, () => cfg.save(row, body));
+        });
+        const ver = card.querySelector('[data-act="verify"]');
+        if (ver) ver.addEventListener('click', async () => {
+          const name = await askReviewer(`${cfg.titleText(row)}: confirm you checked it against the official source.`);
+          if (!name) return;
+          run(ver, () => cfg.verify(row, name));
+        });
+        const unv = card.querySelector('[data-act="unverify"]');
+        if (unv) unv.addEventListener('click', () => {
+          if (!window.confirm(`Mark "${cfg.titleText(row)}" as not verified? Students will see it flagged as unconfirmed.`)) return;
+          run(unv, () => cfg.unverify(row));
+        });
+      });
+    };
+    async function refresh(msg = '') {
+      box.innerHTML = loading('Loading...');
+      try { rows = await cfg.load(); draw(msg); } catch (err) { box.innerHTML = errorBox(err); }
+    }
+    return refresh();
+  }
+
+  // ------------------------------------------------------------------ Faculty & papers
+  async function loadFaculty(panel) {
+    panel.innerHTML = `<h3>Faculty</h3>
+      <p class="small muted">Used to match students with research mentors. A reset (or a server restart) undoes edits here.</p>
+      <div class="filters"><select id="fa-dept" aria-label="Department"><option value="">All departments</option></select></div>
+      <div id="fa-list"></div>
+      <h3>Papers</h3>
+      <form class="filters" id="pa-form"><input id="pa-q" class="inline-input" type="search" placeholder="Title or venue" aria-label="Search papers" /><button class="btn btn-outline btn-sm">Search</button></form>
+      <div id="pa-list"></div>`;
+    const all = await api.adminFaculty();
+    $('fa-dept').insertAdjacentHTML('beforeend', [...new Set(all.faculty.map((f) => f.department).filter(Boolean))].sort().map((d) => `<option value="${esc(d)}">${esc(d)}</option>`).join(''));
+    const UG = { yes: 'Takes UG students', no: 'Does not take UG students', unknown: 'Not known if they take UG students' };
+    const facultyList = () => recordList($('fa-list'), {
+      load: async () => (await api.adminFaculty($('fa-dept').value)).faculty,
+      key: (r) => r.id, titleText: (r) => r.name,
+      title: (r) => `${esc(r.name)} <span class="small muted">${esc(r.designation)} · ${esc(r.department)}</span>`,
+      meta: (r) => `${esc(UG[r.takes_ug_students] || r.takes_ug_students)} · ${r.verified ? 'profile checked' : 'profile not checked'} · retrieved ${esc(r.retrieved_on)}${srcLink(r.source_url)}`,
+      fields: [{ k: 'lab_name', label: 'Lab' }, { k: 'profile_url', label: 'Profile link' }],
+      extra: (r) => `<div class="form-group" style="margin-top:8px;max-width:260px;"><label>Takes UG students<select data-ug>${['yes', 'no', 'unknown'].map((o) => `<option value="${o}" ${o === r.takes_ug_students ? 'selected' : ''}>${o}</option>`).join('')}</select></label></div>`,
+      save: (r, body) => api.adminEditFaculty(r.id, body),
+      done: (resp) => `${esc(resp.faculty.name)} saved.`,
+      emptyText: 'No faculty in this department.',
+    });
+    // the UG select is part of the card; fold it into Save via a delegated change handler
+    $('fa-list').addEventListener('change', async (e) => {
+      if (!e.target.matches('[data-ug]')) return;
+      const card = e.target.closest('.admin-record');
+      e.target.disabled = true;
+      try { await api.adminEditFaculty(card.dataset.key, { takes_ug_students: e.target.value }); await facultyList(); }
+      catch (err) { e.target.disabled = false; card.insertAdjacentHTML('afterbegin', errorBox(err)); }
+    });
+    $('fa-dept').addEventListener('change', facultyList);
+    facultyList();
+
+    let offset = 0;
+    async function papers() {
+      const box = $('pa-list');
+      box.innerHTML = loading('Loading papers...');
+      let d;
+      try { d = await api.adminPapers($('pa-q').value.trim(), offset, 20); } catch (err) { box.innerHTML = errorBox(err); return; }
+      if (!d.papers.length) { box.innerHTML = empty('No paper matches this search.'); return; }
+      box.innerHTML = `<div class="table-wrap"><table class="table"><tr><th>Paper</th><th>Year</th><th>Access</th><th>Source</th></tr>
+        ${d.papers.map((p) => `<tr><td><strong>${esc(p.title)}</strong><br/><span class="small muted">${esc(p.venue)}</span>${p.doi_or_url ? `<br/><a class="small" href="${esc(p.doi_or_url)}" target="_blank" rel="noopener noreferrer">open ↗</a>` : ''}</td>
+          <td>${esc(p.year)}</td><td>${p.open_access ? badge('open access', 'success') : badge('closed', 'neutral')}</td>
+          <td class="small">${p.verified ? badge('checked', 'success') : badge('not checked', 'warning')}<br/>retrieved ${esc(p.retrieved_on)}</td></tr>`).join('')}</table></div>
+        <div class="filters"><button class="btn btn-outline btn-sm" data-page="-1" ${offset ? '' : 'disabled'}>Previous</button>
+          <span class="small muted">${d.offset + 1}-${d.offset + d.count} of ${d.total}</span>
+          <button class="btn btn-outline btn-sm" data-page="1" ${d.offset + d.count < d.total ? '' : 'disabled'}>Next</button></div>`;
+      box.querySelectorAll('[data-page]').forEach((b) => b.addEventListener('click', () => { offset = Math.max(0, offset + Number(b.dataset.page) * 20); papers(); }));
+    }
+    $('pa-form').addEventListener('submit', (e) => { e.preventDefault(); offset = 0; papers(); });
+    papers();
+  }
+
+  // ------------------------------------------------------------------ Career data (MBA and M.Tech)
+  async function loadCareer(panel) {
+    const SETS = [
+      { id: 'mba-prog', label: 'MBA programmes' }, { id: 'mba-stats', label: 'MBA cut-offs' }, { id: 'mba-items', label: 'MBA practice items' },
+      { id: 'mt-prog', label: 'M.Tech programmes' }, { id: 'mt-cycles', label: 'Exam cycles' },
+    ];
+    panel.innerHTML = `<p class="small muted">Rows students see on the MBA and M.Tech screens. Marking a row verified records who checked it and when. A reset (or a server restart) undoes edits and verifications here.</p>
+      <div class="admin-seg" role="group" aria-label="Data set">${SETS.map((x, i) => `<button class="btn btn-sm ${i ? 'btn-outline' : 'btn-primary'}" data-set="${x.id}" aria-pressed="${!i}">${esc(x.label)}</button>`).join('')}</div>
+      <div id="cd-body"></div>`;
+    const reprocessed = (resp) => (resp.reprocessed_students_count != null ? ` ${esc(resp.reprocessed_students_count)} loaded student plan(s) re-checked.` : '');
+    const show = (id) => {
+      panel.querySelectorAll('[data-set]').forEach((b) => { const on = b.dataset.set === id; b.classList.toggle('btn-primary', on); b.classList.toggle('btn-outline', !on); b.setAttribute('aria-pressed', String(on)); });
+      const box = $('cd-body');
+      if (id === 'mba-prog') return recordList(box, {
+        load: async () => (await api.adminMbaProgrammes()).programmes,
+        key: (r) => r.id, titleText: (r) => r.programme_name,
+        title: (r) => `${esc(r.programme_name)} <span class="small muted">${esc(r.institution_id)}</span>`,
+        meta: (r) => `${esc(r.exams_accepted || 'exams not listed')} · ${esc(srcLine(r))}${srcLink(r.source_url || r.official_url)}`,
+        fields: [{ k: 'application_deadline', label: 'Application deadline' }, { k: 'fees', label: 'Fees' }],
+        verifiedOf: (r) => ({ on: r.verified, by: r.verified_by, at: r.verified_at }),
+        save: (r, body) => api.adminEditMbaProgramme(r.id, body),
+        verify: (r, name) => api.adminEditMbaProgramme(r.id, { verified: true, verified_by: name }),
+        unverify: (r) => api.adminEditMbaProgramme(r.id, { verified: false }),
+        done: (resp) => `${esc(resp.programme.programme_name)} saved.`, emptyText: 'No MBA programmes in the knowledge base.',
+      });
+      if (id === 'mba-stats') return recordList(box, {
+        load: async () => (await api.adminMbaStats()).admission_stats,
+        key: (r) => `${r.programme_id}|${r.category}`, titleText: (r) => `${r.programme_id} ${r.category}`,
+        title: (r) => `${esc(r.programme_id)} · ${esc(r.category)}`,
+        meta: (r) => `${esc(r.year)} · ${esc(codeLabel(r.stage))} · ${esc(codeLabel(r.cutoff_type))} · ${esc(srcLine(r))}${srcLink(r.source_url)}`,
+        fields: [{ k: 'cutoff_value', label: 'Cut-off', type: 'number' }],
+        verifiedOf: (r) => ({ on: r.verified, by: r.verified_by, at: r.verified_at }),
+        save: (r, body) => api.adminEditMbaStat(r.programme_id, r.category, body),
+        verify: (r, name) => api.adminEditMbaStat(r.programme_id, r.category, { verified: true, verified_by: name }),
+        unverify: (r) => api.adminEditMbaStat(r.programme_id, r.category, { verified: false }),
+        done: (resp) => `Cut-off for ${esc(resp.admission_stat.programme_id)} ${esc(resp.admission_stat.category)} saved.`, emptyText: 'No MBA cut-offs in the knowledge base.',
+      });
+      if (id === 'mba-items') return recordList(box, {
+        load: async () => (await api.adminMbaPractice()).practice_items,
+        key: (r) => r.id, titleText: (r) => `${r.section} ${r.topic} ${r.stem}`,
+        title: (r) => `${esc(r.section)} · ${esc(r.topic)}`,
+        meta: (r) => `${r.reviewed ? badge(r.reviewed_by ? `reviewed by ${r.reviewed_by}` : 'reviewed', 'success') : badge('draft: not reviewed', 'warning')} · difficulty ${esc(r.difficulty)} · ${esc(codeLabel(r.type))} · ${esc(codeLabel(r.source_type))}`,
+        fields: [],
+        extra: (r) => `<details class="more-dd"><summary>Question and answer</summary><div class="more-body small"><p>${esc(r.stem)}</p>
+          ${['a', 'b', 'c', 'd'].filter((k) => r[`option_${k}`]).map((k) => `<div>${k.toUpperCase()}. ${esc(r[`option_${k}`])}</div>`).join('')}
+          <p><strong>Answer:</strong> ${esc(r.answer)}</p>${r.explanation ? `<p class="muted">${esc(r.explanation)}</p>` : ''}</div></details>`,
+        emptyText: 'No MBA practice items in the knowledge base.',
+        note: '<div class="alert alert-info small">View only: there is no endpoint yet to mark a practice item reviewed.</div>',
+      });
+      if (id === 'mt-prog') return recordList(box, {
+        load: async () => (await api.adminMtechProgrammes()).programmes,
+        key: (r) => r.id, titleText: (r) => `${r.degree} ${r.specialisation} ${r.institution_id}`,
+        title: (r) => `${esc(r.degree)} ${esc(r.specialisation)} <span class="small muted">${esc(r.institution_id)} · ${esc(r.department)}</span>`,
+        meta: (r) => `${esc(r.application_portal)} · ${esc(r.cycle || 'cycle not set')} · ${esc(srcLine(r))}${srcLink(r.source_url)}`,
+        fields: [{ k: 'application_deadline', label: 'Application deadline' }, { k: 'min_qualifying_criteria', label: 'Minimum criteria' },
+          { k: 'selection_mode', label: 'Selection' }, { k: 'fees', label: 'Fees', type: 'number' }, { k: 'stipend_or_assistantship', label: 'Stipend or assistantship' }],
+        verifiedOf: (r) => ({ on: r.verified, by: r.verified_by, at: r.verified_at }),
+        save: (r, body) => api.adminEditMtechProgramme(r.id, body),
+        verify: (r, name) => api.adminEditMtechProgramme(r.id, { verified_by: name }),
+        unverify: (r) => api.adminEditMtechProgramme(r.id, { verified_by: '' }),
+        done: (resp) => `${esc(resp.programme.degree)} ${esc(resp.programme.specialisation)} saved.${reprocessed(resp)}`, emptyText: 'No M.Tech programmes in the knowledge base.',
+      });
+      return recordList(box, {
+        load: async () => (await api.adminExamCycles()).cycles,
+        key: (r) => r.id, titleText: (r) => `${r.exam_id} ${r.cycle}`,
+        title: (r) => `${esc(r.exam_id)} ${esc(r.cycle)} <span class="small muted">${esc(r.organiser || '')}</span>`,
+        meta: (r) => `Registration ${esc(r.reg_open || '?')} to ${esc(r.reg_close || '?')} · results ${esc(r.result_date || 'not set')} · ${esc(srcLine(r))}${srcLink(r.source_url)}`,
+        fields: [{ k: 'exam_dates', label: 'Exam dates' }, { k: 'reg_close', label: 'Registration closes' }, { k: 'fee', label: 'Fee', type: 'number' }],
+        verifiedOf: (r) => ({ on: r.verified, by: r.verified_by, at: r.verified_at }),
+        save: (r, body) => api.adminEditExamCycle(r.id, body),
+        verify: (r, name) => api.adminEditExamCycle(r.id, { verified_by: name }),
+        unverify: (r) => api.adminEditExamCycle(r.id, { verified_by: '' }),
+        done: (resp) => `${esc(resp.exam_cycle.exam_id)} ${esc(resp.exam_cycle.cycle)} saved.`, emptyText: 'No exam cycles in the knowledge base.',
+      });
+    };
+    panel.querySelectorAll('[data-set]').forEach((b) => b.addEventListener('click', () => show(b.dataset.set)));
+    await show('mba-prog');
+  }
+
   // ------------------------------------------------------------------ re-processing log (Overview and System)
   const KIND = { student: 'Student', course: 'Course', rule: 'Rule', system: 'System' };
   const logWhen = (at) => String(at || '').replace('T', ' ').slice(0, 19);
@@ -550,7 +776,7 @@ export function renderAdmin(container, state) {
         lost.push('Every student profile, score and plan goes back to the seed.');
       }
       if (ad.status === 'fulfilled') lost.push(ad.value.added.length ? `${ad.value.added.length} course(s) added here are removed.` : 'No added courses to remove.');
-      lost.push('Course and rule edits are undone.');
+      lost.push('Course and rule edits are undone, and so are faculty, MBA and M.Tech edits, including rows marked verified.');
       lost.push('Core to Core submissions and mentor reviews, M.Tech mock results and pending plan proposals are cleared.');
       if (lg.status === 'fulfilled') lost.push(`The re-processing log (${lg.value.recent.length} entr${lg.value.recent.length === 1 ? 'y' : 'ies'}) is kept until the server restarts; a reset entry is added.`);
       box.innerHTML = `<div class="card admin-danger">

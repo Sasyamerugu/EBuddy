@@ -743,3 +743,7 @@ details.sem-block[open] > summary .chev { transform: rotate(180deg); }
 .admin-affected { margin: 6px 0 0 18px; }
 .admin-affected li { margin-bottom: 4px; }
 .admin-danger { border-color: color-mix(in srgb, var(--color-error) 45%, var(--border-color)); background: var(--error-soft); }
+.admin-record { margin-bottom: 10px; }
+.admin-record .form-group label { display: grid; gap: 4px; font-size: 0.82rem; font-weight: 600; }
+.admin-record .form-group input, .admin-record .form-group select { width: 100%; box-sizing: border-box; font-weight: 400; }
+.admin-seg { display: flex; flex-wrap: wrap; gap: 6px; margin: 10px 0 12px; }
