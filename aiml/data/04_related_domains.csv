@@ -29,76 +29,76 @@ D02,D22,Developer Ecosystem,Tabular & Classic Benchmarks,CROSS_FAMILY,MODERATE,R
 D02,D24,Developer Ecosystem,Experiment Tracking,SAME_FAMILY,STRONG,Both belong to Programming & tooling
 D02,D31,Developer Ecosystem,MLOps & Production,SAME_FAMILY,STRONG,Both belong to Programming & tooling
 D03,D04,Mathematics for ML,Statistics Intuition,SAME_FAMILY,STRONG,Both belong to Math & statistics
-D03,D06,Mathematics for ML,College Prerequisite (IIT BBS),CROSS_FAMILY,MODERATE,Related families: Math & statistics and College coursework (IIT BBS)
+D03,D06,Mathematics for ML,College Prerequisite (the Institute),CROSS_FAMILY,MODERATE,Related families: Math & statistics and College coursework (the Institute)
 D03,D07,Mathematics for ML,Core Classical ML,CROSS_FAMILY; ROADMAP_PREREQUISITE,STRONG,Prerequisite link across related families
 D03,D08,Mathematics for ML,Tree & Ensemble Models,CROSS_FAMILY,STRONG,Related families: Math & statistics and Classical ML
 D03,D09,Mathematics for ML,Applied Classical ML,CROSS_FAMILY,STRONG,Related families: Math & statistics and Classical ML
 D03,D10,Mathematics for ML,Mathematical ML Theory,SAME_FAMILY; ROADMAP_PREREQUISITE,STRONG,Both belong to Math & statistics
 D03,D11,Mathematics for ML,End-to-End Classical ML,CROSS_FAMILY,STRONG,Related families: Math & statistics and Classical ML
-D03,D12,Mathematics for ML,College Elective (IIT BBS),CROSS_FAMILY,MODERATE,Related families: Math & statistics and College coursework (IIT BBS)
-D03,D13,Mathematics for ML,College Core / Elective (IIT BBS),CROSS_FAMILY,MODERATE,Related families: Math & statistics and College coursework (IIT BBS)
+D03,D12,Mathematics for ML,College Elective (the Institute),CROSS_FAMILY,MODERATE,Related families: Math & statistics and College coursework (the Institute)
+D03,D13,Mathematics for ML,College Core / Elective (the Institute),CROSS_FAMILY,MODERATE,Related families: Math & statistics and College coursework (the Institute)
 D03,D14,Mathematics for ML,Neural Networks Core,CROSS_FAMILY,MODERATE,Related families: Math & statistics and Deep learning
 D03,D15,Mathematics for ML,Visual Intuition,CROSS_FAMILY; ROADMAP_PREREQUISITE,STRONG,Prerequisite link across related families
 D03,D16,Mathematics for ML,PyTorch Framework,CROSS_FAMILY,MODERATE,Related families: Math & statistics and Deep learning
 D03,D17,Mathematics for ML,From-Scratch DL & GPT,CROSS_FAMILY,MODERATE,Related families: Math & statistics and Deep learning
 D03,D18,Mathematics for ML,Practical Deep Learning,CROSS_FAMILY,MODERATE,Related families: Math & statistics and Deep learning
 D03,D20,Mathematics for ML,Neural Network Theory,CROSS_FAMILY; ROADMAP_PREREQUISITE,STRONG,Prerequisite link across related families
-D03,D21,Mathematics for ML,College Specialization (IIT BBS),CROSS_FAMILY,MODERATE,Related families: Math & statistics and College coursework (IIT BBS)
+D03,D21,Mathematics for ML,College Specialization (the Institute),CROSS_FAMILY,MODERATE,Related families: Math & statistics and College coursework (the Institute)
 D03,D22,Mathematics for ML,Tabular & Classic Benchmarks,CROSS_FAMILY,STRONG,Related families: Math & statistics and Classical ML
 D03,D30,Mathematics for ML,Reinforcement Learning,ROADMAP_PREREQUISITE,STRONG,Direct prerequisite link in the roadmap
 D04,D03,Statistics Intuition,Mathematics for ML,SAME_FAMILY,STRONG,Both belong to Math & statistics
-D04,D06,Statistics Intuition,College Prerequisite (IIT BBS),CROSS_FAMILY,MODERATE,Related families: Math & statistics and College coursework (IIT BBS)
+D04,D06,Statistics Intuition,College Prerequisite (the Institute),CROSS_FAMILY,MODERATE,Related families: Math & statistics and College coursework (the Institute)
 D04,D07,Statistics Intuition,Core Classical ML,CROSS_FAMILY,STRONG,Related families: Math & statistics and Classical ML
 D04,D08,Statistics Intuition,Tree & Ensemble Models,CROSS_FAMILY; ROADMAP_PREREQUISITE,STRONG,Prerequisite link across related families
 D04,D09,Statistics Intuition,Applied Classical ML,CROSS_FAMILY,STRONG,Related families: Math & statistics and Classical ML
 D04,D10,Statistics Intuition,Mathematical ML Theory,SAME_FAMILY,STRONG,Both belong to Math & statistics
 D04,D11,Statistics Intuition,End-to-End Classical ML,CROSS_FAMILY,STRONG,Related families: Math & statistics and Classical ML
-D04,D12,Statistics Intuition,College Elective (IIT BBS),CROSS_FAMILY,MODERATE,Related families: Math & statistics and College coursework (IIT BBS)
-D04,D13,Statistics Intuition,College Core / Elective (IIT BBS),CROSS_FAMILY,MODERATE,Related families: Math & statistics and College coursework (IIT BBS)
+D04,D12,Statistics Intuition,College Elective (the Institute),CROSS_FAMILY,MODERATE,Related families: Math & statistics and College coursework (the Institute)
+D04,D13,Statistics Intuition,College Core / Elective (the Institute),CROSS_FAMILY,MODERATE,Related families: Math & statistics and College coursework (the Institute)
 D04,D14,Statistics Intuition,Neural Networks Core,CROSS_FAMILY,MODERATE,Related families: Math & statistics and Deep learning
 D04,D15,Statistics Intuition,Visual Intuition,CROSS_FAMILY,MODERATE,Related families: Math & statistics and Deep learning
 D04,D16,Statistics Intuition,PyTorch Framework,CROSS_FAMILY,MODERATE,Related families: Math & statistics and Deep learning
 D04,D17,Statistics Intuition,From-Scratch DL & GPT,CROSS_FAMILY,MODERATE,Related families: Math & statistics and Deep learning
 D04,D18,Statistics Intuition,Practical Deep Learning,CROSS_FAMILY,MODERATE,Related families: Math & statistics and Deep learning
 D04,D20,Statistics Intuition,Neural Network Theory,CROSS_FAMILY,MODERATE,Related families: Math & statistics and Deep learning
-D04,D21,Statistics Intuition,College Specialization (IIT BBS),CROSS_FAMILY,MODERATE,Related families: Math & statistics and College coursework (IIT BBS)
+D04,D21,Statistics Intuition,College Specialization (the Institute),CROSS_FAMILY,MODERATE,Related families: Math & statistics and College coursework (the Institute)
 D04,D22,Statistics Intuition,Tabular & Classic Benchmarks,CROSS_FAMILY,STRONG,Related families: Math & statistics and Classical ML
 D05,D39,Curated Roadmaps & Lists,Interview & Career Prep,SAME_FAMILY,STRONG,Both belong to Career & orientation
-D06,D03,College Prerequisite (IIT BBS),Mathematics for ML,CROSS_FAMILY,MODERATE,Related families: Math & statistics and College coursework (IIT BBS)
-D06,D04,College Prerequisite (IIT BBS),Statistics Intuition,CROSS_FAMILY,MODERATE,Related families: Math & statistics and College coursework (IIT BBS)
-D06,D07,College Prerequisite (IIT BBS),Core Classical ML,CROSS_FAMILY,MODERATE,Related families: College coursework (IIT BBS) and Classical ML
-D06,D08,College Prerequisite (IIT BBS),Tree & Ensemble Models,CROSS_FAMILY,MODERATE,Related families: College coursework (IIT BBS) and Classical ML
-D06,D09,College Prerequisite (IIT BBS),Applied Classical ML,CROSS_FAMILY,MODERATE,Related families: College coursework (IIT BBS) and Classical ML
-D06,D10,College Prerequisite (IIT BBS),Mathematical ML Theory,CROSS_FAMILY,MODERATE,Related families: College coursework (IIT BBS) and Math & statistics
-D06,D11,College Prerequisite (IIT BBS),End-to-End Classical ML,CROSS_FAMILY,MODERATE,Related families: College coursework (IIT BBS) and Classical ML
-D06,D12,College Prerequisite (IIT BBS),College Elective (IIT BBS),SAME_FAMILY; ROADMAP_PREREQUISITE,STRONG,Both belong to College coursework (IIT BBS)
-D06,D13,College Prerequisite (IIT BBS),College Core / Elective (IIT BBS),SAME_FAMILY; ROADMAP_PREREQUISITE,STRONG,Both belong to College coursework (IIT BBS)
-D06,D14,College Prerequisite (IIT BBS),Neural Networks Core,CROSS_FAMILY,MODERATE,Related families: College coursework (IIT BBS) and Deep learning
-D06,D15,College Prerequisite (IIT BBS),Visual Intuition,CROSS_FAMILY,MODERATE,Related families: College coursework (IIT BBS) and Deep learning
-D06,D16,College Prerequisite (IIT BBS),PyTorch Framework,CROSS_FAMILY,MODERATE,Related families: College coursework (IIT BBS) and Deep learning
-D06,D17,College Prerequisite (IIT BBS),From-Scratch DL & GPT,CROSS_FAMILY,MODERATE,Related families: College coursework (IIT BBS) and Deep learning
-D06,D18,College Prerequisite (IIT BBS),Practical Deep Learning,CROSS_FAMILY,MODERATE,Related families: College coursework (IIT BBS) and Deep learning
-D06,D20,College Prerequisite (IIT BBS),Neural Network Theory,CROSS_FAMILY,MODERATE,Related families: College coursework (IIT BBS) and Deep learning
-D06,D21,College Prerequisite (IIT BBS),College Specialization (IIT BBS),SAME_FAMILY,STRONG,Both belong to College coursework (IIT BBS)
-D06,D22,College Prerequisite (IIT BBS),Tabular & Classic Benchmarks,CROSS_FAMILY,MODERATE,Related families: College coursework (IIT BBS) and Classical ML
+D06,D03,College Prerequisite (the Institute),Mathematics for ML,CROSS_FAMILY,MODERATE,Related families: Math & statistics and College coursework (the Institute)
+D06,D04,College Prerequisite (the Institute),Statistics Intuition,CROSS_FAMILY,MODERATE,Related families: Math & statistics and College coursework (the Institute)
+D06,D07,College Prerequisite (the Institute),Core Classical ML,CROSS_FAMILY,MODERATE,Related families: College coursework (the Institute) and Classical ML
+D06,D08,College Prerequisite (the Institute),Tree & Ensemble Models,CROSS_FAMILY,MODERATE,Related families: College coursework (the Institute) and Classical ML
+D06,D09,College Prerequisite (the Institute),Applied Classical ML,CROSS_FAMILY,MODERATE,Related families: College coursework (the Institute) and Classical ML
+D06,D10,College Prerequisite (the Institute),Mathematical ML Theory,CROSS_FAMILY,MODERATE,Related families: College coursework (the Institute) and Math & statistics
+D06,D11,College Prerequisite (the Institute),End-to-End Classical ML,CROSS_FAMILY,MODERATE,Related families: College coursework (the Institute) and Classical ML
+D06,D12,College Prerequisite (the Institute),College Elective (the Institute),SAME_FAMILY; ROADMAP_PREREQUISITE,STRONG,Both belong to College coursework (the Institute)
+D06,D13,College Prerequisite (the Institute),College Core / Elective (the Institute),SAME_FAMILY; ROADMAP_PREREQUISITE,STRONG,Both belong to College coursework (the Institute)
+D06,D14,College Prerequisite (the Institute),Neural Networks Core,CROSS_FAMILY,MODERATE,Related families: College coursework (the Institute) and Deep learning
+D06,D15,College Prerequisite (the Institute),Visual Intuition,CROSS_FAMILY,MODERATE,Related families: College coursework (the Institute) and Deep learning
+D06,D16,College Prerequisite (the Institute),PyTorch Framework,CROSS_FAMILY,MODERATE,Related families: College coursework (the Institute) and Deep learning
+D06,D17,College Prerequisite (the Institute),From-Scratch DL & GPT,CROSS_FAMILY,MODERATE,Related families: College coursework (the Institute) and Deep learning
+D06,D18,College Prerequisite (the Institute),Practical Deep Learning,CROSS_FAMILY,MODERATE,Related families: College coursework (the Institute) and Deep learning
+D06,D20,College Prerequisite (the Institute),Neural Network Theory,CROSS_FAMILY,MODERATE,Related families: College coursework (the Institute) and Deep learning
+D06,D21,College Prerequisite (the Institute),College Specialization (the Institute),SAME_FAMILY,STRONG,Both belong to College coursework (the Institute)
+D06,D22,College Prerequisite (the Institute),Tabular & Classic Benchmarks,CROSS_FAMILY,MODERATE,Related families: College coursework (the Institute) and Classical ML
 D07,D01,Core Classical ML,Python & Data Stack,CROSS_FAMILY; ROADMAP_PREREQUISITE,STRONG,Prerequisite link across related families
 D07,D02,Core Classical ML,Developer Ecosystem,CROSS_FAMILY,MODERATE,Related families: Programming & tooling and Classical ML
 D07,D03,Core Classical ML,Mathematics for ML,CROSS_FAMILY; ROADMAP_PREREQUISITE,STRONG,Prerequisite link across related families
 D07,D04,Core Classical ML,Statistics Intuition,CROSS_FAMILY,STRONG,Related families: Math & statistics and Classical ML
-D07,D06,Core Classical ML,College Prerequisite (IIT BBS),CROSS_FAMILY,MODERATE,Related families: College coursework (IIT BBS) and Classical ML
+D07,D06,Core Classical ML,College Prerequisite (the Institute),CROSS_FAMILY,MODERATE,Related families: College coursework (the Institute) and Classical ML
 D07,D08,Core Classical ML,Tree & Ensemble Models,SAME_FAMILY,STRONG,Both belong to Classical ML
 D07,D09,Core Classical ML,Applied Classical ML,SAME_FAMILY; ROADMAP_PREREQUISITE,STRONG,Both belong to Classical ML
 D07,D10,Core Classical ML,Mathematical ML Theory,CROSS_FAMILY,STRONG,Related families: Classical ML and Math & statistics
 D07,D11,Core Classical ML,End-to-End Classical ML,SAME_FAMILY,STRONG,Both belong to Classical ML
-D07,D12,Core Classical ML,College Elective (IIT BBS),CROSS_FAMILY,MODERATE,Related families: Classical ML and College coursework (IIT BBS)
-D07,D13,Core Classical ML,College Core / Elective (IIT BBS),CROSS_FAMILY,MODERATE,Related families: Classical ML and College coursework (IIT BBS)
+D07,D12,Core Classical ML,College Elective (the Institute),CROSS_FAMILY,MODERATE,Related families: Classical ML and College coursework (the Institute)
+D07,D13,Core Classical ML,College Core / Elective (the Institute),CROSS_FAMILY,MODERATE,Related families: Classical ML and College coursework (the Institute)
 D07,D14,Core Classical ML,Neural Networks Core,CROSS_FAMILY; ROADMAP_PREREQUISITE,STRONG,Prerequisite link across related families
 D07,D15,Core Classical ML,Visual Intuition,CROSS_FAMILY,STRONG,Related families: Classical ML and Deep learning
 D07,D16,Core Classical ML,PyTorch Framework,CROSS_FAMILY,STRONG,Related families: Classical ML and Deep learning
 D07,D17,Core Classical ML,From-Scratch DL & GPT,CROSS_FAMILY,STRONG,Related families: Classical ML and Deep learning
 D07,D18,Core Classical ML,Practical Deep Learning,CROSS_FAMILY,STRONG,Related families: Classical ML and Deep learning
 D07,D20,Core Classical ML,Neural Network Theory,CROSS_FAMILY,STRONG,Related families: Classical ML and Deep learning
-D07,D21,Core Classical ML,College Specialization (IIT BBS),CROSS_FAMILY,MODERATE,Related families: Classical ML and College coursework (IIT BBS)
+D07,D21,Core Classical ML,College Specialization (the Institute),CROSS_FAMILY,MODERATE,Related families: Classical ML and College coursework (the Institute)
 D07,D22,Core Classical ML,Tabular & Classic Benchmarks,SAME_FAMILY; ROADMAP_PREREQUISITE,STRONG,Both belong to Classical ML
 D07,D24,Core Classical ML,Experiment Tracking,CROSS_FAMILY,MODERATE,Related families: Classical ML and Programming & tooling
 D07,D31,Core Classical ML,MLOps & Production,CROSS_FAMILY,MODERATE,Related families: Classical ML and Programming & tooling
@@ -107,20 +107,20 @@ D08,D01,Tree & Ensemble Models,Python & Data Stack,CROSS_FAMILY,MODERATE,Related
 D08,D02,Tree & Ensemble Models,Developer Ecosystem,CROSS_FAMILY,MODERATE,Related families: Programming & tooling and Classical ML
 D08,D03,Tree & Ensemble Models,Mathematics for ML,CROSS_FAMILY,STRONG,Related families: Math & statistics and Classical ML
 D08,D04,Tree & Ensemble Models,Statistics Intuition,CROSS_FAMILY; ROADMAP_PREREQUISITE,STRONG,Prerequisite link across related families
-D08,D06,Tree & Ensemble Models,College Prerequisite (IIT BBS),CROSS_FAMILY,MODERATE,Related families: College coursework (IIT BBS) and Classical ML
+D08,D06,Tree & Ensemble Models,College Prerequisite (the Institute),CROSS_FAMILY,MODERATE,Related families: College coursework (the Institute) and Classical ML
 D08,D07,Tree & Ensemble Models,Core Classical ML,SAME_FAMILY,STRONG,Both belong to Classical ML
 D08,D09,Tree & Ensemble Models,Applied Classical ML,SAME_FAMILY,STRONG,Both belong to Classical ML
 D08,D10,Tree & Ensemble Models,Mathematical ML Theory,CROSS_FAMILY,STRONG,Related families: Classical ML and Math & statistics
 D08,D11,Tree & Ensemble Models,End-to-End Classical ML,SAME_FAMILY,STRONG,Both belong to Classical ML
-D08,D12,Tree & Ensemble Models,College Elective (IIT BBS),CROSS_FAMILY,MODERATE,Related families: Classical ML and College coursework (IIT BBS)
-D08,D13,Tree & Ensemble Models,College Core / Elective (IIT BBS),CROSS_FAMILY,MODERATE,Related families: Classical ML and College coursework (IIT BBS)
+D08,D12,Tree & Ensemble Models,College Elective (the Institute),CROSS_FAMILY,MODERATE,Related families: Classical ML and College coursework (the Institute)
+D08,D13,Tree & Ensemble Models,College Core / Elective (the Institute),CROSS_FAMILY,MODERATE,Related families: Classical ML and College coursework (the Institute)
 D08,D14,Tree & Ensemble Models,Neural Networks Core,CROSS_FAMILY,STRONG,Related families: Classical ML and Deep learning
 D08,D15,Tree & Ensemble Models,Visual Intuition,CROSS_FAMILY,STRONG,Related families: Classical ML and Deep learning
 D08,D16,Tree & Ensemble Models,PyTorch Framework,CROSS_FAMILY,STRONG,Related families: Classical ML and Deep learning
 D08,D17,Tree & Ensemble Models,From-Scratch DL & GPT,CROSS_FAMILY,STRONG,Related families: Classical ML and Deep learning
 D08,D18,Tree & Ensemble Models,Practical Deep Learning,CROSS_FAMILY,STRONG,Related families: Classical ML and Deep learning
 D08,D20,Tree & Ensemble Models,Neural Network Theory,CROSS_FAMILY,STRONG,Related families: Classical ML and Deep learning
-D08,D21,Tree & Ensemble Models,College Specialization (IIT BBS),CROSS_FAMILY,MODERATE,Related families: Classical ML and College coursework (IIT BBS)
+D08,D21,Tree & Ensemble Models,College Specialization (the Institute),CROSS_FAMILY,MODERATE,Related families: Classical ML and College coursework (the Institute)
 D08,D22,Tree & Ensemble Models,Tabular & Classic Benchmarks,SAME_FAMILY,STRONG,Both belong to Classical ML
 D08,D24,Tree & Ensemble Models,Experiment Tracking,CROSS_FAMILY,MODERATE,Related families: Classical ML and Programming & tooling
 D08,D31,Tree & Ensemble Models,MLOps & Production,CROSS_FAMILY,MODERATE,Related families: Classical ML and Programming & tooling
@@ -128,114 +128,114 @@ D09,D01,Applied Classical ML,Python & Data Stack,CROSS_FAMILY; ROADMAP_PREREQUIS
 D09,D02,Applied Classical ML,Developer Ecosystem,CROSS_FAMILY,MODERATE,Related families: Programming & tooling and Classical ML
 D09,D03,Applied Classical ML,Mathematics for ML,CROSS_FAMILY,STRONG,Related families: Math & statistics and Classical ML
 D09,D04,Applied Classical ML,Statistics Intuition,CROSS_FAMILY,STRONG,Related families: Math & statistics and Classical ML
-D09,D06,Applied Classical ML,College Prerequisite (IIT BBS),CROSS_FAMILY,MODERATE,Related families: College coursework (IIT BBS) and Classical ML
+D09,D06,Applied Classical ML,College Prerequisite (the Institute),CROSS_FAMILY,MODERATE,Related families: College coursework (the Institute) and Classical ML
 D09,D07,Applied Classical ML,Core Classical ML,SAME_FAMILY; ROADMAP_PREREQUISITE,STRONG,Both belong to Classical ML
 D09,D08,Applied Classical ML,Tree & Ensemble Models,SAME_FAMILY,STRONG,Both belong to Classical ML
 D09,D10,Applied Classical ML,Mathematical ML Theory,CROSS_FAMILY,STRONG,Related families: Classical ML and Math & statistics
 D09,D11,Applied Classical ML,End-to-End Classical ML,SAME_FAMILY,STRONG,Both belong to Classical ML
-D09,D12,Applied Classical ML,College Elective (IIT BBS),CROSS_FAMILY,MODERATE,Related families: Classical ML and College coursework (IIT BBS)
-D09,D13,Applied Classical ML,College Core / Elective (IIT BBS),CROSS_FAMILY,MODERATE,Related families: Classical ML and College coursework (IIT BBS)
+D09,D12,Applied Classical ML,College Elective (the Institute),CROSS_FAMILY,MODERATE,Related families: Classical ML and College coursework (the Institute)
+D09,D13,Applied Classical ML,College Core / Elective (the Institute),CROSS_FAMILY,MODERATE,Related families: Classical ML and College coursework (the Institute)
 D09,D14,Applied Classical ML,Neural Networks Core,CROSS_FAMILY,STRONG,Related families: Classical ML and Deep learning
 D09,D15,Applied Classical ML,Visual Intuition,CROSS_FAMILY,STRONG,Related families: Classical ML and Deep learning
 D09,D16,Applied Classical ML,PyTorch Framework,CROSS_FAMILY,STRONG,Related families: Classical ML and Deep learning
 D09,D17,Applied Classical ML,From-Scratch DL & GPT,CROSS_FAMILY,STRONG,Related families: Classical ML and Deep learning
 D09,D18,Applied Classical ML,Practical Deep Learning,CROSS_FAMILY,STRONG,Related families: Classical ML and Deep learning
 D09,D20,Applied Classical ML,Neural Network Theory,CROSS_FAMILY,STRONG,Related families: Classical ML and Deep learning
-D09,D21,Applied Classical ML,College Specialization (IIT BBS),CROSS_FAMILY,MODERATE,Related families: Classical ML and College coursework (IIT BBS)
+D09,D21,Applied Classical ML,College Specialization (the Institute),CROSS_FAMILY,MODERATE,Related families: Classical ML and College coursework (the Institute)
 D09,D22,Applied Classical ML,Tabular & Classic Benchmarks,SAME_FAMILY,STRONG,Both belong to Classical ML
 D09,D24,Applied Classical ML,Experiment Tracking,CROSS_FAMILY,MODERATE,Related families: Classical ML and Programming & tooling
 D09,D31,Applied Classical ML,MLOps & Production,CROSS_FAMILY; ROADMAP_PREREQUISITE,STRONG,Prerequisite link across related families
 D10,D03,Mathematical ML Theory,Mathematics for ML,SAME_FAMILY; ROADMAP_PREREQUISITE,STRONG,Both belong to Math & statistics
 D10,D04,Mathematical ML Theory,Statistics Intuition,SAME_FAMILY,STRONG,Both belong to Math & statistics
-D10,D06,Mathematical ML Theory,College Prerequisite (IIT BBS),CROSS_FAMILY,MODERATE,Related families: College coursework (IIT BBS) and Math & statistics
+D10,D06,Mathematical ML Theory,College Prerequisite (the Institute),CROSS_FAMILY,MODERATE,Related families: College coursework (the Institute) and Math & statistics
 D10,D07,Mathematical ML Theory,Core Classical ML,CROSS_FAMILY,STRONG,Related families: Classical ML and Math & statistics
 D10,D08,Mathematical ML Theory,Tree & Ensemble Models,CROSS_FAMILY,STRONG,Related families: Classical ML and Math & statistics
 D10,D09,Mathematical ML Theory,Applied Classical ML,CROSS_FAMILY,STRONG,Related families: Classical ML and Math & statistics
 D10,D11,Mathematical ML Theory,End-to-End Classical ML,CROSS_FAMILY,STRONG,Related families: Math & statistics and Classical ML
-D10,D12,Mathematical ML Theory,College Elective (IIT BBS),CROSS_FAMILY,MODERATE,Related families: Math & statistics and College coursework (IIT BBS)
-D10,D13,Mathematical ML Theory,College Core / Elective (IIT BBS),CROSS_FAMILY,MODERATE,Related families: Math & statistics and College coursework (IIT BBS)
+D10,D12,Mathematical ML Theory,College Elective (the Institute),CROSS_FAMILY,MODERATE,Related families: Math & statistics and College coursework (the Institute)
+D10,D13,Mathematical ML Theory,College Core / Elective (the Institute),CROSS_FAMILY,MODERATE,Related families: Math & statistics and College coursework (the Institute)
 D10,D14,Mathematical ML Theory,Neural Networks Core,CROSS_FAMILY,MODERATE,Related families: Math & statistics and Deep learning
 D10,D15,Mathematical ML Theory,Visual Intuition,CROSS_FAMILY,MODERATE,Related families: Math & statistics and Deep learning
 D10,D16,Mathematical ML Theory,PyTorch Framework,CROSS_FAMILY,MODERATE,Related families: Math & statistics and Deep learning
 D10,D17,Mathematical ML Theory,From-Scratch DL & GPT,CROSS_FAMILY,MODERATE,Related families: Math & statistics and Deep learning
 D10,D18,Mathematical ML Theory,Practical Deep Learning,CROSS_FAMILY,MODERATE,Related families: Math & statistics and Deep learning
 D10,D20,Mathematical ML Theory,Neural Network Theory,CROSS_FAMILY,MODERATE,Related families: Math & statistics and Deep learning
-D10,D21,Mathematical ML Theory,College Specialization (IIT BBS),CROSS_FAMILY,MODERATE,Related families: Math & statistics and College coursework (IIT BBS)
+D10,D21,Mathematical ML Theory,College Specialization (the Institute),CROSS_FAMILY,MODERATE,Related families: Math & statistics and College coursework (the Institute)
 D10,D22,Mathematical ML Theory,Tabular & Classic Benchmarks,CROSS_FAMILY,STRONG,Related families: Math & statistics and Classical ML
 D11,D01,End-to-End Classical ML,Python & Data Stack,CROSS_FAMILY; ROADMAP_PREREQUISITE,STRONG,Prerequisite link across related families
 D11,D02,End-to-End Classical ML,Developer Ecosystem,CROSS_FAMILY,MODERATE,Related families: Programming & tooling and Classical ML
 D11,D03,End-to-End Classical ML,Mathematics for ML,CROSS_FAMILY,STRONG,Related families: Math & statistics and Classical ML
 D11,D04,End-to-End Classical ML,Statistics Intuition,CROSS_FAMILY,STRONG,Related families: Math & statistics and Classical ML
-D11,D06,End-to-End Classical ML,College Prerequisite (IIT BBS),CROSS_FAMILY,MODERATE,Related families: College coursework (IIT BBS) and Classical ML
+D11,D06,End-to-End Classical ML,College Prerequisite (the Institute),CROSS_FAMILY,MODERATE,Related families: College coursework (the Institute) and Classical ML
 D11,D07,End-to-End Classical ML,Core Classical ML,SAME_FAMILY,STRONG,Both belong to Classical ML
 D11,D08,End-to-End Classical ML,Tree & Ensemble Models,SAME_FAMILY,STRONG,Both belong to Classical ML
 D11,D09,End-to-End Classical ML,Applied Classical ML,SAME_FAMILY,STRONG,Both belong to Classical ML
 D11,D10,End-to-End Classical ML,Mathematical ML Theory,CROSS_FAMILY,STRONG,Related families: Math & statistics and Classical ML
-D11,D12,End-to-End Classical ML,College Elective (IIT BBS),CROSS_FAMILY,MODERATE,Related families: Classical ML and College coursework (IIT BBS)
-D11,D13,End-to-End Classical ML,College Core / Elective (IIT BBS),CROSS_FAMILY,MODERATE,Related families: Classical ML and College coursework (IIT BBS)
+D11,D12,End-to-End Classical ML,College Elective (the Institute),CROSS_FAMILY,MODERATE,Related families: Classical ML and College coursework (the Institute)
+D11,D13,End-to-End Classical ML,College Core / Elective (the Institute),CROSS_FAMILY,MODERATE,Related families: Classical ML and College coursework (the Institute)
 D11,D14,End-to-End Classical ML,Neural Networks Core,CROSS_FAMILY,STRONG,Related families: Classical ML and Deep learning
 D11,D15,End-to-End Classical ML,Visual Intuition,CROSS_FAMILY,STRONG,Related families: Classical ML and Deep learning
 D11,D16,End-to-End Classical ML,PyTorch Framework,CROSS_FAMILY,STRONG,Related families: Classical ML and Deep learning
 D11,D17,End-to-End Classical ML,From-Scratch DL & GPT,CROSS_FAMILY,STRONG,Related families: Classical ML and Deep learning
 D11,D18,End-to-End Classical ML,Practical Deep Learning,CROSS_FAMILY,STRONG,Related families: Classical ML and Deep learning
 D11,D20,End-to-End Classical ML,Neural Network Theory,CROSS_FAMILY,STRONG,Related families: Classical ML and Deep learning
-D11,D21,End-to-End Classical ML,College Specialization (IIT BBS),CROSS_FAMILY,MODERATE,Related families: Classical ML and College coursework (IIT BBS)
+D11,D21,End-to-End Classical ML,College Specialization (the Institute),CROSS_FAMILY,MODERATE,Related families: Classical ML and College coursework (the Institute)
 D11,D22,End-to-End Classical ML,Tabular & Classic Benchmarks,SAME_FAMILY,STRONG,Both belong to Classical ML
 D11,D24,End-to-End Classical ML,Experiment Tracking,CROSS_FAMILY,MODERATE,Related families: Classical ML and Programming & tooling
 D11,D31,End-to-End Classical ML,MLOps & Production,CROSS_FAMILY,MODERATE,Related families: Classical ML and Programming & tooling
-D12,D03,College Elective (IIT BBS),Mathematics for ML,CROSS_FAMILY,MODERATE,Related families: Math & statistics and College coursework (IIT BBS)
-D12,D04,College Elective (IIT BBS),Statistics Intuition,CROSS_FAMILY,MODERATE,Related families: Math & statistics and College coursework (IIT BBS)
-D12,D06,College Elective (IIT BBS),College Prerequisite (IIT BBS),SAME_FAMILY; ROADMAP_PREREQUISITE,STRONG,Both belong to College coursework (IIT BBS)
-D12,D07,College Elective (IIT BBS),Core Classical ML,CROSS_FAMILY,MODERATE,Related families: Classical ML and College coursework (IIT BBS)
-D12,D08,College Elective (IIT BBS),Tree & Ensemble Models,CROSS_FAMILY,MODERATE,Related families: Classical ML and College coursework (IIT BBS)
-D12,D09,College Elective (IIT BBS),Applied Classical ML,CROSS_FAMILY,MODERATE,Related families: Classical ML and College coursework (IIT BBS)
-D12,D10,College Elective (IIT BBS),Mathematical ML Theory,CROSS_FAMILY,MODERATE,Related families: Math & statistics and College coursework (IIT BBS)
-D12,D11,College Elective (IIT BBS),End-to-End Classical ML,CROSS_FAMILY,MODERATE,Related families: Classical ML and College coursework (IIT BBS)
-D12,D13,College Elective (IIT BBS),College Core / Elective (IIT BBS),SAME_FAMILY,STRONG,Both belong to College coursework (IIT BBS)
-D12,D14,College Elective (IIT BBS),Neural Networks Core,CROSS_FAMILY,MODERATE,Related families: College coursework (IIT BBS) and Deep learning
-D12,D15,College Elective (IIT BBS),Visual Intuition,CROSS_FAMILY,MODERATE,Related families: College coursework (IIT BBS) and Deep learning
-D12,D16,College Elective (IIT BBS),PyTorch Framework,CROSS_FAMILY,MODERATE,Related families: College coursework (IIT BBS) and Deep learning
-D12,D17,College Elective (IIT BBS),From-Scratch DL & GPT,CROSS_FAMILY,MODERATE,Related families: College coursework (IIT BBS) and Deep learning
-D12,D18,College Elective (IIT BBS),Practical Deep Learning,CROSS_FAMILY,MODERATE,Related families: College coursework (IIT BBS) and Deep learning
-D12,D20,College Elective (IIT BBS),Neural Network Theory,CROSS_FAMILY,MODERATE,Related families: College coursework (IIT BBS) and Deep learning
-D12,D21,College Elective (IIT BBS),College Specialization (IIT BBS),SAME_FAMILY; ROADMAP_PREREQUISITE,STRONG,Both belong to College coursework (IIT BBS)
-D12,D22,College Elective (IIT BBS),Tabular & Classic Benchmarks,CROSS_FAMILY,MODERATE,Related families: College coursework (IIT BBS) and Classical ML
-D13,D03,College Core / Elective (IIT BBS),Mathematics for ML,CROSS_FAMILY,MODERATE,Related families: Math & statistics and College coursework (IIT BBS)
-D13,D04,College Core / Elective (IIT BBS),Statistics Intuition,CROSS_FAMILY,MODERATE,Related families: Math & statistics and College coursework (IIT BBS)
-D13,D06,College Core / Elective (IIT BBS),College Prerequisite (IIT BBS),SAME_FAMILY; ROADMAP_PREREQUISITE,STRONG,Both belong to College coursework (IIT BBS)
-D13,D07,College Core / Elective (IIT BBS),Core Classical ML,CROSS_FAMILY,MODERATE,Related families: Classical ML and College coursework (IIT BBS)
-D13,D08,College Core / Elective (IIT BBS),Tree & Ensemble Models,CROSS_FAMILY,MODERATE,Related families: Classical ML and College coursework (IIT BBS)
-D13,D09,College Core / Elective (IIT BBS),Applied Classical ML,CROSS_FAMILY,MODERATE,Related families: Classical ML and College coursework (IIT BBS)
-D13,D10,College Core / Elective (IIT BBS),Mathematical ML Theory,CROSS_FAMILY,MODERATE,Related families: Math & statistics and College coursework (IIT BBS)
-D13,D11,College Core / Elective (IIT BBS),End-to-End Classical ML,CROSS_FAMILY,MODERATE,Related families: Classical ML and College coursework (IIT BBS)
-D13,D12,College Core / Elective (IIT BBS),College Elective (IIT BBS),SAME_FAMILY,STRONG,Both belong to College coursework (IIT BBS)
-D13,D14,College Core / Elective (IIT BBS),Neural Networks Core,CROSS_FAMILY,MODERATE,Related families: College coursework (IIT BBS) and Deep learning
-D13,D15,College Core / Elective (IIT BBS),Visual Intuition,CROSS_FAMILY,MODERATE,Related families: College coursework (IIT BBS) and Deep learning
-D13,D16,College Core / Elective (IIT BBS),PyTorch Framework,CROSS_FAMILY,MODERATE,Related families: College coursework (IIT BBS) and Deep learning
-D13,D17,College Core / Elective (IIT BBS),From-Scratch DL & GPT,CROSS_FAMILY,MODERATE,Related families: College coursework (IIT BBS) and Deep learning
-D13,D18,College Core / Elective (IIT BBS),Practical Deep Learning,CROSS_FAMILY,MODERATE,Related families: College coursework (IIT BBS) and Deep learning
-D13,D20,College Core / Elective (IIT BBS),Neural Network Theory,CROSS_FAMILY,MODERATE,Related families: College coursework (IIT BBS) and Deep learning
-D13,D21,College Core / Elective (IIT BBS),College Specialization (IIT BBS),SAME_FAMILY,STRONG,Both belong to College coursework (IIT BBS)
-D13,D22,College Core / Elective (IIT BBS),Tabular & Classic Benchmarks,CROSS_FAMILY,MODERATE,Related families: College coursework (IIT BBS) and Classical ML
+D12,D03,College Elective (the Institute),Mathematics for ML,CROSS_FAMILY,MODERATE,Related families: Math & statistics and College coursework (the Institute)
+D12,D04,College Elective (the Institute),Statistics Intuition,CROSS_FAMILY,MODERATE,Related families: Math & statistics and College coursework (the Institute)
+D12,D06,College Elective (the Institute),College Prerequisite (the Institute),SAME_FAMILY; ROADMAP_PREREQUISITE,STRONG,Both belong to College coursework (the Institute)
+D12,D07,College Elective (the Institute),Core Classical ML,CROSS_FAMILY,MODERATE,Related families: Classical ML and College coursework (the Institute)
+D12,D08,College Elective (the Institute),Tree & Ensemble Models,CROSS_FAMILY,MODERATE,Related families: Classical ML and College coursework (the Institute)
+D12,D09,College Elective (the Institute),Applied Classical ML,CROSS_FAMILY,MODERATE,Related families: Classical ML and College coursework (the Institute)
+D12,D10,College Elective (the Institute),Mathematical ML Theory,CROSS_FAMILY,MODERATE,Related families: Math & statistics and College coursework (the Institute)
+D12,D11,College Elective (the Institute),End-to-End Classical ML,CROSS_FAMILY,MODERATE,Related families: Classical ML and College coursework (the Institute)
+D12,D13,College Elective (the Institute),College Core / Elective (the Institute),SAME_FAMILY,STRONG,Both belong to College coursework (the Institute)
+D12,D14,College Elective (the Institute),Neural Networks Core,CROSS_FAMILY,MODERATE,Related families: College coursework (the Institute) and Deep learning
+D12,D15,College Elective (the Institute),Visual Intuition,CROSS_FAMILY,MODERATE,Related families: College coursework (the Institute) and Deep learning
+D12,D16,College Elective (the Institute),PyTorch Framework,CROSS_FAMILY,MODERATE,Related families: College coursework (the Institute) and Deep learning
+D12,D17,College Elective (the Institute),From-Scratch DL & GPT,CROSS_FAMILY,MODERATE,Related families: College coursework (the Institute) and Deep learning
+D12,D18,College Elective (the Institute),Practical Deep Learning,CROSS_FAMILY,MODERATE,Related families: College coursework (the Institute) and Deep learning
+D12,D20,College Elective (the Institute),Neural Network Theory,CROSS_FAMILY,MODERATE,Related families: College coursework (the Institute) and Deep learning
+D12,D21,College Elective (the Institute),College Specialization (the Institute),SAME_FAMILY; ROADMAP_PREREQUISITE,STRONG,Both belong to College coursework (the Institute)
+D12,D22,College Elective (the Institute),Tabular & Classic Benchmarks,CROSS_FAMILY,MODERATE,Related families: College coursework (the Institute) and Classical ML
+D13,D03,College Core / Elective (the Institute),Mathematics for ML,CROSS_FAMILY,MODERATE,Related families: Math & statistics and College coursework (the Institute)
+D13,D04,College Core / Elective (the Institute),Statistics Intuition,CROSS_FAMILY,MODERATE,Related families: Math & statistics and College coursework (the Institute)
+D13,D06,College Core / Elective (the Institute),College Prerequisite (the Institute),SAME_FAMILY; ROADMAP_PREREQUISITE,STRONG,Both belong to College coursework (the Institute)
+D13,D07,College Core / Elective (the Institute),Core Classical ML,CROSS_FAMILY,MODERATE,Related families: Classical ML and College coursework (the Institute)
+D13,D08,College Core / Elective (the Institute),Tree & Ensemble Models,CROSS_FAMILY,MODERATE,Related families: Classical ML and College coursework (the Institute)
+D13,D09,College Core / Elective (the Institute),Applied Classical ML,CROSS_FAMILY,MODERATE,Related families: Classical ML and College coursework (the Institute)
+D13,D10,College Core / Elective (the Institute),Mathematical ML Theory,CROSS_FAMILY,MODERATE,Related families: Math & statistics and College coursework (the Institute)
+D13,D11,College Core / Elective (the Institute),End-to-End Classical ML,CROSS_FAMILY,MODERATE,Related families: Classical ML and College coursework (the Institute)
+D13,D12,College Core / Elective (the Institute),College Elective (the Institute),SAME_FAMILY,STRONG,Both belong to College coursework (the Institute)
+D13,D14,College Core / Elective (the Institute),Neural Networks Core,CROSS_FAMILY,MODERATE,Related families: College coursework (the Institute) and Deep learning
+D13,D15,College Core / Elective (the Institute),Visual Intuition,CROSS_FAMILY,MODERATE,Related families: College coursework (the Institute) and Deep learning
+D13,D16,College Core / Elective (the Institute),PyTorch Framework,CROSS_FAMILY,MODERATE,Related families: College coursework (the Institute) and Deep learning
+D13,D17,College Core / Elective (the Institute),From-Scratch DL & GPT,CROSS_FAMILY,MODERATE,Related families: College coursework (the Institute) and Deep learning
+D13,D18,College Core / Elective (the Institute),Practical Deep Learning,CROSS_FAMILY,MODERATE,Related families: College coursework (the Institute) and Deep learning
+D13,D20,College Core / Elective (the Institute),Neural Network Theory,CROSS_FAMILY,MODERATE,Related families: College coursework (the Institute) and Deep learning
+D13,D21,College Core / Elective (the Institute),College Specialization (the Institute),SAME_FAMILY,STRONG,Both belong to College coursework (the Institute)
+D13,D22,College Core / Elective (the Institute),Tabular & Classic Benchmarks,CROSS_FAMILY,MODERATE,Related families: College coursework (the Institute) and Classical ML
 D14,D01,Neural Networks Core,Python & Data Stack,CROSS_FAMILY,MODERATE,Related families: Programming & tooling and Deep learning
 D14,D02,Neural Networks Core,Developer Ecosystem,CROSS_FAMILY,MODERATE,Related families: Programming & tooling and Deep learning
 D14,D03,Neural Networks Core,Mathematics for ML,CROSS_FAMILY,MODERATE,Related families: Math & statistics and Deep learning
 D14,D04,Neural Networks Core,Statistics Intuition,CROSS_FAMILY,MODERATE,Related families: Math & statistics and Deep learning
-D14,D06,Neural Networks Core,College Prerequisite (IIT BBS),CROSS_FAMILY,MODERATE,Related families: College coursework (IIT BBS) and Deep learning
+D14,D06,Neural Networks Core,College Prerequisite (the Institute),CROSS_FAMILY,MODERATE,Related families: College coursework (the Institute) and Deep learning
 D14,D07,Neural Networks Core,Core Classical ML,CROSS_FAMILY; ROADMAP_PREREQUISITE,STRONG,Prerequisite link across related families
 D14,D08,Neural Networks Core,Tree & Ensemble Models,CROSS_FAMILY,STRONG,Related families: Classical ML and Deep learning
 D14,D09,Neural Networks Core,Applied Classical ML,CROSS_FAMILY,STRONG,Related families: Classical ML and Deep learning
 D14,D10,Neural Networks Core,Mathematical ML Theory,CROSS_FAMILY,MODERATE,Related families: Math & statistics and Deep learning
 D14,D11,Neural Networks Core,End-to-End Classical ML,CROSS_FAMILY,STRONG,Related families: Classical ML and Deep learning
-D14,D12,Neural Networks Core,College Elective (IIT BBS),CROSS_FAMILY,MODERATE,Related families: College coursework (IIT BBS) and Deep learning
-D14,D13,Neural Networks Core,College Core / Elective (IIT BBS),CROSS_FAMILY,MODERATE,Related families: College coursework (IIT BBS) and Deep learning
+D14,D12,Neural Networks Core,College Elective (the Institute),CROSS_FAMILY,MODERATE,Related families: College coursework (the Institute) and Deep learning
+D14,D13,Neural Networks Core,College Core / Elective (the Institute),CROSS_FAMILY,MODERATE,Related families: College coursework (the Institute) and Deep learning
 D14,D15,Neural Networks Core,Visual Intuition,SAME_FAMILY,STRONG,Both belong to Deep learning
 D14,D16,Neural Networks Core,PyTorch Framework,SAME_FAMILY,STRONG,Both belong to Deep learning
 D14,D17,Neural Networks Core,From-Scratch DL & GPT,SAME_FAMILY,STRONG,Both belong to Deep learning
 D14,D18,Neural Networks Core,Practical Deep Learning,SAME_FAMILY,STRONG,Both belong to Deep learning
 D14,D19,Neural Networks Core,Computer Vision,CROSS_FAMILY; ROADMAP_PREREQUISITE,STRONG,Prerequisite link across related families
 D14,D20,Neural Networks Core,Neural Network Theory,SAME_FAMILY; ROADMAP_PREREQUISITE,STRONG,Both belong to Deep learning
-D14,D21,Neural Networks Core,College Specialization (IIT BBS),CROSS_FAMILY,MODERATE,Related families: Deep learning and College coursework (IIT BBS)
+D14,D21,Neural Networks Core,College Specialization (the Institute),CROSS_FAMILY,MODERATE,Related families: Deep learning and College coursework (the Institute)
 D14,D22,Neural Networks Core,Tabular & Classic Benchmarks,CROSS_FAMILY,STRONG,Related families: Deep learning and Classical ML
 D14,D23,Neural Networks Core,Computer Vision Projects,CROSS_FAMILY,STRONG,Related families: Deep learning and Computer vision
 D14,D24,Neural Networks Core,Experiment Tracking,CROSS_FAMILY,MODERATE,Related families: Deep learning and Programming & tooling
@@ -256,21 +256,21 @@ D15,D01,Visual Intuition,Python & Data Stack,CROSS_FAMILY,MODERATE,Related famil
 D15,D02,Visual Intuition,Developer Ecosystem,CROSS_FAMILY,MODERATE,Related families: Programming & tooling and Deep learning
 D15,D03,Visual Intuition,Mathematics for ML,CROSS_FAMILY; ROADMAP_PREREQUISITE,STRONG,Prerequisite link across related families
 D15,D04,Visual Intuition,Statistics Intuition,CROSS_FAMILY,MODERATE,Related families: Math & statistics and Deep learning
-D15,D06,Visual Intuition,College Prerequisite (IIT BBS),CROSS_FAMILY,MODERATE,Related families: College coursework (IIT BBS) and Deep learning
+D15,D06,Visual Intuition,College Prerequisite (the Institute),CROSS_FAMILY,MODERATE,Related families: College coursework (the Institute) and Deep learning
 D15,D07,Visual Intuition,Core Classical ML,CROSS_FAMILY,STRONG,Related families: Classical ML and Deep learning
 D15,D08,Visual Intuition,Tree & Ensemble Models,CROSS_FAMILY,STRONG,Related families: Classical ML and Deep learning
 D15,D09,Visual Intuition,Applied Classical ML,CROSS_FAMILY,STRONG,Related families: Classical ML and Deep learning
 D15,D10,Visual Intuition,Mathematical ML Theory,CROSS_FAMILY,MODERATE,Related families: Math & statistics and Deep learning
 D15,D11,Visual Intuition,End-to-End Classical ML,CROSS_FAMILY,STRONG,Related families: Classical ML and Deep learning
-D15,D12,Visual Intuition,College Elective (IIT BBS),CROSS_FAMILY,MODERATE,Related families: College coursework (IIT BBS) and Deep learning
-D15,D13,Visual Intuition,College Core / Elective (IIT BBS),CROSS_FAMILY,MODERATE,Related families: College coursework (IIT BBS) and Deep learning
+D15,D12,Visual Intuition,College Elective (the Institute),CROSS_FAMILY,MODERATE,Related families: College coursework (the Institute) and Deep learning
+D15,D13,Visual Intuition,College Core / Elective (the Institute),CROSS_FAMILY,MODERATE,Related families: College coursework (the Institute) and Deep learning
 D15,D14,Visual Intuition,Neural Networks Core,SAME_FAMILY,STRONG,Both belong to Deep learning
 D15,D16,Visual Intuition,PyTorch Framework,SAME_FAMILY,STRONG,Both belong to Deep learning
 D15,D17,Visual Intuition,From-Scratch DL & GPT,SAME_FAMILY,STRONG,Both belong to Deep learning
 D15,D18,Visual Intuition,Practical Deep Learning,SAME_FAMILY,STRONG,Both belong to Deep learning
 D15,D19,Visual Intuition,Computer Vision,CROSS_FAMILY,STRONG,Related families: Deep learning and Computer vision
 D15,D20,Visual Intuition,Neural Network Theory,SAME_FAMILY,STRONG,Both belong to Deep learning
-D15,D21,Visual Intuition,College Specialization (IIT BBS),CROSS_FAMILY,MODERATE,Related families: Deep learning and College coursework (IIT BBS)
+D15,D21,Visual Intuition,College Specialization (the Institute),CROSS_FAMILY,MODERATE,Related families: Deep learning and College coursework (the Institute)
 D15,D22,Visual Intuition,Tabular & Classic Benchmarks,CROSS_FAMILY,STRONG,Related families: Deep learning and Classical ML
 D15,D23,Visual Intuition,Computer Vision Projects,CROSS_FAMILY,STRONG,Related families: Deep learning and Computer vision
 D15,D24,Visual Intuition,Experiment Tracking,CROSS_FAMILY,MODERATE,Related families: Deep learning and Programming & tooling
@@ -286,21 +286,21 @@ D16,D01,PyTorch Framework,Python & Data Stack,CROSS_FAMILY; ROADMAP_PREREQUISITE
 D16,D02,PyTorch Framework,Developer Ecosystem,CROSS_FAMILY,MODERATE,Related families: Programming & tooling and Deep learning
 D16,D03,PyTorch Framework,Mathematics for ML,CROSS_FAMILY,MODERATE,Related families: Math & statistics and Deep learning
 D16,D04,PyTorch Framework,Statistics Intuition,CROSS_FAMILY,MODERATE,Related families: Math & statistics and Deep learning
-D16,D06,PyTorch Framework,College Prerequisite (IIT BBS),CROSS_FAMILY,MODERATE,Related families: College coursework (IIT BBS) and Deep learning
+D16,D06,PyTorch Framework,College Prerequisite (the Institute),CROSS_FAMILY,MODERATE,Related families: College coursework (the Institute) and Deep learning
 D16,D07,PyTorch Framework,Core Classical ML,CROSS_FAMILY,STRONG,Related families: Classical ML and Deep learning
 D16,D08,PyTorch Framework,Tree & Ensemble Models,CROSS_FAMILY,STRONG,Related families: Classical ML and Deep learning
 D16,D09,PyTorch Framework,Applied Classical ML,CROSS_FAMILY,STRONG,Related families: Classical ML and Deep learning
 D16,D10,PyTorch Framework,Mathematical ML Theory,CROSS_FAMILY,MODERATE,Related families: Math & statistics and Deep learning
 D16,D11,PyTorch Framework,End-to-End Classical ML,CROSS_FAMILY,STRONG,Related families: Classical ML and Deep learning
-D16,D12,PyTorch Framework,College Elective (IIT BBS),CROSS_FAMILY,MODERATE,Related families: College coursework (IIT BBS) and Deep learning
-D16,D13,PyTorch Framework,College Core / Elective (IIT BBS),CROSS_FAMILY,MODERATE,Related families: College coursework (IIT BBS) and Deep learning
+D16,D12,PyTorch Framework,College Elective (the Institute),CROSS_FAMILY,MODERATE,Related families: College coursework (the Institute) and Deep learning
+D16,D13,PyTorch Framework,College Core / Elective (the Institute),CROSS_FAMILY,MODERATE,Related families: College coursework (the Institute) and Deep learning
 D16,D14,PyTorch Framework,Neural Networks Core,SAME_FAMILY,STRONG,Both belong to Deep learning
 D16,D15,PyTorch Framework,Visual Intuition,SAME_FAMILY,STRONG,Both belong to Deep learning
 D16,D17,PyTorch Framework,From-Scratch DL & GPT,SAME_FAMILY; ROADMAP_PREREQUISITE,STRONG,Both belong to Deep learning
 D16,D18,PyTorch Framework,Practical Deep Learning,SAME_FAMILY,STRONG,Both belong to Deep learning
 D16,D19,PyTorch Framework,Computer Vision,CROSS_FAMILY,STRONG,Related families: Deep learning and Computer vision
 D16,D20,PyTorch Framework,Neural Network Theory,SAME_FAMILY,STRONG,Both belong to Deep learning
-D16,D21,PyTorch Framework,College Specialization (IIT BBS),CROSS_FAMILY,MODERATE,Related families: Deep learning and College coursework (IIT BBS)
+D16,D21,PyTorch Framework,College Specialization (the Institute),CROSS_FAMILY,MODERATE,Related families: Deep learning and College coursework (the Institute)
 D16,D22,PyTorch Framework,Tabular & Classic Benchmarks,CROSS_FAMILY,STRONG,Related families: Deep learning and Classical ML
 D16,D23,PyTorch Framework,Computer Vision Projects,CROSS_FAMILY; ROADMAP_PREREQUISITE,STRONG,Prerequisite link across related families
 D16,D24,PyTorch Framework,Experiment Tracking,CROSS_FAMILY; ROADMAP_PREREQUISITE,STRONG,Prerequisite link across related families
@@ -316,21 +316,21 @@ D17,D01,From-Scratch DL & GPT,Python & Data Stack,CROSS_FAMILY; ROADMAP_PREREQUI
 D17,D02,From-Scratch DL & GPT,Developer Ecosystem,CROSS_FAMILY,MODERATE,Related families: Programming & tooling and Deep learning
 D17,D03,From-Scratch DL & GPT,Mathematics for ML,CROSS_FAMILY,MODERATE,Related families: Math & statistics and Deep learning
 D17,D04,From-Scratch DL & GPT,Statistics Intuition,CROSS_FAMILY,MODERATE,Related families: Math & statistics and Deep learning
-D17,D06,From-Scratch DL & GPT,College Prerequisite (IIT BBS),CROSS_FAMILY,MODERATE,Related families: College coursework (IIT BBS) and Deep learning
+D17,D06,From-Scratch DL & GPT,College Prerequisite (the Institute),CROSS_FAMILY,MODERATE,Related families: College coursework (the Institute) and Deep learning
 D17,D07,From-Scratch DL & GPT,Core Classical ML,CROSS_FAMILY,STRONG,Related families: Classical ML and Deep learning
 D17,D08,From-Scratch DL & GPT,Tree & Ensemble Models,CROSS_FAMILY,STRONG,Related families: Classical ML and Deep learning
 D17,D09,From-Scratch DL & GPT,Applied Classical ML,CROSS_FAMILY,STRONG,Related families: Classical ML and Deep learning
 D17,D10,From-Scratch DL & GPT,Mathematical ML Theory,CROSS_FAMILY,MODERATE,Related families: Math & statistics and Deep learning
 D17,D11,From-Scratch DL & GPT,End-to-End Classical ML,CROSS_FAMILY,STRONG,Related families: Classical ML and Deep learning
-D17,D12,From-Scratch DL & GPT,College Elective (IIT BBS),CROSS_FAMILY,MODERATE,Related families: College coursework (IIT BBS) and Deep learning
-D17,D13,From-Scratch DL & GPT,College Core / Elective (IIT BBS),CROSS_FAMILY,MODERATE,Related families: College coursework (IIT BBS) and Deep learning
+D17,D12,From-Scratch DL & GPT,College Elective (the Institute),CROSS_FAMILY,MODERATE,Related families: College coursework (the Institute) and Deep learning
+D17,D13,From-Scratch DL & GPT,College Core / Elective (the Institute),CROSS_FAMILY,MODERATE,Related families: College coursework (the Institute) and Deep learning
 D17,D14,From-Scratch DL & GPT,Neural Networks Core,SAME_FAMILY,STRONG,Both belong to Deep learning
 D17,D15,From-Scratch DL & GPT,Visual Intuition,SAME_FAMILY,STRONG,Both belong to Deep learning
 D17,D16,From-Scratch DL & GPT,PyTorch Framework,SAME_FAMILY; ROADMAP_PREREQUISITE,STRONG,Both belong to Deep learning
 D17,D18,From-Scratch DL & GPT,Practical Deep Learning,SAME_FAMILY,STRONG,Both belong to Deep learning
 D17,D19,From-Scratch DL & GPT,Computer Vision,CROSS_FAMILY,STRONG,Related families: Deep learning and Computer vision
 D17,D20,From-Scratch DL & GPT,Neural Network Theory,SAME_FAMILY,STRONG,Both belong to Deep learning
-D17,D21,From-Scratch DL & GPT,College Specialization (IIT BBS),CROSS_FAMILY,MODERATE,Related families: Deep learning and College coursework (IIT BBS)
+D17,D21,From-Scratch DL & GPT,College Specialization (the Institute),CROSS_FAMILY,MODERATE,Related families: Deep learning and College coursework (the Institute)
 D17,D22,From-Scratch DL & GPT,Tabular & Classic Benchmarks,CROSS_FAMILY,STRONG,Related families: Deep learning and Classical ML
 D17,D23,From-Scratch DL & GPT,Computer Vision Projects,CROSS_FAMILY,STRONG,Related families: Deep learning and Computer vision
 D17,D24,From-Scratch DL & GPT,Experiment Tracking,CROSS_FAMILY,MODERATE,Related families: Deep learning and Programming & tooling
@@ -346,21 +346,21 @@ D18,D01,Practical Deep Learning,Python & Data Stack,CROSS_FAMILY; ROADMAP_PREREQ
 D18,D02,Practical Deep Learning,Developer Ecosystem,CROSS_FAMILY,MODERATE,Related families: Programming & tooling and Deep learning
 D18,D03,Practical Deep Learning,Mathematics for ML,CROSS_FAMILY,MODERATE,Related families: Math & statistics and Deep learning
 D18,D04,Practical Deep Learning,Statistics Intuition,CROSS_FAMILY,MODERATE,Related families: Math & statistics and Deep learning
-D18,D06,Practical Deep Learning,College Prerequisite (IIT BBS),CROSS_FAMILY,MODERATE,Related families: College coursework (IIT BBS) and Deep learning
+D18,D06,Practical Deep Learning,College Prerequisite (the Institute),CROSS_FAMILY,MODERATE,Related families: College coursework (the Institute) and Deep learning
 D18,D07,Practical Deep Learning,Core Classical ML,CROSS_FAMILY,STRONG,Related families: Classical ML and Deep learning
 D18,D08,Practical Deep Learning,Tree & Ensemble Models,CROSS_FAMILY,STRONG,Related families: Classical ML and Deep learning
 D18,D09,Practical Deep Learning,Applied Classical ML,CROSS_FAMILY,STRONG,Related families: Classical ML and Deep learning
 D18,D10,Practical Deep Learning,Mathematical ML Theory,CROSS_FAMILY,MODERATE,Related families: Math & statistics and Deep learning
 D18,D11,Practical Deep Learning,End-to-End Classical ML,CROSS_FAMILY,STRONG,Related families: Classical ML and Deep learning
-D18,D12,Practical Deep Learning,College Elective (IIT BBS),CROSS_FAMILY,MODERATE,Related families: College coursework (IIT BBS) and Deep learning
-D18,D13,Practical Deep Learning,College Core / Elective (IIT BBS),CROSS_FAMILY,MODERATE,Related families: College coursework (IIT BBS) and Deep learning
+D18,D12,Practical Deep Learning,College Elective (the Institute),CROSS_FAMILY,MODERATE,Related families: College coursework (the Institute) and Deep learning
+D18,D13,Practical Deep Learning,College Core / Elective (the Institute),CROSS_FAMILY,MODERATE,Related families: College coursework (the Institute) and Deep learning
 D18,D14,Practical Deep Learning,Neural Networks Core,SAME_FAMILY,STRONG,Both belong to Deep learning
 D18,D15,Practical Deep Learning,Visual Intuition,SAME_FAMILY,STRONG,Both belong to Deep learning
 D18,D16,Practical Deep Learning,PyTorch Framework,SAME_FAMILY,STRONG,Both belong to Deep learning
 D18,D17,Practical Deep Learning,From-Scratch DL & GPT,SAME_FAMILY,STRONG,Both belong to Deep learning
 D18,D19,Practical Deep Learning,Computer Vision,CROSS_FAMILY,STRONG,Related families: Deep learning and Computer vision
 D18,D20,Practical Deep Learning,Neural Network Theory,SAME_FAMILY,STRONG,Both belong to Deep learning
-D18,D21,Practical Deep Learning,College Specialization (IIT BBS),CROSS_FAMILY,MODERATE,Related families: Deep learning and College coursework (IIT BBS)
+D18,D21,Practical Deep Learning,College Specialization (the Institute),CROSS_FAMILY,MODERATE,Related families: Deep learning and College coursework (the Institute)
 D18,D22,Practical Deep Learning,Tabular & Classic Benchmarks,CROSS_FAMILY,STRONG,Related families: Deep learning and Classical ML
 D18,D23,Practical Deep Learning,Computer Vision Projects,CROSS_FAMILY,STRONG,Related families: Deep learning and Computer vision
 D18,D24,Practical Deep Learning,Experiment Tracking,CROSS_FAMILY,MODERATE,Related families: Deep learning and Programming & tooling
@@ -389,21 +389,21 @@ D20,D01,Neural Network Theory,Python & Data Stack,CROSS_FAMILY,MODERATE,Related 
 D20,D02,Neural Network Theory,Developer Ecosystem,CROSS_FAMILY,MODERATE,Related families: Programming & tooling and Deep learning
 D20,D03,Neural Network Theory,Mathematics for ML,CROSS_FAMILY; ROADMAP_PREREQUISITE,STRONG,Prerequisite link across related families
 D20,D04,Neural Network Theory,Statistics Intuition,CROSS_FAMILY,MODERATE,Related families: Math & statistics and Deep learning
-D20,D06,Neural Network Theory,College Prerequisite (IIT BBS),CROSS_FAMILY,MODERATE,Related families: College coursework (IIT BBS) and Deep learning
+D20,D06,Neural Network Theory,College Prerequisite (the Institute),CROSS_FAMILY,MODERATE,Related families: College coursework (the Institute) and Deep learning
 D20,D07,Neural Network Theory,Core Classical ML,CROSS_FAMILY,STRONG,Related families: Classical ML and Deep learning
 D20,D08,Neural Network Theory,Tree & Ensemble Models,CROSS_FAMILY,STRONG,Related families: Classical ML and Deep learning
 D20,D09,Neural Network Theory,Applied Classical ML,CROSS_FAMILY,STRONG,Related families: Classical ML and Deep learning
 D20,D10,Neural Network Theory,Mathematical ML Theory,CROSS_FAMILY,MODERATE,Related families: Math & statistics and Deep learning
 D20,D11,Neural Network Theory,End-to-End Classical ML,CROSS_FAMILY,STRONG,Related families: Classical ML and Deep learning
-D20,D12,Neural Network Theory,College Elective (IIT BBS),CROSS_FAMILY,MODERATE,Related families: College coursework (IIT BBS) and Deep learning
-D20,D13,Neural Network Theory,College Core / Elective (IIT BBS),CROSS_FAMILY,MODERATE,Related families: College coursework (IIT BBS) and Deep learning
+D20,D12,Neural Network Theory,College Elective (the Institute),CROSS_FAMILY,MODERATE,Related families: College coursework (the Institute) and Deep learning
+D20,D13,Neural Network Theory,College Core / Elective (the Institute),CROSS_FAMILY,MODERATE,Related families: College coursework (the Institute) and Deep learning
 D20,D14,Neural Network Theory,Neural Networks Core,SAME_FAMILY; ROADMAP_PREREQUISITE,STRONG,Both belong to Deep learning
 D20,D15,Neural Network Theory,Visual Intuition,SAME_FAMILY,STRONG,Both belong to Deep learning
 D20,D16,Neural Network Theory,PyTorch Framework,SAME_FAMILY,STRONG,Both belong to Deep learning
 D20,D17,Neural Network Theory,From-Scratch DL & GPT,SAME_FAMILY,STRONG,Both belong to Deep learning
 D20,D18,Neural Network Theory,Practical Deep Learning,SAME_FAMILY,STRONG,Both belong to Deep learning
 D20,D19,Neural Network Theory,Computer Vision,CROSS_FAMILY,STRONG,Related families: Computer vision and Deep learning
-D20,D21,Neural Network Theory,College Specialization (IIT BBS),CROSS_FAMILY,MODERATE,Related families: Deep learning and College coursework (IIT BBS)
+D20,D21,Neural Network Theory,College Specialization (the Institute),CROSS_FAMILY,MODERATE,Related families: Deep learning and College coursework (the Institute)
 D20,D22,Neural Network Theory,Tabular & Classic Benchmarks,CROSS_FAMILY,STRONG,Related families: Deep learning and Classical ML
 D20,D23,Neural Network Theory,Computer Vision Projects,CROSS_FAMILY,STRONG,Related families: Deep learning and Computer vision
 D20,D24,Neural Network Theory,Experiment Tracking,CROSS_FAMILY,MODERATE,Related families: Deep learning and Programming & tooling
@@ -415,42 +415,42 @@ D20,D30,Neural Network Theory,Reinforcement Learning,CROSS_FAMILY,STRONG,Related
 D20,D31,Neural Network Theory,MLOps & Production,CROSS_FAMILY,MODERATE,Related families: Deep learning and Programming & tooling
 D20,D32,Neural Network Theory,LLM Architecture & Pretraining,CROSS_FAMILY,STRONG,Related families: Deep learning and NLP & LLMs
 D20,D33,Neural Network Theory,Reasoning Models & Post-Training,CROSS_FAMILY,STRONG,Related families: Deep learning and NLP & LLMs
-D21,D03,College Specialization (IIT BBS),Mathematics for ML,CROSS_FAMILY,MODERATE,Related families: Math & statistics and College coursework (IIT BBS)
-D21,D04,College Specialization (IIT BBS),Statistics Intuition,CROSS_FAMILY,MODERATE,Related families: Math & statistics and College coursework (IIT BBS)
-D21,D06,College Specialization (IIT BBS),College Prerequisite (IIT BBS),SAME_FAMILY,STRONG,Both belong to College coursework (IIT BBS)
-D21,D07,College Specialization (IIT BBS),Core Classical ML,CROSS_FAMILY,MODERATE,Related families: Classical ML and College coursework (IIT BBS)
-D21,D08,College Specialization (IIT BBS),Tree & Ensemble Models,CROSS_FAMILY,MODERATE,Related families: Classical ML and College coursework (IIT BBS)
-D21,D09,College Specialization (IIT BBS),Applied Classical ML,CROSS_FAMILY,MODERATE,Related families: Classical ML and College coursework (IIT BBS)
-D21,D10,College Specialization (IIT BBS),Mathematical ML Theory,CROSS_FAMILY,MODERATE,Related families: Math & statistics and College coursework (IIT BBS)
-D21,D11,College Specialization (IIT BBS),End-to-End Classical ML,CROSS_FAMILY,MODERATE,Related families: Classical ML and College coursework (IIT BBS)
-D21,D12,College Specialization (IIT BBS),College Elective (IIT BBS),SAME_FAMILY; ROADMAP_PREREQUISITE,STRONG,Both belong to College coursework (IIT BBS)
-D21,D13,College Specialization (IIT BBS),College Core / Elective (IIT BBS),SAME_FAMILY,STRONG,Both belong to College coursework (IIT BBS)
-D21,D14,College Specialization (IIT BBS),Neural Networks Core,CROSS_FAMILY,MODERATE,Related families: Deep learning and College coursework (IIT BBS)
-D21,D15,College Specialization (IIT BBS),Visual Intuition,CROSS_FAMILY,MODERATE,Related families: Deep learning and College coursework (IIT BBS)
-D21,D16,College Specialization (IIT BBS),PyTorch Framework,CROSS_FAMILY,MODERATE,Related families: Deep learning and College coursework (IIT BBS)
-D21,D17,College Specialization (IIT BBS),From-Scratch DL & GPT,CROSS_FAMILY,MODERATE,Related families: Deep learning and College coursework (IIT BBS)
-D21,D18,College Specialization (IIT BBS),Practical Deep Learning,CROSS_FAMILY,MODERATE,Related families: Deep learning and College coursework (IIT BBS)
-D21,D20,College Specialization (IIT BBS),Neural Network Theory,CROSS_FAMILY,MODERATE,Related families: Deep learning and College coursework (IIT BBS)
-D21,D22,College Specialization (IIT BBS),Tabular & Classic Benchmarks,CROSS_FAMILY,MODERATE,Related families: College coursework (IIT BBS) and Classical ML
+D21,D03,College Specialization (the Institute),Mathematics for ML,CROSS_FAMILY,MODERATE,Related families: Math & statistics and College coursework (the Institute)
+D21,D04,College Specialization (the Institute),Statistics Intuition,CROSS_FAMILY,MODERATE,Related families: Math & statistics and College coursework (the Institute)
+D21,D06,College Specialization (the Institute),College Prerequisite (the Institute),SAME_FAMILY,STRONG,Both belong to College coursework (the Institute)
+D21,D07,College Specialization (the Institute),Core Classical ML,CROSS_FAMILY,MODERATE,Related families: Classical ML and College coursework (the Institute)
+D21,D08,College Specialization (the Institute),Tree & Ensemble Models,CROSS_FAMILY,MODERATE,Related families: Classical ML and College coursework (the Institute)
+D21,D09,College Specialization (the Institute),Applied Classical ML,CROSS_FAMILY,MODERATE,Related families: Classical ML and College coursework (the Institute)
+D21,D10,College Specialization (the Institute),Mathematical ML Theory,CROSS_FAMILY,MODERATE,Related families: Math & statistics and College coursework (the Institute)
+D21,D11,College Specialization (the Institute),End-to-End Classical ML,CROSS_FAMILY,MODERATE,Related families: Classical ML and College coursework (the Institute)
+D21,D12,College Specialization (the Institute),College Elective (the Institute),SAME_FAMILY; ROADMAP_PREREQUISITE,STRONG,Both belong to College coursework (the Institute)
+D21,D13,College Specialization (the Institute),College Core / Elective (the Institute),SAME_FAMILY,STRONG,Both belong to College coursework (the Institute)
+D21,D14,College Specialization (the Institute),Neural Networks Core,CROSS_FAMILY,MODERATE,Related families: Deep learning and College coursework (the Institute)
+D21,D15,College Specialization (the Institute),Visual Intuition,CROSS_FAMILY,MODERATE,Related families: Deep learning and College coursework (the Institute)
+D21,D16,College Specialization (the Institute),PyTorch Framework,CROSS_FAMILY,MODERATE,Related families: Deep learning and College coursework (the Institute)
+D21,D17,College Specialization (the Institute),From-Scratch DL & GPT,CROSS_FAMILY,MODERATE,Related families: Deep learning and College coursework (the Institute)
+D21,D18,College Specialization (the Institute),Practical Deep Learning,CROSS_FAMILY,MODERATE,Related families: Deep learning and College coursework (the Institute)
+D21,D20,College Specialization (the Institute),Neural Network Theory,CROSS_FAMILY,MODERATE,Related families: Deep learning and College coursework (the Institute)
+D21,D22,College Specialization (the Institute),Tabular & Classic Benchmarks,CROSS_FAMILY,MODERATE,Related families: College coursework (the Institute) and Classical ML
 D22,D01,Tabular & Classic Benchmarks,Python & Data Stack,CROSS_FAMILY,MODERATE,Related families: Programming & tooling and Classical ML
 D22,D02,Tabular & Classic Benchmarks,Developer Ecosystem,CROSS_FAMILY,MODERATE,Related families: Programming & tooling and Classical ML
 D22,D03,Tabular & Classic Benchmarks,Mathematics for ML,CROSS_FAMILY,STRONG,Related families: Math & statistics and Classical ML
 D22,D04,Tabular & Classic Benchmarks,Statistics Intuition,CROSS_FAMILY,STRONG,Related families: Math & statistics and Classical ML
-D22,D06,Tabular & Classic Benchmarks,College Prerequisite (IIT BBS),CROSS_FAMILY,MODERATE,Related families: College coursework (IIT BBS) and Classical ML
+D22,D06,Tabular & Classic Benchmarks,College Prerequisite (the Institute),CROSS_FAMILY,MODERATE,Related families: College coursework (the Institute) and Classical ML
 D22,D07,Tabular & Classic Benchmarks,Core Classical ML,SAME_FAMILY; ROADMAP_PREREQUISITE,STRONG,Both belong to Classical ML
 D22,D08,Tabular & Classic Benchmarks,Tree & Ensemble Models,SAME_FAMILY,STRONG,Both belong to Classical ML
 D22,D09,Tabular & Classic Benchmarks,Applied Classical ML,SAME_FAMILY,STRONG,Both belong to Classical ML
 D22,D10,Tabular & Classic Benchmarks,Mathematical ML Theory,CROSS_FAMILY,STRONG,Related families: Math & statistics and Classical ML
 D22,D11,Tabular & Classic Benchmarks,End-to-End Classical ML,SAME_FAMILY,STRONG,Both belong to Classical ML
-D22,D12,Tabular & Classic Benchmarks,College Elective (IIT BBS),CROSS_FAMILY,MODERATE,Related families: College coursework (IIT BBS) and Classical ML
-D22,D13,Tabular & Classic Benchmarks,College Core / Elective (IIT BBS),CROSS_FAMILY,MODERATE,Related families: College coursework (IIT BBS) and Classical ML
+D22,D12,Tabular & Classic Benchmarks,College Elective (the Institute),CROSS_FAMILY,MODERATE,Related families: College coursework (the Institute) and Classical ML
+D22,D13,Tabular & Classic Benchmarks,College Core / Elective (the Institute),CROSS_FAMILY,MODERATE,Related families: College coursework (the Institute) and Classical ML
 D22,D14,Tabular & Classic Benchmarks,Neural Networks Core,CROSS_FAMILY,STRONG,Related families: Deep learning and Classical ML
 D22,D15,Tabular & Classic Benchmarks,Visual Intuition,CROSS_FAMILY,STRONG,Related families: Deep learning and Classical ML
 D22,D16,Tabular & Classic Benchmarks,PyTorch Framework,CROSS_FAMILY,STRONG,Related families: Deep learning and Classical ML
 D22,D17,Tabular & Classic Benchmarks,From-Scratch DL & GPT,CROSS_FAMILY,STRONG,Related families: Deep learning and Classical ML
 D22,D18,Tabular & Classic Benchmarks,Practical Deep Learning,CROSS_FAMILY,STRONG,Related families: Deep learning and Classical ML
 D22,D20,Tabular & Classic Benchmarks,Neural Network Theory,CROSS_FAMILY,STRONG,Related families: Deep learning and Classical ML
-D22,D21,Tabular & Classic Benchmarks,College Specialization (IIT BBS),CROSS_FAMILY,MODERATE,Related families: College coursework (IIT BBS) and Classical ML
+D22,D21,Tabular & Classic Benchmarks,College Specialization (the Institute),CROSS_FAMILY,MODERATE,Related families: College coursework (the Institute) and Classical ML
 D22,D24,Tabular & Classic Benchmarks,Experiment Tracking,CROSS_FAMILY,MODERATE,Related families: Classical ML and Programming & tooling
 D22,D31,Tabular & Classic Benchmarks,MLOps & Production,CROSS_FAMILY,MODERATE,Related families: Classical ML and Programming & tooling
 D23,D14,Computer Vision Projects,Neural Networks Core,CROSS_FAMILY,STRONG,Related families: Deep learning and Computer vision

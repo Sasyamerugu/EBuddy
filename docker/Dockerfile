@@ -30,6 +30,8 @@ COPY .env.example .gitignore .dockerignore docker-compose.yml /app/
 COPY sde/output /app/sde/output
 COPY da/output /app/da/output
 COPY aiml/output /app/aiml/output
+# AI/ML resource quizzes (CSV question bank; the .xlsx copy is excluded by .dockerignore)
+COPY aiml/data /app/aiml/data
 
 RUN sed -i 's/\r$//' /app/docker/entrypoint.sh && chmod +x /app/docker/entrypoint.sh
 

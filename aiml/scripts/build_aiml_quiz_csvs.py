@@ -124,12 +124,12 @@ DOMAIN_FAMILIES: list[tuple[str, str, list[str]]] = [
     ),
     (
         "FAM-10",
-        "College coursework (IIT BBS)",
+        "College coursework (the Institute)",
         [
-            "College Prerequisite (IIT BBS)",
-            "College Core / Elective (IIT BBS)",
-            "College Elective (IIT BBS)",
-            "College Specialization (IIT BBS)",
+            "College Prerequisite (the Institute)",
+            "College Core / Elective (the Institute)",
+            "College Elective (the Institute)",
+            "College Specialization (the Institute)",
         ],
     ),
 ]

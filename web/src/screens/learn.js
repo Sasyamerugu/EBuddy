@@ -60,12 +60,19 @@ const questionCard = (q) => `<div class="q-card" id="q-${esc(q.question_id)}">
   ${q.options.map((o) => `<label class="option"><input type="radio" name="${esc(q.question_id)}" value="${esc(o)}"> <span>${esc(o)}</span></label>`).join('')}
   <div class="filters"><button class="btn btn-primary btn-sm" data-q="${esc(q.question_id)}">Check my answer</button></div><div class="fb small"></div></div>`;
 
-function trackSection(t) {
+// "Take the quiz" on a resource card that has one (AI/ML bank); the quiz opens in its own tab
+const quizLink = (r, quizzes) => {
+  const q = quizzes && r.resource_id && quizzes[r.resource_id];
+  if (!q || !q.n_questions) return '';
+  return `<div class="quiz-link-row"><a class="btn btn-outline btn-sm quiz-link" href="./quiz.html?resource=${encodeURIComponent(r.resource_id)}" target="_blank" rel="noopener">Take the quiz (${q.n_questions} questions) ↗<span class="sr-only"> (opens in a new tab)</span></a></div>`;
+};
+
+function trackSection(t, quizzes) {
   const ph = t.current_phase;
   if (!ph) return section(`${esc(t.track_name)} track`, '<div class="alert alert-success">Every phase of this track is demonstrated.</div>');
   const resources = ph.resources.map((r) => `<div class="card res-card${doneScope(`res:${r.url || r.title}`)}"><div class="done-row"><strong class="done-title">${esc(r.title)}</strong>${doneBtn(`res:${r.url || r.title}`, r.title)}</div>
       <div class="small muted">${esc(r.provider || 'provider not stated')}${r.topic ? ` · ${esc(r.topic)}` : ''} ${r.tier ? badge(r.tier) : ''}</div>
-      <div>${link(r.url, 'Open')}</div>${r.usage_guidance ? more(`<span class="small">${esc(plainText(r.usage_guidance))}</span>`, 'How to use it') : ''}</div>`).join('');
+      <div>${link(r.url, 'Open')}</div>${quizLink(r, quizzes)}${r.usage_guidance ? more(`<span class="small">${esc(plainText(r.usage_guidance))}</span>`, 'How to use it') : ''}</div>`).join('');
   const checkpoints = `<ul style="margin-left:18px;">${ph.checkpoints.map((c, i) => `<li class="small${doneScope(`chk:${ph.phase_id}:${i}`)}" style="margin:4px 0;"><span class="done-title">${esc(c.text)}</span> ${c.type ? badge(codeLabel(c.type)) : ''}${doneBtn(`chk:${ph.phase_id}:${i}`, 'Checkpoint')}</li>`).join('')}</ul>
     ${ph.projects.length ? `<h4 style="margin-top:12px;">Portfolio projects</h4>${ph.projects.map((p) => `<div class="card${doneScope(`proj:${p.title}`)}" style="margin-top:8px;"><div class="done-row"><strong class="done-title">${esc(p.title)}</strong>${doneBtn(`proj:${p.title}`, p.title)}</div><div class="small">${esc(p.why)}</div>${(p.rubric || []).length ? more(`<span class="small muted">${esc(p.rubric.join('; '))}</span>`, 'Rubric') : ''}</div>`).join('')}` : ''}`;
   const problems = t.practice_problems.length ? `<ul style="margin-left:18px;">${t.practice_problems.map((p) => `<li class="small${doneScope(`prob:${p.url || p.title}`)}" style="margin:4px 0;"><span class="done-title">${link(p.url, p.title)}</span> ${badge(p.difficulty)} <span class="muted">${esc(p.topic)}</span>${doneBtn(`prob:${p.url || p.title}`, p.title)}</li>`).join('')}</ul>` : empty('No practice problems listed for this phase.');
@@ -114,7 +121,9 @@ export function renderLearn(container, state) {
     const body = document.getElementById('learn-body');
     try {
       // books are extra: the screen still works if this call fails
-      const [d, bk] = await Promise.all([api.getLearnV2(state.studentId), api.books(state.studentId).catch(() => null)]);
+      const [d, bk, qz] = await Promise.all([api.getLearnV2(state.studentId), api.books(state.studentId).catch(() => null),
+        api.quizIndex().catch(() => null)]);
+      const quizzes = qz && qz.resources;
       const booksByCourse = {};
       if (bk) bk.this_semester.forEach((r) => { booksByCourse[r.course_id] = r; });
       body.className = '';
@@ -133,7 +142,7 @@ export function renderLearn(container, state) {
           + `<p class="small muted" style="margin-top:8px;">${esc(d.disclaimer)}</p>`)}
         ${wsPart('academic', 'Books', booksSection(bk))}
         ${wsPart('career', 'Your goal', goalIntro(d))}
-        ${d.track ? wsPart('career', `${d.track.track_name} track`, trackSection(d.track)) : ''}
+        ${d.track ? wsPart('career', `${d.track.track_name} track`, trackSection(d.track, quizzes)) : ''}
         ${d.persona ? wsPart('career', d.persona.persona_id === 'student_startup' ? 'Startup roadmap' : 'UPSC roadmap', personaSection(d.persona)) : ''}`;
 
       wireTabs(body);
