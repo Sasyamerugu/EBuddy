@@ -5419,58 +5419,6 @@
   },
   {
     "domain": "sde",
-    "stem": "Consider the following routing table at an IP router For each IP address in Group-I identify the correct choice of the next hop from Group-II using the entries from the routing table above. List-I List-II\nA. 128.96.171.92 1. Interface 0\nB. 128.96.167.151 2. Interface 1\nC. 128.96.163.121 3. R2\nD. 128.96.165.121 4. R3\n 5. R4\nCodes:\n A B C D\n(a) 1 3 5 4\n(b) 1 4 2 5\n(c) 2 3 4 5\n(d) 2 3 5 4",
-    "code_snippet": null,
-    "difficulty": "hard",
-    "explanation": "The question asks us to match IP addresses from List-I with the correct next hop from List-II using a given routing table. The routing table determines the next hop based on the destination IP address. The routing table uses subnet masks to determine the correct next hop for each IP address. By matching each IP address to the appropriate subnet, we identify the correct next hop. The correct matches are:\n- A with Interface 0\n- B with R2\n- C with R4\n- D with R3\nThese matches correspond to option A: 1, 3, 5, 4. Option A correctly matches each IP address to its next hop using the routing table, making it the correct answer.",
-    "explanation_generated": false,
-    "source_name": "coding-mcq-reasoning (HuggingFace)",
-    "source_url": "https://huggingface.co/datasets/tuandunghcmut/coding-mcq-reasoning",
-    "licence": "MIT",
-    "content_hash": "f4a71ea124722524e228fcfe9d88f4027fae00a2e0c6034617b82d6b1a9310a1",
-    "generated": false,
-    "generation_model": null,
-    "generated_at": null,
-    "verification_method": "source_key",
-    "verified_by": "rule_and_llm",
-    "concept_ids": [
-      "CONCEPT_SDE_NETWORKS"
-    ],
-    "concept_scores": {
-      "CONCEPT_SDE_NETWORKS": 1.0
-    },
-    "options": [
-      {
-        "option_order": 1,
-        "text": "a",
-        "is_correct": true,
-        "option_id": "MCQ_SDE_0105__OPT_1"
-      },
-      {
-        "option_order": 2,
-        "text": "b",
-        "is_correct": false,
-        "option_id": "MCQ_SDE_0105__OPT_2"
-      },
-      {
-        "option_order": 3,
-        "text": "c",
-        "is_correct": false,
-        "option_id": "MCQ_SDE_0105__OPT_3"
-      },
-      {
-        "option_order": 4,
-        "text": "d",
-        "is_correct": false,
-        "option_id": "MCQ_SDE_0105__OPT_4"
-      }
-    ],
-    "question_id": "MCQ_SDE_0105",
-    "sub_topic": "OSI & TCP/IP layers",
-    "language_tag": "agnostic"
-  },
-  {
-    "domain": "sde",
     "stem": "Which SQL statement is used to insert new data in a database?",
     "code_snippet": null,
     "difficulty": "easy",
@@ -15240,58 +15188,6 @@
     "question_id": "MCQ_SDE_0295",
     "sub_topic": "String manipulation & builders",
     "language_tag": "python"
-  },
-  {
-    "domain": "sde",
-    "stem": "The keys 12, 18, 13, 2, 3, 23, 5 and 15 are inserted into an initially empty hash table of length 10 using open addressing with hash function h(k) = k mod 10 and linear probing. What is the resultant hash table?",
-    "code_snippet": null,
-    "difficulty": "medium",
-    "explanation": "The question involves inserting keys into a hash table using open addressing with linear probing. The hash function is h(k) = k mod 10, which determines the initial index for each key. Linear probing resolves collisions by checking the next available slot. To solve, calculate the initial index for each key using h(k) = k mod 10:\n- 12 mod 10 = 2, place 12 at index 2.\n- 18 mod 10 = 8, place 18 at index 8.\n- 13 mod 10 = 3, place 13 at index 3.\n- 2 mod 10 = 2, collision at index 2, use linear probing to place 2 at index 4.\n- 3 mod 10 = 3, collision at index 3, use linear probing to place 3 at index 5.\n- 23 mod 10 = 3, collision at index 3, use linear probing to place 23 at index 6.\n- 5 mod 10 = 5, collision at index 5, use linear probing to place 5 at index 7.\n- 15 mod 10 = 5, collision at index 5, use linear probing to place 15 at index 9.\nThis sequence matches the arrangement in option C. Option C correctly applies the hash function and linear probing to resolve collisions, resulting in the accurate placement of all keys in the hash table.",
-    "explanation_generated": false,
-    "source_name": "coding-mcq-reasoning (HuggingFace)",
-    "source_url": "https://huggingface.co/datasets/tuandunghcmut/coding-mcq-reasoning",
-    "licence": "MIT",
-    "content_hash": "edbcb28c516f4d12b36ef26f938be18de09e0ede1036611a814b43471431c85b",
-    "generated": false,
-    "generation_model": null,
-    "generated_at": null,
-    "verification_method": "source_key",
-    "verified_by": "rule_and_llm",
-    "concept_ids": [
-      "CONCEPT_SDE_HASHING"
-    ],
-    "concept_scores": {
-      "CONCEPT_SDE_HASHING": 0.95
-    },
-    "options": [
-      {
-        "option_order": 1,
-        "text": "A",
-        "is_correct": false,
-        "option_id": "MCQ_SDE_0296__OPT_1"
-      },
-      {
-        "option_order": 2,
-        "text": "B",
-        "is_correct": false,
-        "option_id": "MCQ_SDE_0296__OPT_2"
-      },
-      {
-        "option_order": 3,
-        "text": "C",
-        "is_correct": true,
-        "option_id": "MCQ_SDE_0296__OPT_3"
-      },
-      {
-        "option_order": 4,
-        "text": "D",
-        "is_correct": false,
-        "option_id": "MCQ_SDE_0296__OPT_4"
-      }
-    ],
-    "question_id": "MCQ_SDE_0296",
-    "sub_topic": "Collision handling (chaining/probing)",
-    "language_tag": "agnostic"
   },
   {
     "domain": "sde",
@@ -26410,6 +26306,324 @@
     ],
     "question_id": "MCQ_SDE_G_E5541699",
     "sub_topic": "Class design & LLD machine coding",
+    "language_tag": "agnostic",
+    "is_active": true
+  },
+  {
+    "domain": "sde",
+    "stem": "In a sorted array that has been rotated $k$ times, you are required to find the frequency of a given target element efficiently. Which of the following approaches guarantees a $O(\\log n)$ time complexity?",
+    "code_snippet": null,
+    "difficulty": "easy",
+    "explanation": "Finding the lower and upper bounds via binary search allows us to count duplicates in a rotated sorted array in $O(\\log n)$ time without linear scanning.",
+    "explanation_generated": false,
+    "source_name": "EBuddy Concept Assessment Bank",
+    "source_url": "ebuddy://generated/sde/CONCEPT_SDE_BINARY_SEARCH",
+    "licence": "CC BY 4.0 (Generated)",
+    "content_hash": "2c0310effa2b05df7cbf1a5eca6c5fcfd63396face22d01a8f293404d720131f",
+    "generated": true,
+    "generation_model": "gemini/gemini-3.5-flash-lite",
+    "generated_at": "2026-12-03T18:40:45+00:00",
+    "verification_method": "dual_llm_consensus",
+    "verified_by": "dual_llm_consensus",
+    "concept_ids": [
+      "CONCEPT_SDE_BINARY_SEARCH"
+    ],
+    "concept_scores": {
+      "CONCEPT_SDE_BINARY_SEARCH": 1.0
+    },
+    "options": [
+      {
+        "option_order": 1,
+        "text": "Find the lower bound and upper bound of the target using modified binary search, then compute their difference.",
+        "is_correct": true,
+        "option_id": "MCQ_SDE_G_2C0310EF__OPT_1"
+      },
+      {
+        "option_order": 2,
+        "text": "Perform a linear scan from the pivot point to the end of the array.",
+        "is_correct": false,
+        "option_id": "MCQ_SDE_G_2C0310EF__OPT_2"
+      },
+      {
+        "option_order": 3,
+        "text": "Find the rotation index, split the array into two sorted subarrays, and run binary search on both.",
+        "is_correct": false,
+        "option_id": "MCQ_SDE_G_2C0310EF__OPT_3"
+      },
+      {
+        "option_order": 4,
+        "text": "Run standard binary search to find any occurrence of the target, then expand left and right linearly.",
+        "is_correct": false,
+        "option_id": "MCQ_SDE_G_2C0310EF__OPT_4"
+      }
+    ],
+    "question_id": "MCQ_SDE_G_2C0310EF",
+    "sub_topic": "Rotated sorted arrays",
+    "language_tag": "python",
+    "is_active": true
+  },
+  {
+    "domain": "sde",
+    "stem": "Consider finding the lower bound of a target in a sorted array that contains duplicate elements. When `arr[mid] == target`, which update correctly preserves the invariant to find the *first* occurrence?",
+    "code_snippet": null,
+    "difficulty": "medium",
+    "explanation": "When `arr[mid] == target`, the first occurrence could be at `mid` or to its left. Thus, we keep `mid` in the search space by setting `high = mid`.",
+    "explanation_generated": false,
+    "source_name": "EBuddy Concept Assessment Bank",
+    "source_url": "ebuddy://generated/sde/CONCEPT_SDE_BINARY_SEARCH",
+    "licence": "CC BY 4.0 (Generated)",
+    "content_hash": "8c2164b4d980cee0f2f43a51a0fef7473c6d48b5a0f90e2798d481e939f495d8",
+    "generated": true,
+    "generation_model": "gemini/gemini-3.5-flash-lite",
+    "generated_at": "2026-12-03T18:40:45+00:00",
+    "verification_method": "python_exec+dual_llm_consensus",
+    "verified_by": "python_exec+dual_llm_consensus",
+    "concept_ids": [
+      "CONCEPT_SDE_BINARY_SEARCH"
+    ],
+    "concept_scores": {
+      "CONCEPT_SDE_BINARY_SEARCH": 1.0
+    },
+    "options": [
+      {
+        "option_order": 1,
+        "text": "high = mid",
+        "is_correct": true,
+        "option_id": "MCQ_SDE_G_8C2164B4__OPT_1"
+      },
+      {
+        "option_order": 2,
+        "text": "low = mid + 1",
+        "is_correct": false,
+        "option_id": "MCQ_SDE_G_8C2164B4__OPT_2"
+      },
+      {
+        "option_order": 3,
+        "text": "high = mid - 1",
+        "is_correct": false,
+        "option_id": "MCQ_SDE_G_8C2164B4__OPT_3"
+      },
+      {
+        "option_order": 4,
+        "text": "low = mid",
+        "is_correct": false,
+        "option_id": "MCQ_SDE_G_8C2164B4__OPT_4"
+      }
+    ],
+    "question_id": "MCQ_SDE_G_8C2164B4",
+    "sub_topic": "Lower & upper bound",
+    "language_tag": "python",
+    "is_active": true
+  },
+  {
+    "domain": "sde",
+    "stem": "In a sorted array containing duplicate elements, what does the 'lower bound' of a target value represent?",
+    "code_snippet": null,
+    "difficulty": "easy",
+    "explanation": "The lower bound function returns the iterator or index of the first element in the range that does not satisfy element < target, meaning it is greater than or equal to the target.",
+    "explanation_generated": false,
+    "source_name": "EBuddy Concept Assessment Bank",
+    "source_url": "ebuddy://generated/sde/CONCEPT_SDE_BINARY_SEARCH",
+    "licence": "CC BY 4.0 (Generated)",
+    "content_hash": "eda622da39b75014ccc1c5bc625db94d7efe67128509e16c530851b595443233",
+    "generated": true,
+    "generation_model": "gemini/gemini-3.5-flash-lite",
+    "generated_at": "2026-12-03T18:41:04+00:00",
+    "verification_method": "dual_llm_consensus",
+    "verified_by": "dual_llm_consensus",
+    "concept_ids": [
+      "CONCEPT_SDE_BINARY_SEARCH"
+    ],
+    "concept_scores": {
+      "CONCEPT_SDE_BINARY_SEARCH": 1.0
+    },
+    "options": [
+      {
+        "option_order": 1,
+        "text": "The index of the first element that is greater than or equal to the target.",
+        "is_correct": true,
+        "option_id": "MCQ_SDE_G_EDA622DA__OPT_1"
+      },
+      {
+        "option_order": 2,
+        "text": "The index of the last element that is strictly less than the target.",
+        "is_correct": false,
+        "option_id": "MCQ_SDE_G_EDA622DA__OPT_2"
+      },
+      {
+        "option_order": 3,
+        "text": "The maximum index where the target can be inserted without maintaining sort order.",
+        "is_correct": false,
+        "option_id": "MCQ_SDE_G_EDA622DA__OPT_3"
+      },
+      {
+        "option_order": 4,
+        "text": "The total count of elements strictly smaller than the target.",
+        "is_correct": false,
+        "option_id": "MCQ_SDE_G_EDA622DA__OPT_4"
+      }
+    ],
+    "question_id": "MCQ_SDE_G_EDA622DA",
+    "sub_topic": "Lower & upper bound",
+    "language_tag": "agnostic",
+    "is_active": true
+  },
+  {
+    "domain": "sde",
+    "stem": "What is the primary role of the upper bound function when searching within a sorted array containing duplicate values?",
+    "code_snippet": null,
+    "difficulty": "easy",
+    "explanation": "The upper bound returns the pointer/index of the first element that is strictly greater than the target value, effectively marking the end of the range for the target.",
+    "explanation_generated": false,
+    "source_name": "EBuddy Concept Assessment Bank",
+    "source_url": "ebuddy://generated/sde/CONCEPT_SDE_BINARY_SEARCH",
+    "licence": "CC BY 4.0 (Generated)",
+    "content_hash": "ae60162d8f2b71de7441fb86467f2614cdf1c02127d8ed5253546c7e109f2679",
+    "generated": true,
+    "generation_model": "gemini/gemini-3.5-flash-lite",
+    "generated_at": "2026-12-03T18:41:04+00:00",
+    "verification_method": "dual_llm_consensus",
+    "verified_by": "dual_llm_consensus",
+    "concept_ids": [
+      "CONCEPT_SDE_BINARY_SEARCH"
+    ],
+    "concept_scores": {
+      "CONCEPT_SDE_BINARY_SEARCH": 1.0
+    },
+    "options": [
+      {
+        "option_order": 1,
+        "text": "To find the first element strictly greater than the target.",
+        "is_correct": true,
+        "option_id": "MCQ_SDE_G_AE60162D__OPT_1"
+      },
+      {
+        "option_order": 2,
+        "text": "To find the last occurrence of the target element.",
+        "is_correct": false,
+        "option_id": "MCQ_SDE_G_AE60162D__OPT_2"
+      },
+      {
+        "option_order": 3,
+        "text": "To find the first element equal to the target.",
+        "is_correct": false,
+        "option_id": "MCQ_SDE_G_AE60162D__OPT_3"
+      },
+      {
+        "option_order": 4,
+        "text": "To return the total size of the array minus the target frequency.",
+        "is_correct": false,
+        "option_id": "MCQ_SDE_G_AE60162D__OPT_4"
+      }
+    ],
+    "question_id": "MCQ_SDE_G_AE60162D",
+    "sub_topic": "Lower & upper bound",
+    "language_tag": "agnostic",
+    "is_active": true
+  },
+  {
+    "domain": "sde",
+    "stem": "When applying 'Binary Search on Answer' to find the minimum capacity to ship packages within D days, what makes the search space monotonic?",
+    "code_snippet": null,
+    "difficulty": "medium",
+    "explanation": "Binary search on answer relies on the monotonic property where feasibility steps from false to true (or vice-versa); if a ship capacity works, higher capacities will naturally also work.",
+    "explanation_generated": false,
+    "source_name": "EBuddy Concept Assessment Bank",
+    "source_url": "ebuddy://generated/sde/CONCEPT_SDE_BINARY_SEARCH",
+    "licence": "CC BY 4.0 (Generated)",
+    "content_hash": "ddb55410f5f14b05058d737d40e6ec7784a78a051ba96bda2f69c979ca6e535e",
+    "generated": true,
+    "generation_model": "gemini/gemini-3.5-flash-lite",
+    "generated_at": "2026-12-03T18:41:04+00:00",
+    "verification_method": "dual_llm_consensus",
+    "verified_by": "dual_llm_consensus",
+    "concept_ids": [
+      "CONCEPT_SDE_BINARY_SEARCH"
+    ],
+    "concept_scores": {
+      "CONCEPT_SDE_BINARY_SEARCH": 1.0
+    },
+    "options": [
+      {
+        "option_order": 1,
+        "text": "If a capacity C can ship the packages in D days, any capacity greater than C can also ship them in D days.",
+        "is_correct": true,
+        "option_id": "MCQ_SDE_G_DDB55410__OPT_1"
+      },
+      {
+        "option_order": 2,
+        "text": "If a capacity C cannot ship the packages in D days, any capacity greater than C will also fail.",
+        "is_correct": false,
+        "option_id": "MCQ_SDE_G_DDB55410__OPT_2"
+      },
+      {
+        "option_order": 3,
+        "text": "The package weights are sorted in non-decreasing order.",
+        "is_correct": false,
+        "option_id": "MCQ_SDE_G_DDB55410__OPT_3"
+      },
+      {
+        "option_order": 4,
+        "text": "The number of days decreases linearly as capacity increases.",
+        "is_correct": false,
+        "option_id": "MCQ_SDE_G_DDB55410__OPT_4"
+      }
+    ],
+    "question_id": "MCQ_SDE_G_DDB55410",
+    "sub_topic": "Binary search on answer",
+    "language_tag": "agnostic",
+    "is_active": true
+  },
+  {
+    "domain": "sde",
+    "stem": "You are using Binary Search on Answer to find the maximum possible minimum distance between m placed objects. If your current test distance d is feasible, how should you adjust your search range?",
+    "code_snippet": null,
+    "difficulty": "medium",
+    "explanation": "Since we want to maximize the minimum distance, finding that distance d is feasible means we should try to see if an even larger distance is possible, hence moving the lower bound to d + 1.",
+    "explanation_generated": false,
+    "source_name": "EBuddy Concept Assessment Bank",
+    "source_url": "ebuddy://generated/sde/CONCEPT_SDE_BINARY_SEARCH",
+    "licence": "CC BY 4.0 (Generated)",
+    "content_hash": "2153c019bf7c7338f36fbf826e1e4d2bab5b55154250d553df1739fb2b9957f9",
+    "generated": true,
+    "generation_model": "gemini/gemini-3.5-flash-lite",
+    "generated_at": "2026-12-03T18:41:04+00:00",
+    "verification_method": "dual_llm_consensus",
+    "verified_by": "dual_llm_consensus",
+    "concept_ids": [
+      "CONCEPT_SDE_BINARY_SEARCH"
+    ],
+    "concept_scores": {
+      "CONCEPT_SDE_BINARY_SEARCH": 1.0
+    },
+    "options": [
+      {
+        "option_order": 1,
+        "text": "Search in the higher half by setting low = d + 1 to find a potentially larger valid distance.",
+        "is_correct": true,
+        "option_id": "MCQ_SDE_G_2153C019__OPT_1"
+      },
+      {
+        "option_order": 2,
+        "text": "Search in the lower half by setting high = d - 1 because d was too large.",
+        "is_correct": false,
+        "option_id": "MCQ_SDE_G_2153C019__OPT_2"
+      },
+      {
+        "option_order": 3,
+        "text": "Terminate immediately since any feasible distance is the optimal answer.",
+        "is_correct": false,
+        "option_id": "MCQ_SDE_G_2153C019__OPT_3"
+      },
+      {
+        "option_order": 4,
+        "text": "Double the test distance to check for an upper limit overflow.",
+        "is_correct": false,
+        "option_id": "MCQ_SDE_G_2153C019__OPT_4"
+      }
+    ],
+    "question_id": "MCQ_SDE_G_2153C019",
+    "sub_topic": "Binary search on answer",
     "language_tag": "agnostic",
     "is_active": true
   }

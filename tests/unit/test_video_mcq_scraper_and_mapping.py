@@ -142,6 +142,10 @@ def test_generated_sde_seed_files_are_valid_and_complete():
         if t.get("test_mode") == "step":
             cov = t.get("subtopic_coverage") or {}
             assert cov and all(cnt >= 1 for cnt in cov.values()), f"Uncovered sub-topic in {t['test_id']}: {cov}"
+            from scripts.sde_concepts import STEP_SUBTOPICS
+            q_by_id = {q["question_id"]: q for q in qs}
+            for qid in t["question_ids"]:
+                assert q_by_id[qid].get("sub_topic") in STEP_SUBTOPICS[t["step_number"]]
 
 
 def test_mapper_uses_excel_without_title_keyword_heuristics():

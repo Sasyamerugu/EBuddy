@@ -178,7 +178,7 @@ Behaviour API clients should know:
 | `data/seed/student/` | 75 synthetic profiles: transcript with grades, goals, declared interests, evidence with reliability tier, constraints |
 | `data/seed/personas/<id>/students.csv` | Per-persona rosters used by the conformance tests |
 | `data/seed/core_to_core`, `mba`, `core_to_mba`, `core_to_mtech` | Feature-module seeds from earlier work |
-| `data/seed/video_tests/` | Canonical SDE concepts (35), cleaned/deduplicated 4-option MCQs (405), `video_concept_map.json` (121 links), and `video_tests.json` (105 SDE videos; 100 published `>= 8` Qs) |
+| `data/seed/video_tests/` | Canonical SDE concepts (35), verified 4-option MCQs (509), `video_concept_map.json` (102 Excel-step links across 105 playlists), and `video_tests.json` (35 step pools; 34 published, Step 35 unmapped) |
 | `sde/`, `da/`, `aiml/` | Career tracks: `data/` (source workbooks), `scripts/` (pipelines), `output/{curriculum,events,quiz}/` (generated CSVs read by the app) |
 
 Career tracks as loaded by `app/kb/track_repo.py`:
@@ -520,7 +520,7 @@ app/
   templates/, static/   older server-rendered pages
 web/           web app (vanilla JS modules, no build step): src/screens/*.js (including video_test.js), src/buddy.js (in-app eBuddy, celebrations),
                src/landing/ (3D mascot), src/design/{tokens,style,theme,landing}.css
-migrations/    reversible SQL migrations (001_video_mcq_tests_up.sql / _down.sql)
+migrations/    reversible SQL migrations (001..003: video_mcq_tests, verification_metadata, step_pool_tests)
 report/ product/ end-term report and UX design document
 demo/          demo video (not tracked)
 data/raw/      source material
@@ -705,41 +705,33 @@ $response | ConvertTo-Json -Depth 5
 
 ---
 
-## 14. Video-Wise MCQ Tests (`SDE` scope, domain-extensible)
+## 14. Video-Wise MCQ Tests (`SDE` scope, roadmap-step driven)
 
-Each SDE playlist in `sde/output/curriculum/02_phase_learning_content.csv` maps to 1–3 canonical concepts (`kb.concept`) and a per-video 4-option MCQ quiz (`kb.video_test`), with full attempt tracking, autosave, server-side grading, solution explanations, and automatic `topic_test` skill/plan integration.
+Each step in [`data/source/SDE_Prep_Roadmap_with_Playlists.xlsx`](data/source/SDE_Prep_Roadmap_with_Playlists.xlsx) (`35` steps, `105` A/B/C playlists) maps deterministically (`Step -> Concept -> Verified Step Pool`) to a shared step checkpoint quiz (`kb.video_test`, `STEST_SDE_01`..`STEST_SDE_35`). Playlists `A`, `B`, and `C` of the same step share one pool (`15–20` MCQs) and attempt history, drawing a balanced `10`-question subset across all Excel sub-topics (~40% easy / ~40% medium / ~20% hard, with Step 1/Step 28 language filtering) on each attempt. Submitting updates `topic_test` skill evidence and re-plans.
 
 ### Schema, Migrations & Seeding
-- Reversible SQL migrations in [`migrations/001_video_mcq_tests_up.sql`](migrations/001_video_mcq_tests_up.sql) and [`migrations/001_video_mcq_tests_down.sql`](migrations/001_video_mcq_tests_down.sql) (also mirrored in `docker/init.sql`), adding `kb.concept`, `kb.mcq_question`, `kb.mcq_option`, `kb.mcq_question_concept`, `kb.video_concept_map`, `kb.video_test`, `kb.video_test_question`, `student.video_test_attempt`, and `student.video_test_attempt_answer` with single-correct partial unique index (`uq_mcq_one_correct_option`) and domain column for future tracks.
-- Apply or roll back migrations when PostgreSQL is running:
+- Reversible SQL migrations `001`–`003` in `migrations/` (also mirrored in `docker/init.sql`) define `kb.concept`, `kb.mcq_question` (with `sub_topic`, `language_tag`, and provenance/verification columns), `kb.mcq_option` (single-correct partial unique index `uq_mcq_one_correct_option`), `kb.mcq_question_concept`, `kb.video_concept_map`, `kb.video_test` (`step_number`, `subtopics`, `draw_count`, `test_mode`), `kb.video_test_question`, `student.video_test_attempt`, and `student.video_test_attempt_answer`.
+- Apply migrations or validate seed files:
 
 ```bash
 python scripts/migrate_video_tests.py --status
 python scripts/migrate_video_tests.py --up
-```
-
-- Validate and load seed JSON files (`data/seed/video_tests/`, also wired into `scripts/seed_loader.py`):
-
-```bash
 python scripts/seed_video_tests.py --validate-only
 ```
 
-### Scraping, Cleaning & Video-Concept Mapping
-- Ethical, cached, idempotent ingestion script (`scripts/scrape_sde_mcqs.py`) checking `robots.txt`, rate-limiting per host, using `.cache/mcq_scraper/`, rejecting positional/duplicate options and unverified answers, deduplicating by order-independent SHA-256 hash + Jaccard similarity:
+### Question Sourcing, Gap Verification & Excel Re-Mapping
+- Permissive open question sources in `scripts/scrape_sde_mcqs.py`: `OpenDSA` (`MIT`), `coding-mcq-reasoning` (`MIT`), `cais/mmlu` (`MIT`), `gabrieljimenez/epfl-computer-science-mcqa` (`CC BY 4.0`), `CS-Bench (PRIS-NLP)` (`CC BY-NC 4.0`), `Open Trivia Database` (`CC BY-SA 4.0`), plus verified original concept/sub-topic gap MCQs (`EBuddy Concept Assessment Bank`, `CC BY 4.0 (Generated)` — code/trace questions executed in isolated Python and all generated questions verified by independent blind-solver LLM consensus).
+- To edit a step's curriculum or playlists, update `data/source/SDE_Prep_Roadmap_with_Playlists.xlsx` (or add step-keyed overrides in `data/seed/video_tests/video_concept_overrides.json`), then run:
 
 ```bash
-python scripts/scrape_sde_mcqs.py --delay 0.35
+python scripts/fill_step_pools.py --target-per-step 16 --min-per-subtopic 2
+python scripts/map_videos_to_concepts.py --min-pool 12 --target-pool 20 --draw-count 10
 ```
 
-- Permitted public sources: `CS-Bench (PRIS-NLP)` (`CC BY-NC 4.0`), `tuandunghcmut/coding-mcq-reasoning` (`MIT`), `OpenDSA` (`MIT`), `cais/mmlu` (`MIT`), `gabrieljimenez/epfl-computer-science-mcqa` (`CC BY 4.0`), `Ebazhanov/linkedin-skill-assessments-quizzes` (`AGPL-3.0`), and `Open Trivia Database` (`CC BY-SA 4.0`).
-- Rebuild video-to-concept mappings and flag low-confidence (`< 0.80`) or thin (`< 8` questions) videos (saved in `docs/video_concept_mapping_report.md`):
-
-```bash
-python scripts/map_videos_to_concepts.py --min-questions 8 --max-questions 12 --low-conf 0.80
-```
+- Publish gate: a technical step publishes (`is_published=true`) only when its verified pool has `>= 12` questions AND every sub-topic in `what_to_cover` has `>= 1` verified question (`0` uncovered sub-topics). Step 27 draws a mixed DSA set across Steps 4–26 (`test_mode="mixed"`), and Step 35 (`Mock interviews & behavioural prep`) stays intentionally unpublished (`"No test for this step"`). Reports are written to `docs/video_mcq_ingestion_report.md` and `docs/video_concept_mapping_report.md`.
 
 ### Backend API & Verification
-- Endpoints under `app/api/video_tests.py` (ownership checked, no pre-submission answer/explanation leakage, reproducible per-attempt question/option shuffling, idempotent re-submission, 30 submits/min sliding-window rate limit):
+- Endpoints under `app/api/video_tests.py` (ownership checked, no pre-submission answer/explanation leakage, seed-reproducible sub-topic balanced draws, idempotent re-submission, 30 submits/min sliding-window rate limit):
   - `GET /api/v2/students/{student_id}/videos/tests`
   - `GET /api/v2/students/{student_id}/videos/{video_id}/test`
   - `POST /api/v2/students/{student_id}/videos/{video_id}/attempts`

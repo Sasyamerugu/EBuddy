@@ -131,7 +131,13 @@ def _is_question_valid_for_step(q: Dict[str, Any], step_num: int, concept_id: st
     opts = q.get("options") or []
     if len(opts) != 4 or sum(1 for o in opts if o.get("is_correct")) != 1:
         return False
+    if all((o.get("text") or "").strip().upper() in ("A", "B", "C", "D") for o in opts):
+        return False
     if not (q.get("explanation") or "").strip():
+        return False
+
+    valid_subs = STEP_SUBTOPICS.get(step_num) or []
+    if valid_subs and step_num not in (27, 35) and q.get("sub_topic") not in valid_subs:
         return False
 
     stem_low = (q.get("stem") or "").lower()

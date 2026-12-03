@@ -17,6 +17,15 @@ function formatRichText(text) {
         return `<code class="vt-inline-code" data-raw="1">${esc(seg.slice(1, -1))}</code>`;
       }
       return esc(seg)
+        .replace(/\\Theta\b/g, 'Θ')
+        .replace(/\\Omega\b/g, 'Ω')
+        .replace(/\\log\b/g, 'log')
+        .replace(/\\le\b/g, '≤')
+        .replace(/\\ge\b/g, '≥')
+        .replace(/\\neq\b/g, '≠')
+        .replace(/\\times\b/g, '×')
+        .replace(/\\infty\b/g, '∞')
+        .replace(/\$([^$\n]{1,64})\$/g, '$1')
         .replace(/\[([^\]]+)\]\((https?:\/\/[^\s)]+)\)/g, '<a href="$2" target="_blank" rel="noopener noreferrer">$1 ↗</a>')
         .replace(/\n/g, '<br/>');
     }).join('');
