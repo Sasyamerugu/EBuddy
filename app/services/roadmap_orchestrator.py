@@ -145,8 +145,19 @@ class RoadmapOrchestrator:
                 target_week=1,
                 course_id=None
             )
-            self.proposals[proposal.proposal_id] = proposal
-            self.student_proposals.setdefault(student_id, []).append(proposal.proposal_id)
+            # One open suggestion per skill: a further weak answer refreshes it (latest score) instead of adding a copy.
+            open_one = self._pending_remediation_for(student_id, exercise.skill_id)
+            if open_one is not None:
+                mods = dict(proposal.proposed_modifications or {})
+                mods["add_exercises"] = (open_one.proposed_modifications or {}).get("add_exercises", mods.get("add_exercises", []))
+                mods["weak_answers"] = int((open_one.proposed_modifications or {}).get("weak_answers", 1)) + 1
+                proposal = proposal.model_copy(update={
+                    "proposal_id": open_one.proposal_id, "created_at": open_one.created_at,
+                    "proposed_modifications": mods})
+                self.proposals[proposal.proposal_id] = proposal
+            else:
+                self.proposals[proposal.proposal_id] = proposal
+                self.student_proposals.setdefault(student_id, []).append(proposal.proposal_id)
             self._persist_proposal_to_db(proposal)
 
         return {
@@ -225,6 +236,20 @@ class RoadmapOrchestrator:
             self._persist_proposal_to_db(proposal)
 
         return res
+
+    @staticmethod
+    def _remediation_skill(p: ChangeProposal) -> Optional[str]:
+        if p.proposal_type != "remediation_insertion":
+            return None
+        ex = (p.proposed_modifications or {}).get("add_exercises") or []
+        return ex[0].get("skill_id") if ex else None
+
+    def _pending_remediation_for(self, student_id: str, skill_id: str) -> Optional[ChangeProposal]:
+        for pid in reversed(self.student_proposals.get(student_id, [])):
+            p = self.proposals.get(pid)
+            if p and p.status == "pending_student_approval" and self._remediation_skill(p) == skill_id:
+                return p
+        return None
 
     def list_pending_proposals(self, student_id: str) -> List[ChangeProposal]:
         """Returns all unapproved change proposals for the student."""

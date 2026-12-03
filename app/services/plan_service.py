@@ -19,6 +19,16 @@ from app.db import persistence
 
 logger = logging.getLogger("ebuddy.plan")
 
+APPROVED_PRACTICE_DONE_LEVEL = 75.0  # the mastery bar an extra-practice suggestion is raised against
+
+
+def is_approved_practice(it: PlanItem) -> bool:
+    """Extra practice the student approved (committed from a suggestion), not a block the planner made."""
+    # the planner's own catch-up blocks are ITEM_REM_PREREQ_*; approved ones carry the "Mastery Remediation" intent
+    return (it.item_type == "remediation" and not str(it.item_id).startswith("ITEM_REM_PREREQ_")
+            and getattr(it.reason, "intent", "") == "Mastery Remediation")
+
+
 def item_key(it: PlanItem) -> Tuple[str, str]:
     ident = it.course_id or it.resource_id or it.track_phase_id or it.exercise_id or it.title or it.item_id
     if it.item_type in ("exercise", "remediation", "milestone") and (it.course_id or it.track_phase_id):
@@ -231,6 +241,8 @@ class PlanService:
             aims_text=onboarding_service.aims_and_aspirations.get(student_id) or student.aims,
             version=new_version, horizon=horizon, evidence=evidence, interests=interests)
 
+        candidate = self._carry_approved_practice(old_plan, candidate, student, states, completed, constraints)
+
         if evidence_override is None:
             new_snap = self._snapshot(student_id)
             auto_reasons = self._explain_input_changes(self.input_snapshots.get(student_id), new_snap)
@@ -249,6 +261,35 @@ class PlanService:
 
         final_plan = candidate.model_copy(update={"validation_report": report, "plan_diff": diff, "what_changed_and_why": what_changed})
         return final_plan, gaps, new_snap
+
+    def _carry_approved_practice(self, old_plan: Optional[Plan], candidate: Plan, student, states,
+                                 completed, constraints) -> Plan:
+        """Keep extra practice the student approved when the plan is rebuilt.
+
+        A block stays until the student reaches the mastery bar in that skill, or a catch-up block for
+        the same skill already covers it. If keeping them would break a hard check, they are left out.
+        """
+        if not old_plan:
+            return candidate
+        level = {s.skill_id: s.estimated_level for s in states}
+        covered = {sid for it in candidate.items if it.item_type == "remediation" for sid in (it.reason.target_skills or [])}
+        have = {it.item_id for it in candidate.items}
+        keep = []
+        for it in old_plan.items:
+            if not is_approved_practice(it) or it.item_id in have:
+                continue
+            sid = next(iter(it.reason.target_skills or []), None)
+            if sid in covered or level.get(sid, 0.0) >= APPROVED_PRACTICE_DONE_LEVEL:
+                continue
+            sem = max(it.semester_number or student.current_semester, student.current_semester)
+            keep.append(it.model_copy(update={"semester_number": sem}))
+        if not keep:
+            return candidate
+        merged = candidate.model_copy(update={"items": list(candidate.items) + keep})
+        if not self.validator.validate_plan(merged, student, completed_course_ids=completed, constraints=constraints).passed:
+            logger.info("Approved practice for %s left out: keeping it would fail validation", student.student_id)
+            return candidate
+        return merged
 
     def preview_plan(self, student_id: str, evidence_override: List[Any], trigger: str, reasons: Optional[List[str]] = None,
                      horizon: str = "degree") -> Dict[str, Any]:

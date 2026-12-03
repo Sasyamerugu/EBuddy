@@ -17,7 +17,7 @@ from app.engine.skill_state import SkillStateUpdater
 from app.engine.planner import WEAK_REMEDIATION_LEVEL
 from app.services.onboarding_service import onboarding_service
 from app.services.diagnostic_service import diagnostic_service
-from app.services.plan_service import plan_service, item_label
+from app.services.plan_service import plan_service, item_label, is_approved_practice, APPROVED_PRACTICE_DONE_LEVEL
 from app.llm.tasks.explainer import Explainer
 from app.db import persistence
 
@@ -29,6 +29,9 @@ def removed_catch_up_why(it, plan: Plan, states) -> str:
     r_state = next((x for x in states if x.skill_id == r_sid), None)
     if r_sid and any(x.item_type == "remediation" and r_sid in (x.reason.target_skills or []) for x in plan.items):
         return f"Folded into the catch-up block for {r_name} in the rebuilt plan."
+    if is_approved_practice(it) and r_state is not None and r_state.estimated_level >= APPROVED_PRACTICE_DONE_LEVEL:
+        return (f"Extra practice in {r_name} is done with: your level ({r_state.estimated_level:.1f}) "
+                f"has reached the {APPROVED_PRACTICE_DONE_LEVEL:.0f} this skill needs.")
     if r_state is not None and r_state.estimated_level >= WEAK_REMEDIATION_LEVEL:
         return (f"Extra practice in {r_name} is no longer needed: its level ({r_state.estimated_level:.1f}) "
                 f"is above the catch-up threshold ({WEAK_REMEDIATION_LEVEL:.0f}).")
