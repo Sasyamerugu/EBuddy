@@ -249,3 +249,11 @@ body[data-look="civic"] { --bd-shell: #2f7d5b; --bd-trim: #f2c14e; --bd-face: #f
 }
 .loading-state.with-buddy { display: flex; flex-direction: column; align-items: center; gap: 8px; }
 .loading-state.with-buddy::before { display: none; }
+
+/* progress: open goal criteria are actions, not just labels */
+.criterion .crit-how { display: block; margin-top: 2px; font-size: 0.8rem; }
+.criterion .crit-right { display: inline-flex; align-items: center; gap: 10px; white-space: nowrap; }
+.alert .link-btn { padding: 0; font-size: inherit; font-weight: 650; color: inherit; text-decoration-color: color-mix(in oklab, currentColor 45%, transparent); }
+details.flash { box-shadow: 0 0 0 3px color-mix(in oklab, var(--glow) 55%, transparent); transition: box-shadow 0.4s; }
+@media (max-width: 640px) { .criterion { flex-wrap: wrap; gap: 6px; } .criterion .crit-right { white-space: normal; flex-wrap: wrap; } }
+.skill-row .ev.still { color: var(--ink); margin-top: 2px; }

@@ -12,6 +12,21 @@ const SOURCE_LABEL = {
   topic_test: 'Topic test', full_mock: 'Full mock', official_gate: 'Official GATE'
 };
 
+// What a student does to meet each goal-level criterion (same order as proficiency.goal_level from the server).
+const CRITERION_ACTIONS = [
+  ['project_rubric', 'Add a project score', 'a project graded with a rubric (for example a course or portfolio project)'],
+  ['timed_quiz', 'Add a test score', 'a timed test; 3 answers on one skill in Learn &amp; practise also count as one'],
+  ['mock_interview', 'Add an interview score', 'a mock interview scored by a mentor, senior or placement cell']
+];
+
+// What is still missing before a skill counts as proven, from the server's own criteria.
+const stillNeeded = (s) => (s.criteria || []).filter((c) => c.counts_towards_mastery && !c.met).map((c) => {
+  const m = /([<>]=?)\s*(\d+(?:\.\d+)?)/.exec(c.name || ''); const n = m ? m[2] : '';
+  if (/timed/i.test(c.name)) return `a timed test score of ${n || 70}% or more`;
+  if (/level/i.test(c.name)) return `level ${n || s.required_level} (now ${Math.round(Number(c.value) || 0)}; each good result raises it)`;
+  return c.name;
+});
+
 const skillRow = (s) => {
   const [txt, kind] = STATUS[s.status] || [s.status, 'neutral'];
   const e = s.evidence;
@@ -23,10 +38,12 @@ const skillRow = (s) => {
     e.self_declared != null ? `self-rated ${e.self_declared} (not counted)` : null
   ].filter(Boolean);
   return `<div class="skill-row">
-    <div><div class="name">${esc(s.skill_name)}</div><div class="ev">${parts.length ? esc(parts.join(' · ')) : 'nothing yet'}</div></div>
+    <div><div class="name">${esc(s.skill_name)}</div><div class="ev">${parts.length ? esc(parts.join(' · ')) : 'nothing yet'}</div>
+      ${s.status !== 'demonstrated' && stillNeeded(s).length ? `<div class="ev still">To prove it: ${esc(stillNeeded(s).join(' and '))}</div>` : ''}</div>
     <div><div class="bar" title="level ${s.estimated_level}, required ${s.required_level}"><span style="width:${Math.min(100, s.estimated_level)}%"></span><i style="left:${Math.min(100, s.required_level)}%"></i></div>
       <div class="nums"><span>your level ${s.estimated_level}</span><span>needed ${s.required_level}</span></div></div>
-    <div class="pill-row" style="justify-content:flex-end;">${badge(txt, kind)} ${s.evidence_basis ? tierBadge(s.evidence_basis === 'mixed' ? 'strong' : s.evidence_basis) : ''}</div>
+    <div class="pill-row" style="justify-content:flex-end;">${badge(txt, kind)} ${s.evidence_basis ? tierBadge(s.evidence_basis === 'mixed' ? 'strong' : s.evidence_basis) : ''}
+      ${s.status !== 'demonstrated' ? `<button type="button" class="btn btn-sm btn-outline" data-add-result="timed_quiz" data-skill="${esc(s.skill_id)}" aria-label="Add a test score for ${esc(s.skill_name)}">Add a test score</button>` : ''}</div>
   </div>`;
 };
 
@@ -66,8 +83,14 @@ export function renderProgress(container, state) {
             <div><h3>Skills proven</h3>
               <div class="small">${pf.skills_demonstrated} of ${pf.skills_total} skills for your goal ${pf.goal_demonstrated ? badge('goal reached', 'success') : ''}</div>
               <p class="small muted" style="margin-top:6px;">A skill counts as proven when you score ${th.timed_quiz}% or more in a timed test and reach the level your goal needs.</p></div></div>
-            <div class="criteria" style="margin-top:12px;">${pf.goal_level.map((g) => `<div class="criterion"><span>${esc(g.name)}</span><span>${g.achieved} done, ${g.required} needed ${g.met ? badge('met', 'success') : badge('open', 'warning')}</span></div>`).join('')}</div>
-            ${pf.completed_but_not_demonstrated.length ? `<div class="alert alert-warning small"><strong>Passed but not proven yet:</strong> ${pf.completed_but_not_demonstrated.map(skill).join(', ')}. Take a test in Learn &amp; practise to prove them.</div>` : ''}</div>
+            <div class="criteria" style="margin-top:12px;">${pf.goal_level.map((g, i) => {
+              const [type, cta, how] = CRITERION_ACTIONS[i] || [];
+              return `<div class="criterion"><span>${esc(g.name)}${!g.met && how ? `<span class="small muted crit-how">${how}</span>` : ''}</span>
+                <span class="crit-right">${g.achieved} done, ${g.required} needed ${g.met ? badge('met', 'success')
+                  : type ? `<button type="button" class="btn btn-sm btn-primary" data-add-result="${type}">${cta} →</button>` : badge('open', 'warning')}</span></div>`;
+            }).join('')}</div>
+            ${pf.completed_but_not_demonstrated.length ? `<div class="alert alert-warning small"><strong>Passed but not proven yet:</strong> ${pf.completed_but_not_demonstrated.map((x) => `<button type="button" class="link-btn" data-add-result="timed_quiz" data-skill="${esc(x)}">${skill(x)}</button>`).join(', ')}.
+              Answer 3 questions on it in <a href="#learn">Learn &amp; practise</a>, or add a timed test score you got elsewhere (tap a skill).</div>` : ''}</div>
         </div>
 
         ${section('Skill by skill', pf.skills.length ? `<div class="card">${pf.skills.map(skillRow).join('')}</div>
@@ -89,6 +112,20 @@ export function renderProgress(container, state) {
 
       wireTabs(body);
       celebrateNewlyProven(state.studentId, pf.skills);
+      body.querySelectorAll('[data-add-result]').forEach((b) => b.addEventListener('click', () => {
+        const box = body.querySelector('#ev-add').closest('details');
+        box.open = true;
+        const logTab = box.querySelector('.tab[data-tab="log"]');
+        if (logTab) logTab.click();
+        const type = body.querySelector('#ev-type'); const sk = body.querySelector('#ev-skill');
+        type.value = b.dataset.addResult;
+        const notProven = pf.skills.find((x) => x.status !== 'demonstrated');
+        if (b.dataset.skill) sk.value = b.dataset.skill; else if (notProven) sk.value = notProven.skill_id;
+        box.classList.add('flash');
+        setTimeout(() => box.classList.remove('flash'), 1600);
+        box.scrollIntoView({ behavior: 'smooth', block: 'center' });
+        setTimeout(() => body.querySelector('#ev-score').focus({ preventScroll: true }), 350);
+      }));
       const btn = document.getElementById('ev-add');
       if (btn) btn.addEventListener('click', async () => {
         const msg = document.getElementById('ev-msg');
