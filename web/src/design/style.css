@@ -720,3 +720,32 @@ details.sem-block[open] > summary .chev { transform: rotate(180deg); }
   .su-review > div { grid-template-columns: 1fr; gap: 2px; }
   .signup-card { padding: var(--space-md); }
 }
+
+/* =============================================================== admin console */
+.table-wrap { overflow-x: auto; -webkit-overflow-scrolling: touch; }
+.admin h3 { margin: 18px 0 8px; }
+.admin .stat-row { margin-top: 8px; }
+.admin-auth { display: flex; flex-wrap: wrap; gap: 8px 12px; align-items: center; justify-content: space-between; }
+.admin-auth-actions { display: flex; gap: 6px; flex-wrap: wrap; }
+.admin-list tr.is-selected td { background: var(--bg-sunken); }
+.admin-detail { margin-top: 12px; }
+.admin-dialog {
+  width: min(440px, calc(100vw - 32px)); padding: 20px; border: 1px solid var(--border-color); border-radius: var(--radius-lg);
+  background: var(--bg-surface); color: var(--text-main); box-shadow: var(--shadow-lg);
+}
+.admin-dialog::backdrop { background: rgb(0 0 0 / 0.45); }
+.admin-dialog h3 { margin: 0 0 6px; }
+.admin-dialog .form-group input { width: 100%; }
+@media (max-width: 640px) {
+  .admin .form-grid { grid-template-columns: 1fr; }
+  .admin .tab { padding: 9px 10px; }
+}
+.admin-affected { margin: 6px 0 0 18px; }
+.admin-affected li { margin-bottom: 4px; }
+.admin-danger { border-color: color-mix(in srgb, var(--color-error) 45%, var(--border-color)); background: var(--error-soft); }
+.admin-record { margin-bottom: 10px; }
+.admin-record .form-group label { display: grid; gap: 4px; font-size: 0.82rem; font-weight: 600; }
+.admin-record .form-group input, .admin-record .form-group select { width: 100%; box-sizing: border-box; font-weight: 400; }
+.admin-seg { display: flex; flex-wrap: wrap; gap: 6px; margin: 10px 0 12px; }
+.admin-submission { white-space: pre-wrap; overflow-wrap: anywhere; max-height: 320px; overflow-y: auto; }
+.admin-review-form textarea { width: 100%; box-sizing: border-box; }

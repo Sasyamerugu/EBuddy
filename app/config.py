@@ -29,7 +29,7 @@ class Settings(BaseSettings):
     APP_PORT: int = 8000
     ADMINER_PORT: int = 8080
     LOG_LEVEL: str = "INFO"
-    # Optional: when set, state-changing admin requests must send it in the X-Admin-Token header.
+    # Optional: when set, every admin request (reads included) must send it in the X-Admin-Token header.
     ADMIN_TOKEN: str = ""
 
     @property

@@ -1,7 +1,7 @@
 from fastapi import APIRouter, Depends, HTTPException
 from pydantic import BaseModel, Field
 from typing import Dict, Any, List, Optional
-from datetime import datetime
+from datetime import datetime, timezone
 from app.personas.registry import persona_registry
 from app.kb.repositories import CourseRepo, SkillRepo, GoalRepo
 from app.kb.core_to_core_repo import core_kb_repo
@@ -13,6 +13,30 @@ from app.engine.faculty_matcher import faculty_matcher_engine
 from app.api.security import require_admin_token
 
 router = APIRouter(prefix="/api/admin", tags=["Admin"], dependencies=[Depends(require_admin_token)])
+
+
+def _reviewer_name(name: Optional[str]) -> str:
+    """A named reviewer is required to mark data verified: 2 to 120 characters after trimming."""
+    n = (name or "").strip()
+    if not 2 <= len(n) <= 120:
+        raise HTTPException(status_code=400, detail="Reviewer name required: 2 to 120 characters.")
+    return n
+
+
+def _stamp_verified(d: Dict[str, Any], was_verified: bool, old_by: Optional[str], touched: bool) -> None:
+    """verified_at is set only here: stamped when a row becomes verified or is re-verified, cleared on un-verify.
+    Edits that do not touch verification (touched=False) leave it as it was."""
+    if not touched:
+        return
+    if not d.get("verified"):
+        d["verified_at"] = None
+    elif not was_verified or d.get("verified_by") != old_by or not d.get("verified_at"):
+        d["verified_at"] = datetime.now(timezone.utc).isoformat(timespec="seconds")
+
+
+def _non_negative(value: Optional[float], label: str) -> None:
+    if value is not None and value < 0:
+        raise HTTPException(status_code=400, detail=f"{label} cannot be negative.")
 
 class StudentProfileUpdateRequest(BaseModel):
     name: Optional[str] = None
@@ -79,6 +103,11 @@ def update_faculty(faculty_id: str, req: FacultyUpdateRequest):
     if not fac:
         raise HTTPException(status_code=404, detail="Faculty not found.")
     
+    if req.takes_ug_students is not None and req.takes_ug_students not in ("yes", "no", "unknown"):
+        raise HTTPException(status_code=400, detail="takes_ug_students must be yes, no or unknown.")
+    if req.profile_url is not None and req.profile_url.strip() and not req.profile_url.strip().startswith(("http://", "https://")):
+        raise HTTPException(status_code=400, detail="profile_url must start with http:// or https://")
+
     # Update faculty in memory
     updated_dict = fac.model_dump()
     if req.takes_ug_students is not None:
@@ -93,9 +122,15 @@ def update_faculty(faculty_id: str, req: FacultyUpdateRequest):
     return {"status": "success", "faculty": core_kb_repo.faculty[faculty_id].model_dump()}
 
 @router.get("/papers")
-def list_papers(limit: int = 20):
-    papers = list(core_kb_repo.papers.values())[:limit]
-    return {"count": len(papers), "papers": [p.model_dump() for p in papers]}
+def list_papers(limit: int = 20, offset: int = 0, q: Optional[str] = None):
+    limit = max(1, min(limit, 100))
+    offset = max(0, offset)
+    papers = list(core_kb_repo.papers.values())
+    if q:
+        ql = q.lower()
+        papers = [p for p in papers if ql in p.title.lower() or ql in (p.venue or "").lower()]
+    page = papers[offset:offset + limit]
+    return {"count": len(page), "total": len(papers), "offset": offset, "limit": limit, "papers": [p.model_dump() for p in page]}
 
 class StudentEditRequest(BaseModel):
     name: Optional[str] = None
@@ -284,14 +319,29 @@ def trigger_reprocessing(student_id: str, req: ReprocessRequest):
         "plan_update": new_plan_info, "timestamp": datetime.now().isoformat()
     }
 
+_COURSE_SOURCES: Dict[str, str] = {}
+
+def _course_source(course_id: str) -> Optional[str]:
+    """Source of a seed course (curriculum document id); None for courses added through the admin page."""
+    if not _COURSE_SOURCES:
+        _COURSE_SOURCES.update({c.course_id: c.source_id for c in CourseRepo().list_all()})
+    return _COURSE_SOURCES.get(course_id)
+
 @router.get("/courses")
-def list_courses(q: Optional[str] = None, limit: int = 40):
+def list_courses(q: Optional[str] = None, limit: int = 40, offset: int = 0):
+    from app.services.course_intake_service import course_intake_service
+    limit = max(1, min(limit, 200))
+    offset = max(0, offset)
     info = plan_service.planner.course_info
-    rows = [{"course_id": cid, "title": i["title"], "credits": i["credits"], "status": i.get("status")} for cid, i in sorted(info.items())]
+    rows = [{"course_id": cid, "title": i["title"], "credits": i["credits"], "status": i.get("status"),
+             "department_id": i.get("department_id") or None, "display_code": i.get("display_code") or None,
+             "source_id": _course_source(cid), "added_by_admin": cid in course_intake_service.added}
+            for cid, i in sorted(info.items())]
     if q:
         ql = q.lower()
-        rows = [r for r in rows if ql in r["course_id"].lower() or ql in r["title"].lower()]
-    return {"count": len(rows), "courses": rows[:limit]}
+        rows = [r for r in rows if ql in r["course_id"].lower() or ql in r["title"].lower()
+                or ql in (r["display_code"] or "").lower()]
+    return {"count": len(rows), "offset": offset, "limit": limit, "courses": rows[offset:offset + limit]}
 
 @router.patch("/courses/{course_id}")
 def edit_course(course_id: str, req: CourseEditRequest):
@@ -300,7 +350,13 @@ def edit_course(course_id: str, req: CourseEditRequest):
     from app.db import persistence
     if req.credits is not None and not 0 < req.credits <= 12:
         raise HTTPException(status_code=400, detail="credits must be between 0 and 12")
+    if req.title is not None:
+        req.title = req.title.strip()
+        if not 2 <= len(req.title) <= 200:
+            raise HTTPException(status_code=400, detail="title must be 2 to 200 characters")
     fields = {k: v for k, v in {"credits": req.credits, "title": req.title}.items() if v is not None}
+    if not fields:
+        raise HTTPException(status_code=400, detail="Nothing to change: send credits or title.")
     try:
         res = reprocess_service.apply_course_update(course_id, fields)
     except ValueError as e:
@@ -360,6 +416,22 @@ def edit_rule(rule_id: str, req: RuleEditRequest):
     """Edits an academic rule's parameters (e.g. the minor CGPA cutoff); all loaded plans are re-processed."""
     from app.services.reprocess_service import reprocess_service
     from app.db import persistence
+    rule = plan_service.validator.academic_rules.get(rule_id)
+    if rule is None:
+        raise HTTPException(status_code=404, detail=f"Rule {rule_id} is not in the knowledge base.")
+    if not req.parameters:
+        raise HTTPException(status_code=400, detail="Nothing to change: send at least one parameter.")
+    current = rule.get("parameters", {}) or {}
+    for k, v in req.parameters.items():
+        if k not in current:
+            raise HTTPException(status_code=400, detail=f"Unknown parameter '{k}'. This rule has: {', '.join(sorted(current))}.")
+        old = current[k]
+        if isinstance(old, bool):
+            if not isinstance(v, bool):
+                raise HTTPException(status_code=400, detail=f"{k} must be true or false.")
+        elif isinstance(old, (int, float)):
+            if isinstance(v, bool) or not isinstance(v, (int, float)) or v < 0:
+                raise HTTPException(status_code=400, detail=f"{k} must be a number of 0 or more.")
     try:
         res = reprocess_service.apply_rule_update(rule_id, req.parameters)
     except ValueError as e:
@@ -374,9 +446,14 @@ def reset_system():
     return reprocess_service.reset_all()
 
 @router.get("/reprocess-log")
-def reprocess_log():
+def reprocess_log(limit: int = 20):
+    """Re-processing log, newest first. limit 1-60 (the log keeps the latest 60 entries in memory)."""
     from app.services.reprocess_service import reprocess_service
-    return reprocess_service.status()
+    limit = max(1, min(limit, 60))
+    out = reprocess_service.status()
+    out["recent"] = list(reprocess_service.log)[:limit]
+    out["limit"] = limit
+    return out
 
 @router.get("/overview")
 def admin_overview():
@@ -454,12 +531,13 @@ def update_mba_programme(programme_id: str, req: MBAProgrammeUpdateRequest):
         d["application_deadline"] = req.application_deadline
     if req.fees is not None:
         d["fees"] = req.fees
+    if req.verified:
+        d["verified_by"] = _reviewer_name(req.verified_by)  # marking verified always names the reviewer
+    elif req.verified_by is not None:
+        d["verified_by"] = _reviewer_name(req.verified_by)
     if req.verified is not None:
-        if req.verified and not req.verified_by and not d.get("verified_by"):
-            raise HTTPException(status_code=400, detail="Data Integrity Rule: verified=TRUE requires verified_by with a valid reviewer name.")
         d["verified"] = req.verified
-    if req.verified_by is not None:
-        d["verified_by"] = req.verified_by
+    _stamp_verified(d, prog.verified, prog.verified_by, req.verified is not None or req.verified_by is not None)
 
     core_to_mba_repo.programmes[programme_id] = MBAProgramme(**d)
     return {
@@ -492,15 +570,17 @@ def update_mba_admission_stat(programme_id: str, category: str, req: MBAAdmissio
     if not target:
         raise HTTPException(status_code=404, detail="Admission stat record not found.")
 
+    _non_negative(req.cutoff_value, "cutoff_value")
     d = target.model_dump()
     if req.cutoff_value is not None:
         d["cutoff_value"] = req.cutoff_value
+    if req.verified:
+        d["verified_by"] = _reviewer_name(req.verified_by)  # marking verified always names the reviewer
+    elif req.verified_by is not None:
+        d["verified_by"] = _reviewer_name(req.verified_by)
     if req.verified is not None:
-        if req.verified and not req.verified_by and not d.get("verified_by"):
-            raise HTTPException(status_code=400, detail="Data Integrity Rule: verified=TRUE requires verified_by with a valid reviewer name.")
         d["verified"] = req.verified
-    if req.verified_by is not None:
-        d["verified_by"] = req.verified_by
+    _stamp_verified(d, target.verified, target.verified_by, req.verified is not None or req.verified_by is not None)
 
     core_to_mba_repo.admission_stats[target_idx] = MBAAdmissionStat(**d)
     return {
@@ -568,6 +648,7 @@ def update_mtech_programme(programme_id: str, req: ProgrammeUpdateRequest):
     if not prog:
         raise HTTPException(status_code=404, detail="Programme not found.")
 
+    _non_negative(req.fees, "fees")
     p_dict = prog.model_dump()
     if req.application_deadline is not None:
         p_dict["application_deadline"] = req.application_deadline
@@ -581,9 +662,10 @@ def update_mtech_programme(programme_id: str, req: ProgrammeUpdateRequest):
         p_dict["stipend_or_assistantship"] = req.stipend_or_assistantship
 
     if req.verified_by is not None:
-        vby = req.verified_by.strip()
+        vby = _reviewer_name(req.verified_by) if req.verified_by.strip() else ""  # "" un-verifies
         p_dict["verified_by"] = vby
         p_dict["verified"] = bool(vby) # True only when verified_by holds a name
+    _stamp_verified(p_dict, prog.verified, prog.verified_by, req.verified_by is not None)
 
     core_to_mtech_repo.programmes[programme_id] = HigherProgramme(**p_dict)
 
@@ -614,6 +696,7 @@ def update_exam_cycle(cycle_id: str, req: ExamCycleUpdateRequest):
     if not c:
         raise HTTPException(status_code=404, detail="Exam cycle not found.")
 
+    _non_negative(req.fee, "fee")
     c_dict = c.model_dump()
     if req.exam_dates is not None:
         c_dict["exam_dates"] = req.exam_dates
@@ -622,9 +705,10 @@ def update_exam_cycle(cycle_id: str, req: ExamCycleUpdateRequest):
     if req.fee is not None:
         c_dict["fee"] = req.fee
     if req.verified_by is not None:
-        vby = req.verified_by.strip()
+        vby = _reviewer_name(req.verified_by) if req.verified_by.strip() else ""  # "" un-verifies
         c_dict["verified_by"] = vby
         c_dict["verified"] = bool(vby)
+    _stamp_verified(c_dict, c.verified, c.verified_by, req.verified_by is not None)
 
     core_to_mtech_repo.exam_cycles[cycle_id] = ExamCycle(**c_dict)
     return {"status": "success", "exam_cycle": core_to_mtech_repo.exam_cycles[cycle_id].model_dump()}
@@ -711,6 +795,27 @@ class CoreReviewRequest(BaseModel):
     note: Optional[str] = Field(default=None, max_length=1000)
 
 
+@router.get("/core-submissions")
+def list_core_submissions(status: str = "awaiting_review", student_id: Optional[str] = None):
+    """Read-only: Core-to-Core taster tasks and paper summaries across students, for the mentor review queue.
+    status: awaiting_review (default, oldest first) | reviewed (newest review first) | all."""
+    from app.services.core_progress_service import core_progress_service
+    if status not in ("awaiting_review", "reviewed", "all"):
+        raise HTTPException(status_code=400, detail="status must be awaiting_review, reviewed or all.")
+    rows = core_progress_service.list_all(None if status == "all" else status)
+    if student_id:
+        rows = [r for r in rows if r["student_id"] == student_id]
+    for r in rows:
+        st = onboarding_service.students.get(r["student_id"])
+        r["student_name"] = st.name if st else None
+    if status == "reviewed":
+        rows.sort(key=lambda r: r.get("reviewed_at") or "", reverse=True)
+    else:
+        rows.sort(key=lambda r: (r["status"] != "awaiting_review", r.get("submitted_at") or ""))
+    pending = sum(1 for r in core_progress_service.list_all("awaiting_review") if not student_id or r["student_id"] == student_id)
+    return {"status": status, "count": len(rows), "pending": pending, "submissions": rows}
+
+
 @router.patch("/students/{student_id}/core-submissions/{submission_id}")
 def review_core_submission(student_id: str, submission_id: str, req: CoreReviewRequest):
     """
@@ -718,8 +823,9 @@ def review_core_submission(student_id: str, submission_id: str, req: CoreReviewR
     the readiness gate, and every review carries the reviewer's name.
     """
     from app.services.core_progress_service import core_progress_service
+    reviewer = _reviewer_name(req.reviewer)
     try:
-        return core_progress_service.review(student_id, submission_id, req.score, req.reviewer, req.note)
+        return core_progress_service.review(student_id, submission_id, req.score, reviewer, (req.note or "").strip() or None)
     except KeyError as e:
         raise HTTPException(status_code=404, detail=str(e))
     except ValueError as e:

@@ -613,11 +613,30 @@ const EBuddy = {
     const reloadBtn = document.getElementById("btn-reload-seed");
     if (!statusEl) return;
 
+    // Every /api/admin call sends the optional admin token (ADMIN_TOKEN on the server) and asks for it once on a 401.
+    const readToken = () => { try { return localStorage.getItem("ebuddy.adminToken") || ""; } catch (e) { return ""; } };
+    const adminFetch = async (url, opts = {}) => {
+      const send = (token) => fetch(url, { ...opts, headers: { ...(opts.headers || {}), ...(token ? { "X-Admin-Token": token } : {}) } });
+      const first = readToken();
+      let res = await send(first);
+      // A parallel call may have just saved a token: use it instead of asking again.
+      if (res.status === 401 && readToken() && readToken() !== first) res = await send(readToken());
+      else if (res.status === 401) {
+        const entered = prompt("This server requires an admin token (ADMIN_TOKEN). Enter it to continue:");
+        if (entered) {
+          try { localStorage.setItem("ebuddy.adminToken", entered.trim()); } catch (e) { /* storage unavailable */ }
+          res = await send(entered.trim());
+        }
+      }
+      return res;
+    };
+
     // Load status
     const loadStatus = async () => {
       try {
-        const res = await fetch("/api/admin/status");
+        const res = await adminFetch("/api/admin/status");
         const data = await res.json();
+        if (!res.ok) throw new Error(typeof data.detail === "string" ? data.detail : `HTTP ${res.status}`);
         
         statusEl.innerHTML = `
           <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 16px;">
@@ -660,7 +679,7 @@ const EBuddy = {
       const loadTableData = async (tbl) => {
         previewEl.innerHTML = `<div style="padding: 20px; color: var(--text-muted);">Loading ${escapeHtml(tbl)}...</div>`;
         try {
-          const res = await fetch(`/api/admin/tables/${encodeURIComponent(tbl)}`);
+          const res = await adminFetch(`/api/admin/tables/${encodeURIComponent(tbl)}`);
           const data = await res.json();
           // an error used to be shown as "Table ... is empty"
           if (!res.ok) throw new Error(typeof data.detail === "string" ? data.detail : `HTTP ${res.status}`);
@@ -709,17 +728,7 @@ const EBuddy = {
         reloadBtn.textContent = "Reloading Seeds...";
 
         try {
-          // Sends the optional admin token (ADMIN_TOKEN on the server); asks for it once on a 401.
-          const readToken = () => { try { return localStorage.getItem("ebuddy.adminToken") || ""; } catch (e) { return ""; } };
-          const send = (token) => fetch("/api/admin/reload-seed", { method: "POST", headers: token ? { "X-Admin-Token": token } : {} });
-          let res = await send(readToken());
-          if (res.status === 401) {
-            const entered = prompt("This server requires an admin token (ADMIN_TOKEN). Enter it to continue:");
-            if (entered) {
-              try { localStorage.setItem("ebuddy.adminToken", entered); } catch (e) { /* storage unavailable */ }
-              res = await send(entered);
-            }
-          }
+          const res = await adminFetch("/api/admin/reload-seed", { method: "POST" });
           const data = await res.json();
           if (!res.ok) throw new Error(data.detail || `HTTP ${escapeHtml(res.status)}`);
           alert(data.message || "Seed reset successful.");

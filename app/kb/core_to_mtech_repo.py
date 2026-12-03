@@ -48,6 +48,11 @@ class CoreToMTechRepo:
         self.template_phases: List[TemplatePhase] = []
         self._load()
 
+    def reload_from_seed(self):
+        """Drops in-memory edits: loads a fresh copy from the seed files, then swaps it in."""
+        fresh = type(self)(self.seed_dir)
+        self.__dict__.update(fresh.__dict__)
+
     def _load(self):
         # 1. Routes
         p = os.path.join(self.seed_dir, "routes.csv")
