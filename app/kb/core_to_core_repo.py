@@ -33,6 +33,11 @@ class CoreToCoreRepo:
         self.industry_milestones: Dict[str, IndustryMilestone] = {}
         self._load()
 
+    def reload_from_seed(self):
+        """Drops in-memory edits: loads a fresh copy from the seed files, then swaps it in."""
+        fresh = type(self)(self.seed_dir)
+        self.__dict__.update(fresh.__dict__)
+
     def _load(self):
         # 1. Academic Calendar
         cal_path = os.path.join(self.seed_dir, "academic_calendar.csv")

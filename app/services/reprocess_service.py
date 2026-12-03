@@ -152,6 +152,12 @@ class ReprocessService:
             plan_service.planner.rule_engine.prereqs.clear(); plan_service.planner.rule_engine._load_prereqs()
             from app.services.course_intake_service import course_intake_service
             course_intake_service.reset()
+            # admin edits to faculty, MBA and M.Tech rows (including verifications) go back to the seed files
+            from app.kb.core_to_core_repo import core_kb_repo
+            from app.kb.core_to_mba_repo import core_to_mba_repo
+            from app.kb.core_to_mtech_repo import core_to_mtech_repo
+            for kb_repo in (core_kb_repo, core_to_mba_repo, core_to_mtech_repo):
+                kb_repo.reload_from_seed()
             from app.services.embedding_index import embedding_index
             embedding_index.load()                              # drops runtime-added vectors
             if hasattr(plan_service.planner.rule_engine, "_rules_cache"):

@@ -42,8 +42,9 @@ def test_admin_writes_require_token_when_configured(monkeypatch):
     assert client.patch(f"/api/admin/students/{SEED_ID}", json={"cgpa": 7.0}).status_code == 401
     assert client.post("/api/admin/reload-seed").status_code == 401
     assert client.post("/api/admin/reset", headers={"X-Admin-Token": "s3cret"}).status_code == 200
-    # read-only admin views stay available
-    assert client.get("/api/admin/rules").status_code == 200
+    # with a token configured, admin reads need it too (see tests/api/test_admin_auth.py)
+    assert client.get("/api/admin/rules").status_code == 401
+    assert client.get("/api/admin/rules", headers={"X-Admin-Token": "s3cret"}).status_code == 200
 
 
 # ----------------------------------------------------------------------------- profile creation
