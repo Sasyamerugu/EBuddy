@@ -51,6 +51,25 @@ class ApiClient {
   getPlanV2(id) { return this._get(`/api/v2/students/${encodeURIComponent(id)}/plan`); }
   acceptOptionalCourse(id, courseId) { return this._send('POST', `/api/v2/students/${encodeURIComponent(id)}/options/${encodeURIComponent(courseId)}/accept`, {}); }
   getLearnV2(id) { return this._get(`/api/v2/students/${encodeURIComponent(id)}/learn`); }
+  listVideoTests(id, domain = 'sde', phaseId = null) {
+    const qs = new URLSearchParams({ domain });
+    if (phaseId) qs.set('phase_id', phaseId);
+    return this._get(`/api/v2/students/${encodeURIComponent(id)}/videos/tests?${qs.toString()}`);
+  }
+  getVideoTest(id, videoId) { return this._get(`/api/v2/students/${encodeURIComponent(id)}/videos/${encodeURIComponent(videoId)}/test`); }
+  listVideoAttempts(id, videoId) { return this._get(`/api/v2/students/${encodeURIComponent(id)}/videos/${encodeURIComponent(videoId)}/attempts`); }
+  startVideoAttempt(id, videoId, forceNew = false) {
+    return this._send('POST', `/api/v2/students/${encodeURIComponent(id)}/videos/${encodeURIComponent(videoId)}/attempts`, { force_new: forceNew });
+  }
+  saveVideoAnswer(id, attemptId, body) {
+    return this._send('PUT', `/api/v2/students/${encodeURIComponent(id)}/video-test-attempts/${encodeURIComponent(attemptId)}/answer`, body);
+  }
+  submitVideoAttempt(id, attemptId, body = {}) {
+    return this._send('POST', `/api/v2/students/${encodeURIComponent(id)}/video-test-attempts/${encodeURIComponent(attemptId)}/submit`, body);
+  }
+  getVideoAttemptReview(id, attemptId) {
+    return this._get(`/api/v2/students/${encodeURIComponent(id)}/video-test-attempts/${encodeURIComponent(attemptId)}/review`);
+  }
   recommendations(id, query) { return this._get(`/api/v2/students/${encodeURIComponent(id)}/recommendations${query ? `?query=${encodeURIComponent(query)}` : ''}`); }
   books(id) { return this._get(`/api/v2/students/${encodeURIComponent(id)}/books`); }
   getProgress(id) { return this._get(`/api/v2/students/${encodeURIComponent(id)}/progress`); }

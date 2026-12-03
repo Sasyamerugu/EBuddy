@@ -3,6 +3,7 @@ import { renderOnboarding } from './screens/onboarding.js';
 import { renderDiagnostic } from './screens/diagnostic.js';
 import { renderPlan } from './screens/plan.js';
 import { renderLearn } from './screens/learn.js';
+import { renderVideoTest } from './screens/video_test.js';
 import { renderProgress } from './screens/progress.js';
 import { renderChat } from './screens/chat.js';
 import { renderAdapt } from './screens/adapt.js';
@@ -29,6 +30,7 @@ const routes = {
   '#plan': { title: 'My plan', render: renderPlan },
   '#electives': { title: 'Choose electives', render: renderElectives },
   '#learn': { title: 'Learn & practise', render: renderLearn },
+  '#video-test': { title: 'Video MCQ Test', render: renderVideoTest, nav: '#learn' },
   '#adapt': { title: 'What if…?', render: renderAdapt },
   '#progress': { title: 'My progress', render: renderProgress },
   '#chat': { title: 'Ask the buddy', render: renderChat },
@@ -156,7 +158,12 @@ function wireChrome() {
 
 // ------------------------------------------------------------------ router
 async function handleRoute() {
-  const hash = routes[window.location.hash] ? window.location.hash : '#home';
+  const rawHash = window.location.hash || '#home';
+  const qIdx = rawHash.indexOf('?');
+  const baseHash = qIdx >= 0 ? rawHash.slice(0, qIdx) : rawHash;
+  const queryStr = qIdx >= 0 ? rawHash.slice(qIdx + 1) : '';
+  const hash = routes[baseHash] ? baseHash : '#home';
+  state.routeParams = new URLSearchParams(queryStr);
   // a new visitor with no profile meets the 3D landing page first; returning students go straight Home
   if (hash === '#home' && !state.studentId) { window.location.replace('#welcome'); return; }
   const route = routes[hash];
