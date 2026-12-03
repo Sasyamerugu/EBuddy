@@ -452,18 +452,18 @@ class VideoTestService:
             for skill_id, (corr_cnt, tot_cnt) in skill_tallies.items():
                 if tot_cnt <= 0:
                     continue
-                ratio = round(corr_cnt / tot_cnt, 4)
+                skill_pct = round((corr_cnt / tot_cnt) * 100.0, 2)
                 # Note: intentionally do not prefix with "Diagnostic item"/"Track question"/"Adaptive item"
                 # so MasteryEvaluator.timed_results() treats each submitted video quiz as a timed topic_test.
                 notes = (
                     f"Video test {att['video_id']} ({att['attempt_id']}) - "
-                    f"{corr_cnt}/{tot_cnt} ({round(ratio * 100)}%)"
+                    f"{corr_cnt}/{tot_cnt} ({round(skill_pct)}%)"
                 )
                 diagnostic_service.add_evidence(
                     student_id=student_id,
                     skill_id=skill_id,
                     source_type="topic_test",
-                    score=ratio,
+                    score=skill_pct,
                     notes=notes,
                     reliability_tier="strong",
                 )
@@ -471,7 +471,7 @@ class VideoTestService:
                     student_id=student_id,
                     skill_id=skill_id,
                     source_type="topic_test",
-                    score=ratio,
+                    score=skill_pct,
                     notes=notes,
                 )
                 for st in diagnostic_service.skill_states.get(student_id, []):

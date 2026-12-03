@@ -16,7 +16,9 @@ function formatRichText(text) {
       if (seg.startsWith('`') && seg.endsWith('`') && seg.length >= 2) {
         return `<code class="vt-inline-code" data-raw="1">${esc(seg.slice(1, -1))}</code>`;
       }
-      return esc(seg).replace(/\n/g, '<br/>');
+      return esc(seg)
+        .replace(/\[([^\]]+)\]\((https?:\/\/[^\s)]+)\)/g, '<a href="$2" target="_blank" rel="noopener noreferrer">$1 ↗</a>')
+        .replace(/\n/g, '<br/>');
     }).join('');
   }).join('');
 }

@@ -179,8 +179,9 @@ def test_video_test_api_end_to_end_and_ownership(api_setup):
     assert r_hist.json()["best_score"] == 75.0
     assert r_hist.json()["latest_score"] == 75.0
 
-    # Progress ledger received topic_test evidence
+    # Progress ledger received topic_test evidence on 0-100 scale
     r_prog = client.get(f"/api/v2/students/{s1}/progress")
     assert r_prog.status_code == 200
     evs = r_prog.json()["evidence"]
-    assert any(e["source_type"] == "topic_test" and "SDE-R22A" in (e.get("notes") or "") for e in evs)
+    matching = [e for e in evs if e["source_type"] == "topic_test" and "SDE-R22A" in (e.get("notes") or "")]
+    assert matching and matching[0]["score"] == 75.0

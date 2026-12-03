@@ -274,7 +274,7 @@ def fetch_coding_mcq_reasoning(client: PoliteHttpClient, max_rows: int = 3600) -
                 "source_name": "coding-mcq-reasoning (HuggingFace)",
                 "source_url": "https://huggingface.co/datasets/tuandunghcmut/coding-mcq-reasoning",
                 "licence": "MIT",
-                "source_hint": "programming c++ python java algorithms",
+                "source_hint": "",
             })
         if len(data["rows"]) < 100:
             break

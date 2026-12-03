@@ -178,7 +178,7 @@ Behaviour API clients should know:
 | `data/seed/student/` | 75 synthetic profiles: transcript with grades, goals, declared interests, evidence with reliability tier, constraints |
 | `data/seed/personas/<id>/students.csv` | Per-persona rosters used by the conformance tests |
 | `data/seed/core_to_core`, `mba`, `core_to_mba`, `core_to_mtech` | Feature-module seeds from earlier work |
-| `data/seed/video_tests/` | Canonical SDE concepts (35), cleaned/deduplicated 4-option MCQs (412), `video_concept_map.json` (121 links), and `video_tests.json` (105 SDE videos; 100 published `>= 8` Qs) |
+| `data/seed/video_tests/` | Canonical SDE concepts (35), cleaned/deduplicated 4-option MCQs (405), `video_concept_map.json` (121 links), and `video_tests.json` (105 SDE videos; 100 published `>= 8` Qs) |
 | `sde/`, `da/`, `aiml/` | Career tracks: `data/` (source workbooks), `scripts/` (pipelines), `output/{curriculum,events,quiz}/` (generated CSVs read by the app) |
 
 Career tracks as loaded by `app/kb/track_repo.py`:

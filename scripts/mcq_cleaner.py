@@ -39,7 +39,10 @@ _IMAGE_DEPENDENT_RE = re.compile(
 _OPT_PREFIX_RE = re.compile(r"^\s*(?:\[[ xX]?\]\s*|(?:[A-Da-d1-4])[\)\.\:]\s+)")
 _PRE_CODE_RE = re.compile(r"<pre[^>]*>\s*(?:<code[^>]*>)?(.*?)(?:</code>)?\s*</pre>", re.DOTALL | re.IGNORECASE)
 _INLINE_CODE_RE = re.compile(r"<code[^>]*>(.*?)</code>", re.DOTALL | re.IGNORECASE)
-_HTML_TAG_RE = re.compile(r"<[^>]+>")
+_HTML_TAG_RE = re.compile(
+    r"</?(?:p|div|span|br|hr|ul|ol|li|pre|code|tt|strong|em|b|i|a|h[1-6]|table|tr|td|th|sup|sub|blockquote|img|font)\b[^>]*>",
+    re.IGNORECASE,
+)
 _WORD_RE = re.compile(r"[a-z0-9_+#]+")
 
 
@@ -47,7 +50,7 @@ def strip_html_preserve_code(text: str) -> str:
     """Unescape HTML entities, preserve <code>/<pre> blocks as Markdown, strip other HTML tags."""
     if not text:
         return ""
-    s = html.unescape(str(text))
+    s = html.unescape(html.unescape(str(text)))
     s = s.replace("\r\n", "\n").replace("\r", "\n").replace("\xa0", " ")
 
     def _pre_repl(m):
