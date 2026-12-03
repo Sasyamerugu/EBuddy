@@ -1718,6 +1718,8 @@ CREATE TABLE IF NOT EXISTS kb.mcq_question (
     generation_model VARCHAR(120),
     generated_at TIMESTAMP WITH TIME ZONE,
     verification_method VARCHAR(80),
+    sub_topic VARCHAR(160),
+    language_tag VARCHAR(30) DEFAULT 'agnostic',
     is_active BOOLEAN NOT NULL DEFAULT TRUE,
     created_at TIMESTAMP WITH TIME ZONE DEFAULT CURRENT_TIMESTAMP
 );
@@ -1781,6 +1783,10 @@ CREATE TABLE IF NOT EXISTS kb.video_test (
     pass_percentage NUMERIC(5, 2) NOT NULL DEFAULT 70.00,
     is_published BOOLEAN NOT NULL DEFAULT TRUE,
     unpublished_reason TEXT,
+    step_number INT,
+    subtopics JSONB NOT NULL DEFAULT '[]',
+    draw_count INT NOT NULL DEFAULT 10,
+    test_mode VARCHAR(30) NOT NULL DEFAULT 'step',
     created_at TIMESTAMP WITH TIME ZONE DEFAULT CURRENT_TIMESTAMP,
     CONSTRAINT chk_video_test_source CHECK (
         (video_source = 'track_resource' AND track_resource_id = video_id AND kb_resource_id IS NULL) OR

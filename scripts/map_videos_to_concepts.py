@@ -1,29 +1,37 @@
 """
-Video <-> Concept Mapping & Per-Video Test Builder (SDE Scope).
+Excel-Driven Step <-> Concept Mapping & Shared Step Pool Test Builder (SDE Scope).
+
+Single authoritative mapping path:
+  Excel (data/source/SDE_Prep_Roadmap_with_Playlists.xlsx) Step (1..35)
+    -> Canonical Concept (STEP_TO_CONCEPTS[step])
+    -> Step Question Pool (~15-20 verified, sub-topic tagged MCQs)
+    -> Shared across the Step's 3 Playlist rows (A/B/C: SDE-R{step:02d}{A|B|C})
 
 Reads:
-  - sde/output/curriculum/02_phase_learning_content.csv (105 SDE video playlists)
-  - data/seed/video_tests/questions.json (cleaned & tagged MCQs)
-  - data/seed/video_tests/video_concept_overrides.json (optional human edits)
+  - data/source/SDE_Prep_Roadmap_with_Playlists.xlsx (Sheets: Roadmap, Playlists)
+  - data/seed/video_tests/questions.json (cleaned, verified & sub-topic tagged MCQs)
+  - data/seed/video_tests/video_concept_overrides.json (optional step-keyed overrides)
 
 Produces:
   - data/seed/video_tests/video_concept_map.json
   - data/seed/video_tests/video_tests.json
-  - docs/video_concept_mapping_report.md (coverage & low-confidence audit)
+  - docs/video_concept_mapping_report.md (Step x Sub-Topic Coverage Matrix + 35-step sample table)
 
 Usage:
-    python scripts/map_videos_to_concepts.py [--min-questions 8] [--max-questions 12] [--low-conf 0.80]
+    python scripts/map_videos_to_concepts.py [--min-pool 12] [--target-pool 20] [--draw-count 10]
 """
+from __future__ import annotations
+
 import argparse
-import csv
 import hashlib
 import json
 import os
-import re
 import sys
 from collections import Counter, defaultdict
 from datetime import datetime, timezone
 from typing import Any, Dict, List, Optional, Tuple
+
+import openpyxl
 
 BASE_DIR = os.path.abspath(os.path.join(os.path.dirname(__file__), ".."))
 if BASE_DIR not in sys.path:
@@ -32,271 +40,432 @@ if BASE_DIR not in sys.path:
 from scripts.mcq_cleaner import has_cross_domain_marker  # noqa: E402
 from scripts.sde_concepts import (  # noqa: E402
     CONCEPT_BY_ID,
-    C_SYNTAX_MARKERS,
     DSA_EXCLUSIONS,
     SDE_CONCEPTS,
+    STEP_SUBTOPICS,
     STEP_TO_CONCEPTS,
 )
 
-SDE_CONTENT_CSV = os.path.join(BASE_DIR, "sde", "output", "curriculum", "02_phase_learning_content.csv")
+ROADMAP_XLSX = os.path.join(BASE_DIR, "data", "source", "SDE_Prep_Roadmap_with_Playlists.xlsx")
 SEED_DIR = os.path.join(BASE_DIR, "data", "seed", "video_tests")
 REPORT_PATH = os.path.join(BASE_DIR, "docs", "video_concept_mapping_report.md")
 
+# DSA steps sampled for Step 27 ("Mixed interview pattern practice")
+MIXED_PRACTICE_SOURCE_STEPS = list(range(4, 27))
 
-def _load_sde_videos(csv_path: str = SDE_CONTENT_CSV) -> List[Dict[str, Any]]:
-    videos: List[Dict[str, Any]] = []
-    with open(csv_path, "r", encoding="utf-8-sig", newline="") as f:
-        for row in csv.DictReader(f):
-            url = (row.get("url") or "").strip()
-            if not url:
-                continue
-            step = int(float(row["step_number"]))
-            tier = (row.get("tier") or "A").strip()
-            vid = f"SDE-R{step:02d}{tier}"
-            videos.append({
-                "video_id": vid,
-                "video_source": "track_resource",
-                "step_number": step,
-                "phase_id": (row.get("phase_id") or "").strip(),
-                "topic_skill": (row.get("topic_skill") or "").strip(),
-                "what_to_learn": (row.get("what_to_learn") or "").strip(),
-                "key_concepts": (row.get("key_concepts_and_skills_derived") or "").strip(),
-                "tier": tier,
-                "tier_meaning": (row.get("tier_meaning") or "").strip(),
-                "resource_title": (row.get("resource_title") or "").strip(),
-                "creator": (row.get("creator") or "").strip(),
-                "url": url,
-                "link_type": (row.get("link_type") or "").strip(),
-                "link_verified": (row.get("link_verified") or "").strip().upper() == "TRUE",
-                "notes": (row.get("notes") or "").strip(),
-            })
-    return videos
+# Low-value diagram/meta stems from static webbooks that shouldn't appear in concept quizzes
+_BANNED_META_PHRASES = (
+    "still image of the concept map",
+    "concept map for the topic",
+    "which textbook chapter",
+)
 
 
-def _keyword_score(text: str, keywords: List[str]) -> float:
-    t = text.lower()
-    hits = 0
-    for kw in keywords:
-        kw_l = kw.lower()
-        if re.fullmatch(r"[a-z0-9 ]+", kw_l):
-            if re.search(r"\b" + re.escape(kw_l) + r"\b", t):
-                hits += 1
-        elif kw_l in t:
-            hits += 1
-    return min(1.0, hits / max(2.0, min(6.0, len(keywords) * 0.4)))
-
-
-def map_single_video(video: Dict[str, Any]) -> List[Dict[str, Any]]:
+def load_excel_roadmap(
+    xlsx_path: str = ROADMAP_XLSX,
+) -> Tuple[Dict[int, Dict[str, Any]], List[Dict[str, Any]]]:
     """
-    Deterministically map one SDE video to its audited canonical concept(s)
-    without adding spurious secondary keyword bleed.
-    Note: Broad playlists / career videos (Step 27A/C, Step 35) are intentionally
-    left unmapped ([] via overrides) rather than padded with unrelated concepts.
+    Read the authoritative 35 steps from 'Roadmap' and 105 playlist rows from 'Playlists'.
+    Zero title heuristics — step_number and tier come verbatim from the Excel columns.
     """
-    step = video["step_number"]
-    if step in (27, 35):
-        # Broad/career steps require explicit human override (e.g. SDE-R27B -> SLIDING_WINDOW)
-        return []
+    if not os.path.exists(xlsx_path):
+        raise FileNotFoundError(f"Roadmap Excel not found: {xlsx_path}")
 
-    meta_text = " ".join([
-        video["topic_skill"],
-        video["what_to_learn"],
-        video["key_concepts"],
-        video["resource_title"],
-    ])
-    primary_cids = STEP_TO_CONCEPTS.get(step, [])
-    is_search_link = "search_query=" in video["url"] or "not verified" in video["link_type"].lower()
+    wb = openpyxl.load_workbook(xlsx_path, data_only=True)
+    roadmap_ws = wb["Roadmap"]
+    playlists_ws = wb["Playlists"]
 
-    mappings: List[Dict[str, Any]] = []
-    for cid in primary_cids:
-        c = CONCEPT_BY_ID[cid]
-        kw_s = _keyword_score(meta_text, c["keywords"])
-        base = 0.84 + 0.14 * kw_s
-        if is_search_link:
-            base -= 0.04
-        conf = round(max(0.80, min(0.98, base)), 3)
-        mappings.append({
-            "video_id": video["video_id"],
+    steps_by_num: Dict[int, Dict[str, Any]] = {}
+    for row in roadmap_ws.iter_rows(min_row=2, values_only=True):
+        if not row or row[0] is None:
+            continue
+        step_num = int(float(row[0]))
+        steps_by_num[step_num] = {
+            "step_number": step_num,
+            "skill": str(row[1] or "").strip(),
+            "what_to_cover": str(row[2] or "").strip(),
+            "checkpoint": str(row[3] or "").strip(),
+            "subtopics": STEP_SUBTOPICS.get(step_num, []),
+        }
+
+    playlists: List[Dict[str, Any]] = []
+    for row_cells in playlists_ws.iter_rows(min_row=2):
+        step_val = row_cells[0].value
+        if step_val is None:
+            continue
+        step_num = int(float(step_val))
+        tier = str(row_cells[2].value or "A").strip().upper()
+        vid = f"SDE-R{step_num:02d}{tier}"
+        link_cell = row_cells[6]
+        url = ""
+        if link_cell.hyperlink and link_cell.hyperlink.target:
+            url = str(link_cell.hyperlink.target).strip()
+        elif link_cell.value and str(link_cell.value).strip().startswith("http"):
+            url = str(link_cell.value).strip()
+
+        step_meta = steps_by_num.get(step_num, {})
+        playlists.append({
+            "video_id": vid,
             "video_source": "track_resource",
-            "concept_id": cid,
-            "confidence": conf,
-            "verified": True,
-            "mapping_method": "step_curriculum_audit",
-            "notes": f"Step {step} ({video['topic_skill']}); tier {video['tier']}",
+            "step_number": step_num,
+            "tier": tier,
+            "tier_meaning": str(row_cells[3].value or "").strip(),
+            "topic_skill": str(row_cells[1].value or step_meta.get("skill", "")).strip(),
+            "what_to_learn": step_meta.get("what_to_cover", ""),
+            "checkpoint": step_meta.get("checkpoint", ""),
+            "resource_title": str(row_cells[4].value or "").strip(),
+            "creator": str(row_cells[5].value or "").strip(),
+            "url": url,
+            "link_type": str(row_cells[7].value or "").strip(),
+            "notes": str(row_cells[8].value or "").strip(),
         })
-    return mappings
+
+    playlists.sort(key=lambda p: (p["step_number"], p["tier"]))
+    return steps_by_num, playlists
 
 
-def _select_balanced_questions(
-    candidate_qs: List[Dict[str, Any]],
-    video_id: str,
-    target_count: int = 10,
+def _is_question_valid_for_step(q: Dict[str, Any], step_num: int, concept_id: str) -> bool:
+    """Enforce relevance, structural integrity, and DSA domain purity for a step."""
+    if not q.get("is_active", True):
+        return False
+    opts = q.get("options") or []
+    if len(opts) != 4 or sum(1 for o in opts if o.get("is_correct")) != 1:
+        return False
+    if not (q.get("explanation") or "").strip():
+        return False
+
+    stem_low = (q.get("stem") or "").lower()
+    if any(p in stem_low for p in _BANNED_META_PHRASES):
+        return False
+
+    rscore = float((q.get("concept_scores") or {}).get(concept_id, 1.0))
+    if rscore < 0.78:
+        return False
+
+    cmeta = CONCEPT_BY_ID.get(concept_id, {})
+    if cmeta.get("concept_group") == "dsa":
+        text = f"{q.get('stem', '')}\n{q.get('explanation', '')}"
+        if has_cross_domain_marker(text, DSA_EXCLUSIONS) is not None:
+            return False
+
+    return True
+
+
+def _question_sort_key(q: Dict[str, Any], salt: str) -> Tuple[int, int, str]:
+    """Prefer native explanations and diverse non-duplicate stems deterministically."""
+    is_gen = 1 if q.get("generated") else 0
+    exp_gen = 1 if q.get("explanation_generated") else 0
+    h = hashlib.sha256(f"{salt}:{q['question_id']}".encode("utf-8")).hexdigest()
+    return (exp_gen, is_gen, h)
+
+
+def _select_step_pool(
+    candidates: List[Dict[str, Any]],
+    step_num: int,
+    subtopics: List[str],
+    target_pool: int = 20,
 ) -> List[Dict[str, Any]]:
     """
-    Select up to target_count relevant questions for a video with a balanced
-    mix of easy/medium/hard difficulties and native explanations preferred.
-    Deterministic per video_id.
+    Build a balanced step question pool (up to target_pool, aiming for >= 15 and
+    >= 2 per sub-topic, with ~40% easy / ~40% medium / ~20% hard, and balanced
+    language_tag diversity on Steps 1 & 28).
     """
-    if len(candidate_qs) <= target_count:
-        return list(candidate_qs)
+    if not candidates:
+        return []
 
-    by_diff: Dict[str, List[Dict[str, Any]]] = {"easy": [], "medium": [], "hard": []}
-    for q in candidate_qs:
-        d = q.get("difficulty", "medium")
-        by_diff.setdefault(d, []).append(q)
-
-    # Sort each bucket deterministically with video-specific tie-breaker so Tier A/B/C vary slightly
-    for d, lst in by_diff.items():
-        lst.sort(
-            key=lambda q: (
-                1 if q.get("explanation_generated") else 0,
-                hashlib.sha256(f"{video_id}:{q['question_id']}".encode("utf-8")).hexdigest(),
-            )
-        )
-
-    # Target ~40% easy, ~40% medium, ~20% hard
-    quotas = {
-        "easy": max(1, round(target_count * 0.4)),
-        "medium": max(1, round(target_count * 0.4)),
-        "hard": max(1, target_count - max(1, round(target_count * 0.4)) - max(1, round(target_count * 0.4))),
-    }
+    salt = f"STEP_{step_num:02d}"
     picked: List[Dict[str, Any]] = []
-    picked_ids = set()
+    picked_ids: set[str] = set()
 
-    for d in ("easy", "medium", "hard"):
-        for q in by_diff[d][: quotas[d]]:
-            if q["question_id"] not in picked_ids:
-                picked.append(q)
-                picked_ids.add(q["question_id"])
-
-    if len(picked) < target_count:
-        remaining = [q for q in candidate_qs if q["question_id"] not in picked_ids]
-        remaining.sort(
-            key=lambda q: (
-                1 if q.get("explanation_generated") else 0,
-                hashlib.sha256(f"{video_id}:{q['question_id']}".encode("utf-8")).hexdigest(),
-            )
-        )
-        for q in remaining:
-            if len(picked) >= target_count:
-                break
+    def _add(q: Dict[str, Any]) -> None:
+        qid = q["question_id"]
+        if qid not in picked_ids:
             picked.append(q)
-            picked_ids.add(q["question_id"])
+            picked_ids.add(qid)
+
+    # Pass 1: Guarantee sub-topic coverage (up to 2 per sub-topic first, preferring varied difficulties)
+    by_sub: Dict[str, List[Dict[str, Any]]] = defaultdict(list)
+    for q in candidates:
+        st = q.get("sub_topic") or ""
+        by_sub[st].append(q)
+    for lst in by_sub.values():
+        lst.sort(key=lambda q: _question_sort_key(q, salt))
+
+    for round_idx in range(2):
+        for st in subtopics:
+            avail = [q for q in by_sub.get(st, []) if q["question_id"] not in picked_ids]
+            if not avail or len(picked) >= target_pool:
+                continue
+            # Prefer a difficulty we still need in round 2
+            if round_idx == 1:
+                diff_order = ("medium", "easy", "hard")
+                already_d = picked[-1].get("difficulty") if picked else None
+                avail.sort(
+                    key=lambda q: (
+                        1 if q.get("difficulty") == already_d else 0,
+                        diff_order.index(q.get("difficulty", "medium"))
+                        if q.get("difficulty") in diff_order
+                        else 1,
+                        _question_sort_key(q, salt),
+                    )
+                )
+            _add(avail[0])
+
+    # Pass 1b: For language-split steps (1 and 28), ensure language diversity across python/java/cpp/agnostic
+    if step_num in (1, 28) and len(picked) < target_pool:
+        for lang in ("python", "java", "cpp", "agnostic"):
+            lang_cands = [
+                q
+                for q in candidates
+                if q["question_id"] not in picked_ids and (q.get("language_tag") or "agnostic") == lang
+            ]
+            lang_cands.sort(key=lambda q: _question_sort_key(q, salt))
+            for q in lang_cands[:3]:
+                if len(picked) >= target_pool:
+                    break
+                _add(q)
+
+    # Pass 2: Top up to target_pool respecting ~40% easy / ~40% medium / ~20% hard
+    quotas = {
+        "easy": round(target_pool * 0.4),
+        "medium": round(target_pool * 0.4),
+        "hard": max(1, target_pool - 2 * round(target_pool * 0.4)),
+    }
+    diff_counts = Counter(q.get("difficulty", "medium") for q in picked)
+    for diff in ("easy", "medium", "hard"):
+        need = max(0, quotas[diff] - diff_counts.get(diff, 0))
+        if need <= 0 or len(picked) >= target_pool:
+            continue
+        rem = [
+            q
+            for q in candidates
+            if q["question_id"] not in picked_ids and q.get("difficulty", "medium") == diff
+        ]
+        rem.sort(key=lambda q: _question_sort_key(q, salt))
+        for q in rem[:need]:
+            if len(picked) >= target_pool:
+                break
+            _add(q)
+            diff_counts[diff] += 1
+
+    # Pass 3: Fill any remaining slots up to target_pool from best candidates
+    if len(picked) < target_pool:
+        rem = [q for q in candidates if q["question_id"] not in picked_ids]
+        rem.sort(key=lambda q: _question_sort_key(q, salt))
+        for q in rem:
+            if len(picked) >= target_pool:
+                break
+            _add(q)
 
     return picked
 
 
+def _select_mixed_practice_pool(
+    candidates_by_step: Dict[int, List[Dict[str, Any]]],
+    target_pool: int = 22,
+) -> List[Dict[str, Any]]:
+    """
+    Build Step 27 ("Mixed interview pattern practice") by sampling verified DSA
+    questions across Steps 4..26 while keeping each question's own concept_id.
+    """
+    picked: List[Dict[str, Any]] = []
+    picked_ids: set[str] = set()
+    # One clean question from each core DSA step (cycles difficulty e/m/h)
+    diff_cycle = ("easy", "medium", "hard", "medium", "easy")
+    for idx, src_step in enumerate(MIXED_PRACTICE_SOURCE_STEPS):
+        cands = [q for q in candidates_by_step.get(src_step, []) if q["question_id"] not in picked_ids]
+        if not cands:
+            continue
+        desired_diff = diff_cycle[idx % len(diff_cycle)]
+        cands.sort(
+            key=lambda q: (
+                0 if q.get("difficulty") == desired_diff else 1,
+                _question_sort_key(q, f"MIXED_{src_step:02d}"),
+            )
+        )
+        picked.append(cands[0])
+        picked_ids.add(cands[0]["question_id"])
+        if len(picked) >= target_pool:
+            break
+    return picked
+
+
 def build_mappings_and_tests(
-    min_questions: int = 8,
-    max_questions: int = 12,
-    low_conf_threshold: float = 0.80,
+    min_pool: int = 12,
+    target_pool: int = 20,
+    draw_count: int = 10,
+    min_per_subtopic: int = 1,
     seed_dir: str = SEED_DIR,
-    csv_path: str = SDE_CONTENT_CSV,
+    xlsx_path: str = ROADMAP_XLSX,
     report_path: str = REPORT_PATH,
 ) -> Dict[str, Any]:
-    videos = _load_sde_videos(csv_path)
+    steps_by_num, playlists = load_excel_roadmap(xlsx_path)
+
     q_path = os.path.join(seed_dir, "questions.json")
     if not os.path.exists(q_path):
-        raise FileNotFoundError(f"Questions file not found: {q_path}. Run scripts/scrape_sde_mcqs.py first.")
-    with open(q_path, "r", encoding="utf-8") as f:
-        questions = json.load(f)
+        raise FileNotFoundError(f"Questions file not found: {q_path}")
+    with open(q_path, "r", encoding="utf-8-sig") as f:
+        questions: List[Dict[str, Any]] = json.load(f)
 
     overrides_path = os.path.join(seed_dir, "video_concept_overrides.json")
-    overrides: Dict[str, List[Dict[str, Any]]] = {}
+    overrides: Dict[str, Dict[str, Any]] = {}
     if os.path.exists(overrides_path):
-        with open(overrides_path, "r", encoding="utf-8") as f:
-            overrides = json.load(f)
+        with open(overrides_path, "r", encoding="utf-8-sig") as f:
+            raw_ov = json.load(f)
+            if isinstance(raw_ov, dict):
+                overrides = raw_ov
 
-    # Index questions by concept_id
+    # Index valid questions by concept_id
     qs_by_concept: Dict[str, List[Dict[str, Any]]] = defaultdict(list)
     for q in questions:
         for cid in q.get("concept_ids", []):
             qs_by_concept[cid].append(q)
 
+    playlists_by_step: Dict[int, List[Dict[str, Any]]] = defaultdict(list)
+    for p in playlists:
+        playlists_by_step[p["step_number"]].append(p)
+
+    # Precompute valid candidate pool per standard step so Step 27 can sample from Steps 4..26
+    candidates_by_step: Dict[int, List[Dict[str, Any]]] = {}
+    for step_num in sorted(steps_by_num):
+        ov = overrides.get(str(step_num)) or overrides.get(f"step_{step_num}") or {}
+        cids = ov.get("concept_ids") if "concept_ids" in ov else STEP_TO_CONCEPTS.get(step_num, [])
+        step_pool_map: Dict[str, Dict[str, Any]] = {}
+        for cid in cids:
+            for q in qs_by_concept.get(cid, []):
+                if _is_question_valid_for_step(q, step_num, cid):
+                    step_pool_map.setdefault(q["question_id"], q)
+        candidates_by_step[step_num] = list(step_pool_map.values())
+
     all_mappings: List[Dict[str, Any]] = []
     all_tests: List[Dict[str, Any]] = []
-    low_conf_rows: List[Dict[str, Any]] = []
-    under_min_videos: List[Dict[str, Any]] = []
+    step_coverage_rows: List[Dict[str, Any]] = []
+    unpublished_steps: List[Dict[str, Any]] = []
 
-    def _is_question_allowed_for_video(q: Dict[str, Any], video: Dict[str, Any], mapped_cids: List[str]) -> bool:
-        vid = video["video_id"]
-        text = f"{q.get('stem', '')}\n{q.get('explanation', '')}"
-        # Language coherence for Step 1 videos
-        if vid == "SDE-R01A":  # Python for Beginners
-            if has_cross_domain_marker(text, C_SYNTAX_MARKERS + ["std::", "c++", "public static void main"]):
-                return False
-        elif vid == "SDE-R01C":  # Java + DSA
-            if has_cross_domain_marker(text, C_SYNTAX_MARKERS + ["std::", "python", "list comprehension", "def __init__"]):
-                return False
-        # Strict cross-domain exclusion if every mapped concept is a DSA concept
-        if mapped_cids and all(CONCEPT_BY_ID.get(c, {}).get("concept_group") == "dsa" for c in mapped_cids):
-            if has_cross_domain_marker(text, DSA_EXCLUSIONS) is not None:
-                return False
-        return True
+    for step_num in sorted(steps_by_num):
+        step_meta = steps_by_num[step_num]
+        step_playlists = playlists_by_step.get(step_num, [])
+        if not step_playlists:
+            continue
 
-    for v in videos:
-        vid = v["video_id"]
-        if vid in overrides:
-            v_maps = overrides[vid]
+        ov = overrides.get(str(step_num)) or overrides.get(f"step_{step_num}") or {}
+        test_mode = ov.get("test_mode") or ("none" if step_num == 35 else ("mixed" if step_num == 27 else "step"))
+        cids = ov.get("concept_ids") if "concept_ids" in ov else STEP_TO_CONCEPTS.get(step_num, [])
+        subtopics = list(step_meta.get("subtopics") or STEP_SUBTOPICS.get(step_num, []))
+        step_draw = int(ov.get("draw_count", draw_count))
+
+        # 1. Emit deterministic Excel step -> concept mappings for every A/B/C playlist of this step
+        if test_mode != "none":
+            for p in step_playlists:
+                for cid in cids:
+                    all_mappings.append({
+                        "video_id": p["video_id"],
+                        "video_source": "track_resource",
+                        "step_number": step_num,
+                        "tier": p["tier"],
+                        "concept_id": cid,
+                        "confidence": 1.0,
+                        "verified": True,
+                        "mapping_method": "excel_step_roadmap",
+                        "notes": f"Excel Step {step_num}: {step_meta['skill']} (Tier {p['tier']})",
+                    })
+
+        # 2. Select shared step pool & compute sub-topic coverage matrix
+        if test_mode == "none":
+            selected: List[Dict[str, Any]] = []
+        elif test_mode == "mixed":
+            selected = _select_mixed_practice_pool(candidates_by_step, target_pool=max(target_pool, 20))
         else:
-            v_maps = map_single_video(v)
-        all_mappings.extend(v_maps)
+            selected = _select_step_pool(
+                candidates_by_step.get(step_num, []),
+                step_num=step_num,
+                subtopics=subtopics,
+                target_pool=target_pool,
+            )
 
-        for m in v_maps:
-            if float(m["confidence"]) < low_conf_threshold:
-                low_conf_rows.append({**m, "video_title": v["resource_title"], "topic_skill": v["topic_skill"]})
+        subtopic_counts: Dict[str, int] = {st: 0 for st in subtopics}
+        for q in selected:
+            st = q.get("sub_topic") or ""
+            if st in subtopic_counts:
+                subtopic_counts[st] += 1
 
-        mapped_cids = [m["concept_id"] for m in v_maps]
-        # Pool ONLY verified relevant questions from mapped concepts (relevance_score >= 0.78)
-        pool_map: Dict[str, Dict[str, Any]] = {}
-        for m in sorted(v_maps, key=lambda x: -float(x["confidence"])):
-            cid = m["concept_id"]
-            for q in qs_by_concept.get(cid, []):
-                rscore = float((q.get("concept_scores") or {}).get(cid, 1.0))
-                if rscore < 0.78:
-                    continue
-                if not _is_question_allowed_for_video(q, v, mapped_cids):
-                    continue
-                pool_map.setdefault(q["question_id"], q)
-        pool = list(pool_map.values())
-        selected = _select_balanced_questions(pool, vid, target_count=max_questions) if v_maps else []
+        uncovered = [st for st, cnt in subtopic_counts.items() if cnt < min_per_subtopic]
 
+        # 3. Enforce Strict Publish Gate
         unpublished_reason: Optional[str] = None
-        if not v_maps:
+        if test_mode == "none" or ov.get("is_published") is False:
             is_pub = False
-            unpublished_reason = "No single focused concept (broad playlist / mock interview / career advice — not padded)."
-        elif len(selected) < min_questions:
+            unpublished_reason = ov.get(
+                "unpublished_reason",
+                f"Step {step_num} ({step_meta['skill']}) has no MCQ test by curriculum design.",
+            )
+        elif len(selected) < min_pool:
             is_pub = False
-            unpublished_reason = f"Only {len(selected)} verified relevant questions (< {min_questions} minimum required)."
+            unpublished_reason = (
+                f"Pool has only {len(selected)} verified questions (< {min_pool} minimum required)."
+            )
+        elif test_mode == "step" and uncovered:
+            is_pub = False
+            unpublished_reason = (
+                f"Uncovered sub-topic(s) with < {min_per_subtopic} verified question(s): "
+                + "; ".join(uncovered)
+            )
         else:
             is_pub = True
 
         if not is_pub:
-            under_min_videos.append({
-                "video_id": vid,
-                "title": v["resource_title"],
-                "topic_skill": v["topic_skill"],
-                "mapped_concepts": mapped_cids,
-                "question_count": len(selected),
+            unpublished_steps.append({
+                "step_number": step_num,
+                "skill": step_meta["skill"],
+                "pool_count": len(selected),
+                "uncovered_subtopics": uncovered,
                 "reason": unpublished_reason,
             })
 
-        diff_counts = Counter(q["difficulty"] for q in selected)
-        all_tests.append({
-            "test_id": f"VTEST_{vid}",
-            "video_id": vid,
+        anchor_vid = next((p["video_id"] for p in step_playlists if p["tier"] == "A"), step_playlists[0]["video_id"])
+        playlist_vids = [p["video_id"] for p in step_playlists]
+        diff_counts = Counter(q.get("difficulty", "medium") for q in selected)
+        effective_draw = min(step_draw, len(selected)) if selected else 0
+
+        step_test = {
+            "test_id": f"STEST_SDE_{step_num:02d}",
+            "step_number": step_num,
+            "video_id": anchor_vid,
+            "playlist_video_ids": playlist_vids,
             "video_source": "track_resource",
             "domain": "sde",
-            "title": f"{v['topic_skill']} — Practice Quiz ({v['resource_title']})",
-            "description": f"Concept-aligned MCQ check for {v['topic_skill']}: {v['what_to_learn']}",
-            "time_limit_seconds": max(300, len(selected) * 60) if selected else 600,
+            "test_mode": test_mode,
+            "title": f"Step {step_num}: {step_meta['skill']} — Checkpoint Quiz",
+            "description": (
+                f"Covers: {step_meta['what_to_cover']}. "
+                f"Checkpoint: {step_meta['checkpoint']}"
+            ).strip(),
+            "subtopics": subtopics,
+            "subtopic_coverage": subtopic_counts,
+            "draw_count": effective_draw,
+            "time_limit_seconds": max(300, effective_draw * 60) if is_pub else 600,
             "pass_percentage": 70.0,
             "is_published": is_pub,
             "unpublished_reason": unpublished_reason,
             "question_ids": [q["question_id"] for q in selected],
             "difficulty_breakdown": dict(diff_counts),
+            "language_breakdown": dict(Counter(q.get("language_tag") or "agnostic" for q in selected)),
+        }
+        all_tests.append(step_test)
+        step_coverage_rows.append({
+            "step_number": step_num,
+            "skill": step_meta["skill"],
+            "test_mode": test_mode,
+            "concept_ids": cids,
+            "pool_size": len(selected),
+            "draw_count": effective_draw,
+            "subtopic_counts": subtopic_counts,
+            "uncovered": uncovered,
+            "is_published": is_pub,
+            "diff_counts": dict(diff_counts),
         })
 
+    os.makedirs(seed_dir, exist_ok=True)
     with open(os.path.join(seed_dir, "video_concept_map.json"), "w", encoding="utf-8") as f:
         json.dump(all_mappings, f, indent=2, ensure_ascii=False)
     with open(os.path.join(seed_dir, "video_tests.json"), "w", encoding="utf-8") as f:
@@ -304,86 +473,113 @@ def build_mappings_and_tests(
 
     q_by_id = {q["question_id"]: q for q in questions}
     _write_mapping_report(
-        videos, all_mappings, all_tests, q_by_id, low_conf_rows, under_min_videos, min_questions, low_conf_threshold, report_path
+        steps_by_num=steps_by_num,
+        playlists_by_step=playlists_by_step,
+        tests=all_tests,
+        q_by_id=q_by_id,
+        coverage_rows=step_coverage_rows,
+        unpublished_steps=unpublished_steps,
+        min_pool=min_pool,
+        out_path=report_path,
     )
+
     return {
-        "videos": len(videos),
+        "steps": len(steps_by_num),
+        "playlists": len(playlists),
         "mappings": len(all_mappings),
-        "tests": len(all_tests),
-        "published_tests": sum(1 for t in all_tests if t["is_published"]),
-        "low_confidence_mappings": len(low_conf_rows),
-        "under_minimum_videos": len(under_min_videos),
+        "step_tests": len(all_tests),
+        "published_steps": sum(1 for t in all_tests if t["is_published"]),
+        "unpublished_steps": len(unpublished_steps),
+        "total_zero_subtopics": sum(
+            len(r["uncovered"]) for r in step_coverage_rows if r["test_mode"] == "step"
+        ),
     }
 
 
 def _write_mapping_report(
-    videos: List[Dict[str, Any]],
-    mappings: List[Dict[str, Any]],
+    steps_by_num: Dict[int, Dict[str, Any]],
+    playlists_by_step: Dict[int, List[Dict[str, Any]]],
     tests: List[Dict[str, Any]],
     q_by_id: Dict[str, Dict[str, Any]],
-    low_conf: List[Dict[str, Any]],
-    under_min: List[Dict[str, Any]],
-    min_q: int,
-    low_conf_thr: float,
+    coverage_rows: List[Dict[str, Any]],
+    unpublished_steps: List[Dict[str, Any]],
+    min_pool: int,
     out_path: str,
 ) -> None:
+    pub_count = sum(1 for t in tests if t["is_published"])
     lines = [
-        "# Video <-> Concept Mapping & Test Coverage Report (SDE)",
+        "# Excel-Driven Step <-> Concept Mapping & Sub-Topic Coverage Report",
         "",
         f"*Generated at {datetime.now(timezone.utc).isoformat(timespec='seconds')} by `scripts/map_videos_to_concepts.py`.*",
         "",
         "## 1. Summary",
-        f"- **Total SDE videos mapped:** {len(videos)}",
-        f"- **Total video-concept links:** {len(mappings)}",
-        f"- **Per-video tests generated:** {len(tests)} (published: {sum(1 for t in tests if t['is_published'])}, unpublished: {sum(1 for t in tests if not t['is_published'])})",
-        f"- **Minimum questions threshold:** {min_q}",
-        f"- **Unpublished / flagged videos:** {len(under_min)}",
-        f"- **Low-confidence mappings (< {low_conf_thr:.2f}) flagged for review:** {len(low_conf)}",
+        f"- **Roadmap steps:** {len(steps_by_num)} (`data/source/SDE_Prep_Roadmap_with_Playlists.xlsx`)",
+        f"- **Playlist videos linked (A/B/C per step):** {sum(len(v) for v in playlists_by_step.values())}",
+        f"- **Step tests built (`STEST_SDE_01`..`STEST_SDE_35`):** {len(tests)} (published: {pub_count}, unpublished: {len(tests) - pub_count})",
+        f"- **Publish gate:** `pool >= {min_pool}` verified MCQs AND every Excel sub-topic covered (`>= 1` Q, target `>= 2` Qs); Step 27 = mixed DSA set; Step 35 = intentionally unpublished.",
         "",
-        "## 2. Unpublished Videos & Reasons",
+        "## 2. Unpublished Steps & Reasons",
     ]
-    if not under_min:
-        lines.append(f"- None: all {len(videos)} SDE videos published cleanly.")
+    if not unpublished_steps:
+        lines.append("- None.")
     else:
-        lines.append("| Video ID | Video Title | Mapped Concepts | Questions | Reason |")
+        lines.append("| Step | Skill | Pool Size | Missing Sub-Topics | Reason |")
         lines.append("|---|---|---|---|---|")
-        for u in under_min:
-            cstr = ", ".join(u["mapped_concepts"]) if u["mapped_concepts"] else "*(none — unmapped)*"
-            lines.append(f"| `{u['video_id']}` | {u['title']} | {cstr} | {u['question_count']} | {u.get('reason', '')} |")
-
-    lines.extend(["", f"## 3. Low-Confidence Mappings (< {low_conf_thr:.2f}) for Review"])
-    if not low_conf:
-        lines.append("- None: all mappings meet confidence threshold.")
-    else:
-        lines.append("| Video ID | Video Title | Concept ID | Confidence | Method |")
-        lines.append("|---|---|---|---|---|")
-        for r in low_conf:
-            lines.append(f"| `{r['video_id']}` | {r['video_title']} | `{r['concept_id']}` | {r['confidence']:.3f} | {r['mapping_method']} |")
+        for u in unpublished_steps:
+            miss = ", ".join(u["uncovered_subtopics"]) if u["uncovered_subtopics"] else "—"
+            lines.append(
+                f"| Step {u['step_number']} | {u['skill']} | {u['pool_count']} | {miss} | {u['reason']} |"
+            )
 
     lines.extend([
         "",
-        "## 4. Published Video Tests & 3 Sample Stems Each",
-        "| Video ID | Video Title | Concepts | Qs (E/M/H) | 3 Sample Question Stems |",
-        "|---|---|---|---|---|",
+        "## 3. Step x Sub-Topic Coverage Matrix",
+        "| Step | Skill | Mode | Pool (E/M/H) | Published | Sub-Topic Counts (`what_to_cover`) |",
+        "|---|---|---|---|---|---|",
     ])
-    maps_by_vid: Dict[str, List[Dict[str, Any]]] = defaultdict(list)
-    for m in mappings:
-        maps_by_vid[m["video_id"]].append(m)
-    vid_titles = {v["video_id"]: v["resource_title"] for v in videos}
+    for r in coverage_rows:
+        db = r["diff_counts"]
+        pool_str = f"{r['pool_size']} ({db.get('easy', 0)}/{db.get('medium', 0)}/{db.get('hard', 0)})"
+        pub_flag = "YES" if r["is_published"] else "NO"
+        st_parts = []
+        for st_name, cnt in r["subtopic_counts"].items():
+            mark = "OK" if cnt >= 2 else ("LOW" if cnt == 1 else "GAP")
+            st_parts.append(f"{st_name}: **{cnt}** ({mark})")
+        lines.append(
+            f"| {r['step_number']} | {r['skill']} | `{r['test_mode']}` | {pool_str} | {pub_flag} | {' ; '.join(st_parts)} |"
+        )
+
+    lines.extend([
+        "",
+        "## 4. All 35 Roadmap Steps — Concept Mapping & 3 Sample Question Stems",
+        "| Step | Skill | Playlists (A / B / C) | Concept ID(s) | Pool & Draw | Status | 3 Sample Question Stems |",
+        "|---|---|---|---|---|---|---|",
+    ])
     for t in tests:
-        if not t["is_published"]:
-            continue
-        vid = t["video_id"]
-        cids = ", ".join(f"`{m['concept_id']}` ({m['confidence']:.2f})" for m in maps_by_vid[vid]) or "*(none)*"
-        db = t.get("difficulty_breakdown", {})
-        q_str = f"{len(t['question_ids'])} ({db.get('easy',0)}/{db.get('medium',0)}/{db.get('hard',0)})"
+        snum = t["step_number"]
+        skill = steps_by_num[snum]["skill"]
+        pl_str = "<br>".join(
+            f"`{p['video_id']}`: {p['resource_title']}" for p in playlists_by_step.get(snum, [])
+        )
+        cids = ", ".join(f"`{c}`" for c in STEP_TO_CONCEPTS.get(snum, [])) or "*(none)*"
+        if t["test_mode"] == "mixed":
+            cids = "`CONCEPT_SDE_INTERVIEW_PATTERNS` (mixed across Steps 4-26)"
+        elif t["test_mode"] == "none":
+            cids = "*(none — no MCQ)*"
+        pool_draw = f"pool={len(t['question_ids'])}, draw={t['draw_count']}"
+        status = "Published" if t["is_published"] else f"Unpublished ({t.get('unpublished_reason', '')})"
         stems = []
         for qid in t["question_ids"][:3]:
-            s = (q_by_id.get(qid, {}).get("stem") or "").replace("\n", " ").replace("|", "/").strip()
-            if len(s) > 105:
-                s = s[:102] + "..."
-            stems.append(f"`{qid}`: {s}")
-        lines.append(f"| `{vid}` | {vid_titles.get(vid, '')} | {cids} | {q_str} | {'<br>'.join(stems)} |")
+            q = q_by_id.get(qid, {})
+            s = (q.get("stem") or "").replace("\n", " ").replace("|", "/").strip()
+            if len(s) > 100:
+                s = s[:97] + "..."
+            st_tag = q.get("sub_topic") or "—"
+            stems.append(f"`{qid}` [{st_tag}]: {s}")
+        stems_str = "<br>".join(stems) if stems else "*(none)*"
+        lines.append(
+            f"| {snum} | {skill} | {pl_str} | {cids} | {pool_draw} | {status} | {stems_str} |"
+        )
 
     os.makedirs(os.path.dirname(out_path), exist_ok=True)
     with open(out_path, "w", encoding="utf-8") as f:
@@ -391,20 +587,18 @@ def _write_mapping_report(
 
 
 def main() -> int:
-    parser = argparse.ArgumentParser(description="Map SDE videos to concepts and build per-video MCQ tests.")
-    parser.add_argument("--min-questions", type=int, default=8, help="Minimum required questions per video test.")
-    parser.add_argument("--max-questions", type=int, default=12, help="Target questions per video test.")
-    parser.add_argument("--low-conf", type=float, default=0.80, help="Confidence threshold below which mappings are flagged.")
+    parser = argparse.ArgumentParser(description="Build Excel step-driven MCQ pools & shared A/B/C tests.")
+    parser.add_argument("--min-pool", type=int, default=12, help="Minimum verified MCQs required to publish a step.")
+    parser.add_argument("--target-pool", type=int, default=20, help="Maximum questions stored per step pool.")
+    parser.add_argument("--draw-count", type=int, default=10, help="Questions drawn per attempt.")
     args = parser.parse_args()
 
     res = build_mappings_and_tests(
-        min_questions=args.min_questions,
-        max_questions=args.max_questions,
-        low_conf_threshold=args.low_conf,
+        min_pool=args.min_pool,
+        target_pool=args.target_pool,
+        draw_count=args.draw_count,
     )
-    print("[OK] Video-concept mapping & test build complete:", res)
-    if res["under_minimum_videos"] > 0:
-        print(f"[WARN] {res['under_minimum_videos']} video(s) have fewer than {args.min_questions} questions. See {REPORT_PATH}.")
+    print("[OK] Excel step mapping & pool build complete:", res)
     return 0
 
 

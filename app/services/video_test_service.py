@@ -91,27 +91,142 @@ class VideoTestService:
             "submitted_at": att.get("submitted_at"),
         }
 
+    @staticmethod
+    def _allowed_languages_for_video(video_id: str, step_number: Optional[int]) -> Optional[set[str]]:
+        """Keep Step 1 / Step 28 playlist language coherent without mixing syntaxes."""
+        if video_id == "SDE-R01A":
+            return {"python", "agnostic"}
+        if video_id == "SDE-R01B":
+            return {"agnostic", "python", "c"}
+        if video_id == "SDE-R01C":
+            return {"java", "cpp", "agnostic"}
+        if step_number == 28:
+            # Prefer OOP-consistent languages without mixing Python-only & Java-only unless agnostic
+            return {"agnostic", "java", "python", "cpp"}
+        return None
+
+    @classmethod
+    def _draw_balanced_from_pool(
+        cls,
+        pool_qids: List[str],
+        seed: int,
+        draw_count: int,
+        subtopics: List[str],
+        step_number: Optional[int],
+        video_id: str,
+    ) -> List[str]:
+        """
+        Draw a seed-reproducible balanced subset from the step's pool:
+        - Respects playlist language tag (Step 1: Python / CS50 / Java+C++)
+        - Covers every sub-topic in `subtopics` (>= 1 each when available)
+        - Aims for ~40% easy / ~40% medium / ~20% hard
+        """
+        rng = random.Random(seed)
+        allowed_langs = cls._allowed_languages_for_video(video_id, step_number)
+        if allowed_langs:
+            lang_filtered = [
+                qid for qid in pool_qids
+                if ((video_test_repo.get_question(qid) or {}).get("language_tag") or "agnostic") in allowed_langs
+            ]
+            eligible = lang_filtered if len(lang_filtered) >= min(draw_count, len(pool_qids)) else list(pool_qids)
+        else:
+            eligible = list(pool_qids)
+
+        if len(eligible) <= draw_count or draw_count <= 0:
+            chosen = list(eligible)
+            rng.shuffle(chosen)
+            return chosen
+
+        by_sub: Dict[str, List[str]] = defaultdict(list)
+        for qid in eligible:
+            q = video_test_repo.get_question(qid) or {}
+            by_sub[q.get("sub_topic") or ""].append(qid)
+        for lst in by_sub.values():
+            rng.shuffle(lst)
+
+        quotas = {
+            "easy": max(1, round(draw_count * 0.4)),
+            "medium": max(1, round(draw_count * 0.4)),
+            "hard": max(1, draw_count - 2 * max(1, round(draw_count * 0.4))),
+        }
+        chosen: List[str] = []
+        chosen_set: set[str] = set()
+        diff_counts: Dict[str, int] = defaultdict(int)
+
+        def _pick(qid: str) -> None:
+            chosen.append(qid)
+            chosen_set.add(qid)
+            d = (video_test_repo.get_question(qid) or {}).get("difficulty", "medium")
+            diff_counts[d] += 1
+
+        # 1. Cover every sub-topic first (shuffled order per seed for variety)
+        st_order = list(subtopics)
+        rng.shuffle(st_order)
+        for st in st_order:
+            if len(chosen) >= draw_count:
+                break
+            cands = [qid for qid in by_sub.get(st, []) if qid not in chosen_set]
+            if not cands:
+                continue
+            # Prefer a difficulty that hasn't met its quota yet
+            cands.sort(
+                key=lambda qid: (
+                    0
+                    if diff_counts[(video_test_repo.get_question(qid) or {}).get("difficulty", "medium")]
+                    < quotas.get((video_test_repo.get_question(qid) or {}).get("difficulty", "medium"), 0)
+                    else 1
+                )
+            )
+            _pick(cands[0])
+
+        # 2. Top up matching target E/M/H quotas
+        shuffled_eligible = list(eligible)
+        rng.shuffle(shuffled_eligible)
+        for diff in ("easy", "medium", "hard"):
+            while diff_counts[diff] < quotas[diff] and len(chosen) < draw_count:
+                nxt = next(
+                    (
+                        qid for qid in shuffled_eligible
+                        if qid not in chosen_set
+                        and (video_test_repo.get_question(qid) or {}).get("difficulty", "medium") == diff
+                    ),
+                    None,
+                )
+                if nxt is None:
+                    break
+                _pick(nxt)
+
+        # 3. Fill any remaining slots randomly
+        for qid in shuffled_eligible:
+            if len(chosen) >= draw_count:
+                break
+            if qid not in chosen_set:
+                _pick(qid)
+
+        rng.shuffle(chosen)
+        return chosen
+
     def list_tests_for_student(
         self,
         student_id: str,
         domain: str = "sde",
         phase_id: Optional[str] = None,
     ) -> List[Dict[str, Any]]:
-        """List all video tests with student's past best/latest/in-progress stats (constant-time in-memory join)."""
+        """List all video tests with student's best/latest/in-progress stats shared per step."""
         self._ensure_student_loaded(student_id)
-        attempts_by_video: Dict[str, List[Dict[str, Any]]] = defaultdict(list)
+        attempts_by_test: Dict[str, List[Dict[str, Any]]] = defaultdict(list)
         for aid in self._student_attempts.get(student_id, []):
             att = self._attempts_by_id.get(aid)
             if att:
-                attempts_by_video[att["video_id"]].append(att)
+                attempts_by_test[att["test_id"]].append(att)
 
         out: List[Dict[str, Any]] = []
-        for t in video_test_repo.list_tests(domain=domain, phase_id=phase_id):
+        for t in video_test_repo.list_tests(domain=domain, phase_id=phase_id, published_only=False):
             vid = t["video_id"]
             vmeta = video_test_repo.get_video(vid) or {}
-            v_atts = attempts_by_video.get(vid, [])
-            submitted = [a for a in v_atts if a["status"] == "submitted" and a.get("score_percentage") is not None]
-            in_prog = next((a for a in v_atts if a["status"] == "in_progress"), None)
+            t_atts = attempts_by_test.get(t["test_id"], [])
+            submitted = [a for a in t_atts if a["status"] == "submitted" and a.get("score_percentage") is not None]
+            in_prog = next((a for a in t_atts if a["status"] == "in_progress"), None)
             best_score = max((a["score_percentage"] for a in submitted), default=None)
             latest_score = submitted[0]["score_percentage"] if submitted else None
             maps = video_test_repo.get_mappings(vid)
@@ -123,21 +238,30 @@ class VideoTestService:
                 }
                 for m in maps
             ]
+            pool_size = len(t.get("question_ids", []))
+            draw_cnt = int(t.get("draw_count") or pool_size)
+            is_pub = bool(t.get("is_published", True))
             out.append({
                 "test_id": t["test_id"],
+                "step_number": t.get("step_number") or vmeta.get("step_number"),
                 "video_id": vid,
+                "playlist_video_ids": t.get("playlist_video_ids") or [vid],
                 "domain": t.get("domain", "sde"),
                 "phase_id": vmeta.get("phase_id", ""),
-                "step_number": vmeta.get("step_number"),
                 "tier": vmeta.get("tier"),
                 "topic_skill": vmeta.get("topic_skill", ""),
                 "resource_title": vmeta.get("resource_title", ""),
                 "video_url": vmeta.get("url", ""),
                 "title": t["title"],
-                "question_count": len(t.get("question_ids", [])),
+                "test_mode": t.get("test_mode", "step"),
+                "subtopics": t.get("subtopics") or [],
+                "draw_count": min(draw_cnt, pool_size) if is_pub else 0,
+                "pool_size": pool_size,
+                "question_count": min(draw_cnt, pool_size) if is_pub else 0,
                 "time_limit_seconds": t.get("time_limit_seconds", 600),
                 "pass_percentage": t.get("pass_percentage", 70.0),
-                "is_published": bool(t.get("is_published", True)),
+                "is_published": is_pub,
+                "unpublished_reason": t.get("unpublished_reason"),
                 "difficulty_breakdown": t.get("difficulty_breakdown", {}),
                 "concepts": concepts,
                 "attempt_count": len(submitted),
@@ -149,10 +273,10 @@ class VideoTestService:
         return out
 
     def get_test_for_video(self, student_id: str, video_id: str) -> Dict[str, Any]:
-        """Get test overview + question previews WITHOUT correct answers or explanations."""
+        """Get test overview + pool metadata WITHOUT correct answers or explanations."""
         test = video_test_repo.get_test_by_video(video_id)
-        if not test or not test.get("is_published", True):
-            raise VideoTestNotFoundError(f"No published test found for video {video_id}")
+        if not test:
+            raise VideoTestNotFoundError(f"No test configured for video {video_id}")
         self._ensure_student_loaded(student_id)
         vmeta = video_test_repo.get_video(video_id) or {}
         maps = video_test_repo.get_mappings(video_id)
@@ -166,8 +290,10 @@ class VideoTestService:
             }
             for m in maps
         ]
+        is_pub = bool(test.get("is_published", True))
+        pool_qids = test.get("question_ids", []) if is_pub else []
         questions_meta = []
-        for pos, qid in enumerate(test.get("question_ids", []), start=1):
+        for pos, qid in enumerate(pool_qids, start=1):
             q = video_test_repo.get_question(qid)
             if not q:
                 continue
@@ -175,19 +301,29 @@ class VideoTestService:
                 "position": pos,
                 "question_id": qid,
                 "difficulty": q.get("difficulty", "medium"),
+                "sub_topic": q.get("sub_topic"),
                 "concept_ids": q.get("concept_ids", []),
             })
         past_attempts = self.list_attempts_for_video(student_id, video_id)
+        draw_cnt = int(test.get("draw_count") or len(pool_qids))
         return {
             "test_id": test["test_id"],
+            "step_number": test.get("step_number") or vmeta.get("step_number"),
             "video_id": video_id,
+            "playlist_video_ids": test.get("playlist_video_ids") or [video_id],
             "domain": test.get("domain", "sde"),
             "title": test["title"],
             "description": test.get("description", ""),
+            "test_mode": test.get("test_mode", "step"),
+            "subtopics": test.get("subtopics") or [],
+            "subtopic_coverage": test.get("subtopic_coverage") or {},
             "time_limit_seconds": test.get("time_limit_seconds", 600),
             "pass_percentage": test.get("pass_percentage", 70.0),
-            "is_published": bool(test.get("is_published", True)),
-            "question_count": len(test.get("question_ids", [])),
+            "is_published": is_pub,
+            "unpublished_reason": test.get("unpublished_reason"),
+            "pool_size": len(pool_qids),
+            "draw_count": min(draw_cnt, len(pool_qids)) if is_pub else 0,
+            "question_count": min(draw_cnt, len(pool_qids)) if is_pub else 0,
             "difficulty_breakdown": test.get("difficulty_breakdown", {}),
             "video": vmeta,
             "concepts": concepts,
@@ -196,18 +332,25 @@ class VideoTestService:
         }
 
     def list_attempts_for_video(self, student_id: str, video_id: str) -> Dict[str, Any]:
-        """Return past attempts for a student + video with best and latest score."""
+        """Return past attempts for a student across any playlist sharing this video's step test."""
         self._ensure_student_loaded(student_id)
+        test = video_test_repo.get_test_by_video(video_id)
+        target_tid = test["test_id"] if test else None
         v_atts = [
             self._attempts_by_id[aid]
             for aid in self._student_attempts.get(student_id, [])
-            if aid in self._attempts_by_id and self._attempts_by_id[aid]["video_id"] == video_id
+            if aid in self._attempts_by_id
+            and (
+                (target_tid and self._attempts_by_id[aid]["test_id"] == target_tid)
+                or self._attempts_by_id[aid]["video_id"] == video_id
+            )
         ]
         v_atts.sort(key=lambda a: a.get("started_at") or "", reverse=True)
         submitted = [a for a in v_atts if a["status"] == "submitted" and a.get("score_percentage") is not None]
         in_prog = next((a for a in v_atts if a["status"] == "in_progress"), None)
         return {
             "video_id": video_id,
+            "test_id": target_tid,
             "attempt_count": len(submitted),
             "best_score": max((a["score_percentage"] for a in submitted), default=None),
             "latest_score": submitted[0]["score_percentage"] if submitted else None,
@@ -235,6 +378,8 @@ class VideoTestService:
                 "question_id": qid,
                 "stem": q["stem"],
                 "difficulty": q.get("difficulty", "medium"),
+                "sub_topic": q.get("sub_topic"),
+                "language_tag": q.get("language_tag") or "agnostic",
                 "concept_ids": q.get("concept_ids", []),
                 "concepts": [
                     {
@@ -266,13 +411,20 @@ class VideoTestService:
         if not force_new:
             for aid in self._student_attempts.get(student_id, []):
                 existing = self._attempts_by_id.get(aid)
-                if existing and existing["video_id"] == video_id and existing["status"] == "in_progress":
+                if existing and existing["test_id"] == test["test_id"] and existing["status"] == "in_progress":
                     return self._build_attempt_payload(existing, test)
 
         seed = int(seed_override) if seed_override is not None else (secrets.randbelow(2_000_000_000) + 1)
-        rng = random.Random(seed)
-        question_order = list(test.get("question_ids", []))
-        rng.shuffle(question_order)
+        pool_qids = list(test.get("question_ids", []))
+        draw_cnt = int(test.get("draw_count") or len(pool_qids))
+        question_order = self._draw_balanced_from_pool(
+            pool_qids=pool_qids,
+            seed=seed,
+            draw_count=draw_cnt,
+            subtopics=list(test.get("subtopics") or []),
+            step_number=test.get("step_number"),
+            video_id=video_id,
+        )
 
         option_orders: Dict[str, List[str]] = {}
         for qid in question_order:
@@ -622,6 +774,8 @@ class VideoTestService:
                 "question_id": qid,
                 "stem": q["stem"],
                 "difficulty": q.get("difficulty", "medium"),
+                "sub_topic": q.get("sub_topic"),
+                "language_tag": q.get("language_tag") or "agnostic",
                 "status": q_status,
                 "selected_option_id": sel_oid,
                 "correct_option_id": correct_oid,

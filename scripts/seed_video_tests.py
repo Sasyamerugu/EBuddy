@@ -149,9 +149,9 @@ def load_video_tests(conn, base_dir: str = BASE_DIR, seed_dir: Optional[str] = N
                     question_id, domain, stem, code_snippet, difficulty,
                     explanation, explanation_generated, source_name, source_url,
                     licence, content_hash, generated, generation_model, generated_at,
-                    verification_method, is_active
+                    verification_method, sub_topic, language_tag, is_active
                 )
-                VALUES (%s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s)
+                VALUES (%s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s)
                 ON CONFLICT (question_id) DO UPDATE SET
                     domain = EXCLUDED.domain,
                     stem = EXCLUDED.stem,
@@ -167,6 +167,8 @@ def load_video_tests(conn, base_dir: str = BASE_DIR, seed_dir: Optional[str] = N
                     generation_model = EXCLUDED.generation_model,
                     generated_at = EXCLUDED.generated_at,
                     verification_method = EXCLUDED.verification_method,
+                    sub_topic = EXCLUDED.sub_topic,
+                    language_tag = EXCLUDED.language_tag,
                     is_active = EXCLUDED.is_active
                 """,
                 (
@@ -185,6 +187,8 @@ def load_video_tests(conn, base_dir: str = BASE_DIR, seed_dir: Optional[str] = N
                     q.get("generation_model"),
                     q.get("generated_at"),
                     q.get("verification_method"),
+                    q.get("sub_topic"),
+                    q.get("language_tag") or "agnostic",
                     bool(q.get("is_active", True)),
                 ),
             )
@@ -219,7 +223,8 @@ def load_video_tests(conn, base_dir: str = BASE_DIR, seed_dir: Optional[str] = N
                 )
                 loaded += 1
 
-        # 3. Video <-> Concept mappings
+        # 3. Video <-> Concept mappings (replace cleanly so deleted/unpublished steps stay absent)
+        cur.execute("DELETE FROM kb.video_concept_map WHERE video_source = 'track_resource'")
         for m in mappings:
             vsrc = m.get("video_source", "track_resource")
             vid = m["video_id"]
@@ -255,7 +260,8 @@ def load_video_tests(conn, base_dir: str = BASE_DIR, seed_dir: Optional[str] = N
             )
             loaded += 1
 
-        # 4. Per-video tests & test-question selections
+        # 4. Per-step / per-video tests & test-question pools
+        cur.execute("DELETE FROM kb.video_test WHERE domain = 'sde'")
         for t in tests:
             vsrc = t.get("video_source", "track_resource")
             vid = t["video_id"]
@@ -266,9 +272,9 @@ def load_video_tests(conn, base_dir: str = BASE_DIR, seed_dir: Optional[str] = N
                 INSERT INTO kb.video_test (
                     test_id, video_id, video_source, track_resource_id, kb_resource_id,
                     domain, title, description, time_limit_seconds, pass_percentage,
-                    is_published, unpublished_reason
+                    is_published, unpublished_reason, step_number, subtopics, draw_count, test_mode
                 )
-                VALUES (%s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s)
+                VALUES (%s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s::jsonb, %s, %s)
                 ON CONFLICT (test_id) DO UPDATE SET
                     video_id = EXCLUDED.video_id,
                     video_source = EXCLUDED.video_source,
@@ -280,7 +286,11 @@ def load_video_tests(conn, base_dir: str = BASE_DIR, seed_dir: Optional[str] = N
                     time_limit_seconds = EXCLUDED.time_limit_seconds,
                     pass_percentage = EXCLUDED.pass_percentage,
                     is_published = EXCLUDED.is_published,
-                    unpublished_reason = EXCLUDED.unpublished_reason
+                    unpublished_reason = EXCLUDED.unpublished_reason,
+                    step_number = EXCLUDED.step_number,
+                    subtopics = EXCLUDED.subtopics,
+                    draw_count = EXCLUDED.draw_count,
+                    test_mode = EXCLUDED.test_mode
                 """,
                 (
                     t["test_id"],
@@ -295,6 +305,10 @@ def load_video_tests(conn, base_dir: str = BASE_DIR, seed_dir: Optional[str] = N
                     float(t.get("pass_percentage", 70.0)),
                     bool(t.get("is_published", True)),
                     t.get("unpublished_reason"),
+                    t.get("step_number"),
+                    json.dumps(t.get("subtopics") or []),
+                    int(t.get("draw_count", 10)),
+                    t.get("test_mode", "step"),
                 ),
             )
             loaded += 1

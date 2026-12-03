@@ -92,18 +92,18 @@ export function renderVideoTest(container, state, navigate) {
           subtitle: 'Every SDE video playlist has a reviewable concept-aligned MCQ quiz.',
           actions: '<a class="btn btn-outline" href="#learn">← Back to Learn</a>',
         })}
-        ${tests.length ? `<div class="grid-2">${tests.slice(0, 36).map((t) => `
+        ${tests.length ? `<div class="grid-2">${tests.slice(0, 105).map((t) => `
           <div class="card vt-catalog-card">
             <div class="vt-cat-top">
-              <strong>${esc(t.topic_skill || t.video_id)}</strong>
-              ${t.best_score != null ? badge(`Best ${Math.round(t.best_score)}%`, t.best_score >= t.pass_percentage ? 'success' : 'warning') : badge(`${t.question_count} Qs`, 'info')}
+              <strong>${t.step_number ? `Step ${t.step_number} · ` : ''}${esc(t.topic_skill || t.video_id)}</strong>
+              ${!t.is_published ? badge('No test for this step', 'neutral') : (t.best_score != null ? badge(`Best ${Math.round(t.best_score)}%`, t.best_score >= t.pass_percentage ? 'success' : 'warning') : badge(`${t.question_count} Qs`, 'info'))}
             </div>
-            <div class="small muted">${esc(t.resource_title)} · ${esc(t.video_id)}</div>
+            <div class="small muted">${esc(t.resource_title)} · ${esc(t.video_id)}${t.pool_size && t.pool_size > t.question_count ? ` · Pool ${t.pool_size}` : ''}</div>
             <div class="pill-row" style="margin-top:8px;">
-              ${(t.concepts || []).slice(0, 2).map((c) => `<span class="chip">${esc(c.name)}</span>`).join('')}
+              ${(t.subtopics || []).slice(0, 3).map((st) => `<span class="chip">${esc(st)}</span>`).join('') || (t.concepts || []).slice(0, 2).map((c) => `<span class="chip">${esc(c.name)}</span>`).join('')}
             </div>
             <div class="vt-cat-actions">
-              <a class="btn btn-primary btn-sm" href="#video-test?video=${encodeURIComponent(t.video_id)}">${t.in_progress_attempt_id ? 'Resume Test' : (t.attempt_count > 0 ? 'Take / Review Test' : 'Take Test')}</a>
+              ${t.is_published ? `<a class="btn btn-primary btn-sm" href="#video-test?video=${encodeURIComponent(t.video_id)}">${t.in_progress_attempt_id ? 'Resume Test' : (t.attempt_count > 0 ? 'Take / Review Test' : 'Take Test')}</a>` : `<span class="small muted">${esc(t.unpublished_reason || 'No test for this step')}</span>`}
               ${t.video_url ? `<a class="btn btn-outline btn-sm" href="${esc(t.video_url)}" target="_blank" rel="noopener noreferrer">Watch Video ↗</a>` : ''}
             </div>
           </div>
@@ -130,9 +130,32 @@ export function renderVideoTest(container, state, navigate) {
       const attempts = hist.attempts || [];
       const hasInProg = Boolean(hist.in_progress_attempt_id);
 
+      if (!data.is_published) {
+        root.innerHTML = `
+          ${pageHeader({
+            eyebrow: `${data.step_number ? `Step ${data.step_number} · ` : ''}Video Quiz · ${esc(videoId)}`,
+            title: esc(v.resource_title || data.title),
+            subtitle: esc(data.description || v.what_to_learn || ''),
+            actions: `<div class="vt-head-actions">
+              ${v.url ? `<a class="btn btn-outline" href="${esc(v.url)}" target="_blank" rel="noopener noreferrer">Revise Video ↗</a>` : ''}
+              <a class="btn btn-outline" href="#learn">← Back to Learn</a>
+            </div>`,
+          })}
+          <div class="card">
+            <div class="pill-row">${badge('No test for this step', 'neutral')}</div>
+            <p class="small muted" style="margin-top:8px;">${esc(data.unpublished_reason || 'This step does not have an MCQ test configured.')}</p>
+          </div>
+        `;
+        return;
+      }
+
+      const poolNote = data.pool_size && data.pool_size > data.question_count
+        ? `Drawn from ${data.pool_size}-question pool`
+        : `E ${db.easy || 0} · M ${db.medium || 0} · H ${db.hard || 0}`;
+
       root.innerHTML = `
         ${pageHeader({
-          eyebrow: `Video Quiz · ${esc(videoId)}`,
+          eyebrow: `${data.step_number ? `Step ${data.step_number} · ` : ''}Video Quiz · ${esc(videoId)}`,
           title: esc(v.resource_title || data.title),
           subtitle: esc(data.description || v.what_to_learn || ''),
           actions: `<div class="vt-head-actions">
@@ -144,11 +167,18 @@ export function renderVideoTest(container, state, navigate) {
         <div class="vt-overview-grid">
           <div class="card vt-summary-card">
             <div class="vt-kpi-row">
-              ${stat('Questions', esc(data.question_count), `E ${db.easy || 0} · M ${db.medium || 0} · H ${db.hard || 0}`)}
+              ${stat('Questions', esc(data.question_count), poolNote)}
               ${stat('Pass Mark', `${Math.round(data.pass_percentage || 70)}%`, `Suggested ${Math.round((data.time_limit_seconds || 600) / 60)} min`)}
               ${stat('Best Score', hist.best_score != null ? `${Math.round(hist.best_score)}%` : '—', hist.attempt_count ? plural(hist.attempt_count, 'attempt') : 'Not attempted yet')}
               ${stat('Latest Score', hist.latest_score != null ? `${Math.round(hist.latest_score)}%` : '—', hasInProg ? '1 attempt in progress' : 'Ready to start')}
             </div>
+
+            ${(data.subtopics && data.subtopics.length) ? `
+              <div class="vt-concept-tags">
+                <span class="small muted" style="font-weight:600;">Sub-topics tested:</span>
+                ${data.subtopics.map((st) => `<span class="chip">${esc(st)}</span>`).join('')}
+              </div>
+            ` : ''}
 
             <div class="vt-concept-tags">
               <span class="small muted" style="font-weight:600;">Concepts covered:</span>
@@ -311,6 +341,7 @@ export function renderVideoTest(container, state, navigate) {
                   <div class="vt-q-meta">
                     <span class="vt-q-num">Question ${currentIdx + 1} of ${total}</span>
                     ${diffBadge(q.difficulty)}
+                    ${q.sub_topic ? `<span class="chip">${esc(q.sub_topic)}</span>` : ''}
                     ${(q.concepts || []).map((cn) => `<span class="chip">${esc(cn.name)}</span>`).join('')}
                   </div>
                   <div id="vt-save-status" class="small muted">Auto-saved</div>
@@ -631,6 +662,7 @@ export function renderVideoTest(container, state, navigate) {
                     <strong>Q${q.position}</strong>
                     ${q.status === 'correct' ? badge('Correct', 'success') : (q.status === 'incorrect' ? badge('Incorrect', 'error') : badge('Unattempted', 'neutral'))}
                     ${diffBadge(q.difficulty)}
+                    ${q.sub_topic ? `<span class="chip">${esc(q.sub_topic)}</span>` : ''}
                     ${(q.concepts || []).map((c) => `<span class="chip">${esc(c.name)}</span>`).join('')}
                   </div>
                 </div>

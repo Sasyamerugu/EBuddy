@@ -1,1 +1,15 @@
-﻿{}
+﻿{
+  "27": {
+    "test_mode": "mixed",
+    "draw_count": 10,
+    "concept_ids": ["CONCEPT_SDE_INTERVIEW_PATTERNS"],
+    "notes": "Mixed interview pattern practice draws a timed mixed set across Steps 4-26 while preserving each question's own DSA concept_id."
+  },
+  "35": {
+    "test_mode": "none",
+    "is_published": false,
+    "concept_ids": [],
+    "unpublished_reason": "Mock interviews & behavioural prep (Step 35) has no MCQ quiz.",
+    "notes": "Intentionally unmapped and unpublished per curriculum roadmap."
+  }
+}

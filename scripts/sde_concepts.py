@@ -614,3 +614,57 @@ STEP_TO_CONCEPTS: Dict[int, List[str]] = {}
 for _c in SDE_CONCEPTS:
     for _s in _c["step_numbers"]:
         STEP_TO_CONCEPTS.setdefault(_s, []).append(_c["concept_id"])
+
+# Sub-topics derived from Excel sheet "Roadmap" ("What to cover") per step 1..35
+STEP_SUBTOPICS: Dict[int, List[str]] = {
+    1: ["Syntax & control flow", "Functions & scope", "OOP basics", "Collections / STL / dicts", "File I/O"],
+    2: ["Commits & staging", "Branches & merges", "Pull requests & remotes"],
+    3: ["Time vs space complexity", "Best/worst/average case", "Analysing loops & code snippets", "Recursion complexity"],
+    4: ["Array traversal & in-place ops", "Prefix sums", "Kadane's algorithm & subarrays", "2D matrices"],
+    5: ["Palindromes & anagrams", "Pattern matching (KMP, Rabin-Karp, Z)", "String manipulation & builders"],
+    6: ["Hash functions & load factor", "Collision handling (chaining/probing)", "Frequency maps & two-sum"],
+    7: ["Quadratic sorts (bubble/selection/insertion)", "Merge & quick sort", "Heap/counting sort & stability"],
+    8: ["Classic binary search", "Lower & upper bound", "Rotated sorted arrays", "Binary search on answer"],
+    9: ["Opposite-end pointers", "Same-direction / fast-slow pointers", "Sorted-array pair problems"],
+    10: ["Fixed-size sliding window", "Variable-size sliding window", "Window with hash map", "Monotonic deque"],
+    11: ["Singly/doubly/circular lists", "Reversal & fast-slow pointers", "Merging lists & LRU cache"],
+    12: ["LIFO & parentheses", "Expression evaluation", "Monotonic stack & next greater", "Min stack"],
+    13: ["FIFO & circular queue", "Deque operations", "Queue using stacks & BFS usage"],
+    14: ["Base cases & recursion tracing", "Recursion tree", "Divide and conquer & memoisation"],
+    15: ["Subsets & combinations", "Permutations", "N-Queens, Sudoku & pruning"],
+    16: ["Bitwise operators & shifts", "Set/clear/toggle bit", "XOR tricks", "Bitmask subsets"],
+    17: ["Greedy choice & exchange argument", "Interval scheduling & activity selection", "Huffman & fractional knapsack"],
+    18: ["DFS/BFS tree traversals", "Height & diameter", "Lowest common ancestor (LCA) & construction"],
+    19: ["BST search/insert/delete", "Validate BST & inorder properties", "Balanced trees (AVL/Red-Black)"],
+    20: ["Min/max heap & heapify", "Top-K extraction", "Merge K lists & median stream"],
+    21: ["Trie structure & insert/search", "Autocomplete & prefix matching", "Word search II & space trade-offs"],
+    22: ["Graph representations", "BFS & DFS traversal", "Cycle detection & connected components", "Topological sort"],
+    23: ["Dijkstra shortest path", "Bellman-Ford & Floyd-Warshall", "Prim & Kruskal MST"],
+    24: ["Union by rank/size", "Path compression & find/union", "Kruskal DSU & connected components"],
+    25: ["Memoisation vs tabulation", "1D DP recurrences", "Knapsack family & space optimisation"],
+    26: ["LCS & edit distance", "Grid paths DP", "Interval DP & DP on trees"],
+    27: ["Timed mixed sets", "Pattern recognition", "Cross-topic revision"],
+    28: ["OOP & SOLID principles", "GoF design patterns", "Class design & LLD machine coding"],
+    29: ["ER model & normalisation", "Transactions & ACID / isolation levels", "B+ tree & database indexing"],
+    30: ["SQL joins & GROUP BY", "Window functions", "Subqueries, CTEs & query optimisation"],
+    31: ["Processes, threads & scheduling", "Deadlocks & synchronisation", "Virtual memory & paging", "File systems"],
+    32: ["OSI & TCP/IP layers", "TCP vs UDP & congestion control", "HTTP/HTTPS & TLS", "DNS & sockets"],
+    33: ["Scaling & load balancing", "Caching & CDN", "DB sharding & queues", "CAP theorem & case studies"],
+    34: ["REST APIs & HTTP semantics", "Auth (JWT/OAuth) & DB integration", "Docker containers & deployment"],
+    35: ["STAR stories", "Behavioural communication", "Timed coding & design mock prep"],
+}
+
+STEP_CHECKPOINT_STYLES: Dict[int, str] = {
+    3: "Include time/space complexity analysis of code snippets without running them.",
+    14: "Include call-stack and recursion-tree tracing questions.",
+    28: "Include class design, SOLID violations, and GoF pattern selection scenarios.",
+    30: "Include concrete SQL query output and window-function reasoning.",
+    32: "Include packet/URL lifecycle and TCP/UDP protocol tracing.",
+    33: "Include architectural trade-off and system capacity case scenarios.",
+    34: "Include REST API design, auth flow, and Dockerfile/compose questions.",
+}
+
+for _c in SDE_CONCEPTS:
+    _s = _c["step_numbers"][0]
+    _c["subtopics"] = STEP_SUBTOPICS.get(_s, [])
+    _c["checkpoint_style"] = STEP_CHECKPOINT_STYLES.get(_s, "")

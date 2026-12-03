@@ -75,11 +75,16 @@ class VideoTestRepository:
 
         self.tests_by_video = {}
         self.tests_by_id = {}
+        self.tests_by_step: Dict[int, Dict[str, Any]] = {}
         for t in tests:
             if not isinstance(t, dict) or not t.get("test_id") or not t.get("video_id"):
                 continue
-            self.tests_by_video[t["video_id"]] = t
             self.tests_by_id[t["test_id"]] = t
+            if t.get("step_number") is not None:
+                self.tests_by_step[int(t["step_number"])] = t
+            pvids = t.get("playlist_video_ids") or [t["video_id"]]
+            for pvid in pvids:
+                self.tests_by_video[pvid] = t
 
         self.videos_by_id = {}
         self.videos_by_phase = {}
@@ -115,6 +120,9 @@ class VideoTestRepository:
     def get_test_by_video(self, video_id: str) -> Optional[Dict[str, Any]]:
         return self.tests_by_video.get(video_id)
 
+    def get_test_by_step(self, step_number: int) -> Optional[Dict[str, Any]]:
+        return self.tests_by_step.get(int(step_number))
+
     def get_test_by_id(self, test_id: str) -> Optional[Dict[str, Any]]:
         return self.tests_by_id.get(test_id)
 
@@ -145,10 +153,12 @@ class VideoTestRepository:
                 continue
             if domain and t.get("domain") != domain:
                 continue
-            vid_meta = self.videos_by_id.get(t["video_id"], {})
-            if phase_id and vid_meta.get("phase_id") != phase_id:
-                continue
-            out.append(t)
+            pvids = t.get("playlist_video_ids") or [t["video_id"]]
+            for pvid in pvids:
+                vid_meta = self.videos_by_id.get(pvid, {})
+                if phase_id and vid_meta.get("phase_id") != phase_id:
+                    continue
+                out.append({**t, "video_id": pvid, "anchor_video_id": t["video_id"]})
         out.sort(key=lambda t: t["video_id"])
         return out
 
