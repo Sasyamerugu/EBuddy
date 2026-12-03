@@ -46,47 +46,47 @@ _LAST_LLM_CALL_T = 0.0
 MIN_LLM_INTERVAL_S = 4.3  # Respect ~15 RPM free-tier ceiling without tripping 429 burst
 
 
+_LEGACY_CACHE_MODELS = (
+    "gemini/gemini-3.5-flash-lite",
+    "gemini/gemini-flash-lite-latest",
+    "gemini/gemini-3.5-flash",
+)
+
+
 def _paced_llm_generate(prompt: str, *, purpose: str, timeout: float = 60.0) -> Dict[str, Any]:
-    """Thread-safe paced wrapper around llm_client.generate with cooldown retries on 429/503."""
+    """Thread-safe paced wrapper calling strictly Claude Haiku with no silent fallback and no 429 retry loops."""
     global _LAST_LLM_CALL_T
-    for attempt in range(3):
-        with _RATE_LOCK:
-            now = time.monotonic()
-            wait = MIN_LLM_INTERVAL_S - (now - _LAST_LLM_CALL_T)
-            if wait > 0:
-                time.sleep(wait)
-            _LAST_LLM_CALL_T = time.monotonic()
-            # Clear circuit breaker if a cooldown elapsed so paced calls can resume
-            if getattr(llm_client, "_open_until", 0.0) > 0:
-                llm_client._open_until = 0.0
-                llm_client._failures = 0
-        resp = llm_client.generate(prompt, schema={"type": "object"}, purpose=purpose, timeout=timeout)
-        meta = resp.get("_meta") or {}
-        if not meta.get("fallback_used"):
-            return resp
-        reason = str(meta.get("reason") or "")
-        if attempt < 2 and any(k in reason.lower() for k in ("429", "rate", "circuit", "timeout", "503", "unavailable", "invalid_json")):
-            cooldown = 12.0 if attempt == 0 else 25.0
-            logger.warning("Cooling down %.0fs before retrying %s (%s)...", cooldown, purpose, reason[:120])
-            time.sleep(cooldown)
-            continue
-        return resp
-    return resp
+    llm_client.script_haiku_config()  # Fail fast if model is non-Haiku or Anthropic key missing
+    with _RATE_LOCK:
+        now = time.monotonic()
+        wait = MIN_LLM_INTERVAL_S - (now - _LAST_LLM_CALL_T)
+        if wait > 0:
+            time.sleep(wait)
+        _LAST_LLM_CALL_T = time.monotonic()
+    return llm_client.generate_strict_haiku(prompt, schema={"type": "object"}, purpose=purpose, timeout=timeout)
 
 
 def _cache_get(namespace: str, payload: str) -> Optional[Dict[str, Any]]:
+    """Model-independent cache lookup, falling back read-only to legacy cache filenames so existing entries stay valid."""
     os.makedirs(LLM_CACHE_DIR, exist_ok=True)
-    h = hashlib.sha256(f"{namespace}:{llm_client.model}:{payload}".encode("utf-8")).hexdigest()
-    path = os.path.join(LLM_CACHE_DIR, f"{namespace}_{h}.json")
+    h_agnostic = hashlib.sha256(f"{namespace}:{payload}".encode("utf-8")).hexdigest()
+    path = os.path.join(LLM_CACHE_DIR, f"{namespace}_{h_agnostic}.json")
     if os.path.exists(path):
         with open(path, "r", encoding="utf-8") as f:
             return json.load(f)
+    for legacy_model in _LEGACY_CACHE_MODELS:
+        h_leg = hashlib.sha256(f"{namespace}:{legacy_model}:{payload}".encode("utf-8")).hexdigest()
+        leg_path = os.path.join(LLM_CACHE_DIR, f"{namespace}_{h_leg}.json")
+        if os.path.exists(leg_path):
+            with open(leg_path, "r", encoding="utf-8") as f:
+                return json.load(f)
     return None
 
 
 def _cache_put(namespace: str, payload: str, data: Dict[str, Any]) -> None:
+    """Persist LLM results using a model-independent SHA-256 key."""
     os.makedirs(LLM_CACHE_DIR, exist_ok=True)
-    h = hashlib.sha256(f"{namespace}:{llm_client.model}:{payload}".encode("utf-8")).hexdigest()
+    h = hashlib.sha256(f"{namespace}:{payload}".encode("utf-8")).hexdigest()
     path = os.path.join(LLM_CACHE_DIR, f"{namespace}_{h}.json")
     with open(path, "w", encoding="utf-8") as f:
         json.dump(data, f, indent=2, ensure_ascii=False)
@@ -115,11 +115,7 @@ def _verify_one_batch(batch_items: List[Dict[str, Any]]) -> Dict[Tuple[int, str]
 
     if not uncached:
         return results
-    if not llm_client.is_live():
-        # Offline/fake mode fallback: preserve deterministic rule matches only when LLM is offline
-        for it in uncached:
-            results[(it["item_idx"], it["concept_id"])] = (True, 0.80)
-        return results
+    llm_client.script_haiku_config()
 
     prompt_rows = []
     for pos, it in enumerate(uncached):
@@ -238,11 +234,23 @@ def _batch_verify_python_snippets(snippets: List[Tuple[int, str]]) -> Dict[int, 
         return outcomes
 
     runner = """
-import json, math, heapq, bisect, collections, itertools, functools, re, sys
+import builtins, json, math, heapq, bisect, collections, itertools, functools, re, sys
+
+_SAFE_MODS = {
+    "math": math, "heapq": heapq, "bisect": bisect, "collections": collections,
+    "itertools": itertools, "functools": functools, "re": re,
+}
+
+def _safe_import(name, globals=None, locals=None, fromlist=(), level=0):
+    root = name.split(".")[0]
+    if root in _SAFE_MODS:
+        return _SAFE_MODS[root]
+    raise ImportError(f"Disallowed import in MCQ verifier: {name}")
 
 payload = json.loads(sys.stdin.read())
 out = {}
 safe_builtins = {
+    "__build_class__": builtins.__build_class__, "__import__": _safe_import, "object": object,
     "abs": abs, "all": all, "any": any, "bin": bin, "bool": bool, "chr": chr,
     "dict": dict, "divmod": divmod, "enumerate": enumerate, "filter": filter,
     "float": float, "frozenset": frozenset, "hex": hex, "int": int,
@@ -258,6 +266,7 @@ for item in payload:
     code = item["code"]
     ns = {
         "__builtins__": safe_builtins,
+        "__name__": "__verify__",
         "math": math, "heapq": heapq, "bisect": bisect,
         "collections": collections, "Counter": collections.Counter,
         "defaultdict": collections.defaultdict, "deque": collections.deque,
@@ -299,8 +308,6 @@ def _blind_solve_consensus(candidates: List[Dict[str, Any]]) -> Dict[int, bool]:
     """
     if not candidates:
         return {}
-    if not llm_client.is_live():
-        return {i: False for i in range(len(candidates))}
 
     outcomes: Dict[int, bool] = {}
     prepared: List[Dict[str, Any]] = []
@@ -362,13 +369,14 @@ def _generate_raw_batch_for_concept(
     """One batched LLM call per deficient concept (cached by concept + counts)."""
     cid = concept["concept_id"]
     total = easy_n + med_n + hard_n
-    if total <= 0 or not llm_client.is_live():
+    if total <= 0:
         return []
 
     cache_key = f"{cid}:{easy_n}:{med_n}:{hard_n}:{len(existing_stems_hint)}"
     cached = _cache_get("gen", cache_key)
     if cached is not None:
         return cached.get("questions") or []
+    llm_client.script_haiku_config()
 
     avoid_note = ""
     if existing_stems_hint:
@@ -489,7 +497,7 @@ def generate_verified_mcqs_for_concept(
             "explanation": q["explanation"],
             "explanation_generated": False,
             "generated": True,
-            "generation_model": llm_client.model,
+            "generation_model": (llm_client.script_haiku_config()[0] if llm_client.is_haiku_ready() else "anthropic/claude-haiku-4-5-20251001"),
             "generated_at": now_iso,
             "verification_method": vmethod,
             "verified_by": vmethod,
@@ -563,6 +571,8 @@ def tag_subtopics_batched(
                 q["is_active"] = False
                 stats["deactivated_off_topic"] += 1
             continue
+        if q.get("sub_topic") in subs and str(q.get("language_tag") or "").lower() in ("agnostic", "python", "cpp", "java"):
+            continue
 
         corr_opt = next((o.get("text", "") for o in q.get("options", []) if o.get("is_correct")), "")
         pending.append({
@@ -577,8 +587,9 @@ def tag_subtopics_batched(
             "ckey": ckey,
         })
 
-    if not pending or not llm_client.is_live():
+    if not pending:
         return stats
+    llm_client.script_haiku_config()
 
     for start in range(0, len(pending), batch_size):
         chunk = pending[start : start + batch_size]
@@ -655,7 +666,7 @@ def generate_targeted_gap_mcqs(
     cid = concept["concept_id"]
     total = sum(int(x["count"]) for x in subtopic_plan)
     stats = {"generated_raw": 0, "rejected_shape": 0, "rejected_exec": 0, "rejected_blind": 0, "accepted": 0}
-    if total <= 0 or not llm_client.is_live():
+    if total <= 0:
         return [], stats
 
     plan_sig = ";".join(f"{x['sub_topic']}={x['count']}:{x.get('difficulty', 'medium')}" for x in subtopic_plan)
@@ -665,6 +676,7 @@ def generate_targeted_gap_mcqs(
     if cached is not None:
         raw_items = cached.get("questions") or []
     else:
+        llm_client.script_haiku_config()
         avoid_note = ""
         if existing_stems_hint:
             avoid_note = "Do NOT duplicate these existing stems:\n- " + "\n- ".join(s[:85] for s in existing_stems_hint[:10]) + "\n"
@@ -776,7 +788,7 @@ def generate_targeted_gap_mcqs(
             "sub_topic": q["sub_topic"],
             "language_tag": q["language_tag"],
             "generated": True,
-            "generation_model": llm_client.model,
+            "generation_model": (llm_client.script_haiku_config()[0] if llm_client.is_haiku_ready() else "anthropic/claude-haiku-4-5-20251001"),
             "generated_at": now_iso,
             "verification_method": vmethod,
             "verified_by": vmethod,

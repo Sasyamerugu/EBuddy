@@ -300,7 +300,7 @@ def build_mappings_and_tests(
     min_pool: int = 12,
     target_pool: int = 20,
     draw_count: int = 10,
-    min_per_subtopic: int = 1,
+    min_per_subtopic: int = 2,
     seed_dir: str = SEED_DIR,
     xlsx_path: str = ROADMAP_XLSX,
     report_path: str = REPORT_PATH,
@@ -522,7 +522,7 @@ def _write_mapping_report(
         f"- **Roadmap steps:** {len(steps_by_num)} (`data/source/SDE_Prep_Roadmap_with_Playlists.xlsx`)",
         f"- **Playlist videos linked (A/B/C per step):** {sum(len(v) for v in playlists_by_step.values())}",
         f"- **Step tests built (`STEST_SDE_01`..`STEST_SDE_35`):** {len(tests)} (published: {pub_count}, unpublished: {len(tests) - pub_count})",
-        f"- **Publish gate:** `pool >= {min_pool}` verified MCQs AND every Excel sub-topic covered (`>= 1` Q, target `>= 2` Qs); Step 27 = mixed DSA set; Step 35 = intentionally unpublished.",
+        f"- **Publish gate:** `pool >= {min_pool}` verified MCQs AND every Excel sub-topic covered (`>= 2` Qs); Step 27 = mixed DSA set; Step 35 = intentionally unpublished.",
         "",
         "## 2. Unpublished Steps & Reasons",
     ]

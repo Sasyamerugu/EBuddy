@@ -15,6 +15,8 @@ _POSITIONAL_OPTION_RE = re.compile(
     r"^(?:"
     r"all\s+of\s+the\s+above|"
     r"none\s+of\s+the\s+above|"
+    r"all\s+of\s+the\s+mentioned|"
+    r"none\s+of\s+(?:the\s+)?mentioned|"
     r"all\s+of\s+these|"
     r"none\s+of\s+these|"
     r"both\s+[a-d]\s+and\s+[a-d]|"

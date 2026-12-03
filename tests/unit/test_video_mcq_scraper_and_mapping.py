@@ -118,7 +118,12 @@ def test_generated_sde_seed_files_are_valid_and_complete():
         assert sum(1 for o in q["options"] if o["is_correct"]) == 1
         assert is_shuffle_safe_options([o["text"] for o in q["options"]])
         assert q.get("explanation", "").strip()
+        assert q.get("source_name", "").strip()
         assert q.get("source_url", "").startswith(("http", "ebuddy://"))
+        assert q.get("licence") in {"MIT", "Apache-2.0", "CC0", "CC BY 4.0", "CC BY 4.0 (Generated)"}
+        if q.get("licence") == "MIT":
+            assert q.get("copyright_holder", "").strip(), f"Missing copyright_holder on MIT item {q['question_id']}"
+        assert os.path.exists(os.path.join(seed_dir, "NOTICE.md"))
         assert "linkedin" not in (q.get("source_name") or "").lower()
         assert q.get("concept_ids")
         if q.get("generated"):
@@ -126,10 +131,17 @@ def test_generated_sde_seed_files_are_valid_and_complete():
         if all(CONCEPT_BY_ID.get(c, {}).get("concept_group") == "dsa" for c in q["concept_ids"]):
             assert has_cross_domain_marker(f"{q['stem']}\n{q['explanation']}", DSA_EXCLUSIONS) is None
 
+    # Flagged mis-tagged items removed cleanly
+    by_id = {q["question_id"]: q for q in qs}
+    for dropped in ("MCQ_SDE_0282", "MCQ_SDE_0203", "MCQ_SDE_0230", "MCQ_SDE_0079", "MCQ_SDE_0124"):
+        assert dropped not in by_id
+    if "MCQ_SDE_0099" in by_id:
+        assert "CONCEPT_SDE_PROGRAMMING_BASICS" not in by_id["MCQ_SDE_0099"]["concept_ids"]
+
     with open(os.path.join(seed_dir, "video_tests.json"), "r", encoding="utf-8") as f:
         tests = json.load(f)
     published = [t for t in tests if t.get("is_published")]
-    assert len(published) == 34  # All 34 technical/mixed steps published; Step 35 unpublished
+    assert len(published) >= 30  # Strictly min_per_subtopic=2 & pool>=12
     all_pvids = {v for t in tests for v in (t.get("playlist_video_ids") or [t["video_id"]])}
     assert len(all_pvids) == 105
     step35 = next(t for t in tests if t.get("step_number") == 35)
@@ -141,11 +153,113 @@ def test_generated_sde_seed_files_are_valid_and_complete():
         assert t.get("draw_count") == 10
         if t.get("test_mode") == "step":
             cov = t.get("subtopic_coverage") or {}
-            assert cov and all(cnt >= 1 for cnt in cov.values()), f"Uncovered sub-topic in {t['test_id']}: {cov}"
+            assert cov and all(cnt >= 2 for cnt in cov.values()), f"Sub-topic < 2 Qs in {t['test_id']}: {cov}"
             from scripts.sde_concepts import STEP_SUBTOPICS
-            q_by_id = {q["question_id"]: q for q in qs}
             for qid in t["question_ids"]:
-                assert q_by_id[qid].get("sub_topic") in STEP_SUBTOPICS[t["step_number"]]
+                assert by_id[qid].get("sub_topic") in STEP_SUBTOPICS[t["step_number"]]
+
+
+def test_publish_gate_rejects_single_question_subtopic(tmp_path):
+    import json
+    from scripts.map_videos_to_concepts import build_mappings_and_tests
+    from scripts.sde_concepts import STEP_SUBTOPICS
+
+    sdir = str(tmp_path / "seed_gate")
+    os.makedirs(sdir, exist_ok=True)
+    subs = STEP_SUBTOPICS[2]  # 3 sub-topics
+    qs = []
+    # Build 13 questions: 6 on sub[0], 6 on sub[1], ONLY 1 on sub[2] -> must unpublish (< 2)
+    for i in range(13):
+        st = subs[2] if i == 12 else subs[i % 2]
+        qid = f"Q_GATE_{i}"
+        qs.append({
+            "question_id": qid,
+            "stem": f"Git publish gate question {i}",
+            "difficulty": "medium",
+            "sub_topic": st,
+            "language_tag": "agnostic",
+            "explanation": "Explains git behavior clearly.",
+            "source_name": "Fixture",
+            "source_url": "https://example.org",
+            "licence": "MIT",
+            "content_hash": f"h_{i}",
+            "concept_ids": ["CONCEPT_SDE_GIT_GITHUB"],
+            "concept_scores": {"CONCEPT_SDE_GIT_GITHUB": 1.0},
+            "is_active": True,
+            "options": [
+                {"option_id": f"{qid}__OPT_1", "text": "A1", "is_correct": True},
+                {"option_id": f"{qid}__OPT_2", "text": "B1", "is_correct": False},
+                {"option_id": f"{qid}__OPT_3", "text": "C1", "is_correct": False},
+                {"option_id": f"{qid}__OPT_4", "text": "D1", "is_correct": False},
+            ],
+        })
+    with open(os.path.join(sdir, "questions.json"), "w", encoding="utf-8") as f:
+        json.dump(qs, f)
+    build_mappings_and_tests(
+        min_pool=12,
+        min_per_subtopic=2,
+        seed_dir=sdir,
+        report_path=str(tmp_path / "report.md"),
+    )
+    tests = json.load(open(os.path.join(sdir, "video_tests.json"), encoding="utf-8"))
+    step2 = next(t for t in tests if t["step_number"] == 2)
+    assert step2["is_published"] is False
+    assert "< 2" in (step2.get("unpublished_reason") or "")
+
+
+def test_haiku_model_guard_and_model_agnostic_cache(tmp_path, monkeypatch):
+    import hashlib
+    import json
+    import pytest
+    from app.llm.client import llm_client, validate_haiku_model
+    import scripts.mcq_llm_pipeline as mlp
+
+    assert validate_haiku_model("anthropic/claude-haiku-4-5-20251001") == "anthropic/claude-haiku-4-5-20251001"
+    for bad in ("", "fake", "claude-opus-4-1", "anthropic/claude-3-5-sonnet-latest", "gemini/gemini-3.5-flash-lite", "openai/gpt-4o"):
+        with pytest.raises(RuntimeError):
+            validate_haiku_model(bad)
+
+    monkeypatch.delenv("MCQ_ALLOW_NON_HAIKU", raising=False)
+    monkeypatch.setenv("MCQ_LLM_MODEL", "anthropic/claude-haiku-4-5-20251001")
+    monkeypatch.setenv("MCQ_LLM_API_KEY", "AQ.Ab8NonAnthropicKey")
+    with pytest.raises(RuntimeError):
+        llm_client.script_haiku_config()
+
+    monkeypatch.delenv("MCQ_LLM_API_KEY", raising=False)
+    monkeypatch.setenv("LLM_MODEL", "gemini/gemini-3.5-flash-lite")
+    monkeypatch.setenv("LLM_API_KEY", "AQ.Ab8GeminiKey")
+    with pytest.raises(RuntimeError):
+        llm_client.script_haiku_config()
+
+    monkeypatch.setenv("MCQ_LLM_API_KEY", "sk-ant-test-valid-placeholder")
+    assert llm_client.script_haiku_config()[0] == "anthropic/claude-haiku-4-5-20251001"
+
+    # When MCQ_ALLOW_NON_HAIKU=true, allow configured LLM_MODEL / LLM_API_KEY, still reject fake/missing key
+    monkeypatch.delenv("MCQ_LLM_API_KEY", raising=False)
+    monkeypatch.delenv("ANTHROPIC_API_KEY", raising=False)
+    monkeypatch.setenv("MCQ_ALLOW_NON_HAIKU", "true")
+    model_cfg, key_cfg = llm_client.script_haiku_config()
+    assert model_cfg == "gemini/gemini-3.5-flash-lite" and key_cfg == "AQ.Ab8GeminiKey"
+
+    monkeypatch.setenv("LLM_MODEL", "fake")
+    with pytest.raises(RuntimeError):
+        llm_client.script_haiku_config()
+
+    monkeypatch.setenv("LLM_MODEL", "gemini/gemini-3.5-flash-lite")
+    monkeypatch.setenv("LLM_API_KEY", "")
+    with pytest.raises(RuntimeError):
+        llm_client.script_haiku_config()
+
+    monkeypatch.setattr(mlp, "LLM_CACHE_DIR", str(tmp_path))
+    mlp._cache_put("rel", "sample_payload", {"relevant": True, "score": 0.95})
+    expected_agnostic = tmp_path / f"rel_{hashlib.sha256(b'rel:sample_payload').hexdigest()}.json"
+    assert expected_agnostic.exists()
+    assert mlp._cache_get("rel", "sample_payload")["score"] == 0.95
+
+    # Legacy cache entry keyed with gemini/gemini-3.5-flash-lite stays readable after switching to Haiku
+    leg_hash = hashlib.sha256(b"rel:gemini/gemini-3.5-flash-lite:legacy_payload").hexdigest()
+    (tmp_path / f"rel_{leg_hash}.json").write_text(json.dumps({"relevant": True, "score": 0.91}), encoding="utf-8")
+    assert mlp._cache_get("rel", "legacy_payload")["score"] == 0.91
 
 
 def test_mapper_uses_excel_without_title_keyword_heuristics():

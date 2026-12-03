@@ -15,6 +15,10 @@ class Settings(BaseSettings):
     LLM_MODEL: str = "fake"
     LLM_API_KEY: str = ""
     LLM_API_BASE: Optional[str] = None
+    # Script MCQ pipeline defaults strictly to Claude Haiku unless MCQ_ALLOW_NON_HAIKU=true.
+    MCQ_LLM_MODEL: str = "anthropic/claude-haiku-4-5-20251001"
+    MCQ_LLM_API_KEY: str = ""
+    MCQ_ALLOW_NON_HAIKU: bool = False
     EMBEDDING_MODEL: Optional[str] = ""
     LITELLM_LOCAL_MODEL_COST_MAP: bool = True
     LITELLM_TELEMETRY: bool = False

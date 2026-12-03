@@ -45,6 +45,28 @@ CHARS_PER_TOKEN = 4  # conservative estimate used for budgeting (exact usage is 
 _PROMPT_DIR = os.path.join(os.path.dirname(__file__), "prompts")
 _FAKE_NAMES = {"fake", "test", "mock", ""}
 _PLACEHOLDER_KEYS = {"", "placeholder", "your-api-key-here", "your_key", "sk-placeholder", "changeme"}
+DEFAULT_MCQ_HAIKU_MODEL = "anthropic/claude-haiku-4-5-20251001"
+_FORBIDDEN_MODEL_MARKERS = ("opus", "sonnet", "gemini", "gpt", "llama", "mistral", "qwen", "deepseek", "fake", "mock")
+
+
+def validate_haiku_model(model_name: Optional[str]) -> str:
+    """
+    Hard guard ensuring MCQ curation scripts use ONLY Claude Haiku.
+    Fails loudly if empty or set to Opus/Sonnet/Gemini/GPT/fake/any other model.
+    """
+    m = (model_name or "").strip()
+    ml = m.lower()
+    if not m:
+        raise RuntimeError("MCQ script LLM model is empty; expected Claude Haiku (e.g. anthropic/claude-haiku-4-5-20251001).")
+    if any(bad in ml for bad in _FORBIDDEN_MODEL_MARKERS):
+        raise RuntimeError(
+            f"Forbidden LLM model '{m}' configured for MCQ scripts. Only Claude Haiku is permitted (no Opus/other models or silent fallback)."
+        )
+    if "claude" not in ml or "haiku" not in ml:
+        raise RuntimeError(
+            f"Unsupported LLM model '{m}' for MCQ scripts. Must explicitly specify Claude Haiku (contains 'claude' and 'haiku')."
+        )
+    return m
 
 
 def _env(name: str, default: Optional[str] = None) -> Optional[str]:
@@ -236,6 +258,125 @@ class LLMClient:
             "circuit_breaker_open": time.time() < self._open_until, "consecutive_failures": self._failures,
             "task_budgets": TASK_BUDGETS, "last_call": self.last_call,
         }
+
+    def script_haiku_config(self) -> tuple[str, str]:
+        """
+        Resolve and validate model & API key for batch/MCQ scripts.
+        By default strictly requires Claude Haiku + an Anthropic key; when MCQ_ALLOW_NON_HAIKU=true,
+        permits the configured LLM_MODEL / LLM_API_KEY while still rejecting 'fake' or missing credentials.
+        """
+        allow_non_haiku = (_env("MCQ_ALLOW_NON_HAIKU", "false") or "false").strip().lower() in ("1", "true", "yes", "on")
+        raw_mcq = (_env("MCQ_LLM_MODEL", "") or "").strip()
+        raw_env_llm = os.getenv("LLM_MODEL", "").strip()
+
+        if allow_non_haiku:
+            script_key = (_env("MCQ_LLM_API_KEY", "") or "").strip() or (os.getenv("ANTHROPIC_API_KEY", "") or "").strip()
+            if key_is_configured(script_key) and not script_key.startswith(("AQ.", "AIza")):
+                model = raw_mcq or DEFAULT_MCQ_HAIKU_MODEL
+                return model, script_key
+            model = (_env("LLM_MODEL", "") or "").strip()
+            key = (_env("LLM_API_KEY", "") or "").strip()
+            if not model or model.lower() in _FAKE_NAMES:
+                raise RuntimeError(
+                    "MCQ_ALLOW_NON_HAIKU=true requires a live non-fake LLM_MODEL (cannot fall back to FakeLLM)."
+                )
+            if not key_is_configured(key) and not self.api_base:
+                raise RuntimeError(
+                    "MCQ_ALLOW_NON_HAIKU=true requires LLM_API_KEY (or LLM_API_BASE) to be configured."
+                )
+            return model, key
+
+        chosen = raw_mcq or (
+            raw_env_llm if raw_env_llm and raw_env_llm.lower() not in _FAKE_NAMES else DEFAULT_MCQ_HAIKU_MODEL
+        )
+        if raw_env_llm and raw_env_llm.lower() not in _FAKE_NAMES and "haiku" not in raw_env_llm.lower() and not raw_mcq:
+            raise RuntimeError(
+                f"LLM_MODEL env var is set to non-Haiku model '{raw_env_llm}'. "
+                f"Set MCQ_LLM_MODEL / LLM_MODEL to Claude Haiku (default: {DEFAULT_MCQ_HAIKU_MODEL}), or set MCQ_ALLOW_NON_HAIKU=true."
+            )
+        model = validate_haiku_model(chosen)
+
+        key = (
+            (_env("MCQ_LLM_API_KEY", "") or "").strip()
+            or (os.getenv("ANTHROPIC_API_KEY", "") or "").strip()
+            or (_env("LLM_API_KEY", "") or "").strip()
+        )
+        if not key_is_configured(key) or key.startswith(("AQ.", "AIza")):
+            raise RuntimeError(
+                "Claude Haiku API key missing or belongs to a non-Anthropic provider. "
+                "Set ANTHROPIC_API_KEY / MCQ_LLM_API_KEY, or set MCQ_ALLOW_NON_HAIKU=true to use LLM_MODEL / LLM_API_KEY."
+            )
+        return model, key
+
+    def is_haiku_ready(self) -> bool:
+        try:
+            self.script_haiku_config()
+            return True
+        except RuntimeError:
+            return False
+
+    def generate_strict_haiku(
+        self,
+        prompt: str,
+        schema: Optional[Dict[str, Any]] = None,
+        timeout: Optional[float] = 60.0,
+        purpose: str = "general",
+    ) -> Dict[str, Any]:
+        """Execute a live script completion for MCQ scripts; fail loudly on invalid model/key/quota."""
+        model, api_key = self.script_haiku_config()
+        budget = TASK_BUDGETS.get(purpose, TASK_BUDGETS["general"])
+        max_chars = budget["context_tokens"] * CHARS_PER_TOKEN
+        if len(prompt) > max_chars:
+            prompt = prompt[:max_chars] + "\n[context truncated to the task budget]"
+
+        litellm.telemetry = False
+        litellm.suppress_debug_info = True
+        kwargs: Dict[str, Any] = {
+            "model": model,
+            "messages": [
+                {"role": "system", "content": self._system_prompt(purpose)},
+                {"role": "user", "content": prompt},
+            ],
+            "timeout": float(timeout or 60.0),
+            "temperature": 0.0,
+            "max_tokens": budget["max_output_tokens"],
+            "num_retries": 0,
+        }
+        if key_is_configured(api_key):
+            kwargs["api_key"] = api_key
+        if self.api_base:
+            kwargs["api_base"] = self.api_base
+        if schema:
+            kwargs["response_format"] = {"type": "json_object"}
+
+        response = None
+        for attempt in range(4):
+            try:
+                response = litellm.completion(**kwargs)
+                break
+            except Exception as exc:
+                err_l = str(exc).lower()
+                is_quota = any(k in err_l for k in ("429", "ratelimit", "rate limit", "quota", "resource_exhausted"))
+                is_transient = any(k in err_l for k in ("503", "502", "unavailable", "overloaded", "timeout", "timed out"))
+                if attempt < 3 and is_transient and not is_quota:
+                    wait_s = 2.0 * (2 ** attempt)
+                    logger.warning("Transient script LLM error (%s); retrying in %.1fs...", type(exc).__name__, wait_s)
+                    time.sleep(wait_s)
+                    continue
+                raise
+        raw_text = response.choices[0].message.content or ""
+        cleaned = raw_text.strip()
+        if cleaned.startswith("```"):
+            cleaned = re.sub(r"^```[a-zA-Z0-9_-]*\s*|\s*```$", "", cleaned, flags=re.DOTALL).strip()
+        if schema:
+            parsed = json.loads(cleaned)
+            if isinstance(parsed, list) and purpose == "mcq_batch_gen":
+                parsed = {"questions": parsed}
+            elif not isinstance(parsed, dict):
+                raise RuntimeError(f"{model} returned non-object JSON payload.")
+            parsed["_meta"] = {"purpose": purpose, "model": model, "fallback_used": False}
+            return parsed
+        return {"content": cleaned, "_meta": {"purpose": purpose, "model": model, "fallback_used": False}}
 
     # ------------------------------------------------------------------ helpers
     def _system_prompt(self, purpose: str) -> str:
