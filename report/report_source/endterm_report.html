@@ -1,0 +1,725 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Ebuddy end-term report · Team 0000</title>
+<style>
+  @page { size: A4; margin: 15mm 15mm 16mm 15mm; }
+  :root {
+    --ink: #1b2430; --muted: #5b6673; --line: #e3e0d8; --paper: #ffffff; --wash: #f6f4ef;
+    --brand: #24518a; --brand-soft: #e8eef7; --amber: #9a6a12; --amber-soft: #f7efdc;
+    --green: #2f7d5b; --green-soft: #e6f2ec; --red: #a33a3a; --red-soft: #f6e5e5;
+  }
+  * { box-sizing: border-box; }
+  html { -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+  body { margin: 0; color: var(--ink); background: var(--paper); font: 9.6pt/1.48 "Segoe UI", system-ui, Arial, sans-serif; }
+  h1, h2, h3 { font-family: Georgia, "Times New Roman", serif; font-weight: 700; color: var(--ink); line-height: 1.2; }
+  h2 { font-size: 17pt; margin: 0 0 3pt; }
+  h3 { font-size: 11.5pt; margin: 9pt 0 3pt; break-after: avoid; }
+  h4 { font: 650 9.6pt "Segoe UI", sans-serif; margin: 7pt 0 2pt; break-after: avoid; }
+  p { margin: 0 0 6pt; }
+  ul, ol { margin: 0 0 7pt 15pt; padding: 0; }
+  li { margin: 0 0 2pt; }
+  strong { font-weight: 650; }
+  code { font: 8.3pt Consolas, "Courier New", monospace; background: var(--wash); padding: 0 3px; border-radius: 3px; }
+  .eyebrow { font: 700 7.6pt "Segoe UI", sans-serif; letter-spacing: .14em; text-transform: uppercase; color: var(--brand); margin-bottom: 3pt; }
+  .lead { font-size: 10.4pt; color: var(--muted); margin-bottom: 8pt; }
+  section { break-before: auto; padding-top: 16pt; }
+  section.pb { break-before: page; padding-top: 0; }
+  .eyebrow, h2 { break-after: avoid; }
+  .keep { break-inside: avoid; }
+  .cover { height: 258mm; display: flex; flex-direction: column; justify-content: space-between; padding: 4mm 2mm; }
+  .cover .mark { display: flex; align-items: center; gap: 10pt; font: 700 14pt Georgia, serif; }
+  .cover .logo { width: 30pt; height: 30pt; border-radius: 7pt; background: var(--brand); color: #fff; display: grid; place-items: center; font: 700 15pt Georgia, serif; }
+  .cover h1 { font-size: 34pt; margin: 0 0 8pt; letter-spacing: -.01em; }
+  .cover .sub { font-size: 12.5pt; color: var(--muted); max-width: 150mm; }
+  .cover .hero { width: 100%; border-radius: 10pt; border: 1px solid var(--line); box-shadow: 0 6pt 18pt rgba(20,30,50,.10); }
+  .meta { display: grid; grid-template-columns: repeat(4, 1fr); gap: 8pt; font-size: 8.6pt; color: var(--muted); border-top: 1px solid var(--line); padding-top: 8pt; }
+  .meta strong { display: block; color: var(--ink); font-size: 9.6pt; }
+  .toc { font-size: 9.8pt; margin: 6pt 0 0; padding: 0; list-style: none; columns: 2; column-gap: 18pt; }
+  .toc li { break-inside: avoid; padding: 3pt 0; border-bottom: 1px dotted var(--line); }
+  .toc span { color: var(--muted); font-size: 8.2pt; display: block; }
+  figure { margin: 5pt 0 9pt; break-inside: avoid; }
+  figure img { display: block; width: 100%; border: 1px solid var(--line); border-radius: 6pt; }
+  figure svg { display: block; width: 100%; height: auto; }
+  figcaption { font-size: 8.2pt; color: var(--muted); margin-top: 3pt; }
+  figcaption b { color: var(--ink); }
+  .grid2 { display: grid; grid-template-columns: 1fr 1fr; gap: 10pt; }
+  .crop img { height: 70mm; object-fit: cover; object-position: left top; }
+  .why { border-left: 3pt solid var(--brand); background: var(--brand-soft); padding: 6pt 9pt; border-radius: 0 6pt 6pt 0; margin: 5pt 0 9pt; break-inside: avoid; }
+  .why h4 { margin: 0 0 2pt; font: 700 7.6pt "Segoe UI", sans-serif; letter-spacing: .12em; text-transform: uppercase; color: var(--brand); }
+  .why ul, .why p:last-child { margin-bottom: 0; }
+  .note { border-left: 3pt solid var(--amber); background: var(--amber-soft); padding: 6pt 9pt; border-radius: 0 6pt 6pt 0; margin: 5pt 0 9pt; break-inside: avoid; }
+  .note p:last-child, .note ul { margin-bottom: 0; }
+  table { width: 100%; border-collapse: collapse; font-size: 8.6pt; margin: 3pt 0 9pt; }
+  tr { break-inside: avoid; }
+  tr:first-child, tr:nth-child(2) { break-after: avoid; }
+  h3 + table, h3 + p, h4 + p { break-before: avoid; }
+  table.small { break-inside: avoid; }
+  th { text-align: left; font-weight: 650; border-bottom: 1.5px solid var(--ink); padding: 3pt 5pt; vertical-align: bottom; }
+  td { border-bottom: 1px solid var(--line); padding: 2.5pt 5pt; vertical-align: top; }
+  td.k { font-weight: 600; white-space: nowrap; }
+  td.n, th.n { text-align: right; white-space: nowrap; font-variant-numeric: tabular-nums; }
+  .tag { display: inline-block; font: 650 7.4pt "Segoe UI", sans-serif; padding: 0 5pt; border-radius: 8pt; white-space: nowrap; }
+  .ok { background: var(--green-soft); color: var(--green); }
+  .part { background: var(--amber-soft); color: var(--amber); }
+  .no { background: var(--red-soft); color: var(--red); }
+  .stats { display: grid; grid-template-columns: repeat(4, 1fr); gap: 7pt; margin: 6pt 0 10pt; }
+  .stat { background: var(--wash); border: 1px solid var(--line); border-radius: 6pt; padding: 6pt 8pt; }
+  .stat b { display: block; font: 700 16pt Georgia, serif; color: var(--brand); }
+  .stat span { font-size: 8pt; color: var(--muted); line-height: 1.3; display: block; }
+  .formula { font: 9pt Consolas, monospace; background: var(--wash); border: 1px solid var(--line); border-radius: 6pt; padding: 6pt 9pt; margin: 4pt 0 8pt; white-space: pre-wrap; break-inside: avoid; }
+  .two { columns: 2; column-gap: 14pt; }
+  .two > * { break-inside: avoid; }
+</style>
+</head>
+<body>
+
+<!-- ============================================================ COVER -->
+<div class="cover">
+  <div class="mark"><div class="logo">e</div>Ebuddy · Personalised Learning Buddy</div>
+  <div>
+    <div class="eyebrow">Inter IIT Tech Meet 15.0 · Adobe · End-term report</div>
+    <h1>A buddy that plans with the student, and shows its working</h1>
+    <p class="sub">Technical solution and product rationale for Ebuddy: an adaptive learning buddy for B.Tech Electrical Engineering and B.Tech Metallurgical and Materials Engineering students at the Institute, covering Assess → Personalise → Learn → Practise → Adapt → Demonstrate Mastery for eight kinds of goal.</p>
+  </div>
+  <img class="hero" src="../../product/ux_design_source/shots/13_plan_top.jpg" alt="The My plan screen">
+  <div class="meta">
+    <div><strong>Team 0000</strong>Team code</div>
+    <div><strong>6 December 2026</strong>Submission</div>
+    <div><strong>2 programmes</strong>B.Tech EE and MME</div>
+    <div><strong>docker compose up</strong>One-command start</div>
+  </div>
+</div>
+
+<!-- ============================================================ TOC -->
+<section class="pb">
+  <div class="eyebrow">Contents</div>
+  <h2>What this report covers</h2>
+  <p class="lead">Sections follow the order of the end-term brief (section 1.4). The table at the end of section 1 maps every required aspect and every evaluation criterion to the section that answers it.</p>
+  <ol class="toc">
+    <li>1. Summary<span>What Ebuddy is, results at a glance, where each requirement is answered</span></li>
+    <li>2. Users, problem and survey<span>Target users, the problem, survey status, personas</span></li>
+    <li>3. Requirements<span>Prioritised list with acceptance criteria and status</span></li>
+    <li>4. Learning design<span>Objectives, journey, personalisation, conflicting signals, mastery criteria</span></li>
+    <li>5. Architecture<span>Components, the four agents, core models, data flow</span></li>
+    <li>6. Student profile and evidence<span>Representation, sources, reliability weighting</span></li>
+    <li>7. Plan generation and validation<span>How a plan is built and checked against every constraint</span></li>
+    <li>8. Adaptation<span>Triggers, re-planning, explanations, "not possible"</span></li>
+    <li>9. Diagnostic and mastery evaluation<span>Adaptive test, grading, generated questions</span></li>
+    <li>10. Conversation<span>How each chat request is handled</span></li>
+    <li>11. Memory and context<span>Profile, evidence, versions, decisions, chat memory</span></li>
+    <li>12. LLM and deterministic split<span>Who decides what, context per call, why</span></li>
+    <li>13. Data and knowledge base<span>Sources, schema, coverage, quality, new courses</span></li>
+    <li>14. Engineering<span>Latency, cost, robustness, safety, scale, deployment</span></li>
+    <li>15. Success metrics and evaluation<span>What is measured now and how a pilot would measure the rest</span></li>
+    <li>16. Trade-offs, limits and next steps<span>Effectiveness, time, load and complexity</span></li>
+  </ol>
+  <div class="note" style="margin-top:14pt;"><p><b>How to read the numbers.</b> Every number in this report was produced from the repository on 3 December 2026: the test suite (<code>pytest</code>), the 75-profile verifier (<code>scripts/verify_all_75_profiles.py</code>), the data package builder (<code>scripts/build_data_package.py</code>) and timings taken against the running app. Where something has not been measured, the report says so.</p></div>
+</section>
+
+<!-- ============================================================ 1 SUMMARY -->
+<section class="pb">
+  <div class="eyebrow">1 · Summary</div>
+  <h2>Ebuddy in one page</h2>
+  <p class="lead">Students choose electives, plan side careers and judge their own readiness with little help, and generic AI chat confidently invents courses, rules and dates. Ebuddy gives each student a plan for every remaining semester that only uses real courses, respects their own limits, changes when their results change, and says why at every step.</p>
+  <p><b>What it does.</b> A student signs up (or picks one of 75 synthetic sample students), takes a short adaptive test, and gets a multi-semester plan: the mandatory courses of their branch, one ranked option per elective slot, catch-up blocks where tested results are weak, and career-track phases paced inside their weekly hours. Every item carries its reason. Results, rejected courses, goal changes, profile edits (in the app or directly in the database) and approved suggestions re-plan the degree and show what changed and why. Mastery is reported in two ledgers that are never merged: courses passed, and skills proven in a test.</p>
+  <p><b>How it is built.</b> A deterministic Python engine decides every course, credit load, schedule, skill level and mastery verdict. An LLM, reached only through LiteLLM, words explanations, answers free-text questions from a context sheet built out of the student's own plan, and labels ambiguous messages. Four agents share the work; only the planner agent can write a plan version, and only after the validator passes. FastAPI, PostgreSQL 16 and Adminer run in one <code>docker compose</code> project; the web app has no CDN or external script.</p>
+  <div class="stats">
+    <div class="stat"><b>75 / 75</b><span>synthetic profiles get a valid full-degree plan; 2,024 course placements, 0 unknown codes</span></div>
+    <div class="stat"><b>466</b><span>automated tests pass (unit, integration, API, persona conformance)</span></div>
+    <div class="stat"><b>0</b><span>LLM calls on the planning, validation, grading and mastery paths</span></div>
+    <div class="stat"><b>~0.25 s</b><span>typical API response for plan, what-if compare and chat (offline model)</span></div>
+    <div class="stat"><b>136</b><span>courses in the catalogue, 65 prerequisite edges, 66 skills, 17 goals</span></div>
+    <div class="stat"><b>468</b><span>cited sources in <code>data/sources.csv</code>; 27 of 27 foreign-key checks clean</span></div>
+    <div class="stat"><b>8</b><span>goal families: core, SDE, data analyst, AI/ML, higher studies, MBA, UPSC, startup</span></div>
+    <div class="stat"><b>1.75 GB</b><span>all three images together (app 0.96 GB), CPU only, linux/arm64 build</span></div>
+  </div>
+  <h3>Where each part of the brief is answered</h3>
+  <table>
+    <tr><th>Brief (1.4) or evaluation criterion (section 4)</th><th>Section</th></tr>
+    <tr><td>Overall architecture, core models, data flow</td><td>5</td></tr>
+    <tr><td>Student profile: representation, update from evidence, source and reliability weighting</td><td>6</td></tr>
+    <tr><td>Plan generation and validation against all constraints · Personalisation (15%)</td><td>7</td></tr>
+    <tr><td>Adaptation over semesters, overrides, "not possible" with the best valid option · Adaptation (15%)</td><td>8</td></tr>
+    <tr><td>Diagnostic, generated questions, grading, tested mastery · Mastery evaluation (15%)</td><td>9</td></tr>
+    <tr><td>How each conversation request is handled · multi-turn, side questions, clarifying (UX 15%)</td><td>10</td></tr>
+    <tr><td>Memory design and context management</td><td>11</td></tr>
+    <tr><td>LLM versus deterministic split, context per call, justification · Engineering (10%)</td><td>12, 14</td></tr>
+    <tr><td>Data accuracy, completeness, consistency, traceability, schema · Data &amp; KB (15%)</td><td>13</td></tr>
+    <tr><td>Target users, problem, survey, personas, prioritised requirements · Product thinking (15%)</td><td>2, 3</td></tr>
+    <tr><td>Learning objectives, journey, personalisation strategy, conflicting signals, mastery criteria</td><td>4</td></tr>
+    <tr><td>Success metrics and evaluation process; key trade-offs</td><td>15, 16</td></tr>
+  </table>
+  <p style="font-size:8.6pt;color:var(--muted);">Companion deliverables: <code>product/0000_ux_design.pdf</code> (screens and why the system recommends or changes content), <code>data/schema.md</code>, <code>data/data_quality_report.md</code>, <code>data/sources.csv</code>, <code>data/student_profiles.csv</code>, the prototype README and the demo video.</p>
+</section>
+
+<!-- ============================================================ 2 USERS -->
+<section>
+  <div class="eyebrow">2 · Users, problem and survey</div>
+  <h2>Who it is for and what goes wrong today</h2>
+  <h3>Target users</h3>
+  <p>Undergraduates in two programmes of the Institute: <b>B.Tech Electrical Engineering</b> (41 of the 75 sample profiles) and <b>B.Tech Metallurgical and Materials Engineering</b> (34), in all four years. Their goals are deliberately wider than their branch: core industry and research roles, software and data careers taken up alongside a core degree, higher studies (M.Tech through GATE, MS, PhD), MBA, civil services and founding a startup. A secondary user is the <b>academic administrator</b>, who keeps course data, rules and profiles current and needs the buddy to react to edits at once.</p>
+  <h3>The problem</h3>
+  <table>
+    <tr><th>Pain point</th><th>What happens today</th><th>What Ebuddy does instead</th></tr>
+    <tr><td class="k">Electives are a guess</td><td>Slots list dozens of options; students pick by word of mouth with no link to their goal</td><td>One ranked option per slot, scored against goal skills and tested gaps, with the alternatives and the reason shown</td></tr>
+    <tr><td class="k">Side careers clash with the degree</td><td>SDE, data or UPSC preparation is planned outside the curriculum and collides with exam weeks and credit load</td><td>Career-track phases are paced inside the stated weekly hours across the remaining semesters; when they do not fit before Semester 8 the plan says so</td></tr>
+    <tr><td class="k">Readiness is self-judged</td><td>"I passed the course" is taken as "I know it"; self-ratings drive decisions</td><td>Course completion and demonstrated proficiency are separate; only tested evidence proves a skill</td></tr>
+    <tr><td class="k">Plans go stale</td><td>A weak mid-semester quiz, a dropped course or a new goal is not reflected anywhere</td><td>Every event re-plans the whole degree and shows what changed and why</td></tr>
+    <tr><td class="k">Generic chatbots invent facts</td><td>Course codes, cut-offs and dates that do not exist</td><td>Course choice is never generated; answers are built from the plan and catalogue, unknown codes are stripped, unconfirmed rules are labelled</td></tr>
+  </table>
+  <h3>Survey</h3>
+  <div class="note"><p><b>No survey responses were collected before submission.</b> The instrument is ready (<code>data/seed/survey/survey_instrument.md</code>): programme and year, CGPA band, goals and how settled they are, planning friction, how electives are discovered, weekly time available, learning preferences and trust in AI advice. The response file (<code>data/raw/higher_studies/survey_responses.csv</code>) has a header and no rows, so <code>data/survey_summary.pdf</code> reports the instrument and this status rather than findings. The personas and defaults below are design hypotheses taken from the problem statement's Appendix A and the two curricula. Section 15 lists the survey and a five-student usability test as the first evaluation steps.</p></div>
+  <h3>Personas</h3>
+  <p>Nine persona plug-ins (<code>app/personas/&lt;id&gt;/</code>, each with its own mastery criteria) cover the Appendix A personas plus the goals the team added. Each is represented in the 75 synthetic profiles, which vary year (1–4), branch, CGPA, completed courses, goals, weekly hours, credit caps and learning preferences.</p>
+  <table>
+    <tr><th>Persona</th><th>Goal family (profiles)</th><th>What they need most</th></tr>
+    <tr><td class="k">ee_power_core, mme_materials_core</td><td>Core (21)</td><td>Depth in the branch; clarity on electives and prerequisites; research exposure</td></tr>
+    <tr><td class="k">sde_career</td><td>SDE (10)</td><td>DSA and projects alongside a full core load; honest pacing</td></tr>
+    <tr><td class="k">da_career, aiml_career</td><td>Data analyst (8), AI/ML (8)</td><td>Maths and programming foundations first; portfolio and competitions</td></tr>
+    <tr><td class="k">core_higher_studies</td><td>Higher studies (8)</td><td>CGPA protection; GATE timeline and eligibility</td></tr>
+    <tr><td class="k">core_to_mba</td><td>MBA (7)</td><td>A neutral comparison of routes; aptitude practice without false percentiles</td></tr>
+    <tr><td class="k">btech_upsc</td><td>UPSC (7)</td><td>Long horizon with little curriculum overlap; weekly milestones</td></tr>
+    <tr><td class="k">student_startup</td><td>Startup (6)</td><td>Milestones and incubation pointers without hurting the degree</td></tr>
+  </table>
+  <p><b>Edge cases in the profiles:</b> active backlogs (8), CGPA on the minor cut-off (7), CGPA on the overload cut-off (4), interest that conflicts with evidence (8), a mid-degree goal switch (9), tight weekly hours (8), a tight credit cap (6). One profile per persona is outside the chosen programmes' depth for its goal; for those the buddy gives goal guidance and states what it cannot verify.</p>
+</section>
+
+<!-- ============================================================ 3 REQUIREMENTS -->
+<section>
+  <div class="eyebrow">3 · Requirements</div>
+  <h2>Prioritised requirements and acceptance criteria</h2>
+  <p class="lead">P0 is needed for the buddy to be trustworthy at all; P1 makes it useful week to week; P2 improves reach. Status is what the current build does, checked by the tests or the verifier named in the last column.</p>
+  <table>
+    <tr><th>#</th><th>Requirement</th><th>Acceptance criterion</th><th>Status · evidence</th></tr>
+    <tr><td class="k">P0-1</td><td>Plans only use real courses</td><td>Every course code in every plan exists in <code>kb.course</code>; every resource id exists</td><td><span class="tag ok">met</span> verifier C02, C03: 75/75</td></tr>
+    <tr><td class="k">P0-2</td><td>Hard limits are never broken</td><td>Prerequisites, no repeated passed course, student credit cap and weekly-hours cap hold in every semester; institute baselines produce labelled warnings only</td><td><span class="tag ok">met</span> verifier C04, C05, C07, C08, C09</td></tr>
+    <tr><td class="k">P0-3</td><td>Evidence is weighted by reliability</td><td>A self-rating alone is capped at level 40 and never skips content or proves a skill</td><td><span class="tag ok">met</span> <code>test_skill_state</code>, mastery tests</td></tr>
+    <tr><td class="k">P0-4</td><td>Every recommendation and change is explained</td><td>Each plan item carries a structured reason; each new version carries a diff with reasons</td><td><span class="tag ok">met</span> plan and diff tests</td></tr>
+    <tr><td class="k">P0-5</td><td>The LLM never decides courses or verdicts</td><td>No LLM import in the engine; plans identical with the model on or off</td><td><span class="tag ok">met</span> import-boundary test, verifier C10</td></tr>
+    <tr><td class="k">P0-6</td><td>Safe conversation</td><td>Injection, off-topic and integrity requests are refused before any model call</td><td><span class="tag ok">met</span> guardrail tests</td></tr>
+    <tr><td class="k">P1-1</td><td>Short adaptive diagnostic</td><td>At most 8 items; starts from tested evidence; asks every candidate skill before stopping early</td><td><span class="tag ok">met</span> diagnostic tests</td></tr>
+    <tr><td class="k">P1-2</td><td>Adaptation to events</td><td>Strong and weak quiz, course rejection, goal switch, edits in app or database each give a new validated version within seconds</td><td><span class="tag ok">met</span> simulator and re-processing tests</td></tr>
+    <tr><td class="k">P1-3</td><td>Student stays in control</td><td>Agent suggestions change nothing until approved; one open suggestion per skill</td><td><span class="tag ok">met</span> four-agent and dedupe tests</td></tr>
+    <tr><td class="k">P1-4</td><td>Remembers across sessions</td><td>Preferences, last course discussed and open questions survive a restart</td><td><span class="tag ok">met</span> chat-memory tests</td></tr>
+    <tr><td class="k">P1-5</td><td>Honest about what does not fit</td><td>When a goal cannot be reached at the stated hours, the plan says how many hours it would need</td><td><span class="tag ok">met</span> verifier C15</td></tr>
+    <tr><td class="k">P1-6</td><td>New course processed on its own</td><td>A course added in Admin is tagged, linked and embedded alone; an unfit course is stored as unmapped and never recommended</td><td><span class="tag ok">met</span> course-intake tests</td></tr>
+    <tr><td class="k">P2-1</td><td>Works on phones and in dark mode</td><td>All screens usable at 390 px; both themes</td><td><span class="tag ok">met</span> UX document §13</td></tr>
+    <tr><td class="k">P2-2</td><td>Semantic search with evaluation embeddings</td><td>768-dimension <code>text-embedding-3</code> vectors used when the key is present</td><td><span class="tag part">ready, not shipped</span> needs the evaluation key; keyword fallback</td></tr>
+    <tr><td class="k">P2-3</td><td>Validated with real students</td><td>Survey responses and a usability test feed the defaults</td><td><span class="tag no">not done</span> §15</td></tr>
+  </table>
+</section>
+
+<!-- ============================================================ 4 LEARNING DESIGN -->
+<section>
+  <div class="eyebrow">4 · Learning design</div>
+  <h2>Objectives, journey and how personalisation works</h2>
+  <h3>Learning objectives</h3>
+  <p>Each goal is defined by a set of <b>skills with a required level</b> (<code>kb.goal_skill_requirement</code>, 83 rows over 17 goals and 66 skills). For a student the objectives are: (1) reach the required level in every goal skill and <b>prove it in a test</b>; (2) finish the degree on time, inside their own credit and weekly-hours limits; (3) understand why each step is in the plan, so they can disagree with it.</p>
+  <h3>The learning journey</h3>
+  <table>
+    <tr><th>Stage</th><th>What the student does</th><th>What the buddy decides, and from what</th></tr>
+    <tr><td class="k">Assess</td><td>Signs up, then takes "Check my level" (5–8 questions)</td><td>Skill levels from the evidence ledger; the test starts at the student's tested level, not their self-rating</td></tr>
+    <tr><td class="k">Personalise</td><td>Opens "My plan"</td><td>Courses for every remaining semester, elective choices, catch-up blocks and track phases, each with a reason</td></tr>
+    <tr><td class="k">Learn</td><td>Opens "Learn &amp; practise"</td><td>Resources for this semester's courses and the current track phase, books for the goal, unlocked events</td></tr>
+    <tr><td class="k">Practise</td><td>Answers graded checks and practice sets</td><td>Exact grading; results enter the ledger as tested evidence</td></tr>
+    <tr><td class="k">Adapt</td><td>Records a result, rejects a course, changes goal, or approves a suggestion</td><td>A new plan version with a diff and the reason for each change</td></tr>
+    <tr><td class="k">Demonstrate mastery</td><td>Opens "My progress"</td><td>Two ledgers: courses passed, and skills proven; what is still needed for the goal</td></tr>
+  </table>
+  <h3>Personalisation strategy</h3>
+  <ul>
+    <li><b>Fixed where the degree is fixed.</b> Mandatory branch courses come from the programme requirements and are never dropped or swapped.</li>
+    <li><b>Ranked where there is choice.</b> Each elective, lateral or breadth slot gets one option, scored by course–goal relevance (0–3), plus a boost of up to +1.0 for skills where tested evidence shows a gap, plus a small, labelled boost of at most +0.2 for declared interest. The alternatives considered stay visible.</li>
+    <li><b>Paced by the student's time.</b> Self-study is budgeted per credit and per course; track phases fill what is left of the weekly cap, semester by semester. A tight cap compresses hours and defers goal work to breaks, and says so.</li>
+    <li><b>Shaped by tested results.</b> A latest tested score below 40% (or a tested level below 40) adds a catch-up block before dependent work; a latest score of 85% or more with an overall level of at least 70 skips that skill's practice.</li>
+    <li><b>Styled by preference.</b> Preferred learning mode (video, reading, practice) and remembered chat preferences order the resources; they never change which courses are taken.</li>
+  </ul>
+  <h3>Weighing conflicting signals: interest versus grades</h3>
+  <p>Interest is <b>weak evidence</b> (weight 0.2); grades, quizzes and diagnostics are <b>strong</b> (1.0). When a student declares strong interest in a goal whose prerequisite skill their tested evidence shows to be weak, the planner keeps the goal, puts a catch-up block for the missing prerequisite first, and paces the advanced items after it. The plan and the home screen show a "heads-up" with the reason. Interest still nudges elective ranking, but the +0.2 ceiling means it can never outrank an assessed gap or skip content. 8 of 8 profiles with this edge case are flagged with a catch-up block (verifier C13).</p>
+  <h3>Mastery criteria</h3>
+  <table>
+    <tr><th>Level</th><th>A skill or goal counts as mastered when</th></tr>
+    <tr><td class="k">Skill</td><td>a timed assessment (timed quiz, quiz, topic test, mock or diagnostic) scores at least 70%, <b>and</b> the evidence-weighted level reaches the goal's required level. Single diagnostic answers count only together: their average, once there are at least 3.</td></tr>
+    <tr><td class="k">Goal</td><td>every required skill is proven, plus the persona's rubric-scored projects (≥ 70%) and mock interviews (≥ 65%) in the numbers set in its <code>mastery.yaml</code> (for example AI/ML: 2 projects, 2 timed assessments, 1 mock interview, minimum skill level 75).</td></tr>
+    <tr><td class="k">Never</td><td>from self-declaration, from a passed course alone (shown as "course completed, not yet demonstrated"), or from one lucky answer.</td></tr>
+  </table>
+  <p style="font-size:8.6pt;color:var(--muted);">The thresholds are design defaults stated in the product, not institute rules.</p>
+</section>
+
+<!-- ============================================================ 5 ARCHITECTURE -->
+<section>
+  <div class="eyebrow">5 · Architecture</div>
+  <h2>Overall architecture, core models and data flow</h2>
+  <figure>
+    <svg viewBox="0 0 760 330" xmlns="http://www.w3.org/2000/svg" font-family="Segoe UI, Arial" font-size="11">
+      <defs><marker id="a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#5b6673"/></marker></defs>
+      <g fill="#f6f4ef" stroke="#c9c4b8">
+        <rect x="10" y="20" width="120" height="50" rx="7"/><rect x="10" y="250" width="120" height="50" rx="7"/>
+        <rect x="160" y="20" width="120" height="50" rx="7"/>
+        <rect x="310" y="20" width="150" height="50" rx="7"/>
+      </g>
+      <text x="70" y="42" text-anchor="middle" font-weight="600">Web app</text><text x="70" y="58" text-anchor="middle" fill="#5b6673" font-size="9.5">web/, no CDN</text>
+      <text x="70" y="272" text-anchor="middle" font-weight="600">Adminer</text><text x="70" y="288" text-anchor="middle" fill="#5b6673" font-size="9.5">direct DB edits</text>
+      <text x="220" y="42" text-anchor="middle" font-weight="600">FastAPI</text><text x="220" y="58" text-anchor="middle" fill="#5b6673" font-size="9.5">app/api</text>
+      <text x="385" y="42" text-anchor="middle" font-weight="600">Services + orchestrator</text><text x="385" y="58" text-anchor="middle" fill="#5b6673" font-size="9.5">plan, adapt, mastery, chat, reprocess</text>
+      <g fill="#e8eef7" stroke="#24518a">
+        <rect x="160" y="105" width="140" height="44" rx="7"/><rect x="315" y="105" width="140" height="44" rx="7"/><rect x="470" y="105" width="140" height="44" rx="7"/><rect x="625" y="105" width="125" height="44" rx="7"/>
+      </g>
+      <text x="230" y="123" text-anchor="middle" font-weight="600">Agent 1 · Planner</text><text x="230" y="139" text-anchor="middle" font-size="9.5">only writer of plan versions</text>
+      <text x="385" y="123" text-anchor="middle" font-weight="600">Agent 2 · Resources</text><text x="385" y="139" text-anchor="middle" font-size="9.5">proposes swaps</text>
+      <text x="540" y="123" text-anchor="middle" font-weight="600">Agent 3 · Assessment</text><text x="540" y="139" text-anchor="middle" font-size="9.5">grades, proposes practice</text>
+      <text x="687" y="123" text-anchor="middle" font-weight="600">Agent 4 · Chat</text><text x="687" y="139" text-anchor="middle" font-size="9.5">answers, proposes</text>
+      <rect x="160" y="180" width="450" height="50" rx="7" fill="#e6f2ec" stroke="#2f7d5b"/>
+      <text x="385" y="200" text-anchor="middle" font-weight="600">Deterministic engine (app/engine) · no LLM, no network</text>
+      <text x="385" y="217" text-anchor="middle" font-size="9.5">skill state · gaps · planner · validator · rules · diagnostic · mastery · plan diff</text>
+      <rect x="625" y="180" width="125" height="50" rx="7" fill="#f7efdc" stroke="#9a6a12"/>
+      <text x="687" y="199" text-anchor="middle" font-weight="600">Guardrails</text><text x="687" y="215" text-anchor="middle" font-size="9.5">deterministic screen</text>
+      <rect x="625" y="255" width="125" height="50" rx="7" fill="#f7efdc" stroke="#9a6a12"/>
+      <text x="687" y="274" text-anchor="middle" font-weight="600">LiteLLM gateway</text><text x="687" y="290" text-anchor="middle" font-size="9.5">app/llm/client.py only</text>
+      <rect x="160" y="255" width="200" height="50" rx="7" fill="#f6f4ef" stroke="#c9c4b8"/>
+      <text x="260" y="275" text-anchor="middle" font-weight="600">Knowledge base (files)</text><text x="260" y="291" text-anchor="middle" font-size="9.5">data/seed, sde/ da/ aiml/ outputs</text>
+      <rect x="380" y="255" width="230" height="50" rx="7" fill="#f6f4ef" stroke="#c9c4b8"/>
+      <text x="495" y="275" text-anchor="middle" font-weight="600">PostgreSQL 16</text><text x="495" y="291" text-anchor="middle" font-size="9.5">kb · student · plan · ops (queue, memory, LLM log)</text>
+      <g stroke="#5b6673" stroke-width="1.3" fill="none" marker-end="url(#a)">
+        <path d="M130 45 H158"/><path d="M280 45 H308"/><path d="M385 70 V103"/><path d="M385 70 C385 85 230 85 230 103"/><path d="M385 70 C385 85 540 85 540 103"/><path d="M460 45 C690 45 690 80 687 103"/>
+        <path d="M230 149 V178"/><path d="M687 149 V178"/><path d="M687 230 V253"/><path d="M260 230 V253"/><path d="M495 230 V253"/>
+        <path d="M130 275 C150 320 380 320 420 305"/>
+      </g>
+      <g stroke="#9a6a12" stroke-width="1.2" stroke-dasharray="4 3" fill="none" marker-end="url(#a)">
+        <path d="M385 149 C385 165 300 165 290 150"/><path d="M540 149 C540 168 300 168 285 151"/><path d="M640 150 C600 172 310 172 280 151"/>
+      </g>
+      <text x="430" y="176" font-size="9" fill="#9a6a12">change proposals → student approves → Agent 1</text>
+      <text x="200" y="322" font-size="9" fill="#5b6673">DB triggers → ops.reprocess_queue → re-plan</text>
+    </svg>
+    <figcaption><b>Figure 1.</b> Components. Solid arrows are calls; dashed arrows are change proposals, which change nothing until the student approves them and the validator passes.</figcaption>
+  </figure>
+  <div class="two">
+    <div><h4>Layering, enforced by a test</h4><p><code>app/engine</code> and <code>app/kb</code> never import <code>app/llm</code> or <code>app/api</code>; <code>litellm</code> is imported only in <code>app/llm/client.py</code>; <code>app/contracts</code> holds Pydantic models only (<code>tests/unit/test_import_boundaries.py</code>).</p></div>
+    <div><h4>Single writer</h4><p>Agents 2, 3 and 4 can only raise a <code>ChangeProposal</code>. On approval, Agent 1 builds version N+1 and the validator must pass before it is stored. Input changes (an edit, a result, a goal switch) re-plan directly, because the old version is stale; a version that fails a check is stored with a "did not pass validation" notice.</p></div>
+  </div>
+  <h3>Core models (<code>app/contracts</code>, version 1.4.0)</h3>
+  <table>
+    <tr><th>Model</th><th>Holds</th></tr>
+    <tr><td class="k">StudentProfile</td><td>programme, semester, CGPA, backlogs, completed courses with grades, aims</td></tr>
+    <tr><td class="k">Constraint, Preference</td><td>credit cap, weekly hours, avoided and not-together courses; learning mode and pace</td></tr>
+    <tr><td class="k">EvidenceItem</td><td>one observation: skill, source type, score 0–100, reliability tier, attempts, timestamp, note</td></tr>
+    <tr><td class="k">SkillState</td><td>estimated level, confidence, evidence basis, strong and weak counts, latest tested score and source</td></tr>
+    <tr><td class="k">Goal, GoalRequirement</td><td>goal family and the required level per skill</td></tr>
+    <tr><td class="k">Plan, PlanItem, StructuredReason</td><td>a numbered version: items (course, elective, remediation, track phase, milestone) each with intent, target skills, why, prerequisite-for and the rules it complies with; horizon, advisories, validation report</td></tr>
+    <tr><td class="k">PlanDiff</td><td>added, removed and modified items between versions, the trigger and the reasons</td></tr>
+    <tr><td class="k">ChangeProposal</td><td>who proposed, type, reasoning, proposed modifications, impact, status (pending, approved, rejected, committed, validation failed)</td></tr>
+    <tr><td class="k">ContextCard</td><td>the bounded fact sheet a chat turn is answered from (section 11)</td></tr>
+  </table>
+  <h3>Data flow of one adaptation</h3>
+  <p>Event (quiz score, rejected course, goal change, edit in the app or Adminer, approved proposal) → append evidence or change an input → recompute skill states from the whole ledger → gap analysis against the goal → planner builds a candidate for all remaining semesters → validator → diff against the previous version and explain each change → store version, items, diff and snapshot in PostgreSQL → the screens re-read the plan. No LLM call is on this path, so the same inputs always give the same plan (verifier C10, 75 of 75).</p>
+</section>
+
+<!-- ============================================================ 6 PROFILE -->
+<section>
+  <div class="eyebrow">6 · Student profile and evidence</div>
+  <h2>How the student is represented and updated</h2>
+  <p>A student is a <b>profile</b> (facts from the record), <b>inputs</b> they control (goal, constraints, preferences, declared interests), and an <b>append-only evidence ledger</b>. Skill levels are never stored as typed-in numbers: they are recomputed from the ledger every time it changes, so the reason for any level can be traced to the rows behind it.</p>
+  <h3>Sources of evidence and their weights</h3>
+  <table>
+    <tr><th>Source type</th><th>Where it comes from</th><th>Tier</th><th class="n">Source weight</th></tr>
+    <tr><td class="k">official_gate</td><td>Official exam result</td><td>strong</td><td class="n">1.0</td></tr>
+    <tr><td class="k">timed_quiz, full_mock</td><td>Timed quiz in the app or simulator; full mock test</td><td>strong</td><td class="n">0.9</td></tr>
+    <tr><td class="k">project_rubric</td><td>Project scored against a rubric by a mentor</td><td>strong</td><td class="n">0.85</td></tr>
+    <tr><td class="k">mock_interview, topic_test</td><td>Mock interview; topic test</td><td>strong</td><td class="n">0.8</td></tr>
+    <tr><td class="k">course_grade, quiz, diagnostic</td><td>Transcript grade; quiz; adaptive diagnostic answer</td><td>strong</td><td class="n">0.7</td></tr>
+    <tr><td class="k">exercise</td><td>Untimed practice</td><td>medium</td><td class="n">0.6</td></tr>
+    <tr><td class="k">self_declaration</td><td>Self-rating or declared interest at sign-up</td><td>weak</td><td class="n">0.2</td></tr>
+  </table>
+  <h3>Update rule (<code>app/engine/skill_state.py</code>)</h3>
+  <div class="formula">weight(item) = source_weight × reliability × 1 / (1 + 0.1 × (attempts − 1))
+                × 0.7^rank          (rank = position among tested items, newest = 0)
+level        = Σ weight × score / Σ weight          (clamped 0–100)
+confidence   = W / (W + 2), at least 0.21, at most 0.99   (W = summed weight of tested items)
+self-declared only  →  level ≤ 40, confidence 0.20</div>
+  <ul>
+    <li><b>Reliability.</b> The tier multiplies the source weight, so "I am good at X" (0.2) can never outweigh a diagnostic (0.7). An explicit tier on a row can only lower trust, never raise it.</li>
+    <li><b>Recency.</b> Each older tested result counts 0.7 times the next newer one, so a recent result moves the level most, but one bad day does not erase a semester of grades.</li>
+    <li><b>Attempts.</b> A score reached on the third attempt weighs less than a first-attempt score.</li>
+    <li><b>Latest tested score</b> is kept beside the level; the planner uses both (catch-up when either is below 40; test-out only when the latest is ≥ 85 <i>and</i> the level ≥ 70).</li>
+    <li><b>Provenance.</b> Every row keeps its source type, tier and note ("Adaptive item EX_…", "Simulated quiz result"), and the progress screen lists every result.</li>
+  </ul>
+  <p>The sample profiles carry 1,081 evidence rows across the three tiers; each profile's split is in <code>data/student_profiles.csv</code> (<code>evidence_strong</code>, <code>evidence_medium</code>, <code>evidence_weak</code>).</p>
+</section>
+
+<!-- ============================================================ 7 PLAN -->
+<section>
+  <div class="eyebrow">7 · Plan generation and validation</div>
+  <h2>How a plan is built, and how it is checked</h2>
+  <h3>Generation (<code>app/engine/planner.py</code>)</h3>
+  <ol>
+    <li><b>Gaps.</b> Compare skill states with the goal's required levels; each gap carries its size and evidence basis.</li>
+    <li><b>Catch-up first.</b> Add a remedial block (2 h/week, with a revision course and resource) for an interest–evidence clash and for each weak tested skill that matters to the goal.</li>
+    <li><b>Semester loop, current semester to Semester 8.</b> Place backlogs first; then the mandatory courses of that semester from the programme requirements; then one ranked option per elective, lateral and breadth slot (relevance + gap boost + capped interest boost), skipping rejected and not-together courses and anything whose prerequisites are not yet passed or planned earlier.</li>
+    <li><b>Credit limit.</b> If the student's own credit cap would be exceeded, defer the lowest-priority mandatory courses to the next semester and record why; institute baselines (26 credits, 18 on probation) only warn.</li>
+    <li><b>Goal preparation.</b> Pace career-track phases, persona milestones and practice sets into the weekly hours left after course self-study, in phase order; skip practice for skills that are tested out.</li>
+    <li><b>Optional extras.</b> A minor (CGPA ≥ 8.00, Semester 5 or later, no backlog) or an overload (CGPA ≥ 8.50) is offered as a separate proposal, kept out of the plan when it would break the student's credit or weekly-hours cap, with the hours it would need.</li>
+    <li><b>Honest pacing.</b> When the goal's phases do not fit before Semester 8 at the stated hours, say how many hours a week it would take, or that breaks are needed.</li>
+  </ol>
+  <p>Plan ids are derived from the student, goal and version, so a re-run produces byte-identical plans. A full-degree plan takes about <b>4 ms</b> in process (75 plans, 5,250 items in 0.30 s).</p>
+  <h3>Validation (<code>app/engine/validator.py</code>)</h3>
+  <table>
+    <tr><th>Check</th><th>Kind</th><th>Fails when</th></tr>
+    <tr><td class="k">course_existence</td><td>error</td><td>any course code is not in the catalogue</td></tr>
+    <tr><td class="k">resource_existence</td><td>error</td><td>any resource id is not in the knowledge base</td></tr>
+    <tr><td class="k">prerequisites</td><td>error</td><td>a course is placed before (or without) its prerequisite being passed or planned</td></tr>
+    <tr><td class="k">no_duplicate_mastery</td><td>error</td><td>a passed course is assigned again</td></tr>
+    <tr><td class="k">student_credit_cap</td><td>error</td><td>any semester exceeds the cap the student stated</td></tr>
+    <tr><td class="k">student_weekly_hours</td><td>error</td><td>planned weekly hours exceed the student's cap</td></tr>
+    <tr><td class="k">regular / probation credit rule</td><td>warning</td><td>the unsourced institute baseline is exceeded (shown, labelled, not blocking)</td></tr>
+  </table>
+  <p>Offerings are enforced at generation time: a course is only placed in a semester the curriculum offers it, and electives only from their slot's option pool. Eligibility (minor, overload) is computed by the rule engine with exact comparisons.</p>
+  <h3>Independent verification of all 75 profiles</h3>
+  <p><code>scripts/verify_all_75_profiles.py</code> recomputes 16 checks without trusting the validator. Result on 3 December: <b>75 of 75 pass every applicable check</b>; 326 planned semesters, 2,024 course placements, 112 distinct codes, 0 unknown.</p>
+  <table>
+    <tr><th>Check</th><th class="n">Pass</th><th class="n">N/A</th><th>Check</th><th class="n">Pass</th><th class="n">N/A</th></tr>
+    <tr><td>C01 validator passed</td><td class="n">75</td><td class="n">0</td><td>C09 baseline warning labelled</td><td class="n">9</td><td class="n">66</td></tr>
+    <tr><td>C02 course codes exist</td><td class="n">75</td><td class="n">0</td><td>C10 deterministic (same plan twice)</td><td class="n">75</td><td class="n">0</td></tr>
+    <tr><td>C03 resource ids exist</td><td class="n">75</td><td class="n">0</td><td>C11 backlog scheduled first</td><td class="n">8</td><td class="n">67</td></tr>
+    <tr><td>C04 prerequisites</td><td class="n">75</td><td class="n">0</td><td>C12 CGPA cut-offs handled</td><td class="n">11</td><td class="n">64</td></tr>
+    <tr><td>C05 no duplicates</td><td class="n">75</td><td class="n">0</td><td>C13 interest vs evidence flagged</td><td class="n">8</td><td class="n">67</td></tr>
+    <tr><td>C06 every remaining semester</td><td class="n">75</td><td class="n">0</td><td>C14 goal switch explained, evidence kept</td><td class="n">9</td><td class="n">66</td></tr>
+    <tr><td>C07 student credit cap</td><td class="n">6</td><td class="n">69</td><td>C15 tight caps honoured and explained</td><td class="n">14</td><td class="n">61</td></tr>
+    <tr><td>C08 weekly-hours cap</td><td class="n">75</td><td class="n">0</td><td>C16 goal skills covered</td><td class="n">75</td><td class="n">0</td></tr>
+  </table>
+  <p style="font-size:8.6pt;color:var(--muted);">"N/A" means the profile does not have that constraint or edge case. While preparing this report, C12 failed for one student whose minor was correctly kept out for exceeding a 6 h weekly cap; the verifier only recognised a credit-cap reason, and was widened to accept the weekly-hours reason the plan already states.</p>
+</section>
+
+<!-- ============================================================ 8 ADAPTATION -->
+<section>
+  <div class="eyebrow">8 · Adaptation</div>
+  <h2>How the plan changes, and how it explains itself</h2>
+  <table>
+    <tr><th>Trigger</th><th>Input</th><th>What changes</th></tr>
+    <tr><td class="k">Strong quiz (≥ 85%)</td><td>tested evidence</td><td>practice for that skill is skipped and pacing tightens, once the overall level is ≥ 70; otherwise it says one more strong result is needed</td></tr>
+    <tr><td class="k">Weak quiz (&lt; 40%)</td><td>tested evidence</td><td>a catch-up block comes first; dependent items keep their place but are paced after it</td></tr>
+    <tr><td class="k">Answer below 75%</td><td>diagnostic or practice</td><td>a suggestion for 2 h of extra practice in that skill (one open suggestion per skill); approved practice stays through later re-plans until the skill reaches 75</td></tr>
+    <tr><td class="k">"I don't want this course"</td><td>avoid constraint</td><td>the next-best option of the same slot replaces it, and it never returns; a mandatory course cannot be rejected and the buddy says so</td></tr>
+    <tr><td class="k">Goal switch</td><td>goal</td><td>track phases and goal electives are rebuilt; all evidence is kept; the diff names what was dropped and added</td></tr>
+    <tr><td class="k">Edit in Admin or Adminer</td><td>profile, scores, course data, rules</td><td>database triggers queue the student; the worker re-plans within about 2 s; the log shows the new version</td></tr>
+    <tr><td class="k">Chat request</td><td>"less work in exam week", "can I take 30 credits"</td><td>a proposal with its impact; an impossible request is refused with the reason and the best valid option (for example a lighter week inside the cap, or overload only above CGPA 8.50)</td></tr>
+  </table>
+  <figure class="grid2">
+    <div><img src="../../product/ux_design_source/shots/21_adapt_compare.jpg" alt="Strong versus weak quiz compare" style="height:92mm;object-fit:cover;object-position:left top;"></div>
+    <div><img src="../../product/ux_design_source/shots/22_adapt_struggled.jpg" alt="Why the plan changed" style="height:30mm;object-fit:cover;object-position:left top;margin-bottom:8pt;">
+      <img src="../../product/ux_design_source/shots/15_plan_suggestions.jpg" alt="Suggestions" style="height:54mm;object-fit:cover;object-position:left top;"></div>
+    <figcaption style="grid-column:1/3;"><b>Figure 2.</b> Left: the same student and skill after a 92% and a 28% mid-semester quiz, side by side, as a preview that stores nothing. Top right: the explanation after a weak quiz is applied. Bottom right: suggestions raised by the assessment agent wait for approval.</figcaption>
+  </figure>
+  <h3>Explaining changes and trade-offs</h3>
+  <p>Every new version stores a <code>PlanDiff</code>: items added, removed and moved or re-timed, the trigger, and one reason per change. Reasons are written by code from the rule that fired, the numbers involved and the skill by name ("You scored 28% on a timed quiz in Data Structures &amp; Algorithms. Below 40% means a catch-up block comes first…"; "Your level in … moved from 49.0 to 42.3"). Removed items say why they left: folded into a catch-up block, no longer needed because the level crossed the threshold, or excluded by a limit. Trade-offs are stated with numbers: "with the minor, self-study would need about 10.5 h/week, more than the 6.0 h you have".</p>
+  <h3>Efficiency: moving toward the goal without redundant content</h3>
+  <ul>
+    <li>Passed courses are never re-assigned (validator), tested-out practice is dropped, and one catch-up block per skill is scheduled however many signals point at it.</li>
+    <li>Elective ranking favours slots that close assessed gaps for the goal, so the same credits cover more required skills; verifier C16 confirms every goal skill with a gap is targeted (75 of 75).</li>
+    <li>Adaptation is multi-semester: a change in Semester 3 can move a course to Semester 5 and a track phase into a break, and the diff says which.</li>
+  </ul>
+</section>
+
+<!-- ============================================================ 9 MASTERY -->
+<section>
+  <div class="eyebrow">9 · Diagnostic and mastery evaluation</div>
+  <h2>Short, adaptive and graded exactly</h2>
+  <h3>Adaptive diagnostic (<code>app/engine/diagnostic.py</code>)</h3>
+  <ul>
+    <li><b>Start.</b> The ability estimate θ starts from the student's tested level for the candidate skills; self-ratings are ignored.</li>
+    <li><b>Choice.</b> The least-asked candidate skill goes first; within it, the item closest to θ in difficulty.</li>
+    <li><b>Update.</b> After the k-th answer θ moves by 25 / (1 + 0.25k), up when right and down when wrong, bounded to 10–95, so early answers move it most.</li>
+    <li><b>Stop.</b> At 8 items at most; earlier once at least 5 are answered, the last three θ values lie within 4 points, and every candidate skill with items has been asked. If the bank runs out for a skill, it stops rather than invent a question.</li>
+    <li><b>Integrity.</b> The server keeps the answer key and grades only items it served to that student, once each; a blank answer is rejected without using up the item.</li>
+  </ul>
+  <h3>Grading reliability</h3>
+  <ul>
+    <li>Multiple-choice answers are matched by option letter or exact option text; numeric answers by value with the item's own tolerance (0 for CAT-style type-in answers). No option shuffling, so a key cannot drift.</li>
+    <li>Free-text answers go to the LLM grader with the rubric and reference answer; they are recorded as weaker evidence and never decide a multiple-choice or numeric item. With no model they stay ungraded rather than guessed.</li>
+    <li>Single answers (scored 0 or 100) move the skill level but count as a test only as an average of at least three, so one lucky guess cannot prove a skill.</li>
+  </ul>
+  <h3>Question bank and generated questions</h3>
+  <p>The diagnostic and quick checks use a curated bank: 102 knowledge-base exercises (60 course items plus 42 team-written CAT items), a 47-question data-analyst bank, 168 M.Tech practice questions and 1,193 linked SDE practice problems. The LLM can draft new practice questions (<code>question_gen</code>, 500 context and 350 output tokens), but a draft is labelled <code>draft_for_review</code>, unverified, and is never used in the diagnostic or for a mastery verdict until reviewed.</p>
+  <h3>Determining whether a skill was acquired</h3>
+  <div class="grid2">
+    <div><p>The progress screen keeps <b>two ledgers that are never merged</b>: courses passed (from the transcript) and skills proven (from tested evidence, criteria in section 4). A skill whose course is passed but which has no qualifying test shows as "course completed, not yet demonstrated", with a button to prove it. For each goal it lists what is still missing: which skills, how many projects, mock interviews and timed assessments.</p></div>
+    <figure style="margin:0;"><img src="../../product/ux_design_source/shots/19_progress.jpg" alt="My progress" style="height:62mm;object-fit:cover;object-position:left top;"><figcaption><b>Figure 3.</b> Courses passed and skills proven, shown apart.</figcaption></figure>
+  </div>
+</section>
+
+<!-- ============================================================ 10 CONVERSATION -->
+<section>
+  <div class="eyebrow">10 · Conversation</div>
+  <h2>How each request in a conversation is handled</h2>
+  <figure>
+    <svg viewBox="0 0 760 175" xmlns="http://www.w3.org/2000/svg" font-family="Segoe UI, Arial" font-size="10.5">
+      <defs><marker id="b" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#5b6673"/></marker></defs>
+      <g fill="#f6f4ef" stroke="#c9c4b8">
+        <rect x="5" y="55" width="95" height="56" rx="7"/>
+      </g>
+      <text x="52" y="78" text-anchor="middle" font-weight="600">Message</text><text x="52" y="94" text-anchor="middle" font-size="9">+ memory loaded</text>
+      <g fill="#f7efdc" stroke="#9a6a12"><rect x="120" y="55" width="105" height="56" rx="7"/></g>
+      <text x="172" y="75" text-anchor="middle" font-weight="600">1 Screen</text><text x="172" y="90" text-anchor="middle" font-size="9">injection, off-topic,</text><text x="172" y="102" text-anchor="middle" font-size="9">integrity, too long</text>
+      <g fill="#e6f2ec" stroke="#2f7d5b"><rect x="245" y="55" width="110" height="56" rx="7"/><rect x="375" y="55" width="115" height="56" rx="7"/><rect x="510" y="55" width="110" height="56" rx="7"/></g>
+      <text x="300" y="75" text-anchor="middle" font-weight="600">2 Requests</text><text x="300" y="90" text-anchor="middle" font-size="9">workload, credits,</text><text x="300" y="102" text-anchor="middle" font-size="9">goal → proposal</text>
+      <text x="432" y="75" text-anchor="middle" font-weight="600">3 Conversation</text><text x="432" y="90" text-anchor="middle" font-size="9">pending question, follow-</text><text x="432" y="102" text-anchor="middle" font-size="9">up, side question, prefs</text>
+      <text x="565" y="75" text-anchor="middle" font-weight="600">4 Route</text><text x="565" y="90" text-anchor="middle" font-size="9">keywords first;</text><text x="565" y="102" text-anchor="middle" font-size="9">LLM label if unsure</text>
+      <g fill="#e8eef7" stroke="#24518a"><rect x="640" y="5" width="115" height="44" rx="7"/><rect x="640" y="60" width="115" height="44" rx="7"/><rect x="640" y="115" width="115" height="54" rx="7"/></g>
+      <text x="697" y="24" text-anchor="middle" font-weight="600">Plan question</text><text x="697" y="38" text-anchor="middle" font-size="9">quoted from the planner</text>
+      <text x="697" y="79" text-anchor="middle" font-weight="600">Vague goal</text><text x="697" y="93" text-anchor="middle" font-size="9">clarifying question</text>
+      <text x="697" y="133" text-anchor="middle" font-weight="600">Concept / advice</text><text x="697" y="147" text-anchor="middle" font-size="9">LLM on context card;</text><text x="697" y="159" text-anchor="middle" font-size="9">unknown codes stripped</text>
+      <g stroke="#5b6673" stroke-width="1.3" fill="none" marker-end="url(#b)"><path d="M100 83 H118"/><path d="M225 83 H243"/><path d="M355 83 H373"/><path d="M490 83 H508"/><path d="M620 75 C630 60 630 30 638 28"/><path d="M620 83 H638"/><path d="M620 92 C630 110 630 140 638 141"/></g>
+      <g stroke="#a33a3a" stroke-width="1.2" fill="none" marker-end="url(#b)"><path d="M172 111 V150 H300"/></g>
+      <text x="305" y="153" font-size="9" fill="#a33a3a">blocked: fixed refusal that points back to the goal; the LLM is never called</text>
+    </svg>
+    <figcaption><b>Figure 4.</b> One chat turn (<code>app/agents/agent_4_query.py</code>). After the reply, memory is updated and saved, and any proposal is queued for the student.</figcaption>
+  </figure>
+  <ol>
+    <li><b>Load.</b> The profile, goal, current plan, skill gaps and structured memory are read from the database, never from defaults; an unknown student is a 404.</li>
+    <li><b>Screen.</b> Deterministic patterns catch prompt injection ("ignore previous instructions", requests for the system prompt), academic-integrity requests, off-topic requests and messages over 4,000 characters. A blocked message gets a fixed refusal that redirects to the student's goal; no model is called.</li>
+    <li><b>Requests that change the plan.</b> "Reduce my workload in exam week" becomes a workload proposal with a weekly-hours cap; "can I take more credits" becomes an overload proposal labelled with the unsourced baseline rule and the CGPA condition; a clear goal change becomes a goal-pivot proposal. Nothing changes until the student approves.</li>
+    <li><b>Conversation layer.</b> If the buddy asked a question last turn (for example "which goal did you mean?"), the message is read as its answer unless it clearly asks something else. Follow-ups such as "what are its prerequisites?" resolve to the last course discussed. A side question is answered, then the reply points back to the plan. Stated preferences ("I prefer video lectures", "I have 6 hours a week") are acknowledged and remembered.</li>
+    <li><b>Route.</b> Keywords decide the intent where they can; only an ambiguous message costs an <code>intent_router</code> call (40 output tokens).</li>
+    <li><b>Answer.</b> "Why is EE3L004 in my plan" is quoted from the planner's stored reason and rule checks, with no generation. A vague goal gets a clarifying question listing the goals the buddy supports. A concept or advice question is answered by the LLM from the context card; codes that exist nowhere in the catalogue are stripped from the answer, and unconfirmed dates or rules are labelled. If the model is absent, slow or returns invalid output, a deterministic template answers and the turn is flagged <code>fallback_used</code>.</li>
+  </ol>
+  <figure class="grid2"><img src="../../product/ux_design_source/shots/25_chat_answers.jpg" alt="Chat" style="height:60mm;object-fit:cover;object-position:left top;grid-column:1/3;"><figcaption style="grid-column:1/3;"><b>Figure 5.</b> A grounded "why" answer and two refusals, each tagged with its guardrail category.</figcaption></figure>
+</section>
+
+<!-- ============================================================ 11 MEMORY -->
+<section>
+  <div class="eyebrow">11 · Memory and context</div>
+  <h2>What the buddy remembers, and what it sends to the model</h2>
+  <table>
+    <tr><th>Memory</th><th>Stored in</th><th>Written by</th><th>Lifetime</th></tr>
+    <tr><td class="k">Profile and inputs</td><td><code>student.*</code> tables: profile, transcript with grades, goals (active and previous), interests, constraints</td><td>sign-up, Admin, Adminer, approved proposals</td><td>until reset</td></tr>
+    <tr><td class="k">Evidence history</td><td><code>student.evidence</code>, append-only, tier per row</td><td>diagnostic, quizzes, simulator, Admin</td><td>never edited, only added</td></tr>
+    <tr><td class="k">Plan versions</td><td><code>plan.plan</code>, <code>plan.plan_item</code>, <code>plan.plan_diff</code> with an input snapshot per version</td><td>Agent 1 only</td><td>every version kept; numbering continues after restart</td></tr>
+    <tr><td class="k">Past decisions</td><td>proposals with status, student feedback and time; version records naming the approved proposal</td><td>orchestrator</td><td>kept as an audit trail</td></tr>
+    <tr><td class="k">Conversation memory</td><td><code>ops.memory_summary</code>: preferences, last course, open question, last 8 topics, last 4 turn briefs, session count</td><td>chat, deterministic extraction</td><td>across sessions and restarts</td></tr>
+    <tr><td class="k">Re-processing log, LLM call log</td><td><code>ops.reprocess_queue</code>, <code>ops.llm_call_log</code></td><td>triggers, worker, gateway</td><td>operations</td></tr>
+  </table>
+  <h3>Context management</h3>
+  <p>A chat turn never sends the conversation history or the raw database to the model. It sends a <b>context card</b>: programme, semester, CGPA, goal, skill gaps with levels, current plan items, the rendered memory (preferences, last course, open question, recent topics), and two labelled lists, <i>verified facts</i> and <i>unverified advisories</i>. The card is trimmed to the task's context budget (4 characters per token) before the call, and student text is wrapped as untrusted data (<code>&lt;&lt;&lt;…&gt;&gt;&gt;</code>) so it cannot act as instructions. Memory itself is extracted by regular expressions, not by the model, so what is remembered is predictable and testable: "I prefer video lectures" is stored as a learning-mode preference; "remember that I have lab on Fridays" is stored verbatim.</p>
+  <h3>Context passed to each call</h3>
+  <table>
+    <tr><th>Task</th><th class="n">Context (tokens)</th><th class="n">Max output</th><th>Used for</th></tr>
+    <tr><td class="k">intent_router</td><td class="n">400</td><td class="n">40</td><td>label an ambiguous message</td></tr>
+    <tr><td class="k">clarifier</td><td class="n">500</td><td class="n">120</td><td>word a clarifying question</td></tr>
+    <tr><td class="k">question_gen</td><td class="n">500</td><td class="n">350</td><td>draft a practice question (labelled draft)</td></tr>
+    <tr><td class="k">grader</td><td class="n">900</td><td class="n">200</td><td>score free text against a rubric</td></tr>
+    <tr><td class="k">general</td><td class="n">1,000</td><td class="n">300</td><td>anything else</td></tr>
+    <tr><td class="k">explainer</td><td class="n">1,200</td><td class="n">300</td><td>word an elective recommendation from supplied facts</td></tr>
+    <tr><td class="k">answerer</td><td class="n">1,500</td><td class="n">350</td><td>grounded free-text answer from the context card</td></tr>
+  </table>
+  <p>A typical turn makes <b>zero</b> calls (blocked, a plan question, or a request that becomes a proposal) or <b>at most two</b> (router + answerer: at most 1,900 context and 390 output tokens). Budgets live in <code>TASK_BUDGETS</code> in <code>app/llm/client.py</code>; temperature is 0.</p>
+</section>
+
+<!-- ============================================================ 12 SPLIT -->
+<section>
+  <div class="eyebrow">12 · LLM and deterministic split</div>
+  <h2>The LLM proposes wording; code decides and validates</h2>
+  <table>
+    <tr><th>Decision or output</th><th>Deterministic (Python / SQL)</th><th>LLM (through LiteLLM)</th></tr>
+    <tr><td class="k">Which courses, which semester</td><td>planner: requirements, slots, prerequisites, offerings, deferrals</td><td>never</td></tr>
+    <tr><td class="k">Credits, weekly hours, rejected courses</td><td>planner and validator (student limits hard, baselines warn)</td><td>never</td></tr>
+    <tr><td class="k">Eligibility (minor, overload)</td><td>rule engine, exact comparison</td><td>never</td></tr>
+    <tr><td class="k">Skill level, confidence</td><td>evidence ledger, tiers, recency (section 6)</td><td>never</td></tr>
+    <tr><td class="k">Interest versus evidence</td><td>planner rule, catch-up block</td><td>never</td></tr>
+    <tr><td class="k">Diagnostic item and stop</td><td>adaptive engine</td><td>never</td></tr>
+    <tr><td class="k">Grading MCQ and numeric</td><td>exact match, tolerance</td><td>never</td></tr>
+    <tr><td class="k">Mastery verdict</td><td><code>mastery.py</code> and persona thresholds</td><td>never</td></tr>
+    <tr><td class="k">Plan diff and "why it changed"</td><td>plan service compares inputs and items</td><td>never</td></tr>
+    <tr><td class="k">State and memory updates</td><td>ledger append, plan commit, regex memory extraction</td><td>never</td></tr>
+    <tr><td class="k">Safety screening</td><td>guardrail patterns before any call; output filter for unknown codes</td><td>never</td></tr>
+    <tr><td class="k">New-course skill tagging</td><td>keyword overlap with the skill list; code checks every suggestion</td><td>may suggest skills</td></tr>
+    <tr><td class="k">Intent of an ambiguous message</td><td>keywords first</td><td>label only</td></tr>
+    <tr><td class="k">Free-text answer, explanation</td><td>facts and plan supplied in the prompt</td><td>wording</td></tr>
+    <tr><td class="k">Free-text grading</td><td>rubric and reference supplied; weaker evidence tier</td><td>score and feedback</td></tr>
+    <tr><td class="k">Practice question drafts</td><td>labelled draft, kept out of diagnostic and mastery</td><td>draft</td></tr>
+  </table>
+  <h3>Why this split</h3>
+  <ul>
+    <li><b>Correctness is checkable.</b> Credits, prerequisites, offerings and eligibility have one right answer. Code gets them right every time and the validator proves it; a model can only make them probably right.</li>
+    <li><b>Reproducibility.</b> A student, an administrator and a judge must see the same plan for the same inputs. All 75 profiles give identical plans on re-run, and the model being on, off or rate-limited changes no decision.</li>
+    <li><b>Trust and audit.</b> Every reason is traceable to a rule and a number. A generated reason could sound right and be wrong.</li>
+    <li><b>Cost and latency.</b> Most requests need no model call; the ones that do are small and bounded (section 14).</li>
+    <li><b>Where the model is genuinely better</b> (phrasing, understanding free text, explaining a concept, drafting questions) it is used, inside a budget, with the facts supplied and the output checked.</li>
+  </ul>
+</section>
+
+<!-- ============================================================ 13 DATA -->
+<section>
+  <div class="eyebrow">13 · Data and knowledge base</div>
+  <h2>What was collected, how it is structured, how it was checked</h2>
+  <h3>Sources</h3>
+  <p><code>data/sources.csv</code> lists <b>468 sources</b> (18 registered sources, 98 source pages, 6 official sites, 342 learning links, 4 collections), each with an access date: 113 recorded in the data, the rest the date the file entered the repository, which the row says. Registered sources include the EE and MME semester-wise curricula (2016–17 scheme), the institute's course video playlists, the electrical and materials research project registers, the 2026–27 academic calendar, the career-track workbooks (SDE, data analyst, AI/ML), and higher-studies, UPSC and startup research tables. Raw files are kept in <code>data/raw/</code>; external content is openly accessible (NPTEL, MIT OpenCourseWare, official exam sites) and is linked, not copied.</p>
+  <h3>Schema (full description in <code>data/schema.md</code>)</h3>
+  <table>
+    <tr><th>Schema</th><th>Holds</th><th>Why it is separate</th></tr>
+    <tr><td class="k">kb</td><td>course, offering, prerequisite, programme requirement, elective slot and options, skill, course–skill, goal, goal–skill requirement, resource, exercise, rule, minor, source, data issue, tracks</td><td>read-mostly institutional facts; every row carries <code>status</code> and <code>source_id</code></td></tr>
+    <tr><td class="k">student</td><td>profile, transcript, goals, interests, evidence, constraints</td><td>everything an administrator may edit; triggers queue re-processing</td></tr>
+    <tr><td class="k">plan</td><td>versions, items, validation reports, diffs, proposals</td><td>an immutable audit trail</td></tr>
+    <tr><td class="k">ops</td><td>re-processing queue, LLM call log, conversation memory, seed state</td><td>operations kept out of domain data</td></tr>
+  </table>
+  <p>Prerequisite reasoning uses <code>course_prerequisite</code> (an acyclic graph, 65 edges); eligibility uses <code>rule</code> and <code>minor</code>; skill coverage joins <code>course_skill</code> (126), <code>goal_skill_requirement</code> (83) and 2,312 derived relevance tags.</p>
+  <h3>Coverage</h3>
+  <div class="two">
+    <table>
+      <tr><th>Item</th><th class="n">Count</th></tr>
+      <tr><td>Courses (EE, MME, institute common, minors)</td><td class="n">136</td></tr>
+      <tr><td>Offerings by semester</td><td class="n">148</td></tr>
+      <tr><td>Programme requirement rows</td><td class="n">141</td></tr>
+      <tr><td>Elective slots / slot options</td><td class="n">25 / 186</td></tr>
+      <tr><td>Skills / goals</td><td class="n">66 / 17</td></tr>
+      <tr><td>Course resources / modules</td><td class="n">319 / 14</td></tr>
+    </table>
+    <table>
+      <tr><th>Item</th><th class="n">Count</th></tr>
+      <tr><td>Exercises and assessment items (KB)</td><td class="n">102</td></tr>
+      <tr><td>Track phases (SDE / DA / AI-ML)</td><td class="n">8 / 5 / 6</td></tr>
+      <tr><td>Track resources / events</td><td class="n">183 / 138</td></tr>
+      <tr><td>Linked practice problems (SDE)</td><td class="n">1,193</td></tr>
+      <tr><td>Synthetic student profiles</td><td class="n">75</td></tr>
+      <tr><td>Seed tables / rows</td><td class="n">90 / 10,296</td></tr>
+    </table>
+  </div>
+  <h3>How accuracy and completeness were checked</h3>
+  <ul>
+    <li><b>Completeness:</b> 95.6% of all seed cells are filled; per-table fill rates and the least-filled columns are in the quality report. The largest gap is course syllabus text and learning objectives (0 of 136), because the curriculum sheets list courses without syllabi.</li>
+    <li><b>Consistency:</b> 27 of 27 foreign-key checks pass with no orphans; the prerequisite graph is acyclic; duplicate and alias course codes are resolved through <code>course_alias</code> (90) and flagged in <code>course_note</code>.</li>
+    <li><b>Traceability:</b> every knowledge-base row has a <code>source_id</code>; drafted content (skills, goals, relevance tags, exercises) is marked <code>draft_for_review</code>, institute rules without an official source are <code>unsourced_baseline</code> and only warn.</li>
+    <li><b>Links:</b> 92 of 415 flagged learning links are marked verified; the rest are labelled unverified in the app.</li>
+    <li><b>Issues log:</b> 56 issues in <code>kb.data_issue</code> (15 resolved, 36 acknowledged with a workaround, 5 open, 3 of them high severity), for example MME semesters I–II missing from the source (the common first year is used and labelled assumed) and two course codes not in the catalogue that were replaced.</li>
+    <li><b>Plans as a data test:</b> the 75-profile verifier (section 7) fails on any unknown code, broken prerequisite or missing offering.</li>
+  </ul>
+  <h3>Academic rules and online credit</h3>
+  <p>The regular credit cap (26), probation cap (18), minor cut-off (CGPA 8.00, Semester 5+, no backlog) and overload cut-off (CGPA 8.50) are in the data as unsourced baselines and produce labelled warnings; no sourced rule on earning credit through NPTEL or SWAYAM was found, so the buddy recommends those courses for learning and does not claim they earn credit.</p>
+  <h3>New content and data control</h3>
+  <p>A course added in Admin (<code>POST /api/admin/courses</code>) is processed on its own: tagged against the skill list from its title and syllabus (keyword overlap, with an optional LLM suggestion that code checks), linked to prerequisites, an elective slot and goal relevance, embedded, and only affected students are re-planned. A course that fits no skill is stored as <b>unmapped</b>, listed for review and never recommended; the administrator can extend the skill list instead. Profile, score, course and rule edits in Admin, or directly in Adminer, re-plan the affected students within about two seconds. <code>make reset</code> or the Admin button restores the original seed.</p>
+  <h3>Data ethics</h3>
+  <p>Only public institute information and openly accessible content are used. All 75 student profiles are synthetic; no real grades or personal records are used. Survey responses, when collected, will be anonymised before analysis.</p>
+</section>
+
+<!-- ============================================================ 14 ENGINEERING -->
+<section>
+  <div class="eyebrow">14 · Engineering</div>
+  <h2>Latency, cost, robustness, safety and scale</h2>
+  <h3>Latency (measured 3 December, laptop, app container, offline model)</h3>
+  <table>
+    <tr><th>Request</th><th class="n">Time</th></tr>
+    <tr><td>Full-degree plan, first request for a student (build, validate, diff, store)</td><td class="n">0.48 s</td></tr>
+    <tr><td>Plan, later request</td><td class="n">0.24 s</td></tr>
+    <tr><td>Strong-versus-weak quiz compare (two complete what-if plans)</td><td class="n">0.22–0.24 s</td></tr>
+    <tr><td>Apply a weak-quiz result (new version committed)</td><td class="n">0.39 s</td></tr>
+    <tr><td>Chat turn: plan question, refusal, concept question without a model</td><td class="n">0.27–0.28 s</td></tr>
+    <tr><td>Planner alone, in process (75 full-degree plans)</td><td class="n">4 ms each</td></tr>
+  </table>
+  <p>With a live model, a concept question adds one or two provider calls, each capped at 12 s; everything else stays as above because no decision waits on the model.</p>
+  <h3>Token cost</h3>
+  <p>Most turns cost nothing. The worst normal turn is router + answerer: at most 1,900 prompt and 390 output tokens. Planning, adaptation, grading of objective items, mastery and memory never call a model. Calls are logged to <code>ops.llm_call_log</code> with purpose and token use, so cost per student can be read from the database.</p>
+  <h3>Robustness</h3>
+  <table>
+    <tr><th>Control</th><th>Default</th><th>Variable</th></tr>
+    <tr><td class="k">Timeout per call</td><td>12 s</td><td><code>LLM_TIMEOUT_SECONDS</code></td></tr>
+    <tr><td class="k">Retries with back-off on rate limit or timeout</td><td>2</td><td><code>LLM_MAX_RETRIES</code></td></tr>
+    <tr><td class="k">Circuit breaker opens after</td><td>3 consecutive failures, for 60 s</td><td><code>LLM_BREAKER_*</code></td></tr>
+    <tr><td class="k">Invalid JSON, missing key, provider down</td><td>deterministic template, flagged <code>fallback_used</code></td><td>–</td></tr>
+  </table>
+  <p>Concurrent edits to one student are serialised by a re-entrant lock so two writers cannot both create version N+1. Request bodies over 1 MiB are refused. An unknown student is always a 404, never an invented profile. Tests run against an isolated <code>ebuddy_test</code> database.</p>
+  <h3>Safety</h3>
+  <ul>
+    <li>Prompt injection, integrity and off-topic messages are refused before any call (zero blocked prompts reach the model in tests); student text inside prompts is fenced as untrusted data.</li>
+    <li>The model's answers are filtered for course codes that exist nowhere in the catalogue; unconfirmed dates, cut-offs and fees are never asserted.</li>
+    <li>The diagnostic answer key never reaches the browser; only served items are graded, once each.</li>
+    <li>No outbound calls except to the configured provider: LiteLLM uses its bundled price map with telemetry off, and the web app loads no CDN, font or external script.</li>
+  </ul>
+  <h3>Configuration, deployment and scale</h3>
+  <ul>
+    <li><code>docker compose up</code> with no arguments starts PostgreSQL 16, the app (seeded on first start, in one transaction) and Adminer; images total about 1.75 GB (app 0.96 GB), CPU only, and the app image also builds for linux/arm64.</li>
+    <li>Model, key, endpoint and embedding model come only from <code>LLM_MODEL</code>, <code>LLM_API_KEY</code>, <code>LLM_API_BASE</code> and <code>EMBEDDING_MODEL</code>; <code>.env.example</code> defaults to <code>openai/gpt-5-mini</code> and <code>openai/text-embedding-3-small</code> at 768 dimensions. With no key, the app runs fully offline.</li>
+    <li>The engine is stateless per request and plans in milliseconds, so one container serves many students; the database holds state, and re-processing is a queue that can take more workers.</li>
+    <li>466 automated tests: contracts, engine, guardrails, LLM gateway (rate limits, breaker, budgets), API, persona conformance and end-to-end four-agent flows.</li>
+  </ul>
+  <div class="note"><p><b>Not yet verified on the evaluation model.</b> Explanations were tuned with <code>gemini/gemini-3.5-flash-lite</code> during development; the default is now GPT-5 mini as the brief requires, but a full live run on GPT 5.x has not been recorded. Precomputed 768-dimension embeddings are not shipped because they need an OpenAI key; with a live embedding model they are built in memory on first use, and keyword search is used otherwise.</p></div>
+</section>
+
+<!-- ============================================================ 15 METRICS -->
+<section>
+  <div class="eyebrow">15 · Success metrics and evaluation</div>
+  <h2>How we test whether the buddy works</h2>
+  <h3>Measured now</h3>
+  <table>
+    <tr><th>Question</th><th>Metric</th><th>How</th><th>Result</th></tr>
+    <tr><td class="k">Are plans valid?</td><td>profiles passing every applicable check</td><td>75-profile verifier, 16 checks</td><td>75 / 75</td></tr>
+    <tr><td class="k">Only real courses?</td><td>unknown codes in placements</td><td>verifier C02</td><td>0 / 2,024</td></tr>
+    <tr><td class="k">Limits respected?</td><td>credit and hours cap breaches</td><td>verifier C07, C08</td><td>0</td></tr>
+    <tr><td class="k">Reproducible?</td><td>identical plan on re-run</td><td>verifier C10</td><td>75 / 75</td></tr>
+    <tr><td class="k">Edge cases handled?</td><td>backlog, cut-off, clash, switch, tight caps</td><td>verifier C11–C15</td><td>50 / 50 applicable</td></tr>
+    <tr><td class="k">Moves toward the goal?</td><td>goal skills with a gap that the plan targets</td><td>verifier C16</td><td>75 / 75</td></tr>
+    <tr><td class="k">Adapts correctly?</td><td>strong vs weak quiz move the plan in opposite directions; rejection and switch</td><td>simulator tests</td><td>pass</td></tr>
+    <tr><td class="k">Safe?</td><td>blocked prompts reaching the model</td><td>guardrail tests</td><td>0</td></tr>
+    <tr><td class="k">Robust?</td><td>answers under timeout, rate limit, invalid JSON</td><td>mocked-provider tests</td><td>fallback every time</td></tr>
+    <tr><td class="k">Fast?</td><td>API response</td><td>timed requests (section 14)</td><td>0.2–0.5 s</td></tr>
+  </table>
+  <h3>To be measured with students (evaluation process)</h3>
+  <ol>
+    <li><b>Survey (week 1).</b> Run the ready instrument across both branches and all years; target 60+ anonymised responses. Use it to check the personas, the default weekly hours and the goals offered first.</li>
+    <li><b>Hallway usability test (week 1).</b> Five students do sign-up → diagnostic → plan → one what-if → progress. Measure task completion, time on task, and where they hesitate; ask them to explain back why one course is in their plan.</li>
+    <li><b>Pilot (one semester, 30–50 students).</b> Weekly use, with the metrics below read from the database.</li>
+  </ol>
+  <table>
+    <tr><th>Outcome</th><th>Metric</th><th>Target for the pilot</th></tr>
+    <tr><td class="k">Understanding</td><td>students who can say why a recommended course is in their plan</td><td>≥ 80%</td></tr>
+    <tr><td class="k">Trust</td><td>suggestions approved versus rejected; plans opened again after a change</td><td>≥ 60% approved</td></tr>
+    <tr><td class="k">Learning gain</td><td>change in tested level on goal skills between the first and the end-of-semester diagnostic</td><td>+10 points median</td></tr>
+    <tr><td class="k">Adherence</td><td>planned weekly hours actually logged</td><td>≥ 70% of weeks</td></tr>
+    <tr><td class="k">Mastery</td><td>goal skills moved from "course completed" to "proven"</td><td>≥ 2 per student per semester</td></tr>
+    <tr><td class="k">Load</td><td>students whose CGPA falls while following the plan</td><td>no higher than the cohort</td></tr>
+  </table>
+</section>
+
+<!-- ============================================================ 16 TRADE-OFFS -->
+<section>
+  <div class="eyebrow">16 · Trade-offs, limits and next steps</div>
+  <h2>What we chose, and what it costs</h2>
+  <h3>Learning effectiveness, time, academic load and content complexity</h3>
+  <table>
+    <tr><th>Tension</th><th>Our choice</th><th>Gain</th><th>Cost</th></tr>
+    <tr><td class="k">Effectiveness vs time</td><td>catch-up blocks before advanced items when tested results are weak</td><td>foundations first; fewer later failures</td><td>goal work starts later; the plan says so</td></tr>
+    <tr><td class="k">Time vs ambition</td><td>pace goal phases inside the stated weekly hours; say when they do not fit before Semester 8</td><td>a plan the student can actually follow</td><td>a less encouraging message</td></tr>
+    <tr><td class="k">Load vs speed</td><td>student credit and hours caps are hard; minor and overload are opt-in proposals</td><td>CGPA protected; nothing forced</td><td>a strong student must approve extras</td></tr>
+    <tr><td class="k">Effectiveness vs redundancy</td><td>test-out at ≥ 85% with level ≥ 70</td><td>no repeated content for proven skills</td><td>one more test needed after a single lucky score</td></tr>
+    <tr><td class="k">Complexity vs clarity</td><td>one ranked option per slot, alternatives behind "Show details"</td><td>a clear next step</td><td>less visible choice at first glance</td></tr>
+    <tr><td class="k">Strict evidence vs convenience</td><td>self-ratings carry 0.2 and are capped at 40</td><td>no skipping on confidence alone</td><td>a capable student must take one test to prove it</td></tr>
+  </table>
+  <h3>Engineering trade-offs</h3>
+  <table>
+    <tr><th>Choice</th><th>Gain</th><th>Cost</th></tr>
+    <tr><td class="k">Deterministic planner, LLM for wording</td><td>reproducible, auditable, cheap, works offline</td><td>rules need maintenance; phrasing less flexible</td></tr>
+    <tr><td class="k">Unsourced institute rules as warnings</td><td>no false blocking</td><td>a real hard rule only warns until it is sourced</td></tr>
+    <tr><td class="k">Open breadth slot rather than a guessed course</td><td>nothing invented</td><td>less guidance for that slot</td></tr>
+    <tr><td class="k">State in memory, mirrored to PostgreSQL</td><td>fast; runs without a database</td><td>plans are rebuilt after an app restart</td></tr>
+    <tr><td class="k">Queue polling every 2 s for database edits</td><td>simple, robust</td><td>edits are not instantaneous</td></tr>
+    <tr><td class="k">Synthetic profiles</td><td>no privacy risk</td><td>not yet validated against real students</td></tr>
+  </table>
+  <h3>Known limits</h3>
+  <ul>
+    <li>No survey responses or usability test yet (section 15).</li>
+    <li>Course syllabus text and learning objectives are missing from the source sheets; skills are mapped from titles and track data and marked draft.</li>
+    <li>Goals, goal–skill requirements and course–skill links are team drafts (<code>draft_for_review</code>), not reviewed by faculty.</li>
+    <li>Institute credit and eligibility rules are unsourced baselines; no sourced NPTEL or SWAYAM credit rule.</li>
+    <li>Only 22% of learning links are verified; MBA and M.Tech module data are labelled sample or unverified.</li>
+    <li>No full live run on GPT 5.x recorded; evaluation embeddings not shipped (section 14). No student login: the stack is for a trusted network.</li>
+  </ul>
+  <h3>Next steps</h3>
+  <ol>
+    <li>Record a live GPT-5 run and ship 768-dimension embeddings built with the evaluation model.</li>
+    <li>Run the survey and the five-student test; adjust default hours, goal order and wording.</li>
+    <li>Get syllabi and the official academic regulations; replace baselines with sourced rules and add online-credit rules.</li>
+    <li>Faculty review of the goal–skill and course–skill drafts.</li>
+    <li>Student login and per-student access before any real deployment.</li>
+  </ol>
+</section>
+
+</body>
+</html>

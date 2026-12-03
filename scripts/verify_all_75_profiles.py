@@ -202,8 +202,10 @@ def main() -> int:
             if cur >= 5:
                 ok = (not minor_items and explained) if not eligible else True
                 if eligible and not minor_items:
-                    # allowed only when the minor course was withheld for a stated reason (cap / avoid / already taken)
+                    # allowed only when the minor course was withheld for a stated reason (credit or weekly-hours cap / avoid / already taken)
                     ok = any("credit limit" in (p.get("reason") or "") or p.get("proposal_id", "").startswith(("PROP_AVOID", "PROP_NOT_TOGETHER"))
+                             # offered as an optional course and kept out because it would break the weekly-hours cap
+                             or (p.get("proposal_id", "").startswith("PROP_OPTIONAL_MINOR") and "h/week" in (p.get("reason") or ""))
                              for p in plan.optional_overload_proposals) or all(c in completed or c in ids for c in planner.minor_courses.get("MINOR_CSE", []))
             else:
                 ok = not minor_items
