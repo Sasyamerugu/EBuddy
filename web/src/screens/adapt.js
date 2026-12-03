@@ -1,5 +1,5 @@
 import { api } from '../api/client.js';
-import { esc, badge, needStudent, errorBox, md } from '../ui.js';
+import { esc, badge, needStudent, errorBox, md, plainText } from '../ui.js';
 
 const PRESETS = [
   { id: 'strong_quiz', title: 'I aced a quiz', text: 'Scored 92% on a key skill. Watch practice you no longer need drop away.' },
@@ -40,7 +40,7 @@ export function renderAdapt(container, state) {
     runPreset(b.dataset.preset, body);
   }));
 
-  const cmpList = (rows, sign) => rows.length ? rows.map((x) => `<div class="item-row"><strong>${sign} ${esc(x.item)}</strong> <span class="muted small">Sem ${x.semester ?? '-'}</span><div class="why">${esc(x.why)}</div></div>`).join('') : '';
+  const cmpList = (rows, sign) => rows.length ? rows.map((x) => `<div class="item-row"><strong>${sign} ${esc(x.item)}</strong> <span class="muted small">Sem ${x.semester ?? '-'}</span><div class="why">${esc(plainText(x.why))}</div></div>`).join('') : '';
   const cmpCol = (b, kind, d) => {
     const good = kind === 'strong';
     const status = good ? (b.meets_target ? badge('meets the goal level', 'success') : badge('closer to the goal level', 'info'))
@@ -88,13 +88,13 @@ export function renderAdapt(container, state) {
         <div class="card"><h3>${esc(r.label)}</h3>
           <p><strong>What happened:</strong> ${evText}</p>
           <p class="pill-row" style="margin-top:6px;">${badge('+' + r.diff_counts.added + ' added', 'success')} ${badge('−' + r.diff_counts.removed + ' removed', 'error')} ${badge(r.diff_counts.modified + ' moved or re-timed', 'warning')} <span class="small muted">plan version ${r.old_version} → ${r.new_version}${r.validation.passed ? '' : ' · needs attention'}</span></p>
-          <h4 style="margin-top:8px;">Why the plan changed</h4><ul style="margin-left:18px;">${r.why.map((w) => `<li>${esc(w)}</li>`).join('')}</ul>
+          <h4 style="margin-top:8px;">Why the plan changed</h4><ul style="margin-left:18px;">${r.why.map((w) => `<li>${esc(plainText(w))}</li>`).join('')}</ul>
           ${r.diff_counts.added + r.diff_counts.removed + r.diff_counts.modified === 0 ? '<div class="alert alert-info">Nothing needed to change: your plan already covered this (for example, a catch-up block was already there). The new result is saved.</div>' : ''}
         </div>
         <div class="diff-cols">
-          <div class="card diff-add"><h4>Added (${d.added_items.length})</h4>${d.added_items.map((it) => `<div class="item-row"><strong>${esc(label(it))}</strong> <span class="muted small">Sem ${it.semester_number ?? '-'} • ${esc(it.item_type)}</span><div class="why">${esc(it.reason.why_this)}</div></div>`).join('') || '<p class="muted">None</p>'}</div>
+          <div class="card diff-add"><h4>Added (${d.added_items.length})</h4>${d.added_items.map((it) => `<div class="item-row"><strong>${esc(label(it))}</strong> <span class="muted small">Sem ${it.semester_number ?? '-'} • ${esc(it.item_type)}</span><div class="why">${esc(plainText(it.reason.why_this))}</div></div>`).join('') || '<p class="muted">None</p>'}</div>
           <div class="card diff-rem"><h4>Removed (${d.removed_items.length})</h4>${d.removed_items.map((it) => { const w = (r.why_items.find((x) => x.change === 'removed' && x.item === label(it).trim()) || {}).why;
-            return `<div class="item-row"><strong>${esc(label(it))}</strong> <span class="muted small">Sem ${it.semester_number ?? '-'} • ${esc(it.item_type)}</span><div class="why">${esc(w || 'No longer needed.')}</div></div>`; }).join('') || '<p class="muted">None</p>'}</div>
+            return `<div class="item-row"><strong>${esc(label(it))}</strong> <span class="muted small">Sem ${it.semester_number ?? '-'} • ${esc(it.item_type)}</span><div class="why">${esc(plainText(w || 'No longer needed.'))}</div></div>`; }).join('') || '<p class="muted">None</p>'}</div>
           <div class="card diff-mod"><h4>Moved or re-timed (${d.modified_items.length})</h4>${d.modified_items.slice(0, 14).map((m) => `<div class="item-row"><strong>${esc(m.label)}</strong><div class="why">${Object.entries(m.changes).map(([k, v]) => `${esc(k)}: ${esc(v[0])} → ${esc(v[1])}`).join('; ')}</div></div>`).join('') || '<p class="muted">None</p>'}</div>
         </div>
         ${r.mismatch_warning ? `<div class="alert alert-warning">${esc(r.mismatch_warning.explanation)}</div>` : ''}

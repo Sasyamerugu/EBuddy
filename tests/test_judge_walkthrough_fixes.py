@@ -89,3 +89,13 @@ def test_change_summary_is_in_plain_words():
     assert "Plan updated (version" in text and "**What changed:**" in text
     for jargon in ("Removed/Satisfied", "Plan Version Adaptation", "-> v", "evidence ledger"):
         assert jargon not in text
+
+
+def test_a_replacement_with_no_goal_relevance_says_so():
+    # AI/ML student in Semester 7: once Artificial Intelligence is turned down, nothing left in that slot fits the goal
+    sid = "SYN_EE_S7_033"
+    client.post(f"/api/v2/students/{sid}/select")
+    r = client.post(f"/api/sim/{sid}/preset/course_rejection", json={"course_id": "CS4L003"}).json()
+    why = " ".join(r["why"])
+    assert "None of the remaining options in this slot is related to your goal" in why
+    assert "next-best option by goal relevance" not in why

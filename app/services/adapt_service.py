@@ -305,7 +305,10 @@ class AdaptService:
             why_items.append({"change": "removed", "item": item_label(it), "item_type": it.item_type, "semester": it.semester_number, "why": w})
         if preset == "course_rejection" and diff:
             repl = [it for it in diff.added_items if it.item_type == "course" and it.semester_number == event.get("semester")]
-            if repl:
+            if repl and "is related to" in ((repl[0].reason.why_this if repl[0].reason else "") or "") and "None of the courses" in repl[0].reason.why_this:
+                diff_reason = (f"Replacement for the same slot: {item_label(repl[0])}. None of the remaining options in this slot is "
+                               f"related to your goal, so it only fills the credits; prerequisites are verified and you can swap it.")
+            elif repl:
                 diff_reason = (f"Replacement for the same slot: {item_label(repl[0])} - the next-best option by goal relevance and "
                                f"assessed skill gaps, with prerequisites verified.")
             else:

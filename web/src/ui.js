@@ -19,6 +19,32 @@ let SKILL_NAMES = {};
 export const setSkillNames = (m) => { SKILL_NAMES = m || {}; };
 // real name when known (loaded once at start-up), otherwise a readable form of the id
 export const skill = (s) => esc(SKILL_NAMES[s] || String(s || '').replace('SKILL_', '').replace(/_/g, ' ').toLowerCase());
+// Engine labels and reasons are kept as they are (tests and the audit trail use them); this only makes them readable.
+const PROG_NAMES = { BTECH_EE: 'B.Tech EE', BTECH_MM: 'B.Tech MME' };
+export const plainText = (t) => String(t || '')
+  .replace(/\bSKILL_[A-Z0-9_]+\b/g, (id) => SKILL_NAMES[id] || id.replace('SKILL_', '').replace(/_/g, ' ').toLowerCase())
+  .replace(/\bBTECH_(EE|MM)\b/g, (id) => PROG_NAMES[id])
+  .replace(/\bslot (?:SLOT_SEM\d+_|MM_)?(ELECTIVE|LATERAL|BREADTH)_?\d*\b/gi, (m, k) => `${{ elective: 'an elective', lateral: 'a lateral', breadth: 'a breadth' }[k.toLowerCase()]} slot`)
+  .replace(/\s*\[Status: [^\]]*\]/g, '')
+  .replace(/\(([^:()]+): \1\)/g, '($1)');
+export const intentLabel = (intent) => {
+  const t = String(intent || '');
+  let m;
+  if (/^Branch Core Degree Requirement/.test(t)) return 'Compulsory course for your branch';
+  if (/^Core Course Practice/.test(t)) return 'Practice for a compulsory course';
+  if (/^Elective Practice/.test(t)) return 'Practice for an elective';
+  if ((m = t.match(/^Recommended Elective \((.+)\)$/))) return `Suggested elective · ${m[1]}`;
+  if ((m = t.match(/^Open Breadth Slot \((.+)\)$/))) return `Breadth slot · ${m[1]}`;
+  if (/^Goal Milestone/.test(t)) return 'Goal milestone';
+  if ((m = t.match(/^Career Track Phase \((.+)\)$/))) return `${m[1]} track step`;
+  if ((m = t.match(/^\[Phase \d+: Foundation[^\]]*\]\s*(.*)$/))) {
+    const rest = m[1];
+    if ((m = rest.match(/^Address Interest vs\. Evidence Gap in (.+)$/))) return `Basics first · ${m[1]}`;
+    if ((m = rest.match(/^Weak assessed result: catch-up for (.+)$/))) return `Catch-up after a low test result · ${m[1]}`;
+    return `Catch-up first · ${rest}`;
+  }
+  return plainText(t);
+};
 export const badge = (text, kind = 'neutral') => `<span class="badge badge-${kind}">${esc(text)}</span>`;
 export const TAG_LABELS = {
   ACTIVE_BACKLOG: 'Active backlog', CGPA_ON_MINOR_CUTOFF: 'CGPA on minor cutoff', CGPA_ON_OVERLOAD_CUTOFF: 'CGPA on overload cutoff',

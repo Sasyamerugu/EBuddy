@@ -913,6 +913,9 @@ class Planner(IPlanner):
                     why += f" Interest boost +{top['interest_boost']} for '{top['interest_topic']}' (self-declared, weak evidence)."
                 if len(ranked) > 1:
                     why += f" Next best option: {ranked[1]['course_id']} (rank {ranked[1]['total_rank']})."
+                if top["base_relevance"] <= 0 and top["total_rank"] <= 0:
+                    why += (f" None of the courses allowed in this slot is related to {goal.name}; this one only fills the slot's "
+                            f"credits, so swap it for any option you prefer.")
                 why += breadth_note
                 comp = ["Prerequisites verified satisfied", "Complies with curriculum slot options"]
                 if exceeds:
