@@ -54,14 +54,23 @@ class QueryAdaptationAgent:
             return True
         return any(e in m for e in self.WORKLOAD_EVENTS) and any(k in m for k in self.WORKLOAD_SOFT_REQUESTS)
 
+    @staticmethod
+    def _regular_credit_cap() -> float:
+        try:
+            from app.services.plan_service import plan_service
+            return plan_service.planner.rule_engine.regular_credit_cap()
+        except Exception:
+            return 26.0
+
     def requested_credit_load(self, message: str) -> Optional[float]:
         """Credits the student asks to register for, when the message is an overload request; None otherwise."""
         m = message.lower()
         amounts = [float(x) for x in self._CREDIT_AMOUNT.findall(m)]
-        above_cap = [a for a in amounts if a > 26.0]
+        cap = self._regular_credit_cap()
+        above_cap = [a for a in amounts if a > cap]
         asks = any(k in m for k in ("want", "take", "register", "allow", "let me", "please", "can i", "add"))
         if "overload" in m or (above_cap and asks) or ("exceed" in m and "credit" in m and asks):
-            return max(above_cap) if above_cap else 30.0
+            return max(above_cap) if above_cap else max(30.0, cap + 4.0)
         return None
 
     _catalogue_codes: Optional[set] = None
@@ -79,9 +88,15 @@ class QueryAdaptationAgent:
 
     @classmethod
     def catalogue_course_codes(cls) -> set:
-        """Every code a student may legitimately see (internal id, printed code, display code) from the course KB."""
-        if cls._catalogue_codes is None:
-            codes = set()
+        """Every code a student may legitimately see (internal id, printed code, display code) from the live course KB."""
+        codes = set()
+        try:
+            from app.services.plan_service import plan_service
+            for cid, info in plan_service.planner.course_info.items():
+                codes.update(x for x in (cid, info.get("display_code")) if x)
+        except Exception:
+            pass
+        if not codes:
             try:
                 from app.kb.repositories import CourseRepo
                 for cid, c in CourseRepo()._courses.items():
@@ -89,8 +104,7 @@ class QueryAdaptationAgent:
             except Exception:
                 # with an empty catalogue every course code would be stripped from LLM answers
                 logging.getLogger("ebuddy.agent4").exception("Course catalogue could not be loaded for answer checking")
-            cls._catalogue_codes = codes
-        return cls._catalogue_codes
+        return codes
 
     def detect_target_goal(self, message: str, programme_id: str) -> Optional[str]:
         """Deterministic mapping of a goal-switch request to a knowledge-base goal id (None when unclear)."""
@@ -226,7 +240,7 @@ class QueryAdaptationAgent:
         elif not codes and re.search(r"\b(professors?|prof|faculty|who works|who is working|researchers?|guide|mentor|lab)\b", m):
             side = conversation.faculty_by_area(message) or conversation.other_side_question(message, student_id, card)
             topic = "faculty and research areas"
-        elif not codes and det is None:
+        elif not codes and (det is None or any(kw in m for kw in ("credit cap", "maximum credit", "credit limit", "how many credits"))):
             side = conversation.other_side_question(message, student_id, card)
             topic = "an academic side question" if side else None
         if side:
@@ -313,25 +327,26 @@ class QueryAdaptationAgent:
         requested_credits = self.requested_credit_load(message)
         if requested_credits is not None:
             intent = Intent.PLAN_QUERY
+            reg_cap = self._regular_credit_cap()
             proposal = ChangeProposal(
                 proposal_id=f"PROP_OVERLOAD_{uuid.uuid4().hex[:8]}",
                 student_id=student_id,
                 proposer_agent="agent_4_query",
                 proposal_type="credit_overload",
                 status="pending_student_approval",
-                reasoning=f"[WARNING: unsourced_baseline] Student requested credit overload ('{message}') exceeding baseline cap of 26.0 credits (RULE_SEM_CREDIT_CAP_REGULAR).",
+                reasoning=f"[WARNING: unsourced_baseline] Student requested credit overload ('{message}') exceeding baseline cap of {reg_cap:g} credits (RULE_SEM_CREDIT_CAP_REGULAR).",
                 target_week=1,
                 proposed_modifications={
                     "requested_credits": requested_credits,
-                    "baseline_limit": 26.0,
+                    "baseline_limit": reg_cap,
                     "condition": "requires_official_approval_procedure_unconfirmed"
                 },
-                impact_summary="[WARNING: unsourced_baseline] Overload exceeds 26-credit baseline limit; recommendation subject to academic advisor confirmation.",
+                impact_summary=f"[WARNING: unsourced_baseline] Overload exceeds {reg_cap:g}-credit baseline limit; recommendation subject to academic advisor confirmation.",
                 created_at=datetime.now(timezone.utc)
             )
             resp_text = (
                 "[WARNING: unsourced_baseline] Academic Advisory: Under the Institute baseline guidelines "
-                "(RULE_SEM_CREDIT_CAP_REGULAR), the regular semester credit ceiling is normally 26 credits. "
+                f"(RULE_SEM_CREDIT_CAP_REGULAR), the regular semester credit ceiling is normally {reg_cap:g} credits. "
                 "Because this limit originates from unverified baseline rules, I have prepared a provisional "
                 "Overload Proposal for you rather than hard-blocking your request. "
                 "Check the actual overload procedure (approvals, CGPA conditions) with your faculty advisor and the Academic Section.\n\n"

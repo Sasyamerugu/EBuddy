@@ -159,12 +159,13 @@ def upsert_student(profile: Dict[str, Any]) -> bool:
     return bool(_run(q, False))
 
 
-def insert_evidence(student_id: str, skill_id: str, source_type: str, score: float, tier: Optional[str], notes: Optional[str]) -> bool:
+def insert_evidence(student_id: str, skill_id: str, source_type: str, score: float, tier: Optional[str], notes: Optional[str]) -> Optional[int]:
     def q(cur):
         cur.execute("""INSERT INTO student.skill_evidence (student_id, skill_id, source_type, score, reliability_tier, notes)
-                       VALUES (%s,%s,%s,%s,%s,%s)""", (student_id, skill_id, source_type, score, tier, notes))
-        return True
-    return bool(_run(q, False))
+                       VALUES (%s,%s,%s,%s,%s,%s) RETURNING evidence_id""", (student_id, skill_id, source_type, score, tier, notes))
+        r = cur.fetchone()
+        return int(r[0]) if r else None
+    return _run(q, None)
 
 
 def update_evidence_score(db_evidence_id: int, score: float) -> bool:
@@ -206,8 +207,34 @@ def add_avoid_course(student_id: str, course_id: str) -> bool:
     return bool(_run(q, False))
 
 
+def replace_interests(student_id: str, interests: List[Dict[str, Any]]) -> bool:
+    def q(cur):
+        cur.execute("DELETE FROM student.interest WHERE student_id=%s", (student_id,))
+        for it in interests:
+            topic = (it.get("topic") or "").strip()
+            if topic:
+                cur.execute(
+                    "INSERT INTO student.interest (student_id, topic, weight, declared_strength) VALUES (%s,%s,%s,%s)",
+                    (student_id, topic, float(it.get("weight", 1.0)), it.get("declared_strength") or "moderate"),
+                )
+        return True
+    return bool(_run(q, False))
+
+
+def replace_completed_courses(student_id: str, courses: List[Dict[str, Any]]) -> bool:
+    def q(cur):
+        cur.execute("DELETE FROM student.completed_course WHERE student_id=%s", (student_id,))
+        for c in courses:
+            cur.execute(
+                "INSERT INTO student.completed_course (student_id, course_id, grade, semester, is_backlog) VALUES (%s,%s,%s,%s,%s)",
+                (student_id, c["course_id"], c.get("grade") or "B", int(c.get("semester") or 1), bool(c.get("is_backlog", False))),
+            )
+        return True
+    return bool(_run(q, False))
+
+
 def write_course(course_id: str, fields: Dict[str, Any]) -> bool:
-    sets = {k: v for k, v in fields.items() if k in {"title", "credits", "status"}}
+    sets = {k: v for k, v in fields.items() if k in {"title", "credits", "status", "syllabus_text", "learning_objectives"}}
     if not sets:
         return False
 
@@ -215,6 +242,101 @@ def write_course(course_id: str, fields: Dict[str, Any]) -> bool:
         cur.execute(f"UPDATE kb.course SET {', '.join(k + '=%s' for k in sets)} WHERE course_id=%s", list(sets.values()) + [course_id])
         return cur.rowcount > 0
     return bool(_run(q, False))
+
+
+def write_course_full(course_id: str, fields: Dict[str, Any]) -> bool:
+    """Persists full course edits (core columns plus prerequisites, skills, slots, offerings) to PostgreSQL."""
+    def q(cur):
+        sets = {k: v for k, v in fields.items() if k in {"title", "credits", "status", "syllabus_text", "learning_objectives"}}
+        if sets:
+            cur.execute(f"UPDATE kb.course SET {', '.join(k + '=%s' for k in sets)} WHERE course_id=%s", list(sets.values()) + [course_id])
+        if "prerequisites" in fields and fields["prerequisites"] is not None:
+            cur.execute("DELETE FROM kb.course_prerequisite WHERE course_id=%s AND relation='required'", (course_id,))
+            for p in fields["prerequisites"]:
+                cur.execute("INSERT INTO kb.course_prerequisite (course_id, prereq_id, relation) VALUES (%s,%s,'required') ON CONFLICT DO NOTHING", (course_id, p))
+        if "skill_ids" in fields and fields["skill_ids"] is not None:
+            cur.execute("DELETE FROM kb.course_skill WHERE course_id=%s", (course_id,))
+            for sid in fields["skill_ids"]:
+                cur.execute("""INSERT INTO kb.course_skill (course_id, skill_id, level_taught, weight, mapping_method, status)
+                               VALUES (%s,%s,50.0,1.0,'admin_edit','draft_for_review') ON CONFLICT DO NOTHING""", (course_id, sid))
+        if "elective_slots" in fields and fields["elective_slots"] is not None:
+            cur.execute("DELETE FROM kb.slot_option WHERE course_id=%s", (course_id,))
+            for slot_id in fields["elective_slots"]:
+                cur.execute("INSERT INTO kb.slot_option (slot_id, course_id) VALUES (%s,%s) ON CONFLICT DO NOTHING", (slot_id, course_id))
+        if "offerings" in fields and fields["offerings"] is not None:
+            cur.execute("DELETE FROM kb.course_offering WHERE course_id=%s", (course_id,))
+            for off in fields["offerings"]:
+                cur.execute("""INSERT INTO kb.course_offering (course_id, semester_number, parity, track, offering_basis)
+                               VALUES (%s,%s,%s,%s,'admin_edit')""",
+                            (course_id, int(off["semester_number"]), str(off["parity"]).lower(), str(off.get("track") or "ALL")))
+        return True
+    return bool(_run(q, False))
+
+
+def fetch_kb_overlay() -> Optional[Dict[str, Any]]:
+    """Loads KB course/skill/prereq/slot/offering/rule state from PostgreSQL for startup sync."""
+    def q(cur):
+        cur.execute("""SELECT course_id, display_code, code_conflict, title, department_id, credits,
+                              syllabus_text, learning_objectives, status, source_id
+                       FROM kb.course""")
+        courses = [dict(course_id=r[0], display_code=r[1], code_conflict=bool(r[2]), title=r[3], department_id=r[4],
+                        credits=float(r[5]), syllabus_text=r[6] or "", learning_objectives=r[7] or "",
+                        status=r[8], source_id=r[9]) for r in cur.fetchall()]
+        cur.execute("SELECT skill_id, name, domain, description, status FROM kb.skill")
+        skills = [dict(skill_id=r[0], name=r[1], domain=r[2], description=r[3] or "", status=r[4]) for r in cur.fetchall()]
+        cur.execute("SELECT course_id, skill_id FROM kb.course_skill")
+        course_skills = [(r[0], r[1]) for r in cur.fetchall()]
+        cur.execute("SELECT course_id, prereq_id FROM kb.course_prerequisite WHERE relation='required'")
+        prereqs = [(r[0], r[1]) for r in cur.fetchall()]
+        cur.execute("SELECT slot_id, course_id FROM kb.slot_option")
+        slot_options = [(r[0], r[1]) for r in cur.fetchall()]
+        cur.execute("SELECT course_id, semester_number, parity, track FROM kb.course_offering")
+        offerings = [dict(course_id=r[0], semester_number=r[1], parity=r[2], track=r[3]) for r in cur.fetchall()]
+        cur.execute("SELECT rule_id, parameters FROM kb.academic_rule")
+        rules = [(r[0], r[1] if isinstance(r[1], dict) else json.loads(r[1] or "{}")) for r in cur.fetchall()]
+        return dict(courses=courses, skills=skills, course_skills=course_skills, prereqs=prereqs,
+                    slot_options=slot_options, offerings=offerings, rules=rules)
+    return _run(q)
+
+
+def fetch_course_full(course_id: str) -> Optional[Dict[str, Any]]:
+    def q(cur):
+        cur.execute("""SELECT course_id, title, credits, status, syllabus_text, learning_objectives, department_id, display_code
+                       FROM kb.course WHERE course_id=%s""", (course_id,))
+        r = cur.fetchone()
+        if not r:
+            return None
+        cur.execute("SELECT prereq_id FROM kb.course_prerequisite WHERE course_id=%s AND relation='required'", (course_id,))
+        prereqs = [x[0] for x in cur.fetchall()]
+        cur.execute("SELECT skill_id FROM kb.course_skill WHERE course_id=%s", (course_id,))
+        skill_ids = [x[0] for x in cur.fetchall()]
+        cur.execute("SELECT slot_id FROM kb.slot_option WHERE course_id=%s", (course_id,))
+        slots = [x[0] for x in cur.fetchall()]
+        cur.execute("SELECT semester_number, parity, track FROM kb.course_offering WHERE course_id=%s ORDER BY semester_number", (course_id,))
+        offerings = [dict(semester_number=x[0], parity=x[1], track=x[2]) for x in cur.fetchall()]
+        return dict(course_id=r[0], title=r[1], credits=float(r[2]), status=r[3], syllabus_text=r[4] or "",
+                    learning_objectives=r[5] or "", department_id=r[6], display_code=r[7],
+                    prerequisites=prereqs, skill_ids=skill_ids, elective_slots=slots, offerings=offerings)
+    return _run(q)
+
+
+def mark_plans_stale(course_id: Optional[str] = None, exclude_students: Optional[List[str]] = None) -> int:
+    """Marks un-loaded active DB plans stale so they rebuild on next restore."""
+    excl = list(exclude_students or [])
+    def q(cur):
+        if course_id:
+            cur.execute(
+                """UPDATE plan.plan SET status='stale'
+                   WHERE status='active'
+                     AND NOT (student_id = ANY(%s))
+                     AND (plan_id IN (SELECT plan_id FROM plan.plan_item WHERE entity_id=%s)
+                          OR student_id IN (SELECT student_id FROM student.completed_course WHERE course_id=%s))""",
+                (excl, course_id, course_id),
+            )
+        else:
+            cur.execute("UPDATE plan.plan SET status='stale' WHERE status='active' AND NOT (student_id = ANY(%s))", (excl,))
+        return cur.rowcount
+    return int(_run(q, 0) or 0)
 
 
 def insert_course(course_id: str, title: str, credits: float, department_id: str, syllabus: str, objectives: str,

@@ -128,10 +128,11 @@ class DiagnosticService:
         self.skill_states[student_id] = self.state_updater.update_states(student_id, self.evidence_ledger[student_id])
 
     def add_evidence(self, student_id: str, skill_id: str, source_type: str, score: float,
-                     notes: Optional[str] = None, reliability_tier: Optional[str] = None) -> EvidenceItem:
+                     notes: Optional[str] = None, reliability_tier: Optional[str] = None,
+                     evidence_id: Optional[str] = None) -> EvidenceItem:
         """Appends one evidence item and recomputes the skill states (deterministic)."""
         ev = EvidenceItem(
-            evidence_id=f"EV_{source_type.upper()}_{uuid.uuid4().hex[:8]}", student_id=student_id, skill_id=skill_id,
+            evidence_id=evidence_id or f"EV_{source_type.upper()}_{uuid.uuid4().hex[:8]}", student_id=student_id, skill_id=skill_id,
             source_type=source_type, score=float(score), reliability=1.0, attempts=1,
             recorded_at=datetime.now(timezone.utc), reliability_tier=reliability_tier, notes=notes)
         self.evidence_ledger.setdefault(student_id, []).append(ev)

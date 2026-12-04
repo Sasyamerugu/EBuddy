@@ -28,14 +28,25 @@ class RuleEngine(IRuleEngine):
         completed_set = set(completed_course_ids)
         return required.issubset(completed_set)
 
+    def regular_credit_cap(self) -> float:
+        return float(self._rule_params("RULE_SEM_CREDIT_CAP_REGULAR").get("max_credits", 26.0))
+
+    def probation_credit_cap(self) -> float:
+        return float(self._rule_params("RULE_SEM_CREDIT_CAP_PROBATION").get("max_credits", 18.0))
+
+    def probation_cgpa_threshold(self) -> float:
+        return float(self._rule_params("RULE_SEM_CREDIT_CAP_PROBATION").get("cgpa_threshold", 6.0))
+
     def check_credit_cap(self, student: StudentProfile, total_semester_credits: float) -> bool:
-        # Default: 16-26 normal, overload up to 30 with CGPA >= 8.5
+        reg = self._rule_params("RULE_SEM_CREDIT_CAP_REGULAR")
         cgpa = student.cgpa or 7.0
-        if cgpa >= 8.50:
-            return total_semester_credits <= 30.0
-        elif cgpa < 6.00 or student.backlogs > 0:
-            return total_semester_credits <= 18.0
-        return total_semester_credits <= 26.0
+        min_overload_cgpa = float(reg.get("min_cgpa_for_overload", 8.5))
+        max_overload = float(reg.get("max_overload_credits", 30.0))
+        if cgpa >= min_overload_cgpa and student.backlogs == 0:
+            return total_semester_credits <= max_overload
+        if cgpa < self.probation_cgpa_threshold() or student.backlogs > 0:
+            return total_semester_credits <= self.probation_credit_cap()
+        return total_semester_credits <= self.regular_credit_cap()
 
     def _rule_params(self, rule_id: str) -> dict:
         import json

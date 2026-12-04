@@ -439,8 +439,9 @@ def practice(student_id: str, req: PracticeRequest):
         raise HTTPException(status_code=404, detail="Question not found in this track's bank.")
     correct = req.answer.strip().lower() == q["correct_option_text"].strip().lower()
     before = plan_service.get_or_create(student_id).version
-    diagnostic_service.add_evidence(student_id, q["kb_skill_id"], "quiz", 100.0 if correct else 0.0, notes=f"Track question {q['question_id']}")
-    persistence.insert_evidence(student_id, q["kb_skill_id"], "quiz", 100.0 if correct else 0.0, "strong", f"Track question {q['question_id']}")
+    db_id = persistence.insert_evidence(student_id, q["kb_skill_id"], "quiz", 100.0 if correct else 0.0, "strong", f"Track question {q['question_id']}")
+    diagnostic_service.add_evidence(student_id, q["kb_skill_id"], "quiz", 100.0 if correct else 0.0, notes=f"Track question {q['question_id']}",
+                                    evidence_id=f"EV_DB_{db_id}" if db_id else None)
     res = plan_service.create_or_update_plan(student_id, trigger="practice_answer")
     return {"is_correct": correct, "correct_answer": q["correct_option_text"], "explanation": q["explanation"],
             "skill_id": q["kb_skill_id"], "old_version": before, "new_version": res["version"],
@@ -567,9 +568,10 @@ def add_evidence(student_id: str, req: EvidenceRequest):
     if not 0 <= req.score <= 100:
         raise HTTPException(status_code=400, detail="score must be between 0 and 100")
     before = plan_service.get_or_create(student_id).version
-    ev = diagnostic_service.add_evidence(student_id, req.skill_id, req.source_type, req.score, notes=req.notes)
     tier = reliability_tier_for(req.source_type)
-    persistence.insert_evidence(student_id, req.skill_id, req.source_type, req.score, tier, req.notes)
+    db_id = persistence.insert_evidence(student_id, req.skill_id, req.source_type, req.score, tier, req.notes)
+    ev = diagnostic_service.add_evidence(student_id, req.skill_id, req.source_type, req.score, notes=req.notes,
+                                         evidence_id=f"EV_DB_{db_id}" if db_id else None)
     res = plan_service.create_or_update_plan(student_id, trigger=f"evidence:{req.source_type}", reasons=[
         f"New {req.source_type} evidence ({tier} reliability): {req.score:.0f}% on {plan_service.planner.skill_names[req.skill_id]}."])
     return {"evidence_id": ev.evidence_id, "reliability_tier": tier, "old_version": before, "new_version": res["version"],

@@ -158,9 +158,12 @@ def recommend(student: Dict[str, Any], query: Optional[str] = None, top_k: int =
             rejected.append({"course_id": cid, "reason": "Course is in student's avoid list"})
             continue
 
-        # Check if placeholder
+        # Check if placeholder or unmapped
         if c_info is not None and bool(c_info.get("is_placeholder", False)):
             rejected.append({"course_id": cid, "reason": "Course is marked as a placeholder"})
+            continue
+        if c_info is not None and str(c_info.get("status", "")).lower() == "unmapped":
+            rejected.append({"course_id": cid, "reason": "Course is unmapped (no skill match)"})
             continue
 
         # Check semester parity offering (only if rows exist for this course in course_offering.csv)
@@ -260,7 +263,7 @@ def recommend(student: Dict[str, Any], query: Optional[str] = None, top_k: int =
         code = str(c_info.get("course_code", cid)) if c_info is not None else cid
         if cid in completed or code in completed or cid in avoid_list or code in avoid_list:
             continue
-        if c_info is not None and bool(c_info.get("is_placeholder", False)):
+        if c_info is not None and (bool(c_info.get("is_placeholder", False)) or str(c_info.get("status", "")).lower() == "unmapped"):
             continue
         future_valid_cids.append(cid)
 

@@ -464,7 +464,7 @@ CREATE TABLE IF NOT EXISTS plan.plan (
     version INT NOT NULL DEFAULT 1,
     status VARCHAR(20) NOT NULL DEFAULT 'draft', -- draft, active, archived
     trigger VARCHAR(50) NOT NULL CHECK (
-        trigger IN ('initial','manual_regen','admin_edit','course_edit','rule_edit','db_edit','goal_switch',
+        trigger IN ('initial','manual_regen','admin_edit','course_edit','course_added','rule_edit','db_edit','goal_switch',
                     'practice_answer','diagnostic_complete','proposal_commit')
         OR trigger LIKE 'simulator:%' OR trigger LIKE 'evidence:%' OR trigger LIKE 'proposal:%'),
     created_at TIMESTAMP WITH TIME ZONE DEFAULT CURRENT_TIMESTAMP,
@@ -503,7 +503,7 @@ CREATE TABLE IF NOT EXISTS plan.plan_diff (
     old_plan_id VARCHAR(100) REFERENCES plan.plan(plan_id),
     new_plan_id VARCHAR(100) REFERENCES plan.plan(plan_id),
     trigger VARCHAR(50) NOT NULL CHECK (
-        trigger IN ('initial','manual_regen','admin_edit','course_edit','rule_edit','db_edit','goal_switch',
+        trigger IN ('initial','manual_regen','admin_edit','course_edit','course_added','rule_edit','db_edit','goal_switch',
                     'practice_answer','diagnostic_complete','proposal_commit')
         OR trigger LIKE 'simulator:%' OR trigger LIKE 'evidence:%' OR trigger LIKE 'proposal:%'),
     changes JSONB NOT NULL,
@@ -636,7 +636,7 @@ BEGIN
             target_student := NEW.student_id;
             ent_id := NEW.student_id;
         END IF;
-    ELSIF TG_TABLE_NAME = 'course' THEN
+    ELSIF TG_TABLE_NAME IN ('course', 'course_prerequisite', 'course_skill', 'course_offering', 'slot_option') THEN
         IF TG_OP = 'DELETE' THEN
             ent_id := OLD.course_id;
         ELSE
@@ -712,6 +712,26 @@ FOR EACH ROW EXECUTE FUNCTION ops.notify_reprocess_event();
 DROP TRIGGER IF EXISTS trg_kb_course ON kb.course;
 CREATE TRIGGER trg_kb_course
 AFTER INSERT OR UPDATE OR DELETE ON kb.course
+FOR EACH ROW EXECUTE FUNCTION ops.notify_reprocess_event();
+
+DROP TRIGGER IF EXISTS trg_kb_course_prerequisite ON kb.course_prerequisite;
+CREATE TRIGGER trg_kb_course_prerequisite
+AFTER INSERT OR UPDATE OR DELETE ON kb.course_prerequisite
+FOR EACH ROW EXECUTE FUNCTION ops.notify_reprocess_event();
+
+DROP TRIGGER IF EXISTS trg_kb_course_skill ON kb.course_skill;
+CREATE TRIGGER trg_kb_course_skill
+AFTER INSERT OR UPDATE OR DELETE ON kb.course_skill
+FOR EACH ROW EXECUTE FUNCTION ops.notify_reprocess_event();
+
+DROP TRIGGER IF EXISTS trg_kb_slot_option ON kb.slot_option;
+CREATE TRIGGER trg_kb_slot_option
+AFTER INSERT OR UPDATE OR DELETE ON kb.slot_option
+FOR EACH ROW EXECUTE FUNCTION ops.notify_reprocess_event();
+
+DROP TRIGGER IF EXISTS trg_kb_course_offering ON kb.course_offering;
+CREATE TRIGGER trg_kb_course_offering
+AFTER INSERT OR UPDATE OR DELETE ON kb.course_offering
 FOR EACH ROW EXECUTE FUNCTION ops.notify_reprocess_event();
 
 DROP TRIGGER IF EXISTS trg_kb_academic_rule ON kb.academic_rule;

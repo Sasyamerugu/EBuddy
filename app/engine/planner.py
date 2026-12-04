@@ -547,15 +547,18 @@ class Planner(IPlanner):
         cons = self.parse_constraints(constraints)
         avoid_courses: Set[str] = cons["avoid"]
         not_together_pairs: List[Set[str]] = cons["not_together"]
+        reg_cap = self.rule_engine.regular_credit_cap()
+        prob_cap = self.rule_engine.probation_credit_cap()
+        prob_cgpa = self.rule_engine.probation_cgpa_threshold()
         student_cap: Optional[float] = None
         if cons["credit_cap"] is not None:
             student_cap = cons["credit_cap"] - cons["headroom"]
         elif cons["headroom"] > 0.0:
-            student_cap = INSTITUTE_REGULAR_CAP - cons["headroom"]
+            student_cap = reg_cap - cons["headroom"]
         weekly_cap: Optional[float] = cons["weekly_hours"]
 
-        on_probation = (student.cgpa is not None and student.cgpa < 6.0)
-        institute_cap = INSTITUTE_PROBATION_CAP if on_probation else INSTITUTE_REGULAR_CAP
+        on_probation = (student.cgpa is not None and student.cgpa < prob_cgpa)
+        institute_cap = prob_cap if on_probation else reg_cap
         institute_rule = "RULE_SEM_CREDIT_CAP_PROBATION" if on_probation else "RULE_SEM_CREDIT_CAP_REGULAR"
 
         state_map = {s.skill_id: s for s in (skill_states or [])}

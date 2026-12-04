@@ -7,7 +7,7 @@
 #   API docs  http://localhost:8000/docs
 #   Adminer   http://localhost:8080           (ADMINER_PORT)  server: db  user/password/database below
 #
-# linux/amd64, CPU only (no GPU). No .env file is required: every value has a default and the
+# CPU only (no GPU). No .env file is required: every value has a default and the
 # app runs in offline deterministic mode until LLM_API_KEY is provided (the model defaults to openai/gpt-5-mini).
 # ==============================================================================
 services:

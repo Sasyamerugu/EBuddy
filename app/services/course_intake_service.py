@@ -225,9 +225,13 @@ class CourseIntakeService:
 
             # 4. update the links for this course only
             info = {"credits": credits, "title": title, "display_code": cid, "code_conflict": False, "status": status,
-                    "department_id": (req.get("department_id") or cid[:2]).upper()}
+                    "department_id": (req.get("department_id") or cid[:2]).upper(),
+                    "syllabus_text": syllabus, "learning_objectives": objectives}
             planner.course_info[cid] = info
             validator.valid_courses[cid] = {"credits": credits, "title": title, "display_code": cid}
+            from app.kb.course_notes import course_notes
+            course_notes.upsert_course(cid, title=title, credits=credits, display_code=cid,
+                                       department_id=info["department_id"], status=status)
             for p in prereqs:
                 validator.prereqs.setdefault(cid, []).append(p)
                 planner.rule_engine.prereqs.setdefault(cid, set()).add(p)
@@ -258,6 +262,13 @@ class CourseIntakeService:
                     logger.debug("course repo %s not updated for %s", type(repo).__name__, cid, exc_info=True)
 
             self._persist(cid, title, credits, info["department_id"], syllabus, objectives, status, skills, prereqs, slot_id, new_skill)
+            try:
+                from app.recommender.kb import invalidate_recommender_cache
+                invalidate_recommender_cache()
+            except Exception:
+                pass
+            from app.db import persistence
+            persistence.mark_plans_stale(course_id=cid, exclude_students=list(plan_service.plans.keys()))
 
             # 5. re-plan only the affected students
             affected = []

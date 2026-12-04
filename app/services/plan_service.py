@@ -70,8 +70,79 @@ class PlanService:
         self.version_log: Dict[str, List[Dict[str, Any]]] = {}
         self.input_snapshots: Dict[str, Dict[str, Any]] = {}
         self.goal_requirements: Dict[str, List[GoalRequirement]] = {}
+        self._stale_restored: set = set()
         self._lock = threading.RLock()
         self._load_requirements()
+        self.apply_db_overlay()
+
+    def apply_db_overlay(self):
+        """Overlays persisted PostgreSQL KB changes onto in-memory planner/validator on startup."""
+        if not persistence.db_available():
+            return
+        ov = persistence.fetch_kb_overlay()
+        if not ov:
+            return
+        from app.kb.course_notes import course_notes
+        from app.contracts.kb import Course
+        from app.services.course_intake_service import course_intake_service
+        p, v = self.planner, self.validator
+        for sk in ov.get("skills", []):
+            sid = sk["skill_id"]
+            if sid not in p.skill_names:
+                p.skill_names[sid] = sk["name"]
+                course_intake_service.added_skills[sid] = sk
+        for c in ov.get("courses", []):
+            cid = c["course_id"]
+            p.course_info[cid] = {
+                "credits": c["credits"], "title": c["title"],
+                "display_code": c.get("display_code") or cid,
+                "code_conflict": bool(c.get("code_conflict", False)),
+                "status": c.get("status") or "verified",
+                "department_id": c.get("department_id") or cid[:2],
+                "syllabus_text": c.get("syllabus_text") or "",
+                "learning_objectives": c.get("learning_objectives") or "",
+            }
+            v.valid_courses[cid] = {"credits": c["credits"], "title": c["title"], "display_code": c.get("display_code") or cid}
+            course_notes.upsert_course(cid, title=c["title"], credits=c["credits"],
+                                       display_code=c.get("display_code") or cid,
+                                       department_id=c.get("department_id"), status=c.get("status"))
+            repo_c = self.agent_1.course_repo._courses.get(cid)
+            if repo_c is not None:
+                self.agent_1.course_repo._courses[cid] = repo_c.model_copy(update={"title": c["title"], "credits": c["credits"], "status": c.get("status") or repo_c.status})
+            else:
+                self.agent_1.course_repo._courses[cid] = Course(
+                    course_id=cid, course_code=c.get("display_code") or cid, display_code=c.get("display_code") or cid,
+                    title=c["title"], credits=c["credits"], department_id=c.get("department_id") or cid[:2],
+                    status=c.get("status") or "admin_added", source_id=c.get("source_id") or "ADMIN_ENTRY", verified=False,
+                )
+        # Rebuild course_skills, prereqs, slot_options from DB
+        p.course_skills.clear(); p.skill_courses.clear(); p.relevance_engine.course_skills.clear()
+        for cid, sid in ov.get("course_skills", []):
+            p.course_skills.setdefault(cid, []).append(sid)
+            p.skill_courses.setdefault(sid, []).append(cid)
+            p.relevance_engine.course_skills.setdefault(cid, set()).add(sid)
+        v.prereqs.clear(); p.rule_engine.prereqs.clear()
+        for cid, pid in ov.get("prereqs", []):
+            v.prereqs.setdefault(cid, []).append(pid)
+            p.rule_engine.prereqs.setdefault(cid, set()).add(pid)
+        p.slot_options.clear()
+        for slot_id, cid in ov.get("slot_options", []):
+            p.slot_options.setdefault(slot_id, []).append(cid)
+        if ov.get("offerings"):
+            by_c: Dict[str, List[Dict[str, Any]]] = {}
+            for o in ov["offerings"]:
+                by_c.setdefault(o["course_id"], []).append(o)
+            p.offering_overrides = by_c
+        for rid, params in ov.get("rules", []):
+            if rid in v.academic_rules:
+                v.academic_rules[rid]["parameters"] = params
+                p.rule_engine._rule_params(rid)
+                p.rule_engine._rules_cache[rid] = params
+        try:
+            from app.recommender.kb import invalidate_recommender_cache
+            invalidate_recommender_cache()
+        except Exception:
+            pass
 
     def _load_requirements(self):
         self.goal_requirements.clear()
@@ -85,7 +156,7 @@ class PlanService:
                         importance=float(r.get("importance", 1.0)), source_id=r.get("source_id", "DESIGN_TEAM")))
 
     def reset(self):
-        self.plans.clear(); self.plan_history.clear(); self.version_log.clear(); self.input_snapshots.clear()
+        self.plans.clear(); self.plan_history.clear(); self.version_log.clear(); self.input_snapshots.clear(); self._stale_restored.clear()
 
     def requirements_for(self, goal_id: str) -> List[GoalRequirement]:
         reqs = self.goal_requirements.get(goal_id)
@@ -423,6 +494,8 @@ class PlanService:
                 return self.plans[student_id]
             self.plans[student_id] = restored[-1]
             self.plan_history[student_id] = restored[:-1]
+            if rows[-1].get("status") == "stale":
+                self._stale_restored.add(student_id)
             self.version_log[student_id] = [{
                 "version": p.version, "plan_id": p.plan_id, "trigger": trig.get(p.plan_id, "restored"),
                 "summary": p.plan_diff.summary if p.plan_diff else "", "reasons": list(p.plan_diff.reasons) if p.plan_diff else [],
@@ -452,8 +525,20 @@ class PlanService:
                     onboarding_service.ensure_student_onboarded(student_id)
                     plan = self.restore_from_db(student_id)
                     if plan is not None:
+                        if student_id in self._stale_restored:
+                            self._stale_restored.discard(student_id)
+                            self.create_or_update_plan(student_id, trigger="course_edit",
+                                                       reasons=["Course or academic rule data changed; plan rebuilt."])
+                            return self.plans[student_id]
                         return plan
                     self.create_or_update_plan(student_id, trigger="initial")
+                    plan = self.plans[student_id]
+        elif student_id in self._stale_restored:
+            with self._lock:
+                if student_id in self._stale_restored:
+                    self._stale_restored.discard(student_id)
+                    self.create_or_update_plan(student_id, trigger="course_edit",
+                                               reasons=["Course or academic rule data changed; plan rebuilt."])
                     plan = self.plans[student_id]
         return plan
 
