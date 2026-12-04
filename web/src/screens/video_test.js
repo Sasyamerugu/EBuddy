@@ -1,5 +1,5 @@
 import { api } from '../api/client.js';
-import { badge, empty, errorBox, esc, needStudent, pageHeader, plural, ring, section, stat } from '../ui.js';
+import { badge, empty, errorBox, esc, needStudent, pageHeader, plural, ring, section, stat, renderAdaptiveOfferCard, renderAdaptiveTierBadge, wireAdaptiveActions } from '../ui.js';
 
 const LETTERS = ['A', 'B', 'C', 'D'];
 
@@ -608,9 +608,20 @@ export function renderVideoTest(container, state, navigate) {
     const questions = review.questions || [];
     const breakdown = review.concept_breakdown || [];
     let filter = 'all';
+    let offerState = review.offer && review.offer.status === 'pending'
+      ? review.offer
+      : (review.adaptive_state && review.adaptive_state.pending_offer && review.adaptive_state.pending_offer.status === 'pending'
+        ? review.adaptive_state.pending_offer
+        : null);
+    let offerConfirmMsg = '';
 
     function draw() {
       const filtered = questions.filter((q) => filter === 'all' || q.status === filter);
+      const adaptiveState = review.adaptive_state || null;
+      const conceptLabel = review.conceptual_pct != null ? `${Math.round(review.conceptual_pct)}%` : 'n/a';
+      const conceptSub = review.conceptual_pct != null ? `${review.conceptual_n || 0} conceptual Qs` : `Fewer than 3 Qs (${review.conceptual_n || 0})`;
+      const appliedLabel = review.applied_pct != null ? `${Math.round(review.applied_pct)}%` : 'n/a';
+      const appliedSub = review.applied_pct != null ? `${review.applied_n || 0} applied Qs` : `Fewer than 3 Qs (${review.applied_n || 0})`;
       root.innerHTML = `
         ${pageHeader({
           eyebrow: `Test Review · ${esc(review.video_id)}`,
@@ -630,17 +641,20 @@ export function renderVideoTest(container, state, navigate) {
               <div class="pill-row" style="margin-bottom:6px;">
                 ${badge(review.passed ? `Passed (>= ${Math.round(review.pass_percentage)}%)` : `Below ${Math.round(review.pass_percentage)}% target`, review.passed ? 'success' : 'warning')}
                 ${badge('Synced to Progress & Plan', 'info')}
+                ${renderAdaptiveTierBadge(adaptiveState)}
               </div>
               <h3 style="margin:2px 0;">You scored ${Math.round(review.score_percentage)}% (${review.correct_count} out of ${review.total_questions})</h3>
               <p class="small muted">Time taken: ${formatDuration(review.time_taken_seconds || 0)} · <a href="#progress">See skill mastery →</a></p>
             </div>
           </div>
           <div class="vt-result-kpis">
-            ${stat('Correct', esc(review.correct_count), 'Green below')}
-            ${stat('Incorrect', esc(review.incorrect_count), 'Review explanation')}
-            ${stat('Unattempted', esc(review.unattempted_count), 'Skipped')}
+            ${stat('Overall', `${Math.round(review.score_percentage)}%`, `${review.correct_count}/${review.total_questions} correct`)}
+            ${stat('Conceptual', esc(conceptLabel), esc(conceptSub))}
+            ${stat('Applied', esc(appliedLabel), esc(appliedSub))}
           </div>
         </div>
+
+        ${offerState ? renderAdaptiveOfferCard(offerState) : (offerConfirmMsg ? `<div class="alert alert-info" style="margin-top:12px;">${esc(offerConfirmMsg)}</div>` : '')}
 
         ${breakdown.length ? section('Concept Performance Breakdown', `
           <div class="vt-concept-grid">
@@ -712,6 +726,16 @@ export function renderVideoTest(container, state, navigate) {
       if (retakeBtn) retakeBtn.addEventListener('click', () => startOrResume(true));
       root.querySelectorAll('[data-filter]').forEach((b) => {
         b.addEventListener('click', () => { filter = b.dataset.filter; draw(); });
+      });
+      wireAdaptiveActions(root, api, state.studentId, (res) => {
+        offerState = null;
+        if (review.adaptive_state && res && res.tier) {
+          review.adaptive_state.tier = res.tier;
+          review.adaptive_state.tier_label = res.tier_label;
+          review.adaptive_state.pending_offer = null;
+        }
+        offerConfirmMsg = (res && res.message) || 'Updated.';
+        draw();
       });
     }
 

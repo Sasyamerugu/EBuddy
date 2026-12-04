@@ -2,7 +2,7 @@ import { api } from '../api/client.js';
 import { celebrateNewlyProven } from '../buddy.js';
 import { readinessCardHtml } from '../engage.js';
 import { computeTrackers, trackerList } from '../tracker.js';
-import { plural, esc, badge, skill, needStudent, errorBox, tierBadge, md, pageHeader, section, ring, stackBar, tabs, wireTabs, empty } from '../ui.js';
+import { plural, esc, badge, skill, needStudent, errorBox, tierBadge, md, pageHeader, section, ring, stackBar, tabs, wireTabs, empty, renderAdaptiveTierBadge, renderAdaptiveOfferCard, renderActiveRevisionBanner, wireAdaptiveActions } from '../ui.js';
 
 const STATUS = {
   demonstrated: ['Proven', 'success'], course_completed_only: ['Passed, not proven yet', 'warning'],
@@ -64,6 +64,12 @@ export function renderProgress(container, state) {
       const cc = d.course_completion; const pf = d.proficiency; const th = pf.thresholds;
       const relevant = cc.goal_relevant_completed.length + cc.goal_relevant_in_progress.length;
       const tierCount = (t) => d.evidence.filter((e) => e.reliability_tier === t).length;
+      const adaptive = d.adaptive_state || null;
+      const adaptiveBox = adaptive ? `<div class="card" style="margin-bottom:12px;">
+        <div class="pill-row">${renderAdaptiveTierBadge(adaptive)}${adaptive.tier !== 'A' ? `<span class="chip">Return streak: ${adaptive.streak_count}/${adaptive.streak_target} at 60%+</span>` : '<span class="chip">Default path active</span>'}</div>
+        ${adaptive.pending_offer ? renderAdaptiveOfferCard(adaptive.pending_offer) : ''}
+        ${adaptive.active_revision ? renderActiveRevisionBanner(adaptive.active_revision) : ''}
+      </div>` : '';
       body.className = '';
       body.innerHTML = `
         ${pageHeader({
@@ -73,6 +79,7 @@ export function renderProgress(container, state) {
           actions: '<a class="btn btn-primary" href="#learn">Practise →</a>'
         })}
         ${flash}
+        ${adaptiveBox}
         <div class="card goal-progress" id="goal-progress">
           <div class="gp-top"><div class="gp-pct"><strong>${trk.goal.pct}%</strong><span>of your goal done</span></div>
             <div><div class="eyebrow">Goal progress · Semesters 1-8</div><h3 style="margin:2px 0 2px;">${esc(d.goal_name)}</h3>
@@ -135,6 +142,7 @@ export function renderProgress(container, state) {
         ])}</div></details>`;
 
       wireTabs(body);
+      wireAdaptiveActions(body, api, state.studentId, () => load());
       celebrateNewlyProven(state.studentId, pf.skills);
       body.querySelectorAll('[data-add-result]').forEach((b) => b.addEventListener('click', () => {
         const box = body.querySelector('#ev-add').closest('details');

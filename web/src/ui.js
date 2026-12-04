@@ -276,3 +276,94 @@ export function downloadCsv(filename, text) {
   a.href = url; a.download = filename; document.body.appendChild(a); a.click(); a.remove();
   setTimeout(() => URL.revokeObjectURL(url), 1000);
 }
+
+// ------------------------------------------------------------------ SDE adaptive routing UI helpers
+export function renderAdaptiveTierBadge(adaptiveState) {
+  if (!adaptiveState || !adaptiveState.tier) return '';
+  const tier = adaptiveState.tier;
+  const kind = tier === 'A' ? 'info' : (tier === 'B' ? 'warning' : 'success');
+  return badge(adaptiveState.tier_label || `Tier ${tier}`, kind);
+}
+
+export function renderAdaptiveOfferCard(offer) {
+  if (!offer || offer.status !== 'pending') return '';
+  const p = offer.payload || {};
+  let title = 'Suggested learning adjustment';
+  let acceptLabel = 'Accept';
+  let alertCls = 'alert-warning';
+  if (offer.kind === 'switch') {
+    title = `Switch upcoming steps to ${p.target_tier_label || `Tier ${p.target_tier || 'B'}`}`;
+    acceptLabel = `Switch to Tier ${p.target_tier || 'B'}`;
+  } else if (offer.kind === 'return') {
+    title = `Return upcoming steps to ${p.target_tier_label || 'Tier A'}`;
+    acceptLabel = 'Return to Tier A';
+    alertCls = 'alert-success';
+  } else if (offer.kind === 'relearn') {
+    title = `Revise Step ${offer.step_number || p.step_number || ''}${p.topic ? ` · ${p.topic}` : ''}`;
+    acceptLabel = 'Pause later steps & revise';
+  }
+  const weak = Array.isArray(p.weak_subtopics) ? p.weak_subtopics : [];
+  return `<div class="alert ${alertCls} adaptive-offer-card" data-offer-box="${esc(offer.offer_id)}" style="margin-top:12px;">
+    <div class="pill-row" style="margin-bottom:4px;">${badge(offer.kind.toUpperCase(), offer.kind === 'return' ? 'success' : 'warning')}<strong>${esc(title)}</strong></div>
+    ${p.reason ? `<p class="small" style="margin:4px 0;">${esc(p.reason)}</p>` : ''}
+    ${weak.length ? `<div class="pill-row small" style="margin:6px 0;"><span class="muted">Weak sub-topics:</span>${weak.map((w) => `<span class="chip">${esc(w)}</span>`).join('')}</div>` : ''}
+    <div class="filters" style="margin-top:8px;">
+      <button type="button" class="btn btn-primary btn-sm" data-offer-accept="${esc(offer.offer_id)}">${esc(acceptLabel)}</button>
+      <button type="button" class="btn btn-outline btn-sm" data-offer-decline="${esc(offer.offer_id)}">Decline</button>
+    </div>
+    <div class="small" data-offer-msg="${esc(offer.offer_id)}" style="margin-top:6px;"></div>
+  </div>`;
+}
+
+export function renderActiveRevisionBanner(rev) {
+  if (!rev || rev.status !== 'active') return '';
+  const weak = Array.isArray(rev.weak_subtopics) ? rev.weak_subtopics : [];
+  return `<div class="alert alert-warning adaptive-revision-banner" data-revision-box="${esc(rev.step_number)}" style="margin-top:10px;">
+    <div class="pill-row">${badge('Revision', 'warning')}<strong>Step ${esc(rev.step_number)} is under revision — later steps are On hold</strong></div>
+    ${weak.length ? `<div class="pill-row small" style="margin-top:6px;"><span class="muted">Focus on:</span>${weak.map((w) => `<span class="chip">${esc(w)}</span>`).join('')}</div>` : ''}
+    <div class="filters" style="margin-top:8px;">
+      <button type="button" class="btn btn-primary btn-sm" data-rev-complete="done_revising" data-rev-step="${esc(rev.step_number)}">Done revising, continue</button>
+      <button type="button" class="btn btn-outline btn-sm" data-rev-complete="move_ahead" data-rev-step="${esc(rev.step_number)}">Move ahead</button>
+    </div>
+  </div>`;
+}
+
+export function wireAdaptiveActions(rootEl, api, studentId, onUpdated) {
+  if (!rootEl) return;
+  rootEl.querySelectorAll('[data-offer-accept], [data-offer-decline]').forEach((btn) => {
+    btn.addEventListener('click', async () => {
+      const isAccept = btn.hasAttribute('data-offer-accept');
+      const offerId = isAccept ? btn.dataset.offerAccept : btn.dataset.offerDecline;
+      const box = rootEl.querySelector(`[data-offer-box="${CSS.escape(offerId)}"]`);
+      const msgEl = rootEl.querySelector(`[data-offer-msg="${CSS.escape(offerId)}"]`);
+      if (box) box.querySelectorAll('button').forEach((b) => { b.disabled = true; });
+      try {
+        const res = isAccept
+          ? await api.acceptOffer(studentId, offerId)
+          : await api.declineOffer(studentId, offerId);
+        if (msgEl) msgEl.textContent = res.message || (isAccept ? 'Applied.' : 'Declined.');
+        if (typeof onUpdated === 'function') onUpdated(res);
+      } catch (err) {
+        if (msgEl) msgEl.innerHTML = `<span class="text-error">${esc(err.message || err)}</span>`;
+        if (box) box.querySelectorAll('button').forEach((b) => { b.disabled = false; });
+      }
+    });
+  });
+  rootEl.querySelectorAll('[data-rev-complete]').forEach((btn) => {
+    btn.addEventListener('click', async () => {
+      const action = btn.dataset.revComplete;
+      const stepNum = btn.dataset.revStep ? Number(btn.dataset.revStep) : null;
+      const box = btn.closest('.adaptive-revision-banner');
+      if (box) box.querySelectorAll('button').forEach((b) => { b.disabled = true; });
+      try {
+        const res = await api.completeRevision(studentId, stepNum, action);
+        if (typeof onUpdated === 'function') onUpdated(res);
+      } catch (err) {
+        if (box) {
+          box.querySelectorAll('button').forEach((b) => { b.disabled = false; });
+          box.insertAdjacentHTML('beforeend', `<div class="small text-error" style="margin-top:6px;">${esc(err.message || err)}</div>`);
+        }
+      }
+    });
+  });
+}

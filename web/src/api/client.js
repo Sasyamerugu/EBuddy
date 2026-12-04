@@ -112,6 +112,21 @@ class ApiClient {
   getVideoAttemptReview(id, attemptId) {
     return this._get(`/api/v2/students/${encodeURIComponent(id)}/video-test-attempts/${encodeURIComponent(attemptId)}/review`);
   }
+  getAdaptiveState(id) {
+    return this._get(`/api/v2/students/${encodeURIComponent(id)}/adaptive-state`);
+  }
+  listOffers(id) {
+    return this._get(`/api/v2/students/${encodeURIComponent(id)}/offers`);
+  }
+  acceptOffer(id, offerId) {
+    return this._send('POST', `/api/v2/students/${encodeURIComponent(id)}/offers/${encodeURIComponent(offerId)}/accept`, {});
+  }
+  declineOffer(id, offerId) {
+    return this._send('POST', `/api/v2/students/${encodeURIComponent(id)}/offers/${encodeURIComponent(offerId)}/decline`, {});
+  }
+  completeRevision(id, stepNumber = null, action = 'done_revising') {
+    return this._send('POST', `/api/v2/students/${encodeURIComponent(id)}/revision/complete`, { step_number: stepNumber, action });
+  }
   recommendations(id, query) { return this._get(`/api/v2/students/${encodeURIComponent(id)}/recommendations${query ? `?query=${encodeURIComponent(query)}` : ''}`); }
   books(id) { return this._get(`/api/v2/students/${encodeURIComponent(id)}/books`); }
   getProgress(id) { return this._get(`/api/v2/students/${encodeURIComponent(id)}/progress`); }
