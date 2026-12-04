@@ -175,6 +175,7 @@ class ApiClient {
   adminEditStudent(id, data) { return this._send('PATCH', `/api/admin/students/${encodeURIComponent(id)}`, data); }
   adminEditEvidence(id, data) { return this._send('PATCH', `/api/admin/students/${encodeURIComponent(id)}/evidence`, data); }
   adminCourses(q, offset = 0, limit = 40) { return this._get(`/api/admin/courses?q=${encodeURIComponent(q || '')}&offset=${offset}&limit=${limit}`); }
+  adminCourse(courseId) { return this._get(`/api/admin/courses/${encodeURIComponent(courseId)}`); }
   adminEditCourse(courseId, data) { return this._send('PATCH', `/api/admin/courses/${encodeURIComponent(courseId)}`, data); }
   adminRules() { return this._get('/api/admin/rules'); }
   adminAddCourse(data) { return this._send('POST', '/api/admin/courses', data); }

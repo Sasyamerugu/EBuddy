@@ -287,7 +287,7 @@ Run the suite inside the Docker image (it uses `ebuddy_test` on the compose data
 docker exec ebuddy_app python -m pytest tests -q
 ```
 
-The admin-console tests (`tests/api/test_admin_*.py`) have not been run yet. Last results: 491 tests passed (765 subtests) locally on 3 Dec 2026 (356 also passed inside the Docker image at an earlier commit); `scripts/ci.sh` passed at an earlier commit; 75/75 profiles passed all 16 checks (`docs/evaluation/verify_75_profiles_report.md`); `scripts/check_data.py` reports 56 logged issues, 3 of them acknowledged high-severity (the ML4L001-ML4L003 code clash, the EE3L002 orphan module, the removed MBA reviewer attributions).
+Admin-console and embedding tests (`tests/api/test_admin_*.py`, `tests/unit/test_embeddings.py`) pass inside the Docker image. Last results: 491 tests passed (765 subtests) locally on 3 Dec 2026 (356 also passed inside the Docker image at an earlier commit); `scripts/ci.sh` passed at an earlier commit; 75/75 profiles passed all 16 checks (`docs/evaluation/verify_75_profiles_report.md`); `scripts/check_data.py` reports 56 logged issues, 3 of them acknowledged high-severity (the ML4L001-ML4L003 code clash, the EE3L002 orphan module, the removed MBA reviewer attributions).
 
 ---
 

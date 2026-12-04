@@ -68,6 +68,7 @@ class ChatService:
             {"event": "GATE 2027 Exam", "date": "2027-02-06", "verified": False}
         ]
 
+        reg_cap = plan_service.planner.rule_engine.regular_credit_cap()
         return {
             "student_id": student_id,
             "name": student.name if student else "Student",
@@ -91,7 +92,7 @@ class ChatService:
             "placeholder_fields": ["weekly_budget_hours", "current_phase", "readiness_status", "next_deadlines"],
             "next_deadlines": verified_deadlines,
             "institutional_rules": [
-                "RULE_SEM_CREDIT_CAP_REGULAR: 26 credits per regular semester (unsourced baseline, warning only)",
+                f"RULE_SEM_CREDIT_CAP_REGULAR: {reg_cap:g} credits per regular semester (unsourced baseline, warning only)",
                 "RULE_CGPA_PROTECTION: Priority review when score < 75% or during exam weeks"
             ]
         }
@@ -148,18 +149,24 @@ class ChatService:
         #    (ML4L001-ML4L003), so every course behind each code is described, each with its notes.
         from app.kb.course_notes import course_notes
         found: List[str] = []
+        p_info = plan_service.planner.course_info
         for code in dict.fromkeys(re.findall(r"\b[A-Z]{2}\d[A-Z]\d{3}(?:_[A-Z]+)?\b", msg_upper)):
-            for cid in course_notes.resolve(code):
-                if cid in self.course_repo._courses and cid not in found:
+            for cid in (course_notes.resolve(code) or ([code] if code in p_info else [])):
+                if (cid in self.course_repo._courses or cid in p_info) and cid not in found:
                     found.append(cid)
         if found:
             blocks = []
             for cid in found:
-                cinfo = self.course_repo._courses[cid]
-                lines = [f"**Course Information ({cinfo.display_code} - {cinfo.title}):**",
-                         f"- **Credits:** {cinfo.credits} | **L-T-P:** {cinfo.ltp or 'not recorded'}",
-                         f"- **Level:** {cinfo.level} | **Mode:** {cinfo.mode.capitalize()}",
-                         f"- **Citation:** {cinfo.student_citation()}"]
+                cinfo = self.course_repo._courses.get(cid)
+                if cinfo is not None:
+                    lines = [f"**Course Information ({cinfo.display_code} - {cinfo.title}):**",
+                             f"- **Credits:** {cinfo.credits} | **L-T-P:** {cinfo.ltp or 'not recorded'}",
+                             f"- **Level:** {cinfo.level} | **Mode:** {cinfo.mode.capitalize()}",
+                             f"- **Citation:** {cinfo.student_citation()}"]
+                else:
+                    raw_i = p_info[cid]
+                    lines = [f"**Course Information ({raw_i.get('display_code') or cid} - {raw_i.get('title', cid)}):**",
+                             f"- **Credits:** {raw_i.get('credits', 3.0)} | **Status:** {raw_i.get('status', 'admin_added')}"]
                 lines += [f"- **Note:** {n['text']}" for n in course_notes.notes_for(cid)]
                 blocks.append("\n".join(lines))
             return ("\n\n".join(blocks) +
@@ -183,9 +190,10 @@ class ChatService:
 
         # 3. Academic rule side question (e.g., "credit limit", "backlogs")
         if any(kw in msg_lower for kw in ["credit cap", "maximum credit", "credit limit", "how many credits"]):
+            reg_cap = plan_service.planner.rule_engine.regular_credit_cap()
             return (
                 "**Credit cap (RULE_SEM_CREDIT_CAP_REGULAR) [WARNING: unsourced_baseline]:**\n"
-                "The planner uses a baseline of 26 credits per regular semester. This value has not been confirmed "
+                f"The planner uses a baseline of {reg_cap:g} credits per regular semester. This value has not been confirmed "
                 "against the official Institute UG regulations, so plans that exceed it get a labelled warning, not a hard block. "
                 "Check the current limit and the overload procedure with the Academic Section.\n\n"
                 f"*(Any credit limit you set yourself is enforced as a hard limit in your plan for {pinned['goal_name']}.)*"
@@ -326,11 +334,12 @@ class ChatService:
                 if intent == Intent.PLAN_QUERY:
                     plan = plan_service.get_plan(student_id)
                     explanation = self.explainer.explain_recommendation("your current curriculum plan", card)
+                    reg_cap = plan_service.planner.rule_engine.regular_credit_cap()
                     resp_text = (
                         f"**Current Study Plan (Version {pinned['plan_version']}):**\n\n"
                         f"{explanation.short_summary}\n\n"
                         f"**Rationale:** {explanation.detailed_rationale}\n\n"
-                        f"*Academic Rule Compliance:* Checks prerequisites and your own credit limit as hard rules; the 26-credit "
+                        f"*Academic Rule Compliance:* Checks prerequisites and your own credit limit as hard rules; the {reg_cap:g}-credit "
                         f"semester cap is an unsourced baseline and only raises a labelled warning."
                     )
                 elif intent == Intent.GOAL_CHANGE:

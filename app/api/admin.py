@@ -141,6 +141,9 @@ class StudentEditRequest(BaseModel):
     credit_cap: Optional[float] = None
     clear_credit_cap: Optional[bool] = None
     goal_id: Optional[str] = None
+    aims: Optional[str] = None
+    interests: Optional[List[str]] = None
+    completed_courses: Optional[List[Dict[str, Any]]] = None
 
 class EvidenceEditRequest(BaseModel):
     evidence_id: Optional[str] = None     # edit an existing ledger row ...
@@ -151,6 +154,12 @@ class EvidenceEditRequest(BaseModel):
 class CourseEditRequest(BaseModel):
     credits: Optional[float] = None
     title: Optional[str] = None
+    syllabus_text: Optional[str] = None
+    learning_objectives: Optional[str] = None
+    prerequisites: Optional[List[str]] = None
+    skill_ids: Optional[List[str]] = None
+    elective_slots: Optional[List[str]] = None
+    offerings: Optional[List[Dict[str, Any]]] = None
 
 class RuleEditRequest(BaseModel):
     parameters: Dict[str, Any]
@@ -187,6 +196,8 @@ def get_student_detail(student_id: str):
     plan = plan_service.get_plan(student_id)
     return {
         "student": st.model_dump(mode="json"),
+        "aims": onboarding_service.aims_and_aspirations.get(student_id, st.aims),
+        "interests": onboarding_service.interests.get(student_id, []),
         "goal_id": onboarding_service.goals[student_id].goal_id, "goal_name": onboarding_service.goals[student_id].name,
         "weekly_hours_cap": cons["weekly_hours"], "credit_cap": cons["credit_cap"], "avoid_courses": sorted(cons["avoid"]),
         "transcript": onboarding_service.transcripts.get(student_id, []),
@@ -224,6 +235,23 @@ def update_student(student_id: str, req: StudentEditRequest):
         raise HTTPException(status_code=400, detail="name cannot be empty")
     if req.goal_id is not None and onboarding_service.goal_repo.get_by_id(req.goal_id) is None:
         raise HTTPException(status_code=400, detail=f"Unknown goal {req.goal_id}")
+    parsed_courses = None
+    if req.completed_courses is not None:
+        parsed_courses = []
+        known_courses = plan_service.planner.course_info
+        for item in req.completed_courses:
+            cid = str((item or {}).get("course_id") or "").strip().upper()
+            if cid not in known_courses:
+                raise HTTPException(status_code=400, detail=f"Unknown course_id in transcript: {cid}")
+            sem = int((item or {}).get("semester") or 1)
+            if not 1 <= sem <= 8:
+                raise HTTPException(status_code=400, detail=f"Transcript semester for {cid} must be between 1 and 8")
+            parsed_courses.append({
+                "course_id": cid,
+                "grade": str((item or {}).get("grade") or "B").strip() or "B",
+                "semester": sem,
+                "is_backlog": bool((item or {}).get("is_backlog", False)),
+            })
     plan_service.get_or_create(student_id)
 
     d = student.model_dump()
@@ -233,6 +261,12 @@ def update_student(student_id: str, req: StudentEditRequest):
         if v is not None and v != d.get(k):
             d[k] = v
             fields[k] = v
+    if req.aims is not None:
+        aims_val = req.aims.strip()
+        if aims_val != (d.get("aims") or ""):
+            d["aims"] = aims_val or None
+            fields["aims"] = d["aims"]
+        onboarding_service.aims_and_aspirations[student_id] = aims_val or "Excel in core engineering track"
     if "current_semester" in fields:
         d["year"] = (d["current_semester"] + 1) // 2
         fields["year"] = d["year"]
@@ -252,6 +286,18 @@ def update_student(student_id: str, req: StudentEditRequest):
     if req.goal_id is not None and req.goal_id != onboarding_service.goals[student_id].goal_id:
         onboarding_service.switch_goal(student_id, req.goal_id)
         changed.append("goal_id")
+    if req.interests is not None:
+        topics = [t.strip() for t in req.interests if t and t.strip()]
+        new_int = [{"topic": t, "weight": 1.0, "declared_strength": "moderate", "reliability_tier": "weak"} for t in topics]
+        onboarding_service.interests[student_id] = new_int
+        persistence.replace_interests(student_id, new_int)
+        changed.append("interests")
+    if parsed_courses is not None:
+        onboarding_service.transcripts[student_id] = parsed_courses
+        onboarding_service.completed_courses[student_id] = [c["course_id"] for c in parsed_courses if not c["is_backlog"]]
+        onboarding_service.backlog_courses[student_id] = [c["course_id"] for c in parsed_courses if c["is_backlog"]]
+        persistence.replace_completed_courses(student_id, parsed_courses)
+        changed.append("completed_courses")
 
     reprocess_result = reprocess_service.reprocess_student(
         student_id, f"Admin edited student profile ({', '.join(changed) or 'no field changed'}).", trigger="admin_edit")
@@ -285,15 +331,23 @@ def edit_evidence(student_id: str, req: EvidenceEditRequest):
         diagnostic_service.set_ledger(student_id, ledger)
         if old.evidence_id.startswith("EV_DB_"):
             persistence.update_evidence_score(int(old.evidence_id.split("_")[-1]), float(req.score))
+        ev_id = old.evidence_id
         reason = (f"Admin edited {old.source_type} score for {plan_service.planner.skill_names.get(old.skill_id, old.skill_id)}: "
                   f"{old.score:.0f} -> {req.score:.0f}.")
     else:
         if not req.skill_id or req.skill_id not in plan_service.planner.skill_names:
             raise HTTPException(status_code=400, detail="A valid skill_id (or an evidence_id) is required.")
-        diagnostic_service.add_evidence(student_id, req.skill_id, req.source_type or "diagnostic", req.score, notes="Added by admin")
-        persistence.insert_evidence(student_id, req.skill_id, req.source_type or "diagnostic", req.score, None, "Added by admin")
-        reason = f"Admin added {req.source_type} score {req.score:.0f} for {plan_service.planner.skill_names[req.skill_id]}."
-    return {"status": "success", "reprocess": reprocess_service.reprocess_student(student_id, reason, trigger="admin_edit")}
+        from app.engine.skill_state import reliability_tier_for
+        src = req.source_type or "diagnostic"
+        tier = reliability_tier_for(src)
+        db_id = persistence.insert_evidence(student_id, req.skill_id, src, req.score, tier, "Added by admin")
+        ev = diagnostic_service.add_evidence(
+            student_id, req.skill_id, src, req.score, notes="Added by admin",
+            evidence_id=f"EV_DB_{db_id}" if db_id else None,
+        )
+        ev_id = ev.evidence_id
+        reason = f"Admin added {src} score {req.score:.0f} for {plan_service.planner.skill_names[req.skill_id]}."
+    return {"status": "success", "evidence_id": ev_id, "reprocess": reprocess_service.reprocess_student(student_id, reason, trigger="admin_edit")}
 
 @router.post("/students/{student_id}/reprocess")
 def trigger_reprocessing(student_id: str, req: ReprocessRequest):
@@ -343,26 +397,115 @@ def list_courses(q: Optional[str] = None, limit: int = 40, offset: int = 0):
                 or ql in (r["display_code"] or "").lower()]
     return {"count": len(rows), "offset": offset, "limit": limit, "courses": rows[offset:offset + limit]}
 
+@router.get("/courses/added")
+def added_courses():
+    """Courses added through the admin page since the last reset, with the unmapped ones listed separately."""
+    from app.services.course_intake_service import course_intake_service
+    return {"added": list(course_intake_service.added.values()), "unmapped": course_intake_service.unmapped()}
+
+@router.get("/courses/{course_id}")
+def get_course_detail(course_id: str):
+    """Full editable details for one course (title, credits, syllabus, prerequisites, skills, slots, offerings)."""
+    from app.services.course_intake_service import course_intake_service
+    import csv, os
+    planner = plan_service.planner
+    if course_id not in planner.course_info:
+        raise HTTPException(status_code=404, detail=f"Course {course_id} not found.")
+    i = planner.course_info[course_id]
+    syllabus = i.get("syllabus_text")
+    objectives = i.get("learning_objectives")
+    if syllabus is None or objectives is None:
+        meta = course_intake_service.added.get(course_id, {})
+        syllabus = meta.get("syllabus", "") if syllabus is None else syllabus
+        objectives = meta.get("learning_objectives", "") if objectives is None else objectives
+        if not syllabus and os.path.exists(os.path.join("data", "seed", "kb", "course.csv")):
+            with open(os.path.join("data", "seed", "kb", "course.csv"), encoding="utf-8") as f:
+                for r in csv.DictReader(f):
+                    if r["course_id"] == course_id:
+                        syllabus = syllabus or r.get("syllabus_text", "")
+                        objectives = objectives or r.get("learning_objectives", "")
+                        break
+    offerings = getattr(planner, "offering_overrides", {}).get(course_id)
+    if offerings is None:
+        offerings = []
+        off_path = os.path.join("data", "seed", "kb", "course_offering.csv")
+        if os.path.exists(off_path):
+            with open(off_path, encoding="utf-8") as f:
+                for r in csv.DictReader(f):
+                    if r["course_id"] == course_id:
+                        offerings.append({"semester_number": int(float(r["semester_number"])), "parity": r["parity"], "track": r.get("track") or "ALL"})
+    return {
+        "course_id": course_id,
+        "title": i["title"],
+        "credits": i["credits"],
+        "status": i.get("status"),
+        "department_id": i.get("department_id") or None,
+        "display_code": i.get("display_code") or course_id,
+        "syllabus_text": syllabus or "",
+        "learning_objectives": objectives or "",
+        "prerequisites": sorted(set(plan_service.validator.prereqs.get(course_id, []))),
+        "skill_ids": list(planner.course_skills.get(course_id, [])),
+        "elective_slots": sorted(sl for sl, cids in planner.slot_options.items() if course_id in cids),
+        "offerings": offerings,
+        "source_id": _course_source(course_id),
+        "added_by_admin": course_id in course_intake_service.added,
+    }
+
 @router.patch("/courses/{course_id}")
 def edit_course(course_id: str, req: CourseEditRequest):
-    """Edits course data (credits / title); every loaded student whose plan uses the course is re-processed immediately."""
+    """Edits course data (title, credits, syllabus, prereqs, skills, slots, offerings); affected students are re-processed immediately."""
     from app.services.reprocess_service import reprocess_service
     from app.db import persistence
+    planner = plan_service.planner
     if req.credits is not None and not 0 < req.credits <= 12:
         raise HTTPException(status_code=400, detail="credits must be between 0 and 12")
     if req.title is not None:
         req.title = req.title.strip()
         if not 2 <= len(req.title) <= 200:
             raise HTTPException(status_code=400, detail="title must be 2 to 200 characters")
-    fields = {k: v for k, v in {"credits": req.credits, "title": req.title}.items() if v is not None}
+    if req.prerequisites is not None:
+        clean_p = [p.strip().upper() for p in req.prerequisites if p and p.strip()]
+        if course_id in clean_p:
+            raise HTTPException(status_code=400, detail=f"{course_id} cannot be a prerequisite of itself.")
+        missing_p = [p for p in clean_p if p not in planner.course_info]
+        if missing_p:
+            raise HTTPException(status_code=400, detail=f"Unknown prerequisite course(s): {', '.join(missing_p)}")
+        req.prerequisites = clean_p
+    if req.skill_ids is not None:
+        clean_s = [s.strip() for s in req.skill_ids if s and s.strip()]
+        missing_s = [s for s in clean_s if s not in planner.skill_names]
+        if missing_s:
+            raise HTTPException(status_code=400, detail=f"Unknown skill(s): {', '.join(missing_s)}")
+        req.skill_ids = clean_s
+    if req.elective_slots is not None:
+        clean_sl = [sl.strip() for sl in req.elective_slots if sl and sl.strip()]
+        missing_sl = [sl for sl in clean_sl if sl not in planner.slot_options]
+        if missing_sl:
+            raise HTTPException(status_code=400, detail=f"Unknown elective slot(s): {', '.join(missing_sl)}")
+        req.elective_slots = clean_sl
+    if req.offerings is not None:
+        clean_off = []
+        for o in req.offerings:
+            sem = int((o or {}).get("semester_number") or 0)
+            par = str((o or {}).get("parity") or "").strip().lower()
+            if not 1 <= sem <= 8 or par not in ("odd", "even"):
+                raise HTTPException(status_code=400, detail="Each offering must have semester_number (1-8) and parity ('odd' or 'even').")
+            clean_off.append({"semester_number": sem, "parity": par, "track": str((o or {}).get("track") or "ALL")})
+        req.offerings = clean_off
+    fields = {k: v for k, v in {
+        "credits": req.credits, "title": req.title,
+        "syllabus_text": req.syllabus_text, "learning_objectives": req.learning_objectives,
+        "prerequisites": req.prerequisites, "skill_ids": req.skill_ids,
+        "elective_slots": req.elective_slots, "offerings": req.offerings,
+    }.items() if v is not None}
     if not fields:
-        raise HTTPException(status_code=400, detail="Nothing to change: send credits or title.")
+        raise HTTPException(status_code=400, detail="Nothing to change: send at least one course field.")
     try:
         res = reprocess_service.apply_course_update(course_id, fields)
     except ValueError as e:
         raise HTTPException(status_code=404, detail=str(e))
     if res["changes"]:
-        persistence.write_course(course_id, fields)
+        persistence.write_course_full(course_id, fields)
     return {"status": "success", **res}
 
 class NewSkillRequest(BaseModel):
@@ -396,11 +539,7 @@ def preview_course_tags(req: NewCourseRequest):
     from app.services.course_intake_service import course_intake_service
     return course_intake_service.tag(req.title, req.syllabus or "", req.learning_objectives or "")
 
-@router.get("/courses/added")
-def added_courses():
-    """Courses added through the admin page since the last reset, with the unmapped ones listed separately."""
-    from app.services.course_intake_service import course_intake_service
-    return {"added": list(course_intake_service.added.values()), "unmapped": course_intake_service.unmapped()}
+# moved /courses/added above /courses/{course_id} so 'added' is not matched as a course_id
 
 @router.get("/slots")
 def list_elective_slots():

@@ -191,6 +191,7 @@ export function renderAdmin(container, state) {
   // ------------------------------------------------------------------ Students
   let roster = [];
   let goalNames = {};
+  let allSkills = {};
   const CSV_COLUMNS = [
     { label: 'Student ID', get: (r) => r.student_id }, { label: 'Name', get: (r) => r.name },
     { label: 'Programme', get: (r) => programme(r.programme_id) }, { label: 'Year', get: (r) => r.year },
@@ -204,7 +205,7 @@ export function renderAdmin(container, state) {
   async function loadStudents(panel) {
     panel.innerHTML = loading('Loading students...');
     const [d, g, sk] = await Promise.all([api.adminStudents(), api.listGoals().catch(() => ({ goals: [] })), api.skillNames().catch(() => null)]);
-    if (sk) setSkillNames(sk.skills);
+    if (sk) { setSkillNames(sk.skills); allSkills = sk.skills || {}; }
     roster = d.students || [];
     goalNames = Object.fromEntries((g.goals || []).map((x) => [x.goal_id, x.name]));
     if (!roster.length) { panel.innerHTML = empty('No student profiles yet.'); return; }
@@ -259,12 +260,15 @@ export function renderAdmin(container, state) {
     box.innerHTML = `${msg}<div class="card admin-detail">
       <div class="pill-row"><strong>${esc(s.name)}</strong> <span class="small muted">${esc(s.student_id)}</span> ${badge(programme(s.programme_id))} ${d.plan_version ? badge(`plan version ${d.plan_version}`) : ''} ${tagBadges(s.edge_case_tags)}</div>
       <div class="form-grid" style="margin-top:10px;">
+        <div class="form-group"><label for="e-name">Name</label><input id="e-name" value="${esc(s.name || '')}" /></div>
         <div class="form-group"><label for="e-cgpa">CGPA</label><input id="e-cgpa" type="number" step="0.01" min="0" max="10" value="${s.cgpa ?? ''}" /></div>
         <div class="form-group"><label for="e-back">Active backlogs</label><input id="e-back" type="number" min="0" max="10" value="${s.backlogs ?? 0}" /></div>
         <div class="form-group"><label for="e-sem">Current semester</label><input id="e-sem" type="number" min="1" max="8" value="${s.current_semester ?? ''}" /></div>
         <div class="form-group"><label for="e-hours">Weekly hours cap</label><input id="e-hours" type="number" min="1" max="60" value="${d.weekly_hours_cap ?? ''}" /></div>
         <div class="form-group"><label for="e-cap">Credit cap (blank = none)</label><input id="e-cap" type="number" min="8" max="32" value="${d.credit_cap ?? ''}" /></div>
         <div class="form-group"><label for="e-goal">Goal</label><select id="e-goal">${(goals.goals || []).filter((g) => !g.legacy || g.goal_id === d.goal_id).map((g) => `<option value="${esc(g.goal_id)}" ${g.goal_id === d.goal_id ? 'selected' : ''}>${esc(g.family)} - ${esc(g.name)}</option>`).join('')}</select></div>
+        <div class="form-group"><label for="e-aims">Aims &amp; aspirations</label><input id="e-aims" value="${esc(d.aims || s.aims || '')}" /></div>
+        <div class="form-group"><label for="e-interests">Interests (comma-separated)</label><input id="e-interests" value="${esc((d.interests || []).map((i) => i.topic).join(', '))}" placeholder="e.g. VLSI, Power Electronics" /></div>
       </div>
       <div class="filters"><button class="btn btn-primary" id="e-save">Save and re-process</button></div>
     </div>
@@ -272,8 +276,25 @@ export function renderAdmin(container, state) {
       ? `<div class="table-wrap" style="max-height:340px;overflow-y:auto;"><table class="table"><tr><th>Skill</th><th>Source</th><th>Reliability</th><th>Score</th><th></th></tr>
         ${d.evidence.map((e) => `<tr><td>${esc(e.skill_name)}${e.notes ? `<br/><span class="small muted">${esc(e.notes)}</span>` : ''}</td><td>${esc(SOURCE_WORDS[e.source_type] || e.source_type)}</td><td>${badge(e.reliability_tier, e.reliability_tier === 'strong' ? 'success' : 'warning')}</td>
           <td><input type="number" min="0" max="100" step="0.1" value="${esc(e.score)}" class="inline-input" style="width:84px;" aria-label="Score for ${esc(e.skill_name)}" data-ev="${esc(e.evidence_id)}" /></td><td><button class="btn btn-outline btn-sm" data-save-ev="${esc(e.evidence_id)}">Save</button></td></tr>`).join('')}</table></div>`
-      : empty('No scores yet for this student.')}</div></details>
-    <details class="more-dd"><summary>Transcript (${d.transcript.length})</summary><div class="more-body small">${d.transcript.map((t) => `${esc(t.course_id)} ${t.is_backlog ? badge('backlog', 'error') : esc(t.grade)}`).join(' · ') || 'No transcript rows (new or first-semester student).'}</div></details>
+      : empty('No scores yet for this student.')}
+      <div class="filters" style="margin-top:10px;">
+        <select id="add-ev-skill" aria-label="Skill">${Object.entries(allSkills).sort((a, b) => a[1].localeCompare(b[1])).map(([sid, sname]) => `<option value="${esc(sid)}">${esc(sname)} (${esc(sid)})</option>`).join('')}</select>
+        <select id="add-ev-src" aria-label="Source">${['diagnostic', 'timed_quiz', 'quiz', 'project_rubric', 'mock_interview', 'course_grade', 'exercise', 'self_declaration'].map((t) => `<option value="${t}">${esc(SOURCE_WORDS[t] || codeLabel(t))}</option>`).join('')}</select>
+        <input id="add-ev-score" type="number" min="0" max="100" step="0.1" value="75" class="inline-input" style="width:84px;" aria-label="New score" />
+        <button class="btn btn-outline btn-sm" id="add-ev-btn">Add score</button>
+      </div></div></details>
+    <details class="more-dd"><summary>Transcript (${d.transcript.length})</summary><div class="more-body small">
+      <div id="tr-rows">${d.transcript.length
+        ? `<div class="table-wrap" style="max-height:240px;overflow-y:auto;"><table class="table"><tr><th>Course</th><th>Grade</th><th>Sem</th><th>Backlog</th><th></th></tr>
+          ${d.transcript.map((t, idx) => `<tr><td>${esc(t.course_id)}</td><td>${esc(t.grade)}</td><td>${esc(t.semester)}</td><td>${t.is_backlog ? badge('backlog', 'error') : 'no'}</td><td><button class="btn btn-outline btn-sm" data-rm-tr="${idx}">Remove</button></td></tr>`).join('')}</table></div>`
+        : 'No transcript rows (new or first-semester student).'}</div>
+      <div class="filters" style="margin-top:8px;">
+        <input id="tr-cid" class="inline-input" placeholder="Course code (e.g. EE2L001)" style="width:150px;" />
+        <input id="tr-grade" class="inline-input" placeholder="Grade" value="A" style="width:72px;" />
+        <input id="tr-sem" type="number" min="1" max="8" value="${Math.max(1, (s.current_semester || 2) - 1)}" class="inline-input" style="width:72px;" />
+        <label class="small"><input id="tr-back" type="checkbox" /> Backlog</label>
+        <button class="btn btn-outline btn-sm" id="tr-add">Add &amp; re-process</button>
+      </div></div></details>
     <details class="more-dd" id="e-sim"><summary>Try a quiz result (preview)</summary><div class="more-body">
       <p class="small muted">Shows this student's plan after a strong and after a weak mid-semester quiz in one skill. Nothing is saved unless you apply one.</p>
       <div class="filters">
@@ -298,10 +319,40 @@ export function renderAdmin(container, state) {
     const fail = (err) => { box.insertAdjacentHTML('afterbegin', errorBox(err)); };
     $('e-save').addEventListener('click', async (ev) => {
       const val = (k) => { const v = $(k).value; return v === '' ? null : parseFloat(v); };
-      const payload = { cgpa: val('e-cgpa'), backlogs: val('e-back'), current_semester: val('e-sem'), weekly_hours_cap: val('e-hours'), goal_id: $('e-goal').value };
+      const interests = $('e-interests').value.split(',').map((x) => x.trim()).filter(Boolean);
+      const payload = {
+        name: $('e-name').value.trim() || null,
+        cgpa: val('e-cgpa'), backlogs: val('e-back'), current_semester: val('e-sem'),
+        weekly_hours_cap: val('e-hours'), goal_id: $('e-goal').value,
+        aims: $('e-aims').value.trim(), interests,
+      };
       if (val('e-cap') !== null) payload.credit_cap = val('e-cap'); else if (d.credit_cap != null) payload.clear_credit_cap = true;
       ev.target.disabled = true;
       try { const r = await api.adminEditStudent(id, payload); await after(r.reprocess); } catch (err) { ev.target.disabled = false; fail(err); }
+    });
+    $('add-ev-btn').addEventListener('click', async (ev) => {
+      const skill_id = $('add-ev-skill').value;
+      const source_type = $('add-ev-src').value;
+      const score = parseFloat($('add-ev-score').value);
+      if (!skill_id || !(score >= 0 && score <= 100)) { fail(new Error('Pick a skill and enter a score from 0 to 100.')); return; }
+      ev.target.disabled = true;
+      try { const r = await api.adminEditEvidence(id, { skill_id, source_type, score }); await after(r.reprocess); } catch (err) { ev.target.disabled = false; fail(err); }
+    });
+    box.querySelectorAll('button[data-rm-tr]').forEach((b) => b.addEventListener('click', async () => {
+      const idx = Number(b.dataset.rmTr);
+      const updated = d.transcript.filter((_, i) => i !== idx);
+      b.disabled = true;
+      try { const r = await api.adminEditStudent(id, { completed_courses: updated }); await after(r.reprocess); } catch (err) { b.disabled = false; fail(err); }
+    }));
+    $('tr-add').addEventListener('click', async (ev) => {
+      const cid = $('tr-cid').value.trim().toUpperCase();
+      const grade = $('tr-grade').value.trim() || 'B';
+      const semester = parseInt($('tr-sem').value, 10) || 1;
+      const is_backlog = $('tr-back').checked;
+      if (!cid) { fail(new Error('Enter a course code first.')); return; }
+      const updated = [...d.transcript.filter((t) => t.course_id !== cid), { course_id: cid, grade, semester, is_backlog }];
+      ev.target.disabled = true;
+      try { const r = await api.adminEditStudent(id, { completed_courses: updated }); await after(r.reprocess); } catch (err) { ev.target.disabled = false; fail(err); }
     });
     box.querySelectorAll('button[data-save-ev]').forEach((b) => b.addEventListener('click', async () => {
       const inp = box.querySelector(`input[data-ev="${b.dataset.saveEv}"]`);
@@ -431,6 +482,7 @@ export function renderAdmin(container, state) {
       <h3>Find and edit</h3>
       <form class="filters" id="co-form"><input id="co-q" class="inline-input" type="search" placeholder="Course code or title" aria-label="Search courses" /><button class="btn btn-outline btn-sm">Search</button></form>
       <div id="co-list"></div>
+      <div id="co-detail"></div>
       <h3>Add a new course</h3>
       <p class="small muted">Only this course is processed: it is tagged to skills from its title and syllabus, linked to its prerequisites and elective slot, and the plans of students it can affect are rebuilt. A course that fits no skill is kept as <strong>unmapped</strong> and is never recommended until a skill is added for it. Reset removes added courses.</p>
       <div class="card add-course">
@@ -464,7 +516,7 @@ export function renderAdmin(container, state) {
           <td><input class="inline-input" style="min-width:180px;width:100%;" value="${esc(c.title)}" aria-label="Title of ${esc(c.course_id)}" data-t="${esc(c.course_id)}" /></td>
           <td><input type="number" min="0.5" max="12" step="0.5" value="${esc(c.credits)}" class="inline-input" style="width:76px;" aria-label="Credits of ${esc(c.course_id)}" data-c="${esc(c.course_id)}" /></td>
           <td class="small">${esc(sourceLabel(c.source_id))}<br/>${c.added_by_admin ? badge('added here', 'info') : statusBadge(c.status)}</td>
-          <td><button class="btn btn-outline btn-sm" data-save="${esc(c.course_id)}">Save</button></td></tr>`).join('')}</table></div>
+          <td><button class="btn btn-outline btn-sm" data-save="${esc(c.course_id)}">Save</button> <button class="btn btn-outline btn-sm" data-edit-c="${esc(c.course_id)}">Details</button></td></tr>`).join('')}</table></div>
         <div class="filters"><button class="btn btn-outline btn-sm" data-page="-1" ${offset ? '' : 'disabled'}>Previous</button>
           <span class="small muted">${offset + 1}-${offset + d.courses.length} of ${d.count}</span>
           <button class="btn btn-outline btn-sm" data-page="1" ${offset + d.courses.length < d.count ? '' : 'disabled'}>Next</button></div>`;
@@ -486,6 +538,61 @@ export function renderAdmin(container, state) {
           loaded.delete('overview');
         } catch (err) { b.disabled = false; box.insertAdjacentHTML('afterbegin', errorBox(err)); }
       }));
+      box.querySelectorAll('[data-edit-c]').forEach((b) => b.addEventListener('click', () => openCourseDetail(b.dataset.editC)));
+    }
+    async function openCourseDetail(cid, msg = '') {
+      const det = $('co-detail');
+      det.innerHTML = loading(`Loading ${cid}...`);
+      let c;
+      try { c = await api.adminCourse(cid); } catch (err) { det.innerHTML = errorBox(err); return; }
+      const offs = (c.offerings || []).map((o) => `${o.semester_number}:${o.parity}`).join(', ');
+      det.innerHTML = `${msg}<div class="card admin-detail" style="margin-top:12px;">
+        <div class="pill-row"><strong>Edit ${esc(c.course_id)}</strong> <span class="small muted">${esc(c.title)}</span> ${statusBadge(c.status)}</div>
+        <div class="add-course-grid" style="margin-top:8px;">
+          <label>Title<input id="cd-title" class="inline-input" value="${esc(c.title)}" /></label>
+          <label>Credits<input id="cd-credits" type="number" min="0.5" max="12" step="0.5" class="inline-input" value="${esc(c.credits)}" /></label>
+          <label>Prerequisites (comma codes)<input id="cd-prereq" class="inline-input" value="${esc((c.prerequisites || []).join(', '))}" placeholder="EE2L001, EE2L003" /></label>
+          <label>Skill IDs (comma IDs)<input id="cd-skills" class="inline-input" value="${esc((c.skill_ids || []).join(', '))}" placeholder="SKILL_POWER_ELECTRONICS" /></label>
+          <label>Elective slots (comma IDs)<input id="cd-slots" class="inline-input" value="${esc((c.elective_slots || []).join(', '))}" placeholder="SLOT_SEM7_ELECTIVE_1" /></label>
+          <label>Offerings (sem:odd|even)<input id="cd-offs" class="inline-input" value="${esc(offs)}" placeholder="7:odd" /></label>
+        </div>
+        <label>Syllabus<textarea id="cd-syl" rows="3" class="inline-input">${esc(c.syllabus_text || '')}</textarea></label>
+        <label>Learning objectives<textarea id="cd-obj" rows="2" class="inline-input">${esc(c.learning_objectives || '')}</textarea></label>
+        <div class="filters"><button class="btn btn-primary btn-sm" id="cd-save">Save course details &amp; re-process</button><button class="btn btn-outline btn-sm" id="cd-close">Close</button></div>
+      </div>`;
+      $('cd-close').addEventListener('click', () => { det.innerHTML = ''; });
+      $('cd-save').addEventListener('click', async (ev) => {
+        const splitCsv = (v) => v.split(',').map((x) => x.trim()).filter(Boolean);
+        const rawOffs = splitCsv($('cd-offs').value);
+        const offerings = [];
+        for (const item of rawOffs) {
+          const [s, p] = item.split(':').map((x) => x.trim());
+          const sem = parseInt(s, 10);
+          if (!(sem >= 1 && sem <= 8) || (p !== 'odd' && p !== 'even')) {
+            det.insertAdjacentHTML('afterbegin', errorBox(new Error(`Invalid offering "${item}". Use sem:odd or sem:even.`)));
+            return;
+          }
+          offerings.push({ semester_number: sem, parity: p });
+        }
+        const body = {
+          title: $('cd-title').value.trim(),
+          credits: parseFloat($('cd-credits').value),
+          syllabus_text: $('cd-syl').value,
+          learning_objectives: $('cd-obj').value,
+          prerequisites: splitCsv($('cd-prereq').value),
+          skill_ids: splitCsv($('cd-skills').value),
+          elective_slots: splitCsv($('cd-slots').value),
+          offerings: rawOffs.length ? offerings : [],
+        };
+        ev.target.disabled = true;
+        try {
+          const r = await api.adminEditCourse(cid, body);
+          const what = Object.keys(r.changes || {}).join(', ') || 'no change';
+          loaded.delete('overview');
+          await list();
+          await openCourseDetail(cid, `<div class="alert alert-success"><strong>${esc(cid)} updated</strong> (${esc(what)}). ${esc(r.students_reprocessed)} student plan(s) re-processed.${affectedList(r.affected)}</div>`);
+        } catch (err) { ev.target.disabled = false; det.insertAdjacentHTML('afterbegin', errorBox(err)); }
+      });
     }
     async function addedList() {
       const box = $('co-added');
