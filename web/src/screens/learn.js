@@ -67,25 +67,49 @@ const quizLink = (r, quizzes) => {
   return `<div class="quiz-link-row"><a class="btn btn-outline btn-sm quiz-link" href="./quiz.html?resource=${encodeURIComponent(r.resource_id)}" target="_blank" rel="noopener">Take the quiz (${q.n_questions} questions) ↗<span class="sr-only"> (opens in a new tab)</span></a></div>`;
 };
 
+function _videoTestCtaMeta(vt) {
+  if (vt.in_progress_attempt_id) {
+    return {
+      label: 'Resume test',
+      href: `#video-test?video=${encodeURIComponent(vt.video_id)}&start=1`,
+      cls: 'btn btn-primary btn-sm',
+    };
+  }
+  if (vt.attempt_count > 0 && vt.latest_submitted_attempt_id) {
+    const scoreStr = vt.latest_score != null ? ` (${Math.round(vt.latest_score)}%)` : '';
+    return {
+      label: `Completed${scoreStr}`,
+      href: `#video-test?review=${encodeURIComponent(vt.latest_submitted_attempt_id)}`,
+      cls: 'btn btn-outline btn-sm',
+    };
+  }
+  return {
+    label: 'Open test',
+    href: `#video-test?video=${encodeURIComponent(vt.video_id)}`,
+    cls: 'btn btn-primary btn-sm',
+  };
+}
+
 function renderVideoTestAction(vt) {
   if (!vt) return '';
   if (!vt.is_published) {
     return `<div class="vt-res-cta" data-vt-action="${esc(vt.video_id)}"><span class="badge badge-neutral" title="${esc(vt.unpublished_reason || 'No MCQ test configured for this step')}">No test for this step</span></div>`;
   }
-  const label = vt.in_progress_attempt_id ? 'Resume Test →' : (vt.attempt_count > 0 ? 'Retake / Review →' : 'Take Test →');
+  const cta = _videoTestCtaMeta(vt);
   const scorePill = vt.best_score != null
     ? badge(`Best ${Math.round(vt.best_score)}%`, vt.best_score >= (vt.pass_percentage || 70) ? 'success' : 'warning')
     : badge(`${vt.question_count} MCQs`, 'info');
-  return `<div class="vt-res-cta" data-vt-action="${esc(vt.video_id)}"><a class="btn btn-primary btn-sm" href="#video-test?video=${encodeURIComponent(vt.video_id)}" target="_blank" rel="noopener noreferrer">${label}</a>${scorePill}</div>`;
+  return `<div class="vt-res-cta" data-vt-action="${esc(vt.video_id)}"><a class="${cta.cls}" href="${cta.href}" target="_blank" rel="noopener noreferrer">${cta.label}</a>${scorePill}</div>`;
 }
 
 function renderVideoQuizCardInner(vt) {
+  const cta = _videoTestCtaMeta(vt);
   return `
     <div class="vt-cat-top"><strong>${esc(vt.topic_skill || vt.video_id)}</strong>${!vt.is_published ? badge('No test for this step', 'neutral') : (vt.best_score != null ? badge(`Best ${Math.round(vt.best_score)}%`, vt.best_score >= (vt.pass_percentage || 70) ? 'success' : 'warning') : badge(`${vt.question_count} MCQs`, 'info'))}</div>
     <div class="small muted">${esc(vt.resource_title)} · ${esc(vt.video_id)}${vt.step_number ? ` · Step ${vt.step_number}` : ''}</div>
     ${vt.latest_score != null ? `<div class="small" style="margin-top:4px;">Latest: <strong>${Math.round(vt.latest_score)}%</strong> · Attempts: ${vt.attempt_count}</div>` : ''}
     <div class="vt-cat-actions">
-      ${vt.is_published ? `<a class="btn btn-primary btn-sm" href="#video-test?video=${encodeURIComponent(vt.video_id)}" target="_blank" rel="noopener noreferrer">${vt.in_progress_attempt_id ? 'Resume Test →' : (vt.attempt_count > 0 ? 'Take / Review Test →' : 'Take Test →')}</a>` : `<span class="small muted">${esc(vt.unpublished_reason || 'No MCQ test for this step.')}</span>`}
+      ${vt.is_published ? `<a class="${cta.cls}" href="${cta.href}" target="_blank" rel="noopener noreferrer">${cta.label}</a>` : `<span class="small muted">${esc(vt.unpublished_reason || 'No MCQ test for this step.')}</span>`}
       ${vt.video_url ? `<a class="btn btn-outline btn-sm" href="${esc(vt.video_url)}" target="_blank" rel="noopener noreferrer">Watch ↗</a>` : ''}
     </div>`;
 }
@@ -95,7 +119,10 @@ function trackSection(t, quizzes, videoTests = []) {
   if (!ph) return section(`${esc(t.track_name)} track`, '<div class="alert alert-success">Every phase of this track is demonstrated.</div>');
   const vtByVid = {};
   videoTests.forEach((vt) => { vtByVid[vt.video_id] = vt; });
-  const phaseTests = videoTests.filter((vt) => vt.phase_id === ph.phase_id);
+  const phaseResIds = new Set(ph.resources.map((r) => r.resource_id).filter(Boolean));
+  const phaseTests = phaseResIds.size
+    ? videoTests.filter((vt) => phaseResIds.has(vt.video_id))
+    : videoTests.filter((vt) => vt.phase_id === ph.phase_id);
   const resources = ph.resources.map((r) => {
     const vt = r.resource_id ? vtByVid[r.resource_id] : null;
     return `<div class="card res-card${doneScope(`res:${r.url || r.title}`)}"><div class="done-row"><strong class="done-title">${esc(r.title)}</strong>${doneBtn(`res:${r.url || r.title}`, r.title)}</div>

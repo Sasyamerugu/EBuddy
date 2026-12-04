@@ -303,3 +303,28 @@ def test_step_shared_playlists_balanced_draw_language_filter_and_unpublished_ste
     assert len(att_c["questions"]) == 10
     assert all(q["language_tag"] in ("java", "cpp", "agnostic") for q in att_c["questions"])
     video_test_service.clear_all()
+
+
+def test_learn_returns_one_resource_per_step_tier_a_preferred():
+    from app.api.buddy import _select_phase_resources_per_step
+
+    client = TestClient(app)
+    students = client.get("/api/v2/students").json()["students"]
+    sde_stu = next(s for s in students if s.get("goal_family") == "SDE")["student_id"]
+    learn_res = client.get(f"/api/v2/students/{sde_stu}/learn")
+    assert learn_res.status_code == 200
+    phase_res = learn_res.json()["track"]["current_phase"]["resources"]
+    assert phase_res
+    step_keys = [r["resource_id"][:-1] for r in phase_res]
+    assert len(step_keys) == len(set(step_keys)), "Expected exactly one resource per step"
+    assert all(r["tier"] == "A" for r in phase_res)
+
+    # Fallback: when a step has no Tier A item, select its first available resource
+    sample = [
+        {"resource_id": "SDE-R01B", "tier": "B", "topic": "Lang"},
+        {"resource_id": "SDE-R01C", "tier": "C", "topic": "Lang"},
+        {"resource_id": "SDE-R02B", "tier": "B", "topic": "Git"},
+        {"resource_id": "SDE-R02A", "tier": "A", "topic": "Git"},
+    ]
+    picked = _select_phase_resources_per_step(sample, "sde")
+    assert [r["resource_id"] for r in picked] == ["SDE-R01B", "SDE-R02A"]

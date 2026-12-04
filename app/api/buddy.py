@@ -5,6 +5,7 @@ links, events and questions are read from the knowledge base and are never gener
 """
 import os
 import csv
+import re
 from datetime import datetime, timezone
 from typing import Any, Dict, List, Optional
 from fastapi import APIRouter, HTTPException
@@ -390,6 +391,38 @@ def replan(student_id: str):
     return {"version": res["version"], "what_changed_and_why": res["what_changed_and_why"], "validation": res["validation"]}
 
 
+def _select_phase_resources_per_step(resources: List[Dict[str, Any]], track_id: str) -> List[Dict[str, Any]]:
+    """
+    For tiered tracks (e.g. SDE), select ONE resource per step matching Planner._plan_track
+    (Tier A / primary / Code-First preferred, falling back to the first resource for that step).
+    Non-tiered tracks (DA, AI/ML) retain up to 9 phase resources unchanged.
+    """
+    if not resources:
+        return []
+    is_tiered = track_id == "sde" or any((r.get("tier") or "") in ("A", "B", "C") for r in resources)
+    if not is_tiered:
+        return list(resources[:9])
+    groups: Dict[str, List[Dict[str, Any]]] = {}
+    order: List[str] = []
+    for r in resources:
+        rid = str(r.get("resource_id") or "")
+        m = re.match(r"^(SDE-R\d+)[A-Z]$", rid)
+        key = m.group(1) if m else (r.get("topic") or rid or str(len(order)))
+        if key not in groups:
+            groups[key] = []
+            order.append(key)
+        groups[key].append(r)
+    selected: List[Dict[str, Any]] = []
+    for key in order:
+        cands = groups[key]
+        chosen = next(
+            (r for r in cands if (r.get("tier") or "") in ("A", "primary", "Code-First")),
+            None,
+        ) or cands[0]
+        selected.append(chosen)
+    return selected
+
+
 @router.get("/students/{student_id}/learn")
 def learn(student_id: str):
     st = _need(student_id)
@@ -429,7 +462,7 @@ def learn(student_id: str):
             "schedule": tr.get("schedule", []),
             "current_phase": ({"phase_id": ph["phase_id"], "name": ph["name"], "order": ph["order"], "objective": ph["objective"],
                                "outcome": ph["outcome"], "est_hours": ph["est_hours"], "hours_basis": ph["hours_basis"],
-                               "topics": ph["topics"], "resources": ph["resources"][:9], "checkpoints": ph["checkpoints"][:6],
+                               "topics": ph["topics"], "resources": _select_phase_resources_per_step(ph["resources"], tid), "checkpoints": ph["checkpoints"][:6],
                                "projects": ph["projects"], "pass_threshold_pct": ph["pass_threshold_pct"]} if ph else None),
             "practice_questions": [{"question_id": q["question_id"], "skill": q["track_skill_name"], "kb_skill_id": q["kb_skill_id"],
                                     "difficulty_num": q["difficulty_num"], "stem": q["stem"], "options": sorted(q["options"])} for q in qs_now],
