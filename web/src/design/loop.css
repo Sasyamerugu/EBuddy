@@ -1,0 +1,496 @@
+/*
+ * Ebuddy "one loop, six colours" design layer.
+ * Loaded last (after style.css, theme.css and bold.css) and only restyles what the screens already render:
+ * delete its <link> in index.html to go back to the "bold paper" look.
+ *
+ *   Colour always means a stage of the learning loop, never decoration:
+ *     Assess saffron · Personalise cobalt · Learn Mochi pink · Practise peach · Adapt lilac · Mastery mint.
+ *   Surfaces are solid (no glass, no gradient washes). Ink carries emphasis. Mono caps carry labels.
+ *   Motion uses 3 durations and 2 curves: press 150 ms, state 350 ms spring, enter 600-1200 ms snap.
+ *   prefers-reduced-motion turns every animation off.
+ *
+ * Fonts are bundled in web/vendor/fonts (SIL OFL 1.1), so the app still needs no network.
+ */
+
+/* ------------------------------------------------------------------ fonts */
+@font-face {
+  font-family: "Inter"; font-style: normal; font-weight: 400 800; font-display: swap;
+  src: url("../../vendor/fonts/inter-latin.woff2") format("woff2");
+}
+@font-face {
+  font-family: "Inter Tight"; font-style: normal; font-weight: 700 900; font-display: swap;
+  src: url("../../vendor/fonts/inter-tight-latin.woff2") format("woff2");
+}
+@font-face {
+  font-family: "JetBrains Mono"; font-style: normal; font-weight: 500 700; font-display: swap;
+  src: url("../../vendor/fonts/jetbrains-mono-latin.woff2") format("woff2");
+}
+
+/* ------------------------------------------------------------------ tokens */
+:root {
+  /* the six loop stages */
+  --s-assess: #F5B301;
+  --s-personalise: #2B3BB5;
+  --s-learn: #F28AA5;
+  --s-practise: #F7B27A;
+  --s-adapt: #C7B3F5;
+  --s-mastery: #5CC995;
+  /* soft tints of each, for quiet fills */
+  --t-assess: #FCEBB8;
+  --t-personalise: #DFE2F6;
+  --t-learn: #FCE0E7;
+  --t-practise: #FDE7D4;
+  --t-adapt: #EEE7FD;
+  --t-mastery: #D6F2E4;
+
+  --ink: #140E10;
+  --cream: #FFFCF6;
+  --limit: #B4234A;
+
+  --font-display: "Inter Tight", "Inter", "Segoe UI", system-ui, sans-serif;
+  --font-sans: "Inter", "Segoe UI", system-ui, -apple-system, sans-serif;
+  --font-serif: var(--font-sans);
+  --font-mono: "JetBrains Mono", ui-monospace, "Cascadia Mono", Consolas, monospace;
+
+  --radius-sm: 12px;
+  --radius-md: 18px;
+  --radius-lg: 24px;
+  --radius-xl: 28px;
+
+  --ease-snap: cubic-bezier(.2, .9, .2, 1);
+  --ease-spring: cubic-bezier(.2, .9, .2, 1.3);
+  --t-press: 150ms;
+  --t-state: 350ms;
+  --t-enter: 700ms;
+
+  /* the colour of the stage the current screen belongs to (set per route on <body data-stage>) */
+  --stage: var(--s-assess);
+  --stage-soft: var(--t-assess);
+  --on-stage: var(--ink);
+  --pop: var(--s-assess);
+}
+
+:root, :root[data-theme="light"] {
+  color-scheme: light;
+  --bg-page: #F4EFE6;
+  --bg-surface: #FFFCF6;
+  --bg-subtle: #EFE8DC;
+  --bg-sunken: #EFE8DC;
+  --border-color: #E3D9C9;
+  --border-strong: #CFC2AE;
+  --text-main: #140E10;
+  --text-muted: #5E544C;
+  --text-faint: #857A70;
+  --color-primary: #2B3BB5;
+  --color-primary-hover: #202C8C;
+  --color-primary-light: #DFE2F6;
+  --on-accent: #FFFCF6;
+  --color-info: #2B3BB5;      --info-soft: #DFE2F6;
+  --color-success: #1E7A4F;   --success-soft: #D6F2E4;
+  --color-warning: #8A5A00;   --warning-soft: #FCEBB8;
+  --color-error: #B4234A;     --error-soft: #F8DCE3;
+  --focus-ring: 0 0 0 3px rgb(43 59 181 / 0.55);
+  --grid-line: rgb(20 14 16 / 0.06);
+  --hard: #140E10;
+  --ink-block: #140E10;
+  --on-ink: #FFFCF6;
+  --shadow-sm: 0 1px 2px rgb(20 14 16 / 0.05);
+  --shadow-md: 0 10px 28px rgb(20 14 16 / 0.09);
+  --shadow-lg: 0 18px 44px rgb(20 14 16 / 0.14);
+}
+
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    color-scheme: dark;
+    --bg-page: #120C0E; --bg-surface: #1D1518; --bg-subtle: #2A2023; --bg-sunken: #171012;
+    --border-color: #3A2E31; --border-strong: #574549;
+    --text-main: #F4EFE6; --text-muted: #C2B6AC; --text-faint: #968A80;
+    --color-primary: #9AA5FF; --color-primary-hover: #B9C0FF; --color-primary-light: #262A52; --on-accent: #120C0E;
+    --color-info: #9AA5FF;    --info-soft: #23264A;
+    --color-success: #7FDDB0; --success-soft: #17301F;
+    --color-warning: #F5C451; --warning-soft: #33280D;
+    --color-error: #FF8FAB;   --error-soft: #3A1620;
+    --t-assess: #3A2E0A; --t-personalise: #23264A; --t-learn: #3B1C26; --t-practise: #3A2618; --t-adapt: #2C2540; --t-mastery: #17301F;
+    --focus-ring: 0 0 0 3px rgb(154 165 255 / 0.6);
+    --grid-line: rgb(244 239 230 / 0.05); --hard: #000;
+    --ink-block: #F4EFE6; --on-ink: #140E10;
+    --shadow-md: 0 10px 28px rgb(0 0 0 / 0.4); --shadow-lg: 0 18px 44px rgb(0 0 0 / 0.5);
+  }
+}
+:root[data-theme="dark"] {
+  color-scheme: dark;
+  --bg-page: #120C0E; --bg-surface: #1D1518; --bg-subtle: #2A2023; --bg-sunken: #171012;
+  --border-color: #3A2E31; --border-strong: #574549;
+  --text-main: #F4EFE6; --text-muted: #C2B6AC; --text-faint: #968A80;
+  --color-primary: #9AA5FF; --color-primary-hover: #B9C0FF; --color-primary-light: #262A52; --on-accent: #120C0E;
+  --color-info: #9AA5FF;    --info-soft: #23264A;
+  --color-success: #7FDDB0; --success-soft: #17301F;
+  --color-warning: #F5C451; --warning-soft: #33280D;
+  --color-error: #FF8FAB;   --error-soft: #3A1620;
+  --t-assess: #3A2E0A; --t-personalise: #23264A; --t-learn: #3B1C26; --t-practise: #3A2618; --t-adapt: #2C2540; --t-mastery: #17301F;
+  --focus-ring: 0 0 0 3px rgb(154 165 255 / 0.6);
+  --grid-line: rgb(244 239 230 / 0.05); --hard: #000;
+  --ink-block: #F4EFE6; --on-ink: #140E10;
+  --shadow-md: 0 10px 28px rgb(0 0 0 / 0.4); --shadow-lg: 0 18px 44px rgb(0 0 0 / 0.5);
+}
+
+/* each screen takes the colour of its loop stage; the glow that followed the career path now follows the stage */
+body, body[data-stage], body[data-look][data-stage] { --glow: var(--stage); --glow2: var(--stage); }
+.rd-up, .done-btn.on .done-tick { color: var(--on-stage); }
+body[data-stage="assess"]      { --stage: var(--s-assess);      --stage-soft: var(--t-assess);      --on-stage: var(--ink); }
+body[data-stage="personalise"] { --stage: var(--s-personalise); --stage-soft: var(--t-personalise); --on-stage: var(--cream); }
+body[data-stage="learn"]       { --stage: var(--s-learn);       --stage-soft: var(--t-learn);       --on-stage: var(--ink); }
+body[data-stage="practise"]    { --stage: var(--s-practise);    --stage-soft: var(--t-practise);    --on-stage: var(--ink); }
+body[data-stage="adapt"]       { --stage: var(--s-adapt);       --stage-soft: var(--t-adapt);       --on-stage: var(--ink); }
+body[data-stage="mastery"]     { --stage: var(--s-mastery);     --stage-soft: var(--t-mastery);     --on-stage: var(--ink); }
+body[data-stage="home"]        { --stage: var(--s-assess);      --stage-soft: var(--t-assess);      --on-stage: var(--ink); }
+
+/* ------------------------------------------------------------------ ground and type */
+html { -webkit-font-smoothing: antialiased; -moz-osx-font-smoothing: grayscale; }
+body { font-family: var(--font-sans); font-size: 15px; line-height: 1.5; color: var(--text-main); }
+body:not(.landing-mode) {
+  background:
+    linear-gradient(to right, var(--grid-line) 1px, transparent 1px) 0 0 / 56px 56px fixed,
+    linear-gradient(var(--grid-line) 1px, transparent 1px) 0 0 / 56px 56px fixed,
+    var(--bg-page);
+}
+::selection { background: var(--s-assess); color: var(--ink); }
+:focus-visible { outline: none; box-shadow: var(--focus-ring); border-radius: 10px; }
+
+h1, h2, h3, h4 { font-family: var(--font-sans); font-weight: 800; letter-spacing: -0.015em; }
+.content-container h2:not(.ld-display):not(.ld-h2), .top-nav h1, .brand-title, .section-head h3 {
+  font-family: var(--font-display); font-weight: 900; text-transform: uppercase; letter-spacing: -0.015em; word-spacing: 0.06em;
+}
+.page-head h2, .screen-header h2 { font-size: clamp(1.7rem, 2.8vw, 2.5rem); line-height: 0.98; }
+.section-head h3 { font-size: 1.35rem; letter-spacing: -0.03em; }
+.top-nav h1 { font-size: 1.3rem; letter-spacing: -0.035em; }
+.subtitle, .page-head .subtitle { color: var(--text-muted); font-size: 0.98rem; max-width: 70ch; }
+.kpi, .stat .value, .loop-card .val, .sem-chip .v, .ring-text strong, .home-card .value,
+.ht-pct, .gp-pct strong, .quiz-score-num strong, .rd-num strong, .fac-score span {
+  font-family: var(--font-display); font-weight: 900; letter-spacing: -0.02em; word-spacing: 0.08em;
+}
+
+/* labels: JetBrains Mono, caps, +14% */
+.eyebrow, .stat .label, .home-card .label, .brand-subtitle, .nav-group, .badge, .chip, .sem-chip .t,
+.step-label small, .switcher-meta, .group-label, .su-field legend, .vt-q-num {
+  font-family: var(--font-mono); text-transform: uppercase; letter-spacing: 0.14em;
+}
+.eyebrow { font-size: 0.68rem; font-weight: 700; color: var(--text-muted); }
+.eyebrow::before {
+  content: ""; display: inline-block; width: 8px; height: 8px; margin-right: 8px; vertical-align: 1px;
+  border-radius: 50%; transform: none; background: var(--stage);
+  box-shadow: 0 0 0 0 color-mix(in oklab, var(--stage) 70%, transparent);
+  animation: lp-pulse 2.4s var(--ease-snap) infinite;
+}
+
+/* ------------------------------------------------------------------ shell: sidebar */
+.sidebar { background: var(--bg-surface); border-right: 1.5px solid var(--border-color); backdrop-filter: none; -webkit-backdrop-filter: none; }
+.brand-header, .brand-link { border-bottom: 1.5px solid var(--border-color); }
+.brand-mark {
+  background: var(--s-assess); color: var(--ink); border: 0; border-radius: 12px; box-shadow: none;
+  font-family: var(--font-display); font-weight: 900; font-size: 1.15rem;
+  transition: transform var(--t-state) var(--ease-spring);
+}
+.brand-link:hover .brand-mark { transform: rotate(-8deg) scale(1.06); }
+.brand-title { font-size: 1.2rem; letter-spacing: -0.04em; }
+.brand-subtitle { font-size: 0.58rem; color: var(--text-muted); }
+
+/* each menu entry carries its loop colour; the open screen is filled with it */
+.nav-item a { --nav-c: var(--ink-block); --nav-on: var(--on-ink); --nav-soft: var(--bg-subtle); }
+.nav-item a[href="#diagnostic"] { --nav-c: var(--s-assess); --nav-on: var(--ink); --nav-soft: var(--t-assess); }
+.nav-item a[href="#plan"], .nav-item a[href="#electives"] { --nav-c: var(--s-personalise); --nav-on: var(--cream); --nav-soft: var(--t-personalise); }
+.nav-item a[href="#learn"], .nav-item a[href="#chat"] { --nav-c: var(--s-learn); --nav-on: var(--ink); --nav-soft: var(--t-learn); }
+.nav-item a[href="#progress"] { --nav-c: var(--s-mastery); --nav-on: var(--ink); --nav-soft: var(--t-mastery); }
+.nav-item a[href="#pathways"] { --nav-c: var(--s-adapt); --nav-on: var(--ink); --nav-soft: var(--t-adapt); }
+
+.nav-item a {
+  border: 0; border-radius: 14px; padding: 9px 12px; gap: 12px; font-weight: 700; font-size: 0.92rem; color: var(--text-main);
+  transition: background var(--t-state) var(--ease-snap), color var(--t-state), transform var(--t-state) var(--ease-spring);
+}
+.nav-item a:hover { background: var(--nav-soft); border: 0; transform: translateX(3px); color: var(--text-main); }
+.nav-item a:active { transform: scale(.97); transition-duration: var(--t-press); }
+.nav-item a.active, .nav-item a.active:hover { background: var(--nav-c); color: var(--nav-on); border: 0; box-shadow: none; transform: none; }
+.nav-item a .nav-num, .nav-item a .nav-ico {
+  display: inline-grid; place-items: center; flex: none; width: 28px; height: 28px; border-radius: 9px; border: 0;
+  background: var(--nav-c); color: var(--nav-on); font-family: var(--font-display); font-weight: 900; font-size: 0.82rem; letter-spacing: 0;
+  transition: transform var(--t-state) var(--ease-spring);
+}
+.nav-item a:hover .nav-num, .nav-item a:hover .nav-ico { transform: rotate(-6deg); }
+.nav-item a.active .nav-num, .nav-item a.active .nav-ico { background: var(--ink); color: var(--cream); border: 0; }
+:root[data-theme="dark"] .nav-item a.active .nav-num, :root[data-theme="dark"] .nav-item a.active .nav-ico { background: var(--ink); color: var(--cream); }
+.sidebar-footer { font-family: var(--font-mono); font-size: 0.66rem; letter-spacing: 0.04em; color: var(--text-muted); border-top: 1.5px solid var(--border-color); }
+
+/* ------------------------------------------------------------------ shell: top bar */
+.top-nav { background: color-mix(in oklab, var(--bg-page) 94%, transparent); border-bottom: 1.5px solid var(--border-color); backdrop-filter: none; -webkit-backdrop-filter: none; }
+.top-nav h1::before {
+  content: ""; display: inline-block; width: 10px; height: 10px; margin-right: 10px; vertical-align: 3px;
+  border-radius: 3px; background: var(--stage); transform: rotate(45deg);
+  transition: background var(--t-state);
+}
+.icon-btn, .switcher-btn {
+  background: var(--bg-surface); border: 1.5px solid var(--border-color); border-radius: 999px;
+  transition: border-color var(--t-state), transform var(--t-press);
+}
+.icon-btn:hover, .switcher-btn:hover { border-color: var(--text-main); background: var(--bg-surface); }
+.icon-btn:active, .switcher-btn:active { transform: scale(.94); }
+.avatar { background: var(--stage); color: var(--on-stage); font-family: var(--font-display); font-weight: 900; }
+.switcher-panel { background: var(--bg-surface); border: 1.5px solid var(--border-color); border-radius: var(--radius-md); box-shadow: var(--shadow-lg); animation: lp-drop var(--t-state) var(--ease-spring); }
+.switcher-item { border-radius: 12px; transition: background var(--t-state); }
+.switcher-item:hover, .switcher-item.current { background: var(--stage-soft); }
+
+/* the loop stepper above some screens: each step in its own colour */
+.journey { background: transparent; border-bottom: 1.5px solid var(--border-color); gap: 8px; padding-block: 10px; }
+.journey .step { --st: var(--s-assess); border: 0; border-radius: 999px; padding: 6px 14px 6px 6px; transition: background var(--t-state), transform var(--t-state) var(--ease-spring); }
+.journey .step:nth-child(2) { --st: var(--s-personalise); }
+.journey .step:nth-child(3) { --st: var(--s-learn); }
+.journey .step:nth-child(4) { --st: var(--s-practise); }
+.journey .step:nth-child(5) { --st: var(--s-mastery); }
+.journey .step .n { background: var(--st); border: 0; color: var(--ink); font-family: var(--font-display); font-weight: 900; border-radius: 9px; }
+.journey .step:nth-child(2) .n { color: var(--cream); }
+.journey .step:hover { background: var(--bg-subtle); transform: translateY(-2px); }
+.journey .step.active { background: var(--st); color: var(--ink); border: 0; font-weight: 800; }
+.journey .step:nth-child(2).active { color: var(--cream); }
+.journey .step.active .n { background: var(--ink); color: var(--cream); }
+.journey .step.active .step-label small { color: inherit; opacity: .8; }
+
+/* ------------------------------------------------------------------ surfaces: solid cards, a 1.5px line, no offset shadow */
+.screen-card {
+  background: var(--bg-surface); border: 2px solid var(--text-main); border-radius: var(--radius-xl);
+  box-shadow: 8px 8px 0 var(--stage); backdrop-filter: none; -webkit-backdrop-filter: none;
+  transition: box-shadow var(--t-state) var(--ease-snap);
+}
+.card, .stat, .course-tile, .course-card, .sem-block, .preset-btn, .profile-card, .loop-card, .phase-card, .ledger,
+.res-card, .q-card, .compare-card, .pathway, .signup-card, .details-card, .how-card, .home-card, .next-card, .option {
+  background: var(--bg-surface); border: 1.5px solid var(--border-strong); border-radius: var(--radius-md); box-shadow: none;
+}
+.sem-block.current, .pathway.current, .sem-chip.current { border-color: var(--text-main); box-shadow: inset 0 0 0 1px var(--text-main); }
+
+/* things you can open lift on a spring when you point at them, and give a little when pressed */
+.home-card, .next-card, .course-tile, .course-card, .preset-btn, .pathway, .featured button, .loop-card, .sem-chip, .choice, .res-card {
+  transition: transform var(--t-state) var(--ease-spring), box-shadow var(--t-state) var(--ease-snap), border-color var(--t-state), background var(--t-state);
+}
+.home-card:hover, .course-tile:hover, .course-card:hover, .preset-btn:hover, .pathway:hover, .featured button:hover, .loop-card:hover, .res-card:hover {
+  transform: translate(-3px, -3px); border-color: var(--text-main); box-shadow: 5px 5px 0 var(--stage);
+}
+.home-card:active, .next-card:active, .course-tile:active, .preset-btn:active, .pathway:active, .featured button:active, .choice:active { transform: scale(.98); transition-duration: var(--t-press); }
+
+/* ------------------------------------------------------------------ buttons: pills, ink primary, press to .95 */
+.btn { font-family: var(--font-mono); font-weight: 700; text-transform: uppercase; letter-spacing: 0.07em; }
+.btn {
+  min-height: 44px; padding: 0 20px; border-radius: 999px; border-width: 2px; font-size: 0.76rem;
+  display: inline-flex; align-items: center; justify-content: center; gap: 8px;
+  transition: transform var(--t-press) var(--ease-snap), background var(--t-state), color var(--t-state), border-color var(--t-state), box-shadow var(--t-state);
+}
+.btn-sm { min-height: 34px; padding: 0 14px; font-size: 0.7rem; }
+.btn-lg { min-height: 52px; padding: 0 26px; font-size: 0.84rem; }
+.btn-primary { background: var(--ink-block); border-color: var(--ink-block); color: var(--on-ink); }
+.btn-primary:hover { background: var(--ink-block); color: var(--on-ink); transform: translate(-2px, -2px); box-shadow: 4px 4px 0 var(--stage); }
+.btn-outline, .btn-secondary { background: var(--bg-surface); border-color: var(--text-main); color: var(--text-main); }
+.btn-outline:hover, .btn-secondary:hover { background: var(--stage-soft); border-color: var(--text-main); color: var(--text-main); transform: translate(-2px, -2px); box-shadow: 4px 4px 0 var(--stage); }
+.btn:active, .btn:hover:active { transform: scale(.95); box-shadow: none; }
+.btn-danger, .btn-rej { background: var(--limit); border-color: var(--limit); color: var(--cream); }
+.btn-appr { background: var(--s-mastery); border-color: var(--s-mastery); color: var(--ink); }
+.btn:disabled, .btn:disabled:hover { transform: none; box-shadow: none; opacity: .45; cursor: not-allowed; }
+.link-btn { font-weight: 700; color: var(--color-primary); text-underline-offset: 3px; }
+
+/* ------------------------------------------------------------------ tags: solid fills, mono caps */
+.badge {
+  border: 0; border-radius: 7px; padding: 4px 8px; font-size: 0.62rem; font-weight: 700; line-height: 1.3;
+}
+.badge-info    { background: var(--s-personalise); color: var(--cream); }
+.badge-success { background: var(--s-mastery); color: var(--ink); }
+.badge-warning { background: var(--s-assess); color: var(--ink); }
+.badge-error   { background: var(--limit); color: var(--cream); }
+.badge-neutral { background: var(--bg-subtle); color: var(--text-muted); }
+.chip { border-radius: 999px; border: 1.5px solid var(--border-color); background: var(--bg-surface); font-size: 0.66rem; font-weight: 700; }
+.tag-skill { border-radius: 7px; background: var(--t-learn); color: var(--text-main); border: 0; }
+
+/* ------------------------------------------------------------------ decision blocks: a solid tint, never a coloured left border */
+.alert { border: 0; border-left: 0; border-radius: var(--radius-md); padding: 14px 16px; color: var(--text-main); line-height: 1.45; }
+.alert-warning { background: var(--t-assess); border: 0; }
+.alert-error   { background: var(--error-soft); border: 0; box-shadow: inset 0 0 0 1.5px var(--limit); }
+.alert-info    { background: var(--t-personalise); border: 0; }
+.alert-success { background: var(--t-mastery); border: 0; }
+.alert strong:first-child { font-weight: 800; }
+.course-card.has-conflict { border: 1.5px dashed var(--limit); }
+.diff-add { border: 1.5px solid var(--s-mastery); background: var(--t-mastery); }
+.diff-rem { border: 1.5px dashed var(--limit); background: var(--error-soft); }
+.diff-mod { border: 1.5px solid var(--s-assess); background: var(--t-assess); }
+.compare-card { border: 1.5px solid var(--text-main); }
+.quote { border-left: 0; border-radius: var(--radius-sm); background: var(--bg-subtle); }
+.vt-c-strong, .vt-rev-correct { border: 1.5px solid var(--s-mastery); }
+.vt-c-weak { border: 1.5px solid var(--s-assess); }
+.vt-rev-incorrect { border: 1.5px dashed var(--limit); }
+.vt-rev-unattempted { border: 1.5px dashed var(--border-strong); }
+.ws-links a { border-left: 0; }
+.ws-links a:hover { border-left: 0; background: var(--stage-soft); }
+
+/* ------------------------------------------------------------------ progress: sand track, stage fill that grows in */
+.progress, .bar, .gp-sem-bar, .vt-progress-bar { background: var(--bg-subtle); border: 0; border-radius: 999px; overflow: hidden; }
+.progress { height: 10px; }
+.progress > span, .bar > span, .bar > i, .gp-sem-bar span, .vt-progress-fill, .rd-bar span {
+  background: var(--stage); border-radius: 999px; transform-origin: left center;
+  animation: lp-fill 1.1s var(--ease-snap) backwards;
+}
+.stack { border-radius: 999px; overflow: hidden; }
+/* stack segments: courses = personalise, practice = practise, catch-up / self-rated = assess, goal = adapt */
+.s1 { background: var(--s-personalise); } .s2 { background: var(--s-practise); } .s3 { background: var(--s-assess); }
+.s4 { background: var(--s-adapt); } .s5 { background: var(--s-mastery); }
+.ring svg circle:last-child { transition: stroke-dashoffset 1.1s var(--ease-snap); }
+
+/* ------------------------------------------------------------------ tabs: a segmented pill; the open tab is ink */
+.tab-list, .tab-nav { gap: 4px; border-bottom: 0; padding: 4px; background: var(--bg-subtle); border-radius: 999px; width: fit-content; max-width: 100%; }
+.tab, .tab-btn {
+  border: 0; border-radius: 999px; padding: 8px 16px; font-weight: 700; color: var(--text-muted); background: transparent;
+  transition: background var(--t-state) var(--ease-spring), color var(--t-state), transform var(--t-press);
+}
+.tab:hover, .tab-btn:hover { color: var(--text-main); background: color-mix(in oklab, var(--bg-surface) 70%, transparent); }
+.tab.active, .tab-btn.active, .tab[aria-selected="true"] { background: var(--ink-block); color: var(--on-ink); border: 0; }
+.tab:active, .tab-btn:active { transform: scale(.95); }
+
+/* ------------------------------------------------------------------ forms */
+input, select, textarea, .form-input, .form-select, .filters select, .filters input, .inline-input {
+  border: 1.5px solid var(--border-color); border-radius: 12px; background: var(--bg-surface); color: var(--text-main);
+  transition: border-color var(--t-state), box-shadow var(--t-state);
+}
+input:hover, select:hover, textarea:hover { border-color: var(--border-strong); }
+input:focus, select:focus, textarea:focus { border-color: var(--color-primary); box-shadow: var(--focus-ring); outline: none; }
+input[type="checkbox"], input[type="radio"], input[type="range"] { accent-color: var(--ink-block); }
+label { font-weight: 600; }
+.option:hover { border-color: var(--text-main); background: var(--bg-surface); }
+.option:has(input:checked) { border-color: var(--text-main); background: var(--stage-soft); box-shadow: inset 0 0 0 1px var(--text-main); }
+.choice { border: 1.5px solid var(--border-color); border-radius: 999px; background: var(--bg-surface); }
+.choice:hover { border-color: var(--text-main); transform: translateY(-2px); }
+.choice.on { background: var(--ink-block); color: var(--on-ink); border-color: var(--ink-block); }
+.choice.on span, .choice.on small { color: inherit; }
+.choice.goal { border-radius: var(--radius-md); }
+.option.opt-wrong { animation: lp-shake .4s var(--ease-snap); }
+.option.opt-right { animation: lp-pop .35s var(--ease-spring); }
+
+/* ------------------------------------------------------------------ Home */
+/* the single next step is the loudest thing on the page: an ink block with a stage-coloured action */
+.next-card { background: var(--ink-block); border: 2px solid var(--ink-block); color: var(--on-ink); border-radius: var(--radius-lg); padding: 22px 24px; box-shadow: 8px 8px 0 var(--s-assess); }
+.next-card:hover { color: var(--on-ink); transform: translate(-3px, -3px); box-shadow: 11px 11px 0 var(--s-assess); }
+.next-card h3 { font-family: var(--font-display); font-weight: 900; font-size: clamp(1.4rem, 2.4vw, 2rem); letter-spacing: -0.02em; word-spacing: 0.04em; line-height: 1.05; color: inherit; }
+.next-card .muted, .next-card .eyebrow { color: color-mix(in oklab, var(--on-ink) 72%, transparent); }
+.next-card .eyebrow::before { background: var(--s-assess); }
+.next-card .btn-primary { background: var(--s-assess); border-color: var(--s-assess); color: var(--ink); }
+.next-card:hover .btn-primary { transform: translateX(4px); box-shadow: none; }
+
+/* the three home cards each wear the colour of the loop stage they open */
+.home-card { --hc: var(--s-assess); --hc-on: var(--ink); border-radius: var(--radius-lg); padding: 18px; gap: 6px; border: 2px solid var(--text-main); }
+.home-card[href="#plan"] { --hc: var(--s-personalise); --hc-on: var(--cream); }
+.home-card[href="#learn"] { --hc: var(--s-learn); }
+.home-card[href="#progress"] { --hc: var(--s-mastery); }
+.home-card .label { display: inline-block; width: fit-content; padding: 4px 8px; border-radius: 7px; background: var(--hc); color: var(--hc-on); font-size: 0.6rem; font-weight: 700; }
+.home-card .value { font-size: clamp(1.7rem, 2.6vw, 2.3rem); line-height: 1; }
+.home-card .go { color: var(--text-main); font-weight: 800; transition: transform var(--t-state) var(--ease-spring); }
+.home-card:hover .go { transform: translateX(4px); color: var(--text-main); }
+.home-card:hover { border-color: var(--text-main); box-shadow: 6px 6px 0 var(--hc); }
+.ring-card .ring circle:last-child { stroke: var(--s-mastery); }
+.home-greeting h2 { font-size: clamp(2.2rem, 4.4vw, 3.6rem); line-height: 0.92; }
+.ht-pct { font-size: 2.2rem; line-height: 1; }
+.home-trackers .ht-block:first-child .progress > span { background: var(--s-adapt); }
+.home-trackers .ht-block:nth-child(2) .progress > span { background: var(--s-personalise); }
+.done-tick-sm { background: var(--s-mastery); color: var(--ink); }
+
+/* ------------------------------------------------------------------ chat: the buddy speaks in Mochi pink */
+.msg-assistant .msg-bubble { background: var(--t-learn); border: 0; border-radius: 6px 20px 20px 20px; color: var(--text-main); }
+.msg-user .msg-bubble { background: var(--ink-block); color: var(--on-ink); border: 0; border-radius: 20px 6px 20px 20px; }
+.chat-msg { animation: lp-rise .5s var(--ease-snap) backwards; }
+.chat-input-bar { border-top: 1.5px solid var(--border-color); }
+.chat-input-bar input { border-radius: 999px; }
+.suggest button { border: 1.5px solid var(--border-color); border-radius: 16px; background: var(--bg-surface); transition: transform var(--t-state) var(--ease-spring), border-color var(--t-state); }
+.suggest button:hover { border-color: var(--text-main); transform: translateY(-2px); background: var(--t-learn); }
+.typing i { background: var(--text-main); }
+
+/* ------------------------------------------------------------------ plan, electives, progress details */
+.type-dot { border-radius: 4px; }
+.type-dot.remediation { background: var(--s-assess); }
+.type-dot.exercise, .type-dot.practice { background: var(--s-practise); }
+.type-dot.milestone, .type-dot.resource, .type-dot.track_phase { background: var(--s-mastery); }
+.sem-chip { border: 1.5px solid var(--border-color); border-radius: var(--radius-sm); background: var(--bg-surface); }
+.sem-chip:hover { border-color: var(--text-main); transform: translateY(-2px); }
+.sem-chip.current { background: var(--ink-block); color: var(--on-ink); border-color: var(--ink-block); }
+.sem-chip.current .s, .sem-chip.current .t { color: inherit; opacity: .8; }
+.timeline::before { background: var(--border-color); }
+.tl-sem::before { background: var(--bg-surface); border: 2px solid var(--border-strong); }
+.tl-sem.current::before { background: var(--stage); border-color: var(--text-main); }
+.course-code { font-family: var(--font-mono); letter-spacing: 0.06em; }
+.skill-row .bar > span { background: var(--s-mastery); }
+details > summary { cursor: pointer; transition: color var(--t-state); }
+details[open] > :not(summary) { animation: lp-rise .45s var(--ease-snap) backwards; }
+.table th { font-family: var(--font-mono); font-size: 0.66rem; letter-spacing: 0.12em; text-transform: uppercase; color: var(--text-muted); background: var(--bg-subtle); }
+.table tr.clickable:hover { background: var(--stage-soft); }
+
+/* ------------------------------------------------------------------ sign-up steps take the loop colours in turn */
+.signup-steps li .n { background: var(--bg-subtle); color: var(--text-main); border: 0; border-radius: 9px; font-family: var(--font-display); font-weight: 900; }
+.signup-steps li.active .n { background: var(--s-assess); color: var(--ink); }
+.signup-steps li.done .n { background: var(--s-mastery); color: var(--ink); }
+.signup-steps li.active { border-color: var(--text-main); }
+
+/* ------------------------------------------------------------------ the quiz palette */
+.vt-pal-btn { border-radius: 10px; transition: transform var(--t-press); }
+.vt-pal-btn:active { transform: scale(.92); }
+.vt-pal-btn.is-answered { background: var(--s-mastery); color: var(--ink); border-color: var(--s-mastery); }
+.vt-pal-btn.is-marked { background: var(--s-adapt); color: var(--ink); border-color: var(--s-adapt); }
+.vt-opt.is-selected { border-color: var(--text-main); background: var(--t-practise); }
+.vt-opt.is-selected .vt-opt-letter { background: var(--ink-block); color: var(--on-ink); }
+.vt-timer-pill { font-family: var(--font-mono); background: var(--ink-block); color: var(--on-ink); border-radius: 999px; }
+
+/* ------------------------------------------------------------------ loading */
+.loading-state { font-family: var(--font-mono); text-transform: uppercase; letter-spacing: 0.14em; font-size: 0.72rem; color: var(--text-muted); }
+.loading-state::before { border-color: var(--border-color); border-top-color: var(--stage); }
+
+/* ------------------------------------------------------------------ enter: each screen's blocks rise in with a 50 ms stagger */
+#app-screen > * { animation: lp-rise var(--t-enter) var(--ease-snap) backwards; }
+#app-screen > * > * { animation: lp-rise var(--t-enter) var(--ease-snap) backwards; }
+#app-screen > * > *:nth-child(2) { animation-delay: 50ms; }
+#app-screen > * > *:nth-child(3) { animation-delay: 100ms; }
+#app-screen > * > *:nth-child(4) { animation-delay: 150ms; }
+#app-screen > * > *:nth-child(5) { animation-delay: 200ms; }
+#app-screen > * > *:nth-child(6) { animation-delay: 250ms; }
+#app-screen > * > *:nth-child(n+7) { animation-delay: 300ms; }
+.home-cards > * { animation: lp-rise var(--t-enter) var(--ease-snap) backwards; }
+.home-cards > *:nth-child(2) { animation-delay: 80ms; }
+.home-cards > *:nth-child(3) { animation-delay: 160ms; }
+body.landing-mode #app-screen > *, body.landing-mode #app-screen > * > * { animation: none; }
+
+@keyframes lp-rise { from { opacity: 0; transform: translateY(14px); } to { opacity: 1; transform: none; } }
+@keyframes lp-fill { from { transform: scaleX(0); } to { transform: scaleX(1); } }
+@keyframes lp-drop { from { opacity: 0; transform: translateY(-8px) scale(.98); } to { opacity: 1; transform: none; } }
+@keyframes lp-pulse { 0% { box-shadow: 0 0 0 0 color-mix(in oklab, var(--stage) 70%, transparent); } 70%, 100% { box-shadow: 0 0 0 8px transparent; } }
+@keyframes lp-shake { 0%, 100% { transform: none; } 20%, 60% { transform: translateX(-6px); } 40%, 80% { transform: translateX(6px); } }
+@keyframes lp-pop { 0%, 100% { transform: scale(1); } 50% { transform: scale(1.03); } }
+
+@media (max-width: 860px) {
+  .screen-card { box-shadow: 4px 4px 0 var(--stage); border-radius: var(--radius-lg); }
+  .page-head h2, .screen-header h2 { font-size: clamp(1.7rem, 8vw, 2.3rem); }
+  .home-greeting h2 { font-size: clamp(1.9rem, 9vw, 2.6rem); }
+  .tab-list, .tab-nav { width: 100%; border-radius: var(--radius-md); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { animation: none !important; transition: none !important; }
+}
+
+/* ------------------------------------------------------------------ Home: companion mood check-in (pills like the welcome page) */
+.home-mood-label { font-family: var(--font-mono); text-transform: uppercase; letter-spacing: 0.12em; font-size: 0.64rem; font-weight: 700; }
+.home-mood-pill {
+  border: 1.5px solid var(--border-strong); background: var(--bg-surface); font-size: 0.8rem; font-weight: 700; padding: 5px 12px;
+  transition: transform var(--t-state) var(--ease-spring), border-color var(--t-state), background var(--t-state);
+}
+.home-mood-pill:hover { border-color: var(--text-main); transform: translateY(-2px); }
+.home-mood-pill:active { transform: scale(.94); transition-duration: var(--t-press); }
+.home-mood-pill.on { background: var(--ink-block); color: var(--on-ink); border-color: var(--ink-block); animation: lp-pop .35s var(--ease-spring); }
+
+/* the plan / learn workspace: its switch and open group take the screen's stage colour */
+body[data-stage] { --pop: var(--stage); }
+.ws-switch a.on, .ws-group.on .ws-ico { background: var(--stage); color: var(--on-stage); }
+.ws-group.on { box-shadow: 4px 4px 0 var(--stage); }
+.ws-group, .ws-switch a { transition: transform var(--t-state) var(--ease-spring), box-shadow var(--t-state), border-color var(--t-state), background var(--t-state); }
+.ws-group:hover { transform: translate(-2px, -2px); }
+.ws-group:active, .ws-switch a:active { transform: scale(.97); transition-duration: var(--t-press); }
+.done-btn { border: 1.5px solid var(--border-strong); transition: transform var(--t-press), border-color var(--t-state), background var(--t-state); }
+.done-btn:hover { border-color: var(--text-main); }
+.done-btn:active { transform: scale(.94); }

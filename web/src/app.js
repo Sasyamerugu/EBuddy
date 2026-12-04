@@ -45,6 +45,12 @@ const routes = {
   '#admin': { title: 'Admin', render: renderAdmin }
 };
 
+// the loop stage each screen belongs to: it sets the screen's colour (see design/loop.css)
+const ROUTE_STAGE = { '#start': 'assess', '#onboard': 'assess', '#diagnostic': 'assess',
+  '#plan': 'personalise', '#electives': 'personalise', '#learn': 'learn', '#chat': 'learn',
+  '#video-test': 'practise', '#progress': 'mastery' };
+const stageOf = (route, hash) => ROUTE_STAGE[hash] || (route.nav === '#pathways' || hash === '#pathways' ? 'adapt' : 'home');
+
 // going to the route already on screen (e.g. sign-up on #home → #home) fires no hashchange, so draw it again directly
 function navigate(hash) { if (window.location.hash === hash) handleRoute(); else window.location.hash = hash; }
 
@@ -179,6 +185,7 @@ async function handleRoute() {
   document.title = `${route.title} · Ebuddy`;
   renderJourney(null);
   document.body.classList.toggle('landing-mode', !!route.bare);
+  document.body.dataset.stage = stageOf(route, hash);
   if (state.studentId && !state.profile) {
     try { state.profile = await api.selectStudent(state.studentId); }
     catch (e) { state.studentId = null; store.remove('ebuddy_student_id'); }
