@@ -36,6 +36,13 @@ class Settings(BaseSettings):
     # Optional: when set, every admin request (reads included) must send it in the X-Admin-Token header.
     ADMIN_TOKEN: str = ""
 
+    # Adaptive Routing Thresholds (SDE track, deterministic)
+    ADAPTIVE_RELEARN_BELOW: float = 30.0
+    ADAPTIVE_SWITCH_BELOW: float = 50.0
+    ADAPTIVE_STREAK_LEN: int = 3
+    ADAPTIVE_RETURN_AT_OR_ABOVE: float = 60.0
+    ADAPTIVE_MIN_TYPE_QUESTIONS: int = 3
+
     @property
     def effective_db_url(self) -> str:
         # If TEST_DATABASE_URL is configured (e.g. during pytest), always prefer it.
@@ -49,6 +56,13 @@ class Settings(BaseSettings):
         return url.replace("@localhost:", f"@{local_host}:")
 
 settings = Settings()
+
+# Single source of truth constants for deterministic SDE adaptive routing
+RELEARN_BELOW = settings.ADAPTIVE_RELEARN_BELOW
+SWITCH_BELOW = settings.ADAPTIVE_SWITCH_BELOW
+STREAK_LEN = settings.ADAPTIVE_STREAK_LEN
+RETURN_AT_OR_ABOVE = settings.ADAPTIVE_RETURN_AT_OR_ABOVE
+MIN_TYPE_QUESTIONS = settings.ADAPTIVE_MIN_TYPE_QUESTIONS
 
 # Enforce LiteLLM offline safety flags immediately
 os.environ["LITELLM_LOCAL_MODEL_COST_MAP"] = str(settings.LITELLM_LOCAL_MODEL_COST_MAP)

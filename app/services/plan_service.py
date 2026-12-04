@@ -149,6 +149,8 @@ class PlanService:
         goal = onboarding_service.goals.get(student_id)
         cons = self.planner.parse_constraints(onboarding_service.constraints.get(student_id, []))
         states = diagnostic_service.skill_states.get(student_id, [])
+        from app.services.adaptive_routing_service import adaptive_routing_service
+        rev = adaptive_routing_service.get_active_revision(student_id)
         return {
             "goal_id": goal.goal_id if goal else None, "goal_name": goal.name if goal else None,
             "cgpa": st.cgpa, "backlogs": st.backlogs, "current_semester": st.current_semester,
@@ -157,6 +159,8 @@ class PlanService:
             "skills": {s.skill_id: s.estimated_level for s in states},
             "evidence_count": len(diagnostic_service.evidence_ledger.get(student_id, [])),
             "minor_eligible": self.planner.rule_engine.check_minor_eligibility(st),
+            "sde_tier": adaptive_routing_service.get_tier(student_id),
+            "sde_revision_step": rev.get("step_number") if rev else None,
         }
 
     def _explain_input_changes(self, old: Optional[Dict[str, Any]], new: Dict[str, Any]) -> List[str]:
@@ -193,6 +197,13 @@ class PlanService:
                 out.append(f"New test result for {self.planner.skill_names.get(sid, sid)}: level {b:.0f} out of 100.")
             elif a is not None and b is not None and abs(a - b) >= 1.0:
                 out.append(f"Your level in {self.planner.skill_names.get(sid, sid)} moved from {a:.0f} to {b:.0f}.")
+        if old.get("sde_tier") != new.get("sde_tier"):
+            out.append(f"SDE learning tier changed from Tier {old.get('sde_tier') or 'A'} to Tier {new.get('sde_tier') or 'A'}.")
+        if old.get("sde_revision_step") != new.get("sde_revision_step"):
+            if new.get("sde_revision_step") is not None:
+                out.append(f"Step {new['sde_revision_step']} marked for Revision; later steps placed On hold.")
+            else:
+                out.append("Active SDE revision completed; later steps are unlocked.")
         return out
 
     def _generate_explanation(self, old_plan: Optional[Plan], new_plan: Plan, diff: PlanDiff, mismatch: Optional[Dict[str, Any]]) -> str:
@@ -288,11 +299,17 @@ class PlanService:
         reqs = self.requirements_for(goal.goal_id)
         gaps = self.gap_analyzer.analyze_gaps(goal, reqs, states, evidence=evidence)
 
+        from app.services.adaptive_routing_service import adaptive_routing_service
+        from app.services.video_test_service import video_test_service
+        sde_tests = video_test_service.list_tests_for_student(student_id, domain="sde") if "sde" in (goal.goal_id or "").lower() else []
+        adaptive_ctx = adaptive_routing_service.get_planner_context(student_id, tests_summary=sde_tests)
+
         candidate = self.agent_1.build_roadmap(
             student=student, goal=goal, gaps=gaps, constraints=constraints, preferences=preferences,
             completed_course_ids=completed, skill_states=states,
             aims_text=onboarding_service.aims_and_aspirations.get(student_id) or student.aims,
-            version=new_version, horizon=horizon, evidence=evidence, interests=interests)
+            version=new_version, horizon=horizon, evidence=evidence, interests=interests,
+            adaptive_state=adaptive_ctx)
 
         candidate = self._carry_approved_practice(old_plan, candidate, student, states, completed, constraints)
 
