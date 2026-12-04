@@ -15,7 +15,7 @@ from typing import Any, Dict, List, Optional, Tuple
 from app.config import MIN_TYPE_QUESTIONS
 from app.db import persistence, video_test_persistence
 from app.kb.video_test_repo import video_test_repo
-from app.services.adaptive_routing_service import adaptive_routing_service
+from app.services.adaptive_routing_service import _now_iso, adaptive_routing_service
 
 logger = logging.getLogger("ebuddy.video_test_service")
 
@@ -38,10 +38,6 @@ class AttemptConflictError(ValueError):
 
 class InvalidQuestionOrOptionError(ValueError):
     """Raised when a question_id or option_id is invalid for the attempt."""
-
-
-def _now_iso() -> str:
-    return datetime.now(timezone.utc).isoformat(timespec="seconds")
 
 
 _OPT_LETTERS = ("A", "B", "C", "D")
@@ -137,6 +133,7 @@ class VideoTestService:
         self._attempts_by_id.clear()
         self._student_attempts.clear()
         self._loaded_students.clear()
+        adaptive_routing_service.reset()
 
     def _ensure_student_loaded(self, student_id: str) -> None:
         if student_id in self._loaded_students:

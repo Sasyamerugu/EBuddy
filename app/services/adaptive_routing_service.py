@@ -9,7 +9,7 @@ from __future__ import annotations
 import logging
 import threading
 import uuid
-from datetime import datetime, timezone
+from datetime import datetime, timedelta, timezone
 from typing import Any, Dict, List, Optional, Tuple
 
 from app.config import (
@@ -44,6 +44,14 @@ KIND_PRIORITY: Dict[str, int] = {
 EXCLUDED_STEPS = frozenset({27, 35})
 
 
+def _repo():
+    import sys
+    vts_mod = sys.modules.get("app.services.video_test_service")
+    if vts_mod is not None and getattr(vts_mod, "video_test_repo", None) is not None:
+        return vts_mod.video_test_repo
+    return video_test_repo
+
+
 class OfferNotFoundError(KeyError):
     pass
 
@@ -60,8 +68,18 @@ class RevisionNotFoundError(KeyError):
     pass
 
 
+_CLOCK_LOCK = threading.Lock()
+_LAST_DT: Optional[datetime] = None
+
+
 def _now_iso() -> str:
-    return datetime.now(timezone.utc).isoformat()
+    global _LAST_DT
+    with _CLOCK_LOCK:
+        now = datetime.now(timezone.utc)
+        if _LAST_DT is not None and now <= _LAST_DT:
+            now = _LAST_DT + timedelta(microseconds=1)
+        _LAST_DT = now
+        return now.isoformat()
 
 
 def _parse_iso(ts: Optional[str]) -> Optional[datetime]:
@@ -168,8 +186,9 @@ class AdaptiveRoutingService:
 
     @staticmethod
     def _attempt_step_and_domain(att: Dict[str, Any]) -> Tuple[Optional[int], str]:
-        test = video_test_repo.get_test_by_id(att.get("test_id", "")) or {}
-        vmeta = video_test_repo.get_video(att.get("video_id", "")) or {}
+        repo = _repo()
+        test = repo.get_test_by_id(att.get("test_id", "")) or {}
+        vmeta = repo.get_video(att.get("video_id", "")) or {}
         step = test.get("step_number") or vmeta.get("step_number")
         domain = test.get("domain") or "sde"
         return (int(step) if step is not None else None), str(domain)
@@ -312,8 +331,8 @@ class AdaptiveRoutingService:
             score_pct = float(att.get("score_percentage") or 0.0)
             conceptual_pct = att.get("conceptual_pct")
             applied_pct = att.get("applied_pct")
-            test = video_test_repo.get_test_by_id(att.get("test_id", "")) or {}
-            vmeta = video_test_repo.get_video(att.get("video_id", "")) or {}
+            test = _repo().get_test_by_id(att.get("test_id", "")) or {}
+            vmeta = _repo().get_video(att.get("video_id", "")) or {}
             topic = vmeta.get("topic_skill") or test.get("title") or f"Step {step}"
 
             weak_subtopics = [
