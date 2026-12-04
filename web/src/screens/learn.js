@@ -195,7 +195,7 @@ export function renderLearn(container, state) {
   container.innerHTML = `<div class="screen-card"><div id="learn-body" class="loading-state">Loading resources from the knowledge base…</div></div>`;
   load();
 
-  async function load() {
+  async function load(flash = '') {
     const body = document.getElementById('learn-body');
     try {
       // books are extra: the screen still works if this call fails
@@ -217,6 +217,7 @@ export function renderLearn(container, state) {
           subtitle: 'What to study this semester, and quick checks that prove what you know.',
           actions: '<a class="btn btn-outline" href="#progress">My progress →</a>'
         })}
+        ${flash ? `<div class="alert alert-info" style="margin-bottom:12px;">${esc(flash)}</div>` : ''}
         ${wsPart('academic', 'Do this first', d.remediation.length ? `<div>${((rep) => d.remediation.map((r) => `<div class="priority"><span class="ico" aria-hidden="true">!</span>
           <div class="${doneScope(`plan:${r.item_id || r.title}`)}" style="flex:1;"><div class="done-row"><div><div class="eyebrow" style="color:var(--color-error);">Do this first</div><strong class="done-title">${esc(itemTitle(r) + (rep[r.item_id] || ''))}</strong></div>${doneBtn(`plan:${r.item_id || r.title}`, itemTitle(r))}</div>${more(`<span class="small">${esc(plainText(r.reason.why_this))}</span>`, 'Why?')}
           ${r.url ? `<div style="margin-top:6px;">${link(r.url, 'Open the course lectures')}</div>` : ''}</div></div>`).join(''))(repeatLabels(d.remediation))}</div>` : '')}
@@ -229,7 +230,7 @@ export function renderLearn(container, state) {
         ${d.persona ? wsPart('career', d.persona.persona_id === 'student_startup' ? 'Startup roadmap' : 'UPSC roadmap', personaSection(d.persona)) : ''}`;
 
       wireTabs(body);
-      wireAdaptiveActions(body, api, state.studentId, () => load());
+      wireAdaptiveActions(body, api, state.studentId, (res) => load(res && res.message ? res.message : ''));
       // learn which Learn ticks are the same items as My plan's, then redraw the ticks to match
       api.getPlanV2(state.studentId).then((p) => { registerPlanTwins(p); syncDoneButtons(body); }).catch(() => {});
 

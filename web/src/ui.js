@@ -288,28 +288,45 @@ export function renderAdaptiveTierBadge(adaptiveState) {
 export function renderAdaptiveOfferCard(offer) {
   if (!offer || offer.status !== 'pending') return '';
   const p = offer.payload || {};
-  let title = 'Suggested learning adjustment';
-  let acceptLabel = 'Accept';
-  let alertCls = 'alert-warning';
+  let title = 'Recommended adjustment';
+  let acceptLabel = 'Accept recommendation';
+  let declineLabel = 'Not now, keep my plan';
+  let alertCls = 'alert-info';
+  let whyLine = p.reason || '';
+
   if (offer.kind === 'switch') {
-    title = `Switch upcoming steps to ${p.target_tier_label || `Tier ${p.target_tier || 'B'}`}`;
-    acceptLabel = `Switch to Tier ${p.target_tier || 'B'}`;
+    const t = p.target_tier || 'B';
+    title = `Switch to ${p.target_tier_label || `Tier ${t}`}`;
+    acceptLabel = `Switch to Tier ${t}`;
+    if (!whyLine) {
+      const side = t === 'B' ? 'conceptual' : 'applied';
+      const desc = t === 'B' ? 'concept-focused videos' : 'practice-focused videos';
+      whyLine = `Your recent tests were below 50%, mostly in ${side} questions. Tier ${t} has ${desc}.`;
+    }
   } else if (offer.kind === 'return') {
-    title = `Return upcoming steps to ${p.target_tier_label || 'Tier A'}`;
-    acceptLabel = 'Return to Tier A';
+    title = 'Go back to Tier A';
+    acceptLabel = 'Go back to Tier A';
     alertCls = 'alert-success';
+    if (!whyLine) {
+      whyLine = `Your last ${p.streak_count || 2} tests scored 60%+ on Tier ${p.from_tier || 'B'}. Tier A resumes the standard intro track.`;
+    }
   } else if (offer.kind === 'relearn') {
-    title = `Revise Step ${offer.step_number || p.step_number || ''}${p.topic ? ` · ${p.topic}` : ''}`;
-    acceptLabel = 'Pause later steps & revise';
+    title = `Relearn weak topics${offer.step_number ? ` · Step ${offer.step_number}` : ''}`;
+    acceptLabel = 'Relearn weak topics';
+    declineLabel = 'Move ahead';
+    if (!whyLine) {
+      whyLine = `You scored ${Math.round(Number(p.score_percentage || 0))}% on Step ${offer.step_number || p.step_number || ''}. Revise these topics before moving ahead.`;
+    }
   }
+
   const weak = Array.isArray(p.weak_subtopics) ? p.weak_subtopics : [];
   return `<div class="alert ${alertCls} adaptive-offer-card" data-offer-box="${esc(offer.offer_id)}" style="margin-top:12px;">
-    <div class="pill-row" style="margin-bottom:4px;">${badge(offer.kind.toUpperCase(), offer.kind === 'return' ? 'success' : 'warning')}<strong>${esc(title)}</strong></div>
-    ${p.reason ? `<p class="small" style="margin:4px 0;">${esc(p.reason)}</p>` : ''}
-    ${weak.length ? `<div class="pill-row small" style="margin:6px 0;"><span class="muted">Weak sub-topics:</span>${weak.map((w) => `<span class="chip">${esc(w)}</span>`).join('')}</div>` : ''}
+    <div class="pill-row" style="margin-bottom:4px;">${badge('Recommended for you', offer.kind === 'return' ? 'success' : 'info')}<strong>${esc(title)}</strong></div>
+    ${whyLine ? `<p class="small" style="margin:4px 0;">${esc(whyLine)}</p>` : ''}
+    ${weak.length ? `<div class="pill-row small" style="margin:6px 0;"><span class="muted">Focus topics:</span>${weak.map((w) => `<span class="chip">${esc(w)}</span>`).join('')}</div>` : ''}
     <div class="filters" style="margin-top:8px;">
       <button type="button" class="btn btn-primary btn-sm" data-offer-accept="${esc(offer.offer_id)}">${esc(acceptLabel)}</button>
-      <button type="button" class="btn btn-outline btn-sm" data-offer-decline="${esc(offer.offer_id)}">Decline</button>
+      <button type="button" class="btn btn-outline btn-sm" data-offer-decline="${esc(offer.offer_id)}">${esc(declineLabel)}</button>
     </div>
     <div class="small" data-offer-msg="${esc(offer.offer_id)}" style="margin-top:6px;"></div>
   </div>`;

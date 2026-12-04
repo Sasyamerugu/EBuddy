@@ -123,7 +123,7 @@ export function renderPlan(container, state) {
   container.innerHTML = `<div class="screen-card"><div id="plan-body" class="loading-state">Loading validated roadmap…</div></div>`;
   load();
 
-  async function load() {
+  async function load(flash = '') {
     const body = document.getElementById('plan-body');
     try {
       const [p, props] = await Promise.all([api.getPlanV2(state.studentId), api.getProposals(state.studentId).catch(() => ({ proposals: [] }))]);
@@ -176,6 +176,7 @@ export function renderPlan(container, state) {
           subtitle: 'Your courses for every semester left, built from your transcript and results. Tap any item to see why it is there.',
           actions: `<a class="btn btn-primary" href="#learn">Start learning →</a>`
         })}
+        ${flash ? `<div class="alert alert-info" style="margin-bottom:12px;">${esc(flash)}</div>` : ''}
         ${wsPart('academic', 'Overview', `<div class="stat-row" style="margin-top:0;">
           ${stat('This semester', `${cur ? cur.courses.length : 0} courses`, `${cur ? cur.credits : 0} credits`)}
           ${stat('Study time per week', `${wb.allocated_hours ?? '—'} h`, wb.cap_hours ? `you have ${wb.cap_hours} h${wb.compressed ? ' · squeezed to fit' : ''}` : 'no limit set')}
@@ -210,8 +211,8 @@ export function renderPlan(container, state) {
         ])}</div></details>`)}`;
 
       wireTabs(body);
-      wireAdaptiveActions(body, api, state.studentId, () => load());
-      if (tr) wireHoursTry(body, state, h, load);
+      wireAdaptiveActions(body, api, state.studentId, (res) => load(res && res.message ? res.message : ''));
+      if (tr) wireHoursTry(body, state, h, () => load());
       celebrateClearedCatchUps(state.studentId, p, skillName);
       body.querySelectorAll('[data-jump-hours]').forEach((x) => x.addEventListener('click', (e) => {
         e.preventDefault();

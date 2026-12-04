@@ -142,7 +142,7 @@ export function renderProgress(container, state) {
         ])}</div></details>`;
 
       wireTabs(body);
-      wireAdaptiveActions(body, api, state.studentId, () => load());
+      wireAdaptiveActions(body, api, state.studentId, (res) => load(res && res.message ? `<div class="alert alert-info" style="margin-bottom:12px;">${esc(res.message)}</div>` : ''));
       celebrateNewlyProven(state.studentId, pf.skills);
       body.querySelectorAll('[data-add-result]').forEach((b) => b.addEventListener('click', () => {
         const box = body.querySelector('#ev-add').closest('details');
