@@ -71,6 +71,11 @@ class CoreToMBARepo:
 
         self._load()
 
+    def reload_from_seed(self):
+        """Drops in-memory edits: loads a fresh copy from the seed files, then swaps it in."""
+        fresh = type(self)(self.mba_seed_dir, self.c2m_seed_dir)
+        self.__dict__.update(fresh.__dict__)
+
     def _load(self):
         # 1. Routes
         f = os.path.join(self.mba_seed_dir, "mba_routes.csv")

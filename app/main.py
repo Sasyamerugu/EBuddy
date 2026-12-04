@@ -7,12 +7,14 @@ from fastapi.templating import Jinja2Templates
 
 from app.config import settings
 from app.api.health import router as health_router
-from app.api.ui_routes import router as ui_router
+from app.api.ui_routes import router as ui_router, legacy_admin_router
+from app.api.security import auth_router
 from app.api.student import router as student_router
 from app.api.simulator import router as simulator_router
 from app.api.admin import router as admin_router
 from app.api.mba import router as mba_router
 from app.api.buddy import router as buddy_router
+from app.api.video_tests import router as video_tests_router
 from app.services.reprocess_service import reprocess_service
 from app.services.onboarding_service import StudentNotFoundError
 from app.engine.grader import EmptyAnswerError
@@ -58,11 +60,14 @@ async def _student_not_found(_request: Request, exc: StudentNotFoundError):
 # Include core routers
 app.include_router(health_router, prefix="", tags=["System"])
 app.include_router(ui_router)
+app.include_router(legacy_admin_router)
+app.include_router(auth_router)
 app.include_router(student_router)
 app.include_router(simulator_router)
 app.include_router(admin_router)
 app.include_router(mba_router)
 app.include_router(buddy_router)
+app.include_router(video_tests_router)
 app.include_router(recommender_router)
 
 # Ensure static directory exists and mount

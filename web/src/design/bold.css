@@ -182,3 +182,31 @@ input, select, textarea, .form-input, .form-select { border-width: 1.5px; border
 }
 .grid-2 { grid-template-columns: repeat(auto-fit, minmax(min(320px, 100%), 1fr)); }
 .two-ledgers { grid-template-columns: repeat(auto-fit, minmax(min(330px, 100%), 1fr)); }
+
+/* ------------------------------------------------------------------ newer screens in the same look
+   (workspace sidebar of My plan / Learn & practise, progress trackers, weekly links, resource quiz page) */
+body.workspace-mode .ws-side { background: var(--bg-surface); border-right: 2px solid var(--text-main); backdrop-filter: none; -webkit-backdrop-filter: none; }
+.ws-title { font-family: var(--font-display); font-weight: 800; text-transform: uppercase; letter-spacing: -0.02em; font-size: 1.1rem; }
+.ws-back, .ws-links-head, .ws-foot { font-family: var(--font-mono); }
+.ws-switch { background: transparent; border: 2px solid var(--text-main); }
+.ws-switch a { font-family: var(--font-mono); text-transform: uppercase; letter-spacing: 0.06em; font-size: 0.68rem; }
+.ws-switch a.on { background: var(--pop); color: #180e14; box-shadow: none; }
+.ws-group { border: 2px solid var(--border-strong); }
+.ws-group:hover { border-color: var(--text-main); }
+.ws-group.on { border-color: var(--text-main); background: var(--bg-surface); box-shadow: 4px 4px 0 var(--pop); }
+.ws-group strong { font-family: var(--font-display); text-transform: uppercase; font-size: 0.82rem; letter-spacing: -0.01em; }
+.ws-group.on .ws-ico { background: var(--pop); color: #180e14; }
+.ws-links a:hover { border-left-color: var(--pop); }
+.gp-pct strong, .ht-pct, .quiz-score-num strong { font-family: var(--font-display); font-weight: 800; }
+.gp-pct span, .quiz-num, .trk-list li { font-family: var(--font-mono); }
+.gp-sem-bar { border: 1.5px solid var(--border-strong); }
+.gp-sem-bar span { background: var(--glow); }
+.gp-sem.now small { color: var(--text-main); }
+.trk-list li { font-size: 0.8rem; }
+.week-go:hover, .week-go:focus-visible { color: var(--color-primary); }
+.focus-flash { outline-color: var(--pop) !important; }
+.quiz-page .top-nav { border-bottom: 2px solid var(--text-main); }
+.quiz-q { border: 1.5px solid var(--border-strong); }
+.quiz-q.is-right { border: 2px solid var(--color-success); }
+.quiz-q.is-wrong { border: 2px solid var(--color-error); }
+.quiz-bar { background: linear-gradient(transparent, var(--bg-surface) 30%); }

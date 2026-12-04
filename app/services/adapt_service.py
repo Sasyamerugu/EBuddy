@@ -58,8 +58,9 @@ class AdaptService:
         if 0.0 < score <= 1.0:
             score = score * 100.0  # accept fractions from older clients
         old_plan = plan_service.get_plan(student_id) or plan_service.get_or_create(student_id)
-        diagnostic_service.add_evidence(student_id, skill_id, source_type, score, notes="Simulated quiz result")
-        persistence.insert_evidence(student_id, skill_id, source_type, score, "strong", "Simulated quiz result")
+        db_id = persistence.insert_evidence(student_id, skill_id, source_type, score, "strong", "Simulated quiz result")
+        diagnostic_service.add_evidence(student_id, skill_id, source_type, score, notes="Simulated quiz result",
+                                        evidence_id=f"EV_DB_{db_id}" if db_id else None)
         reasons = [self._quiz_reason(student_id, skill_id, score)]
         new_plan_data = plan_service.create_or_update_plan(student_id, trigger="simulator:quiz", reasons=reasons)
         new_plan = plan_service.get_plan(student_id)
@@ -248,8 +249,9 @@ class AdaptService:
             if (not strong) and sc >= 40.0:
                 raise ValueError("The weak-quiz preset needs a score below 40.")
             prev = next((s.estimated_level for s in diagnostic_service.skill_states.get(student_id, []) if s.skill_id == sid), None)
-            diagnostic_service.add_evidence(student_id, sid, "timed_quiz", sc, notes=f"Simulator preset: {PRESETS[preset]}")
-            persistence.insert_evidence(student_id, sid, "timed_quiz", sc, "strong", f"Simulator preset: {PRESETS[preset]}")
+            db_id = persistence.insert_evidence(student_id, sid, "timed_quiz", sc, "strong", f"Simulator preset: {PRESETS[preset]}")
+            diagnostic_service.add_evidence(student_id, sid, "timed_quiz", sc, notes=f"Simulator preset: {PRESETS[preset]}",
+                                            evidence_id=f"EV_DB_{db_id}" if db_id else None)
             reasons.append(self._quiz_reason(student_id, sid, sc))
             event.update({"skill_id": sid, "skill_name": self._skill_name(sid), "score": sc, "evidence_type": "timed_quiz",
                           "reliability_tier": "strong", "level_before": prev})

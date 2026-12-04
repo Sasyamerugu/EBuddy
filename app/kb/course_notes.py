@@ -43,6 +43,31 @@ class CourseNotes:
                                    "source_id": c.get("source_id")})
         self.aliases: Dict[str, str] = {r["alias_name"].strip().lower(): r["target_course_id"] for r in self._rows("course_alias.csv")}
 
+    def upsert_course(self, course_id: str, title: Optional[str] = None, credits: Optional[float] = None,
+                      display_code: Optional[str] = None, department_id: Optional[str] = None,
+                      status: Optional[str] = None) -> None:
+        """Registers or updates a course in the runtime lookup table (reset reloads from CSV)."""
+        row = self.courses.setdefault(course_id, {
+            "course_id": course_id,
+            "course_code": display_code or course_id,
+            "display_code": display_code or course_id,
+            "title": title or course_id,
+            "credits": str(credits or 3.0),
+            "department_id": department_id or course_id[:2],
+            "status": status or "admin_added",
+        })
+        if title is not None:
+            row["title"] = title
+        if credits is not None:
+            row["credits"] = str(credits)
+        if display_code is not None:
+            row["display_code"] = display_code
+            row["course_code"] = display_code
+        if department_id is not None:
+            row["department_id"] = department_id
+        if status is not None:
+            row["status"] = status
+
     # ------------------------------------------------------------------ lookups
     def notes_for(self, course_id: Optional[str]) -> List[Dict[str, str]]:
         return list(self.notes.get(course_id or "", []))

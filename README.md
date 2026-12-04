@@ -95,7 +95,8 @@ A local PostgreSQL 16 with the user and database from `.env.example` is needed f
 | Check my level | Adaptive test, one question at a time; the start comes from past results, self-ratings carry no weight. Ends with before/after bars for the skills that moved and a celebration |
 | My plan | Every remaining semester (current one open): courses with the reason for each, catch-up blocks, career-track steps, each with "Mark as done"; the "What if I had more time?" hours slider; notes and "what changed" in dropdowns; rule checks, evidence and past versions under "Show details" |
 | Choose electives | Course recommender: electives this student can take this semester, ranked against their goal or what they type, with credit room, other eligible options, upcoming electives and courses they cannot take yet; an explanation written by the configured LLM or a fixed template |
-| Learn & practise | Resource cards for this semester's courses and the current track phase, checkpoints, projects, graded quick checks, unlocked hackathons; milestones and institute pointers for UPSC and startup; a "Textbooks" dropdown on each course (syllabus text and reference books) and a Books section with "For your goal" (books for upcoming plan courses that build goal skills) and "Written at the Institute" (books and book chapters by Institute authors from the Central Library publications list, keyword-matched to the goal). The app has no library holdings data, so it says to check the Central Library catalogue |
+| Learn & practise | Resource cards for this semester's courses and the current track phase, checkpoints, projects, graded quick checks, unlocked hackathons; milestones and institute pointers for UPSC and startup; SDE video cards also link to per-video **Take Test** quizzes (`Video Quizzes` tab); a "Textbooks" dropdown on each course (syllabus text and reference books) and a Books section with "For your goal" (books for upcoming plan courses that build goal skills) and "Written at the Institute" (books and book chapters by Institute authors from the Central Library publications list, keyword-matched to the goal). The app has no library holdings data, so it says to check the Central Library catalogue |
+| Video MCQ Test (`#video-test`) | Per-video reviewable MCQ quiz: test overview with past scores/attempts, single-question runner with progress bar, optional countdown timer, question palette (answered/marked/unanswered), keyboard shortcuts, autosave across refresh, confirmation dialog, and post-submission review with concept breakdown, solution explanations, source links, and filters (`All` / `Correct` / `Incorrect` / `Unattempted`). Submitting updates skill evidence (`topic_test`) and re-plans |
 | What if…? | **Strong vs weak mid-semester quiz, side by side** (`POST /api/sim/{id}/compare/quiz`): the same student and skill with a 92% and a 28% quiz, each branch showing the new skill level, practice and catch-up hours this semester and every added or removed item with its reason. It is a preview (no evidence, plan version or database row is stored); "Apply this result for real" runs the matching preset. Also one click: "I aced a quiz", "I struggled in a quiz", "I don't want this course", "I want a different goal". Shows what was added, removed or moved, and why |
 | My progress | Courses passed and skills proven in a test, shown separately; open goal criteria are buttons that open "Add a result" with the right type; each unproven skill says what it still needs; all results |
 | Ask the buddy | Answers grounded in the plan ("why is EE3L004 in my plan"), suggested changes you approve or decline, refusal of off-topic requests and attempts to trick it; suggested questions in a side panel |
@@ -103,10 +104,30 @@ A local PostgreSQL 16 with the user and database from `.env.example` is needed f
 | Core to Core | Research route: readiness gate per research area, deterministic faculty ranking, taster tasks and paper summaries scored by a named mentor (only reviewed scores count), guided paper reader with a self-check. Each professor card has a **Projects** dropdown listing their research projects (title, role, funder, grant, years) from the institute project lists, each labelled "institute list" or "compiled, not verified". Industry route: GATE phases, design tools, core internships and PSUs. This week: budget and focus from the official calendar, CGPA protection in exam weeks |
 | Core to M.Tech | Computed from the student's profile: GATE eligibility and five post-degree routes, weeks to the exam from the published dates, phased plan and topic priorities, this week's guidance with CGPA protection, mock logging with a score band (2+ mocks) and an honest readiness checklist, a tiered shortlist with excluded programmes explained, milestones, branch-specific interview practice and the after-result re-plan. All M.Tech seed data is SAMPLE and labelled |
 | Core to MBA | Five steps: where you stand (from your semester and today's date), exams, colleges (your CAT percentiles against published minimums), prepare (aptitude check, weekly guidance, mocks), interview. Exam and college facts were collected from official sites on 2026-12-03; none is checked by a person yet |
-| Admin | Edit profiles, scores, course data and rules with immediate re-processing; **add a new course** (`POST /api/admin/courses`): only that course is processed: tagged against the skill list from its title and syllabus (keyword overlap; an LLM, if configured, may only suggest skills that code then checks), linked to prerequisites, an elective slot and goal relevance, embedded, and only affected students are re-planned. A course that fits no skill is stored as **unmapped**, listed, and never recommended; the admin can extend the skill list instead; reset; re-processing log; link to Adminer; mentor reviews of Core-to-Core work (API) |
+| Admin | Tabbed console (see **Admin console** below). Edit profiles, scores, course data and rules with immediate re-processing; **add a new course** (`POST /api/admin/courses`): only that course is processed: tagged against the skill list from its title and syllabus (keyword overlap; an LLM, if configured, may only suggest skills that code then checks), linked to prerequisites, an elective slot and goal relevance, embedded, and only affected students are re-planned. A course that fits no skill is stored as **unmapped**, listed, and never recommended; the admin can extend the skill list instead; reset; re-processing log; link to Adminer; mentor reviews of Core-to-Core work |
 | For reviewers | Six-minute walkthrough, how the buddy decides, and the data caveats |
 
 Every to-do has **Mark as done** (a celebration with confetti; tap again to undo), long text sits behind small dropdowns, and the Ebuddy logo goes back to the landing page.
+
+### Admin console (`#admin`)
+
+Open http://localhost:8000/app/#admin (Admin link in the sidebar footer). Each tab loads when first opened.
+
+| Tab | What it does |
+|---|---|
+| Overview | Database, language model and search status, knowledge-base counts, "needs attention", recent activity |
+| Students | Search, CSV export, edit profile and scores (re-processed at once, new plan version shown), re-run a plan, plan versions, strong vs weak quiz preview with "apply" |
+| Core reviews | Queue of Core-to-Core taster tasks and paper summaries; a named mentor (2 to 120 characters) scores each 0 to 100 |
+| Courses | Search and edit title and credits (affected plans re-processed), source and verified flags, add a course with tag preview, unmapped courses, elective slots |
+| Rules | Edit the academic rule baselines; every loaded plan is re-processed |
+| Faculty & papers | Edit faculty lab, profile link and UG mentoring; browse papers |
+| Career data | MBA programmes and cut-offs, M.Tech programmes and exam cycles; marking a row verified asks for the reviewer's name and the server records `verified_at`. MBA practice items are view only |
+| System | Re-processing log with CSV export; reset to the seed (type RESET to confirm) |
+
+- **ADMIN_TOKEN:** empty (default) leaves admin open, and the console shows a banner saying so. When set, every `/api/admin/*` request, reads included, needs it in `X-Admin-Token`; the console asks once and keeps it in the browser. `GET /api/auth/admin-status` reports only whether a token is required.
+- **Re-processing:** student, score, course and rule edits re-plan at once and return the new version. M.Tech programme edits re-check loaded students. Faculty, MBA and exam-cycle edits are used from the next request and do not create a plan version.
+- **Reset undoes:** database and in-memory profiles, scores and plans; added courses; course and rule edits; faculty, MBA and M.Tech edits (including verifications); Core-to-Core submissions and reviews; M.Tech mock results and pending proposals. The re-processing log is kept until restart, with a reset entry added.
+- Faculty, MBA and M.Tech rows live only in memory (loaded from `data/seed/core_to_core`, `mba`, `core_to_mba`, `core_to_mtech`); their edits are not written to PostgreSQL.
 
 Navigation is a short sidebar in learning order (Home, Check my level, My plan, Learn & practise, My progress, What if…?, Ask the buddy, Career pathways) with Switch student, Admin and For reviewers in its footer. Screens use plain language and keep technical detail (rule checks, evidence weights, past versions) behind "Show details". There is a student quick-switcher in the top bar (Ctrl+K), light and dark themes (follows the system, toggle in the top bar) and a mobile navigation drawer. The UI uses no CDN, web font or external script.
 
@@ -142,10 +163,10 @@ All settings come from environment variables; see [`.env.example`](.env.example)
 
 | Variable | Default | Purpose |
 |---|---|---|
-| `LLM_MODEL` | `fake` | Model string for LiteLLM; `fake` means offline deterministic mode |
+| `LLM_MODEL` | `openai/gpt-5-mini` | Model string for LiteLLM (default in `.env.example` and `docker-compose.yml`); `fake` means offline deterministic mode. With no `LLM_API_KEY` the app runs offline |
 | `LLM_API_KEY` | empty | Provider key |
 | `LLM_API_BASE` | empty | Optional custom endpoint |
-| `EMBEDDING_MODEL` | empty | Embedding model for LiteLLM |
+| `EMBEDDING_MODEL`, `EMBEDDING_DIMENSIONS` | `openai/text-embedding-3-small`, 768 | Embedding model for LiteLLM and its vector size |
 | `LLM_TIMEOUT_SECONDS`, `LLM_MAX_RETRIES` | 12, 2 | Per-call timeout and retries before the deterministic fallback |
 | `LLM_BREAKER_THRESHOLD`, `LLM_BREAKER_COOLDOWN_SECONDS` | 3, 60 | Circuit breaker |
 | `POSTGRES_DB`, `POSTGRES_USER`, `POSTGRES_PASSWORD`, `POSTGRES_HOST_PORT` | see file | Database container |
@@ -153,7 +174,7 @@ All settings come from environment variables; see [`.env.example`](.env.example)
 | `EBUDDY_DB_SYNC` | `auto` | `off` keeps everything in memory (tests) |
 | `REPROCESS_POLL_SECONDS` | 2 | Poll interval for direct database edits |
 | `APP_PORT`, `ADMINER_PORT` | 8000, 8080 | Host ports (Adminer is bound to 127.0.0.1 only) |
-| `ADMIN_TOKEN` | empty | When set, state-changing `/api/admin/*` requests (edits, reset) need it in the `X-Admin-Token` header; the web app asks for it once. Empty leaves admin open for the local demo |
+| `ADMIN_TOKEN` | empty | When set, every `/api/admin/*` request (reads and edits) needs it in the `X-Admin-Token` header; the Admin screen asks for it once. `GET /api/auth/admin-status` says whether one is required. Empty leaves admin open for the local demo |
 | `MAX_REQUEST_BYTES` | 1048576 | Largest accepted request body; bigger requests get 413 |
 
 There is no user login: anyone who can reach port 8000 can read every synthetic profile and use the student endpoints. Set `ADMIN_TOKEN` and keep the stack on a trusted network before sharing it.
@@ -177,6 +198,7 @@ Behaviour API clients should know:
 | `data/seed/student/` | 75 synthetic profiles: transcript with grades, goals, declared interests, evidence with reliability tier, constraints |
 | `data/seed/personas/<id>/students.csv` | Per-persona rosters used by the conformance tests |
 | `data/seed/core_to_core`, `mba`, `core_to_mba`, `core_to_mtech` | Feature-module seeds from earlier work |
+| `data/seed/video_tests/` | Canonical SDE concepts (35), verified 4-option MCQs (510, MIT + CC BY 4.0 Generated, `NOTICE.md`), `video_concept_map.json` (102 Excel-step links across 105 playlists), and `video_tests.json` (35 step pools; 30 published `pool>=12` & `>=2`/sub-topic, 5 unpublished) |
 | `sde/`, `da/`, `aiml/` | Career tracks: `data/` (source workbooks), `scripts/` (pipelines), `output/{curriculum,events,quiz}/` (generated CSVs read by the app) |
 
 Career tracks as loaded by `app/kb/track_repo.py`:
@@ -226,7 +248,7 @@ The 75 profiles (41 EE, 34 MME, years 1 to 4) are written by `scripts/generate_7
 
 - An edit through the Admin screen or API re-runs skill state, gaps, planner and validator at once and returns the new version with its diff and reason.
 - An edit made directly in the database (Adminer) fires a trigger into `ops.reprocess_queue`; a background worker picks it up within about 2 seconds and re-plans the affected students that are loaded.
-- `make reset` or the Admin button restore the seed.
+- `make reset`, or Admin → System → Reset (type RESET), restores the seed; see **Admin console** for what it undoes.
 - Diagnostic sessions in progress, MBA sessions and Core-to-Core mentor reviews are held in memory and reset when the server restarts (see `docs/KNOWN_LIMITATIONS.md`).
 
 ---
@@ -265,7 +287,7 @@ Run the suite inside the Docker image (it uses `ebuddy_test` on the compose data
 docker exec ebuddy_app python -m pytest tests -q
 ```
 
-Last results: 491 tests passed (765 subtests) locally on 3 Dec 2026 (356 also passed inside the Docker image at an earlier commit); `scripts/ci.sh` passed at an earlier commit; 75/75 profiles passed all 16 checks (`docs/evaluation/verify_75_profiles_report.md`); `scripts/check_data.py` reports 56 logged issues, 3 of them acknowledged high-severity (the ML4L001-ML4L003 code clash, the EE3L002 orphan module, the removed MBA reviewer attributions).
+Admin-console and embedding tests (`tests/api/test_admin_*.py`, `tests/unit/test_embeddings.py`) pass inside the Docker image. Last results: 491 tests passed (765 subtests) locally on 3 Dec 2026 (356 also passed inside the Docker image at an earlier commit); `scripts/ci.sh` passed at an earlier commit; 75/75 profiles passed all 16 checks (`docs/evaluation/verify_75_profiles_report.md`); `scripts/check_data.py` reports 56 logged issues, 3 of them acknowledged high-severity (the ML4L001-ML4L003 code clash, the EE3L002 orphan module, the removed MBA reviewer attributions).
 
 ---
 
@@ -505,21 +527,22 @@ Recommends electives for the current semester. Everything that decides is rule-b
 
 ```
 app/
-  api/         FastAPI routers (buddy.py = web app API, simulator.py, admin.py, student.py, ui_routes.py, mba.py)
+  api/         FastAPI routers (buddy.py = web app API, video_tests.py, simulator.py, admin.py, student.py, ui_routes.py, mba.py)
   agents/      the four agents
   contracts/   Pydantic contracts (version 1.4.0)
   core/        Asia/Kolkata clock and current institute week
-  db/          session and best-effort persistence
+  db/          session, best-effort persistence (persistence.py, video_test_persistence.py)
   engine/      deterministic core: planner, validator, skill_state, gaps, mastery, diagnostic, grader, rules, relevance,
                key_dates, calendar_gen
-  kb/          read-only repositories, including track_repo.py and mba_items.py (CAT items as exercises)
+  kb/          read-only repositories, including track_repo.py, video_test_repo.py, and mba_items.py (CAT items as exercises)
   llm/         LiteLLM gateway, guardrails, prompts, tasks
   personas/    nine persona packages
   recommender/ course recommender: credits, eligibility, retrieval and scoring, explanation with hallucination guard
-  services/    plan, adapt, mastery, reprocess, onboarding, diagnostic, chat, orchestrator, core_progress (mentor reviews)
+  services/    plan, adapt, mastery, reprocess, onboarding, diagnostic, chat, orchestrator, core_progress, video_test_service
   templates/, static/   older server-rendered pages
-web/           web app (vanilla JS modules, no build step): src/screens/*.js, src/buddy.js (in-app eBuddy, celebrations),
+web/           web app (vanilla JS modules, no build step): src/screens/*.js (including video_test.js), src/buddy.js (in-app eBuddy, celebrations),
                src/landing/ (3D mascot), src/design/{tokens,style,theme,landing}.css
+migrations/    reversible SQL migrations (001..003: video_mcq_tests, verification_metadata, step_pool_tests)
 report/ product/ end-term report and UX design document
 demo/          demo video (not tracked)
 data/raw/      source material
@@ -635,7 +658,7 @@ All academic rules in `data/seed/kb/academic_rule.json` are designated with `sta
    - `MM_ELECTIVE_1`, `MM_ELECTIVE_2` -> Semester 7
    - `MM_ELECTIVE_3`, `MM_ELECTIVE_4`, `MM_ELECTIVE_5` -> Semester 8
 2. **Duplicate Course Codes in MME**: `ML4L001`, `ML4L002`, and `ML4L003` appear twice in seed data (as both core courses in Semester VII and slot options). Handled by resolving IDs with `_CORE` and `_ELEC` suffixes while presenting clean base codes to students.
-3. **Skill-Mapping Coverage & Corrections**: Seed data initially omitted skill rows for 34 slot-candidate courses and contained 10 mapping anomalies (e.g. *Soft Computing* mapped to *Power Electronics*). Approved mappings were added and anomalies were corrected and logged in `data_issue.csv` (see [docs/course_skill_corrections.md](file:///c:/Users/sasya/Downloads/EBuddy/docs/course_skill_corrections.md)).
+3. **Skill-Mapping Coverage & Corrections**: Seed data initially omitted skill rows for 34 slot-candidate courses and contained 10 mapping anomalies (e.g. *Soft Computing* mapped to *Power Electronics*). Approved mappings were added and anomalies were corrected and logged in `data_issue.csv` (see [docs/course_skill_corrections.md](docs/course_skill_corrections.md)).
 4. **Title-Based Matching (No Syllabus Text)**: In the seed dataset, `syllabus_text` and `learning_objectives` are empty for slot electives; retrieval relies on course titles, unstemmed tokens, and curated skill mappings.
 
 ### G. How We Checked Data Quality
@@ -701,4 +724,50 @@ $body = @{
 $response = Invoke-RestMethod -Uri "http://127.0.0.1:8000/recommend" -Method Post -ContentType "application/json" -Body $body
 $response | ConvertTo-Json -Depth 5
 ```
+
+---
+
+## 14. Video-Wise MCQ Tests (`SDE` scope, roadmap-step driven)
+
+Each step in [`data/source/SDE_Prep_Roadmap_with_Playlists.xlsx`](data/source/SDE_Prep_Roadmap_with_Playlists.xlsx) (`35` steps, `105` A/B/C playlists) maps deterministically (`Step -> Concept -> Verified Step Pool`) to a shared step checkpoint quiz (`kb.video_test`, `STEST_SDE_01`..`STEST_SDE_35`). Playlists `A`, `B`, and `C` of the same step share one pool (`15–20` MCQs) and attempt history, drawing a balanced `10`-question subset across all Excel sub-topics (~40% easy / ~40% medium / ~20% hard, with Step 1/Step 28 language filtering) on each attempt. Submitting updates `topic_test` skill evidence and re-plans.
+
+### Schema, Migrations & Seeding
+- Reversible SQL migrations `001`–`003` in `migrations/` (also mirrored in `docker/init.sql`) define `kb.concept`, `kb.mcq_question` (with `sub_topic`, `language_tag`, and provenance/verification columns), `kb.mcq_option` (single-correct partial unique index `uq_mcq_one_correct_option`), `kb.mcq_question_concept`, `kb.video_concept_map`, `kb.video_test` (`step_number`, `subtopics`, `draw_count`, `test_mode`), `kb.video_test_question`, `student.video_test_attempt`, and `student.video_test_attempt_answer`.
+- Apply migrations or validate seed files:
+
+```bash
+python scripts/migrate_video_tests.py --status
+python scripts/migrate_video_tests.py --up
+python scripts/seed_video_tests.py --validate-only
+```
+
+### Question Sourcing, Haiku Guard, Cache & Publish Gate
+- Permissive & attribution-documented question sources (`322` open-repo MCQs carrying `source_name`, `source_url`, `licence`, `copyright_holder`, plus `data/seed/video_tests/NOTICE.md`; zero `CC BY-NC` / `CC BY-SA` items remain): `OpenDSA (Virginia Tech)` (`MIT`), `tuandunghcmut/coding-mcq-reasoning` (`mit` metadata / upstream CodeMMLU provenance noted in `NOTICE.md`), `anu1436/Python_MCQ_Quiz` (`MIT`), plus verified original concept/sub-topic MCQs (`EBuddy Concept Assessment Bank`, `195` `CC BY 4.0 (Generated)` — code/trace questions executed in isolated Python and conceptual items verified by independent blind-solver consensus).
+- **Configurable Claude Haiku script guard (`MCQ_ALLOW_NON_HAIKU`):** By default (`MCQ_ALLOW_NON_HAIKU=false`), all uncached LLM calls made by curation scripts (`scripts/mcq_llm_pipeline.py`, `scripts/fill_step_pools.py`, `scripts/scrape_sde_mcqs.py`) must use Claude Haiku (`MCQ_LLM_MODEL=anthropic/claude-haiku-4-5-20251001`) with a valid `ANTHROPIC_API_KEY` (or `MCQ_LLM_API_KEY`), failing immediately with `RuntimeError` if another model or non-Anthropic key is configured. Setting `MCQ_ALLOW_NON_HAIKU=true` permits the scripts to use the configured `LLM_MODEL` / `LLM_API_KEY` (still rejecting `fake` or missing credentials).
+- **LLM cache behaviour (`.cache/mcq_llm/`):** Cache writes use model-agnostic SHA-256 keys (`namespace:payload`). Cache reads check the model-agnostic hash first and fall back read-only to legacy `gemini/gemini-3.5-flash-lite` / Gemini-keyed hashes so previously verified entries remain reusable without triggering mass re-verification across model changes (delete legacy cache entries explicitly if fresh Haiku re-verification is desired).
+- To edit a step's curriculum or playlists, update `data/source/SDE_Prep_Roadmap_with_Playlists.xlsx` (or add step-keyed overrides in `data/seed/video_tests/video_concept_overrides.json`), then run:
+
+```bash
+python scripts/curate_open_sources.py
+python scripts/fill_step_pools.py --target-per-step 16 --min-per-subtopic 2
+python scripts/map_videos_to_concepts.py --min-pool 12 --target-pool 20 --draw-count 10
+```
+
+- **Publish gate (`pool >= 12` and `min_per_subtopic >= 2`):** A technical step publishes (`is_published=true`) only when its verified pool has `>= 12` questions AND every sub-topic in `what_to_cover` has `>= 2` verified questions. All `34` technical steps (`STEST_SDE_01`..`STEST_SDE_34`) are published (`1` intentionally unpublished: Step 35 `Mock interviews & behavioural prep`). Reports are written to `docs/video_mcq_ingestion_report.md` and `docs/video_concept_mapping_report.md`.
+
+### Backend API & Verification
+- Endpoints under `app/api/video_tests.py` (ownership checked, no pre-submission answer/explanation leakage, seed-reproducible sub-topic balanced draws, idempotent re-submission, 30 submits/min sliding-window rate limit):
+  - `GET /api/v2/students/{student_id}/videos/tests`
+  - `GET /api/v2/students/{student_id}/videos/{video_id}/test`
+  - `POST /api/v2/students/{student_id}/videos/{video_id}/attempts`
+  - `GET /api/v2/students/{student_id}/videos/{video_id}/attempts`
+  - `PUT /api/v2/students/{student_id}/video-test-attempts/{attempt_id}/answer`
+  - `POST /api/v2/students/{student_id}/video-test-attempts/{attempt_id}/submit`
+  - `GET /api/v2/students/{student_id}/video-test-attempts/{attempt_id}/review`
+- Run the feature unit & API test suite:
+
+```bash
+python -m pytest tests/unit/test_video_mcq_scraper_and_mapping.py tests/unit/test_video_test_scoring.py tests/api/test_video_tests_api.py -v
+```
+
 

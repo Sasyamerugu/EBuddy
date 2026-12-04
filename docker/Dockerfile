@@ -20,6 +20,8 @@ COPY app /app/app
 COPY web /app/web
 COPY data /app/data
 COPY scripts /app/scripts
+# Reversible SQL migrations (scripts/migrate_video_tests.py, for a database created before these tables existed)
+COPY migrations /app/migrations
 COPY docker /app/docker
 COPY tests /app/tests
 COPY pyproject.toml /app/pyproject.toml
