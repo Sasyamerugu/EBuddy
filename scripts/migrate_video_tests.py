@@ -32,6 +32,9 @@ EXPECTED_TABLES = [
     ("kb", "video_test_question"),
     ("student", "video_test_attempt"),
     ("student", "video_test_attempt_answer"),
+    ("student", "student_tier"),
+    ("student", "student_offer"),
+    ("student", "student_revision"),
 ]
 
 
