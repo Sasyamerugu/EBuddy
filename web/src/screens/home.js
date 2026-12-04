@@ -1,6 +1,6 @@
 import { api } from '../api/client.js';
 import { renderSignup } from './signup.js';
-import { buddy, play, celebrateNewlyProven, celebrateClearedCatchUps } from '../buddy.js';
+import { buddy, play, celebrateNewlyProven, celebrateClearedCatchUps, getBuddyPrefs, saveBuddyPrefs, computeWellbeingProfile, BUDDY_MOODS } from '../buddy.js';
 import { weekCardHtml, readinessCardHtml, startTour, tourSeen } from '../engage.js';
 import { computeTrackers, semBars } from '../tracker.js';
 
@@ -122,13 +122,25 @@ async function renderStudent(container, state) {
     const wb = (plan.horizon && plan.horizon.weekly_budget) || {};
     const cur = (plan.semesters || []).find((s) => s.is_current);
     const pf = prog.proficiency || {};
+    const prefs = getBuddyPrefs();
+    const wbHome = computeWellbeingProfile(prefs, ov.goal_name || 'your goal');
     container.innerHTML = `
       <div class="home-greeting with-buddy">
-        ${buddy('wave', 58, 'eBuddy waving hello')}
-        <div><h2>Hi ${esc(first(ov.name))}</h2>
-        <p class="subtitle">Semester ${ov.current_semester}, ${esc(branchName(ov.programme_id))} · Goal: <strong>${esc(ov.goal_name)}</strong></p>
-        <button type="button" class="link-btn tour-link" id="tour-again">Show me around</button>
-        ${doneCount() ? `<p class="small done-count"><span class="done-tick-sm" aria-hidden="true">✓</span> You have marked ${plural(doneCount(), 'thing')} as done. Keep going!</p>` : ''}</div>
+        <div id="home-buddy-slot">${buddy('wave', 64, `${prefs.name} waving hello`)}</div>
+        <div>
+          <h2>Hi ${esc(first(ov.name))}</h2>
+          <p class="subtitle">Semester ${ov.current_semester}, ${esc(branchName(ov.programme_id))} · Goal: <strong>${esc(ov.goal_name)}</strong> · Companion: <strong>${esc(prefs.name)}</strong></p>
+          <div style="display:flex;align-items:center;gap:12px;flex-wrap:wrap;margin-top:4px;">
+            <button type="button" class="link-btn tour-link" id="tour-again">Show me around</button>
+            <a class="link-btn" href="#welcome">Customize ${esc(prefs.name)}</a>
+          </div>
+          <div class="home-mood-strip" id="home-mood-strip" aria-label="In this moment, how do you feel?">
+            <span class="home-mood-label">How do you feel today?</span>
+            ${BUDDY_MOODS.map((m) => `<button type="button" class="home-mood-pill ${prefs.mood === m.id ? 'on' : ''}" data-hm="${esc(m.id)}">${esc(m.label)}</button>`).join('')}
+          </div>
+          <p class="small muted" id="home-wb-note" style="margin:6px 0 0;">${esc(wbHome.reflection)}</p>
+          ${doneCount() ? `<p class="small done-count"><span class="done-tick-sm" aria-hidden="true">✓</span> You have marked ${plural(doneCount(), 'thing')} as done. Keep going!</p>` : ''}
+        </div>
       </div>
 
       ${fresh ? `<div class="alert alert-success"><strong>Your plan is ready.</strong> It is built from what you told us. Start with
@@ -165,8 +177,24 @@ async function renderStudent(container, state) {
         <div class="principles" style="margin-top:10px;">${PRINCIPLES.map(([ico, t, d]) => `<div class="principle"><span class="ico" aria-hidden="true">${ico}</span><div><strong>${esc(t)}</strong><div class="small muted">${esc(d)}</div></div></div>`).join('')}</div>
       </details>`;
     if (!celebrateNewlyProven(state.studentId, pf.skills)) celebrateClearedCatchUps(state.studentId, plan, skillName);
-    const hb = container.querySelector('.home-greeting .buddy');
-    if (hb) hb.addEventListener('click', () => play(hb, 'cheer', 2400));
+    const wireBuddyClick = () => {
+      const hb = container.querySelector('#home-buddy-slot .buddy');
+      if (hb) hb.addEventListener('click', () => play(hb, 'cheer', 2400));
+    };
+    wireBuddyClick();
+    container.querySelectorAll('#home-mood-strip [data-hm]').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        const nextPrefs = saveBuddyPrefs({ mood: btn.dataset.hm });
+        container.querySelectorAll('#home-mood-strip [data-hm]').forEach((b) => b.classList.toggle('on', b.dataset.hm === nextPrefs.mood));
+        const slot = container.querySelector('#home-buddy-slot');
+        if (slot) {
+          slot.innerHTML = buddy('cheer', 64, `${nextPrefs.name} feeling ${nextPrefs.mood}`, nextPrefs);
+          wireBuddyClick();
+        }
+        const wbNote = container.querySelector('#home-wb-note');
+        if (wbNote) wbNote.textContent = computeWellbeingProfile(nextPrefs, ov.goal_name || 'your goal').reflection;
+      });
+    });
     container.querySelector('#tour-again').addEventListener('click', () => startTour());
     if (!tourSeen()) setTimeout(() => { if (container.isConnected && container.querySelector('.next-card')) startTour(); }, 700);
     container.querySelectorAll('[data-focus]').forEach((a) => a.addEventListener('click', () => {

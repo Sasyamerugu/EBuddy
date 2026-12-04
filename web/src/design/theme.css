@@ -49,16 +49,16 @@
   --focus-ring: 0 0 0 3px rgb(127 176 255 / 0.35);
 }
 
-/* career looks: the same pairs as the landing page sections and the mascot colourways */
-body[data-look="sky"] { --glow: #3d7fe0; --glow2: #f0b43c; }
-body[data-look="sunrise"] { --glow: #ff7a1a; --glow2: #40d8ff; }
-body[data-look="mint"] { --glow: #28bfa1; --glow2: #ffd88a; }
-body[data-look="coral"] { --glow: #ff5f6d; --glow2: #ffcf5a; }
-body[data-look="lavender"] { --glow: #9a8bff; --glow2: #ff8fc8; }
-body[data-look="midnight"] { --glow: #8fbf20; --glow2: #5b6577; }
-body[data-look="scholar"] { --glow: #3a5fa8; --glow2: #e2b04a; }
-body[data-look="ember"] { --glow: #ff7b29; --glow2: #ffd36b; }
-body[data-look="civic"] { --glow: #2f9d6b; --glow2: #f2c14e; }
+/* career looks: coherent soft pastel & loop-inspired aura pairs matching the landing page */
+body[data-look="sky"]      { --glow: #8ec5fc; --glow2: #ffd6a5; }
+body[data-look="sunrise"]  { --glow: #ffb997; --glow2: #ffe29a; }
+body[data-look="mint"]     { --glow: #8ce0c4; --glow2: #fce7a2; }
+body[data-look="coral"]    { --glow: #ff9ebb; --glow2: #ffcf9f; }
+body[data-look="lavender"] { --glow: #c3b1ff; --glow2: #ffb3db; }
+body[data-look="midnight"] { --glow: #f7d86c; --glow2: #a8e387; }
+body[data-look="scholar"]  { --glow: #9fb7e5; --glow2: #f4d38c; }
+body[data-look="ember"]    { --glow: #ffa781; --glow2: #ffe09e; }
+body[data-look="civic"]    { --glow: #8dd6b5; --glow2: #f3d79b; }
 
 /* ------------------------------------------------------------------ page backdrop (app screens only) */
 body:not(.landing-mode) {
@@ -146,60 +146,60 @@ input:focus, select:focus, textarea:focus { border-color: var(--glow); }
 .hrs-step.fits b { color: var(--glow); }
 
 /* ------------------------------------------------------------------ eBuddy inside the app (web/src/buddy.js) */
-:root { --bd-shell: #3d7fe0; --bd-trim: #f0b43c; --bd-face: #eef1f6; --bd-eye: #1b1f27; }
-body[data-look="sky"] { --bd-shell: #3d7fe0; --bd-trim: #f0b43c; --bd-face: #eef1f6; --bd-eye: #1b1f27; }
-body[data-look="sunrise"] { --bd-shell: #f3f5f8; --bd-trim: #ff7a1a; --bd-face: #0c1220; --bd-eye: #40d8ff; }
-body[data-look="mint"] { --bd-shell: #28bfa1; --bd-trim: #fff3d6; --bd-face: #0e1c1c; --bd-eye: #9dffe9; }
-body[data-look="coral"] { --bd-shell: #ff5f6d; --bd-trim: #ffcf5a; --bd-face: #fff4ec; --bd-eye: #2a1a1f; }
-body[data-look="lavender"] { --bd-shell: #9a8bff; --bd-trim: #ff8fc8; --bd-face: #14102a; --bd-eye: #a6f6ff; }
-body[data-look="midnight"] { --bd-shell: #262c38; --bd-trim: #c8ff3e; --bd-face: #05070b; --bd-eye: #c8ff3e; }
-body[data-look="scholar"] { --bd-shell: #24427a; --bd-trim: #e2b04a; --bd-face: #f2f4f8; --bd-eye: #151a24; }
-body[data-look="ember"] { --bd-shell: #ff7b29; --bd-trim: #2a2f3a; --bd-face: #141821; --bd-eye: #ffd36b; }
-body[data-look="civic"] { --bd-shell: #2f7d5b; --bd-trim: #f2c14e; --bd-face: #f6f3ea; --bd-eye: #1d2620; }
+:root { --bd-shell: #8ec5fc; --bd-trim: #ffd6a5; --bd-face: #f6f9ff; --bd-eye: #2b3040; }
+body[data-look="sky"]      { --bd-shell: #8ec5fc; --bd-trim: #ffd6a5; --bd-face: #eef6ff; --bd-eye: #252b3b; }
+body[data-look="sunrise"]  { --bd-shell: #ffb997; --bd-trim: #ffe29a; --bd-face: #fff4ec; --bd-eye: #352724; }
+body[data-look="mint"]     { --bd-shell: #8ce0c4; --bd-trim: #fce7a2; --bd-face: #eefcf6; --bd-eye: #1d322c; }
+body[data-look="coral"]    { --bd-shell: #ff9ebb; --bd-trim: #ffcf9f; --bd-face: #fff2f6; --bd-eye: #3b232b; }
+body[data-look="lavender"] { --bd-shell: #c3b1ff; --bd-trim: #ffb3db; --bd-face: #f6f2ff; --bd-eye: #29233d; }
+body[data-look="midnight"] { --bd-shell: #99b8ff; --bd-trim: #8ce5c9; --bd-face: #eef3ff; --bd-eye: #1e273d; }
+body[data-look="scholar"]  { --bd-shell: #9fb7e5; --bd-trim: #f4d38c; --bd-face: #f2f5fb; --bd-eye: #222b3d; }
+body[data-look="ember"]    { --bd-shell: #ffa781; --bd-trim: #ffe09e; --bd-face: #fff5ee; --bd-eye: #39241b; }
+body[data-look="civic"]    { --bd-shell: #8dd6b5; --bd-trim: #f3d79b; --bd-face: #effaf4; --bd-eye: #1e3328; }
 
 .buddy { display: inline-block; line-height: 0; flex: none; vertical-align: middle; }
 .buddy svg { overflow: visible; display: block; }
-.buddy .s { fill: var(--bd-shell); stroke: color-mix(in oklab, var(--bd-shell) 70%, #000); stroke-width: 1.5; }
-.buddy .t { fill: var(--bd-trim); }
-.buddy .j { fill: color-mix(in oklab, var(--bd-shell) 60%, #000); }
-.buddy .f { fill: var(--bd-face); }
-.buddy .f2 { fill: color-mix(in oklab, var(--bd-face) 85%, var(--bd-shell)); }
-.buddy .eye { fill: none; stroke: var(--bd-eye); stroke-width: 3.2; }
-.buddy .pupil { fill: var(--bd-eye); }
-.buddy .mouth { fill: none; stroke: var(--bd-eye); stroke-width: 3; stroke-linecap: round; }
-.buddy .ant { stroke: color-mix(in oklab, var(--bd-shell) 60%, #000); stroke-width: 3; stroke-linecap: round; }
-.buddy .shine { fill: #fff; opacity: 0.28; }
+.buddy .bd-shadow { fill: color-mix(in oklab, var(--ink) 12%, transparent); }
+.buddy .bd-aura { filter: blur(4px); }
+.buddy .bd-blob { transition: transform 0.25s ease; }
+.buddy .bd-eye { fill: var(--bd-eye); }
+.buddy .bd-stroke { fill: none; stroke: var(--bd-eye); stroke-width: 3.1; stroke-linecap: round; stroke-linejoin: round; }
+.buddy .bd-stroke.sm { stroke-width: 2.4; }
 .buddy .bd-think-dots { fill: color-mix(in oklab, var(--ink) 45%, transparent); opacity: 0; }
-.buddy .bd-body, .buddy .bd-head, .buddy .bd-arm, .buddy .bd-eyes { transform-box: fill-box; }
-.buddy .bd-body { transform-origin: 50% 100%; }
-.buddy .bd-head { transform-origin: 50% 90%; }
+.buddy .bd-body, .buddy .bd-eyes { transform-box: fill-box; }
+.buddy .bd-body { transform-origin: 50% 90%; }
 .buddy .bd-eyes { transform-origin: 50% 50%; animation: bd-blink 4.6s infinite; }
-.buddy .bd-arm-l { transform-origin: 50% 0%; }
-.buddy .bd-arm-r { transform-origin: 50% 0%; }
 
-.buddy.idle .bd-body { animation: bd-float 3.2s ease-in-out infinite; }
-.buddy.wave .bd-arm-r { animation: bd-wave 2.6s ease-in-out 0.3s 1 both; }
-.buddy.wave .bd-body { animation: bd-float 3.2s ease-in-out infinite; }
-.buddy.think .bd-head { animation: bd-tilt 2.4s ease-in-out infinite; }
+.buddy.idle .bd-body { animation: bd-float 3.4s ease-in-out infinite; }
+.buddy.wave .bd-body { animation: bd-wobble 2.2s ease-in-out infinite; }
+.buddy.think .bd-body { animation: bd-tilt 2.4s ease-in-out infinite; }
 .buddy.think .bd-think-dots { opacity: 1; }
 .buddy.think .bd-think-dots circle { animation: bd-dot 1.2s ease-in-out infinite; }
 .buddy.think .bd-think-dots circle:nth-child(2) { animation-delay: 0.2s; }
 .buddy.think .bd-think-dots circle:nth-child(3) { animation-delay: 0.4s; }
-.buddy.cheer .bd-arm-l { transform: rotate(150deg); }
-.buddy.cheer .bd-arm-r { transform: rotate(-150deg); }
-.buddy.cheer .bd-body { animation: bd-hop 0.6s ease-in-out 4; }
-.buddy.cheer .mouth { d: path("M49 61 Q60 74 71 61"); }
+.buddy.cheer .bd-body { animation: bd-squash-hop 0.58s ease-in-out 4; }
 
 @keyframes bd-float { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(-4px); } }
+@keyframes bd-wobble { 0%, 100% { transform: rotate(0) translateY(0); } 25% { transform: rotate(-5deg) translateY(-3px); } 75% { transform: rotate(5deg) translateY(-2px); } }
 @keyframes bd-blink { 0%, 94%, 100% { transform: scaleY(1); } 96% { transform: scaleY(0.1); } }
-@keyframes bd-wave { 0%, 100% { transform: rotate(0); } 16%, 44%, 72% { transform: rotate(-150deg); } 30%, 58% { transform: rotate(-112deg); } }
-@keyframes bd-tilt { 0%, 100% { transform: rotate(-6deg); } 50% { transform: rotate(6deg); } }
+@keyframes bd-tilt { 0%, 100% { transform: rotate(-4deg); } 50% { transform: rotate(4deg); } }
 @keyframes bd-dot { 0%, 100% { opacity: 0.25; } 50% { opacity: 1; } }
-@keyframes bd-hop { 0%, 100% { transform: translateY(0); } 40% { transform: translateY(-12px); } }
+@keyframes bd-squash-hop {
+  0%, 100% { transform: translateY(0) scale(1, 1); }
+  20% { transform: translateY(2px) scale(1.08, 0.9); }
+  55% { transform: translateY(-11px) scale(0.95, 1.07); }
+}
 
-/* Home greeting with a waving buddy */
-.home-greeting.with-buddy { display: flex; align-items: center; gap: 14px; }
+/* Home greeting with soft buddy & inline mood check-in */
+.home-greeting.with-buddy { display: flex; align-items: center; gap: 14px; flex-wrap: wrap; }
 .home-greeting.with-buddy .buddy { cursor: pointer; }
+.home-mood-strip { display: flex; align-items: center; gap: 6px; flex-wrap: wrap; margin-top: 8px; }
+.home-mood-label { font-size: 0.8rem; color: var(--text-muted); font-weight: 600; margin-right: 2px; }
+.home-mood-pill {
+  border: 1px solid var(--border-color); background: var(--bg-surface); color: var(--text-main);
+  font: inherit; font-size: 0.76rem; font-weight: 650; padding: 3px 9px; border-radius: 999px; cursor: pointer;
+}
+.home-mood-pill.on { background: color-mix(in oklab, var(--glow) 30%, var(--bg-surface)); border-color: var(--text-main); }
 
 /* chat: buddy avatar on its answers */
 .chat-msg.msg-assistant.has-buddy { display: flex; align-items: flex-end; gap: 8px; }
