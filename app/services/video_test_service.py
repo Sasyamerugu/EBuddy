@@ -6,6 +6,7 @@ from __future__ import annotations
 
 import logging
 import random
+import re
 import secrets
 from collections import defaultdict
 from datetime import datetime, timezone
@@ -39,6 +40,87 @@ class InvalidQuestionOrOptionError(ValueError):
 
 def _now_iso() -> str:
     return datetime.now(timezone.utc).isoformat(timespec="seconds")
+
+
+_OPT_LETTERS = ("A", "B", "C", "D")
+_EXP_AFFIRM_RE = re.compile(
+    r"\b(?:option|choice|answer)\s*\(?([A-D])\)?(?:[^.]{0,40}?)\b(?:is\s+(?:the\s+)?correct|correctly)\b|\b([A-D])\s+is\s+(?:the\s+)?correct\b",
+    re.I,
+)
+_EXP_LIST_RE = re.compile(
+    r"\b((?:options|choices)\s+)(\(?[A-D]\)?(?:\s*(?:,|/)\s*\(?[A-D]\)?)*(?:\s*(?:,|/|and|or)\s+\(?[A-D]\)?)?)\b",
+    re.I,
+)
+_EXP_SINGLE_RE = re.compile(r"\b((?:option|choice|answer)\s+\(?)([A-D])(\)?)\b", re.I)
+_EXP_PRED_RE = re.compile(r"\b([A-D])(\s+(?:is|are)\s+(?:the\s+)?(?:correct|right|incorrect|wrong)\b)", re.I)
+_EXP_WHILE_RE = re.compile(
+    r"\b(while\s+)([A-D])(\s+(?:incorrectly|wrongly|only|does|fails|is|returns|misses|introduces|assumes|omits)\b)",
+    re.I,
+)
+_EXP_LETTER_RE = re.compile(r"\b([A-D])\b", re.I)
+
+
+def remap_explanation_letters(
+    explanation: str,
+    orig_options: List[Dict[str, Any]],
+    shuffled_option_ids: List[str],
+) -> str:
+    """
+    Map canonical option letters (A-D) in an explanation to the attempt's shuffled display letters,
+    or strip option-letter references when the explanation's claimed letter conflicts with is_correct.
+    """
+    if not explanation:
+        return explanation
+    orig_by_oid = {
+        o["option_id"]: _OPT_LETTERS[idx]
+        for idx, o in enumerate(orig_options)
+        if idx < 4 and o.get("option_id")
+    }
+    shuf_by_oid = {oid: _OPT_LETTERS[idx] for idx, oid in enumerate(shuffled_option_ids) if idx < 4}
+    letter_map = {orig_by_oid[oid]: shuf_by_oid[oid] for oid in orig_by_oid if oid in shuf_by_oid}
+    orig_corr = next(
+        (_OPT_LETTERS[idx] for idx, o in enumerate(orig_options) if idx < 4 and o.get("is_correct")),
+        None,
+    )
+
+    reliable = len(orig_options) == 4 and len(letter_map) == 4 and orig_corr is not None
+    if reliable:
+        for m in _EXP_AFFIRM_RE.finditer(explanation):
+            claimed = (m.group(1) or m.group(2) or "").upper()
+            if claimed in _OPT_LETTERS and claimed != orig_corr:
+                reliable = False
+                break
+
+    if not reliable:
+        out = re.sub(
+            r"\b(?:options|choices)\s+\(?[A-D]\)?(?:\s*(?:,|/)\s*\(?[A-D]\)?)*(?:\s*(?:,|/|and|or)\s+\(?[A-D]\)?)?",
+            "the other options",
+            explanation,
+            flags=re.I,
+        )
+        out = re.sub(r"\b(?:option|choice)\s+\(?[A-D]\)?", "this option", out, flags=re.I)
+        out = re.sub(r"\banswer\s+\(?[A-D]\)?", "this answer", out, flags=re.I)
+        out = re.sub(r"\b[A-D](\s+is\s+(?:the\s+)?(?:correct|right|incorrect|wrong)\b)", r"this choice\1", out, flags=re.I)
+        return re.sub(r"(^|[.!?]\s+)this\b", lambda m: f"{m.group(1)}This", out)
+
+    tags = {ch: f"\x00OPT{idx}\x00" for idx, ch in enumerate(_OPT_LETTERS)}
+
+    def _tag(ch: str) -> str:
+        t = tags[ch.upper()]
+        return t.lower() if ch.islower() else t
+
+    out = _EXP_LIST_RE.sub(
+        lambda m: m.group(1) + _EXP_LETTER_RE.sub(lambda lm: _tag(lm.group(1)), m.group(2)),
+        explanation,
+    )
+    out = _EXP_SINGLE_RE.sub(lambda m: m.group(1) + _tag(m.group(2)) + m.group(3), out)
+    out = _EXP_PRED_RE.sub(lambda m: _tag(m.group(1)) + m.group(2), out)
+    out = _EXP_WHILE_RE.sub(lambda m: m.group(1) + _tag(m.group(2)) + m.group(3), out)
+
+    for idx, orig in enumerate(_OPT_LETTERS):
+        shuf = letter_map[orig]
+        out = out.replace(f"\x00opt{idx}\x00", shuf.lower()).replace(f"\x00OPT{idx}\x00", shuf)
+    return out
 
 
 class VideoTestService:
@@ -780,7 +862,11 @@ class VideoTestService:
                 "selected_option_id": sel_oid,
                 "correct_option_id": correct_oid,
                 "marked_for_review": bool(ans.get("marked_for_review", False)),
-                "explanation": q.get("explanation", ""),
+                "explanation": remap_explanation_letters(
+                    q.get("explanation", ""),
+                    q.get("options", []),
+                    opt_ids,
+                ),
                 "explanation_generated": bool(q.get("explanation_generated", False)),
                 "options": options_out,
                 "concepts": [
