@@ -80,7 +80,7 @@ function _videoTestCtaMeta(vt) {
     const scoreStr = vt.latest_score != null ? ` (${Math.round(vt.latest_score)}%)` : '';
     return {
       label: `Completed${scoreStr}`,
-      href: `#video-test?review=${encodeURIComponent(vt.latest_submitted_attempt_id)}`,
+      href: `#video-test?review=${encodeURIComponent(vt.latest_submitted_attempt_id)}&video=${encodeURIComponent(vid)}`,
       cls: 'btn btn-outline btn-sm',
     };
   }

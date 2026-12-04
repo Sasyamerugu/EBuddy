@@ -167,6 +167,28 @@ def test_api_relearn_revision_and_manual_completion(live_adaptive_client):
     assert tests_after[3]["on_hold"] is False
 
 
+def test_api_retake_after_submission_creates_fresh_attempt_with_full_questions(live_adaptive_client):
+    client, s1, _ = live_adaptive_client
+    att1 = client.post(f"/api/v2/students/{s1}/videos/SDE-R01A/attempts", json={"force_new": False}).json()
+    aid1 = att1["attempt_id"]
+    assert len(att1["questions"]) == 10
+
+    sub = client.post(
+        f"/api/v2/students/{s1}/video-test-attempts/{aid1}/submit",
+        json={"time_taken_seconds": 30, "answers_snapshot": {}},
+    )
+    assert sub.status_code == 200
+    assert sub.json()["score_percentage"] == 0.0
+
+    # Retake on same step (force_new=True as used by Review's Retake Test button)
+    retake = client.post(f"/api/v2/students/{s1}/videos/SDE-R01A/attempts", json={"force_new": True})
+    assert retake.status_code == 200
+    att2 = retake.json()
+    assert att2["attempt_id"] != aid1
+    assert att2["status"] == "in_progress"
+    assert len(att2["questions"]) == 10
+
+
 def test_migration_004_down_and_up_idempotent():
     db_url = settings.effective_db_url.replace("postgresql+psycopg://", "postgresql://")
     with open("migrations/004_adaptive_routing_down.sql", "r", encoding="utf-8") as f:

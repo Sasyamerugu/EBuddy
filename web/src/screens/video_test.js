@@ -234,7 +234,7 @@ export function renderVideoTest(container, state, navigate) {
       `;
 
       const startBtn = document.getElementById('vt-start-btn');
-      if (startBtn) startBtn.addEventListener('click', () => startOrResume(false));
+      if (startBtn) startBtn.addEventListener('click', () => startOrResume(Boolean(hist.attempt_count)));
       const resumeBtn = document.getElementById('vt-resume-btn');
       if (resumeBtn) resumeBtn.addEventListener('click', () => startOrResume(false));
       const newBtn = document.getElementById('vt-new-btn');
@@ -252,12 +252,18 @@ export function renderVideoTest(container, state, navigate) {
     }
   }
 
-  async function startOrResume(forceNew) {
+  async function startOrResume(forceNew, explicitVideoId = null) {
     teardown();
+    const targetVideoId = explicitVideoId || videoId;
+    if (!targetVideoId) {
+      root.className = '';
+      root.innerHTML = `${errorBox('Missing video id for retake.')}<div style="margin-top:12px;"><a class="btn btn-outline" href="#learn">← Back to Learn</a></div>`;
+      return;
+    }
     root.className = 'loading-state';
     root.textContent = forceNew ? 'Preparing a freshly shuffled test…' : 'Loading test attempt…';
     try {
-      const attempt = await api.startVideoAttempt(state.studentId, videoId, forceNew);
+      const attempt = await api.startVideoAttempt(state.studentId, targetVideoId, forceNew);
       if (!isMounted()) return;
       renderRunner(attempt);
     } catch (err) {
@@ -723,7 +729,7 @@ export function renderVideoTest(container, state, navigate) {
       `;
 
       const retakeBtn = document.getElementById('vt-retake-btn');
-      if (retakeBtn) retakeBtn.addEventListener('click', () => startOrResume(true));
+      if (retakeBtn) retakeBtn.addEventListener('click', () => startOrResume(true, review.video_id));
       root.querySelectorAll('[data-filter]').forEach((b) => {
         b.addEventListener('click', () => { filter = b.dataset.filter; draw(); });
       });
