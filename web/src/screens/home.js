@@ -100,7 +100,7 @@ async function renderWelcome(container, state, navigate) {
   const box = document.createElement('div');
   box.className = 'signup-samples';
   box.innerHTML = section('Or explore a sample student', `<div class="featured">${featuredProfiles(students).map(([s, why]) => `<button data-id="${esc(s.student_id)}">
-      <div class="pill-row" style="margin-bottom:6px;">${badge(why, 'info')}</div><strong>${esc(s.name)}</strong>
+      <div class="pill-row" style="margin-bottom:8px;">${badge(why, 'info')}</div><strong>${esc(s.name)}</strong>
       <div class="small muted">${s.programme_id === 'BTECH_EE' ? 'EE' : 'MME'} · Semester ${s.current_semester}</div><div class="small">${esc(s.goal_name)}</div></button>`).join('')}</div>`,
     '75 made-up profiles with different goals and edge cases');
   container.appendChild(box);
@@ -138,7 +138,7 @@ async function renderStudent(container, state) {
             <span class="home-mood-label">How do you feel today?</span>
             ${BUDDY_MOODS.map((m) => `<button type="button" class="home-mood-pill ${prefs.mood === m.id ? 'on' : ''}" data-hm="${esc(m.id)}">${esc(m.label)}</button>`).join('')}
           </div>
-          <p class="small muted" id="home-wb-note" style="margin:6px 0 0;">${esc(wbHome.reflection)}</p>
+          <p class="small muted" id="home-wb-note" style="margin:8px 0 0;">${esc(wbHome.reflection)}</p>
           ${doneCount() ? `<p class="small done-count"><span class="done-tick-sm" aria-hidden="true">✓</span> You have marked ${plural(doneCount(), 'thing')} as done. Keep going!</p>` : ''}
         </div>
       </div>
@@ -174,7 +174,7 @@ async function renderStudent(container, state) {
       ${plan.mismatch_warning ? `<div class="alert alert-warning"><strong>Heads-up:</strong> your interests and your results so far point in different directions, so your plan starts with the basics first. <a href="#plan">See why</a></div>` : ''}
 
       <details class="card how-card"><summary><strong>How does Ebuddy decide?</strong></summary>
-        <div class="principles" style="margin-top:10px;">${PRINCIPLES.map(([ico, t, d]) => `<div class="principle"><span class="ico" aria-hidden="true">${ico}</span><div><strong>${esc(t)}</strong><div class="small muted">${esc(d)}</div></div></div>`).join('')}</div>
+        <div class="principles" style="margin-top:12px;">${PRINCIPLES.map(([ico, t, d]) => `<div class="principle"><span class="ico" aria-hidden="true">${ico}</span><div><strong>${esc(t)}</strong><div class="small muted">${esc(d)}</div></div></div>`).join('')}</div>
       </details>`;
     if (!celebrateNewlyProven(state.studentId, pf.skills)) celebrateClearedCatchUps(state.studentId, plan, skillName);
     const wireBuddyClick = () => {
@@ -211,10 +211,10 @@ export function renderReviewers(container) {
       <div class="card"><ol class="demo-steps">
         ${DEMO.map(([t, d, href, cta]) => `<li><div><div class="title">${esc(t)}</div><div class="desc">${esc(d)}</div></div><a class="btn btn-outline btn-sm" href="${href}">${esc(cta)} →</a></li>`).join('')}
       </ol></div>
-      <div class="card"><h3>How Ebuddy decides</h3><div class="principles" style="margin-top:10px;">
+      <div class="card"><h3>How Ebuddy decides</h3><div class="principles" style="margin-top:12px;">
         ${PRINCIPLES.map(([ico, t, d]) => `<div class="principle"><span class="ico" aria-hidden="true">${ico}</span><div><strong>${esc(t)}</strong><div class="small muted">${esc(d)}</div></div></div>`).join('')}</div></div>
     </div>
-    ${section('Data you should know about', `<ul style="margin-left:18px;display:grid;gap:4px;">
+    ${section('Data you should know about', `<ul style="margin-left:20px;display:grid;gap:4px;">
       <li class="small">All 75 students are generated samples; no real student data is used.</li>
       <li class="small">M.Tech programmes and cut-offs are sample data; MBA data is unverified (no reviewer could be confirmed).</li>
       <li class="small">Research-route written work counts only after a named mentor scores it.</li>

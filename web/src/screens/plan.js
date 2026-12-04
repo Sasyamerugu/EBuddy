@@ -24,9 +24,9 @@ const itemRow = (it, rep = {}) => {
       ${it.item_type === 'course' ? codeWarning(it.course_notes) : ''}</summary>
     <div class="why">${it.item_type === 'course' ? courseNotes(it.course_notes) : ''}
       ${r.intent ? `<div class="eyebrow" style="margin-bottom:4px;">${esc(intentLabel(r.intent))}</div>` : ''}<strong>Why this is here:</strong> ${esc(plainText(r.why_this || ''))}
-      ${(r.target_skills || []).length ? `<div class="pill-row" style="margin-top:6px;">${r.target_skills.map((s) => `<span class="chip">${skill(s)}</span>`).join('')}</div>` : ''}
-      ${(r.prerequisite_for || []).length ? `<div style="margin-top:6px;">Unlocks: ${esc(r.prerequisite_for.join(', '))}</div>` : ''}
-      ${rules ? `<details style="margin-top:6px;"><summary class="small">Rules this follows</summary><ul style="margin:4px 0 0 18px;">${rules}</ul></details>` : ''}${it.url ? `<div style="margin-top:6px;">${link(it.url, 'Open resource')}</div>` : ''}</div></details>`;
+      ${(r.target_skills || []).length ? `<div class="pill-row" style="margin-top:8px;">${r.target_skills.map((s) => `<span class="chip">${skill(s)}</span>`).join('')}</div>` : ''}
+      ${(r.prerequisite_for || []).length ? `<div style="margin-top:8px;">Unlocks: ${esc(r.prerequisite_for.join(', '))}</div>` : ''}
+      ${rules ? `<details style="margin-top:8px;"><summary class="small">Rules this follows</summary><ul style="margin:4px 0 0 20px;">${rules}</ul></details>` : ''}${it.url ? `<div style="margin-top:8px;">${link(it.url, 'Open resource')}</div>` : ''}</div></details>`;
 };
 
 function semesterBlock(s) {
@@ -84,7 +84,7 @@ function hoursResult(r) {
       const fits = x.status !== 'beyond_horizon';
       const when = fits ? `Sem ${x.start_semester}${x.end_semester && x.end_semester !== x.start_semester ? '-' + x.end_semester : ''}` : 'after Sem 8';
       return `<span class="hrs-step ${fits ? 'fits' : 'no'}"><b>${fits ? '✓' : '·'}</b> ${esc(x.name)} <small>${when}</small></span>`; }).join('')}</div>
-    <p class="small muted" style="margin-top:6px;">Your courses always come first; the hours left over go to your goal.</p>`;
+    <p class="small muted" style="margin-top:8px;">Your courses always come first; the hours left over go to your goal.</p>`;
 }
 function wireHoursTry(body, state, h, reload) {
   const range = body.querySelector('#hrs'); if (!range) return;
@@ -153,11 +153,11 @@ export function renderPlan(container, state) {
       const pointersHtml = p.official_pointers.length ? `<div class="grid-2">${p.official_pointers.map((r) => `<div class="card"><strong>${esc(r.title)}</strong><div class="small muted">${esc(r.provider || '')}</div>
           <div>${r.verified ? link(r.url, 'Open official page') : '<span class="muted small">not confirmed yet</span>'}</div><div class="small">${esc(r.note || '')}</div></div>`).join('')}</div>` : '';
       const proposalsHtml = (p.proposals || []).map((x) => `<div class="alert ${x.status.includes('explanation') ? 'alert-info' : 'alert-warning'}"><strong>${esc(x.course_id || x.title || (x.status === 'ineligible_explanation' ? 'Minor in Computer Science' : 'Note'))}</strong> ${x.title && x.course_id ? esc(x.title) : ''} ${badge(PROPOSAL_STATUS[x.status] || x.status.replace(/_/g, ' '))}<br/>${esc(x.reason)}
-        ${String(x.proposal_id || '').startsWith('PROP_OPTIONAL_') && x.course_id ? `<div class="filters" style="margin-top:6px;"><button class="btn btn-outline btn-sm" data-optin="${esc(x.course_id)}">Add it anyway</button></div>` : ''}</div>`).join('');
+        ${String(x.proposal_id || '').startsWith('PROP_OPTIONAL_') && x.course_id ? `<div class="filters" style="margin-top:8px;"><button class="btn btn-outline btn-sm" data-optin="${esc(x.course_id)}">Add it anyway</button></div>` : ''}</div>`).join('');
 
       // Career goal view: the goal and where to work on it
       const goalHtml = section('Your career goal', `
-        <div class="card ws-goal"><div class="eyebrow">${esc(p.goal_family)}</div><h3 style="margin:2px 0 6px;">${esc(p.goal_name)}</h3>
+        <div class="card ws-goal"><div class="eyebrow">${esc(p.goal_family)}</div><h3 style="margin:4px 0 8px;">${esc(p.goal_name)}</h3>
           <p class="small">${tr ? `Your plan follows the <strong>${esc(tr.track_name)}</strong> track: ${plural(tr.phase_status.length, 'step')}, ${plural(tr.phase_status.filter((x) => x.status === 'demonstrated').length, 'step')} proven so far.`
             : 'Your goal has no step-by-step track in the plan. Its full roadmap is on your career pathway page.'}</p>
           ${wb.goal_prep_hours ? `<div class="pill-row"><span class="chip">${wb.goal_prep_hours} h a week for your goal</span></div>` : ''}
@@ -181,9 +181,9 @@ export function renderPlan(container, state) {
                       { label: 'Catch-up', value: wb.remediation_hours, cls: 's3' }, { label: 'Your goal', value: wb.goal_prep_hours, cls: 's4' }])}</div>` : ''}
 
         ${p.mismatch_warning ? `<div class="alert alert-warning"><strong>Basics first.</strong> Your interests and your results so far point in different directions, so the plan builds the missing basics before the advanced topics.
-          <details style="margin-top:6px;"><summary class="small">Why?</summary><p class="small" style="margin-top:4px;">${esc(p.mismatch_warning.explanation)}</p><p class="small"><strong>Trade-off:</strong> ${esc(p.mismatch_warning.tradeoff)}</p></details></div>` : ''}
-        ${(p.advisories || []).length ? `<details class="alert alert-info"><summary><strong>${plural(p.advisories.length, 'note')} about your plan</strong>${p.advisories.some((a) => /do not fit|does not fit/.test(a)) ? ' <span class="small">· some steps do not fit before you graduate</span>' : ''} <span class="chev" aria-hidden="true">▾</span></summary>${p.advisories.map((a) => `<p class="small" style="margin-top:6px;">${esc(plainText(a.replace(/^Honest pacing note:\s*(.)/, (m, c) => c.toUpperCase())))}</p>`).join('')}${tr && p.advisories.some((a) => /do not fit|does not fit/.test(a)) ? '<p style="margin-top:8px;"><a href="#plan" class="btn btn-outline btn-sm" data-jump-hours>Try more hours a week →</a></p>' : ''}</details>` : ''}
-        ${p.version > 1 && p.what_changed_and_why ? `<details class="alert alert-success"><summary><strong>What changed last time, and why</strong> <span class="small">· version ${p.version}</span> <span class="chev" aria-hidden="true">▾</span></summary><div style="margin-top:6px;">${md(p.what_changed_and_why)}</div></details>` : ''}`)}
+          <details style="margin-top:8px;"><summary class="small">Why?</summary><p class="small" style="margin-top:4px;">${esc(p.mismatch_warning.explanation)}</p><p class="small"><strong>Trade-off:</strong> ${esc(p.mismatch_warning.tradeoff)}</p></details></div>` : ''}
+        ${(p.advisories || []).length ? `<details class="alert alert-info"><summary><strong>${plural(p.advisories.length, 'note')} about your plan</strong>${p.advisories.some((a) => /do not fit|does not fit/.test(a)) ? ' <span class="small">· some steps do not fit before you graduate</span>' : ''} <span class="chev" aria-hidden="true">▾</span></summary>${p.advisories.map((a) => `<p class="small" style="margin-top:8px;">${esc(plainText(a.replace(/^Honest pacing note:\s*(.)/, (m, c) => c.toUpperCase())))}</p>`).join('')}${tr && p.advisories.some((a) => /do not fit|does not fit/.test(a)) ? '<p style="margin-top:8px;"><a href="#plan" class="btn btn-outline btn-sm" data-jump-hours>Try more hours a week →</a></p>' : ''}</details>` : ''}
+        ${p.version > 1 && p.what_changed_and_why ? `<details class="alert alert-success"><summary><strong>What changed last time, and why</strong> <span class="small">· version ${p.version}</span> <span class="chev" aria-hidden="true">▾</span></summary><div style="margin-top:8px;">${md(p.what_changed_and_why)}</div></details>` : ''}`)}
         <div id="prop-box"></div>
         ${wsPart('career', 'Your goal', goalHtml)}
         ${wsPart('career', 'Goal steps by semester', goalSemestersHtml(p))}
@@ -228,7 +228,7 @@ export function renderPlan(container, state) {
       const pb = document.getElementById('prop-box');
       if ((props.proposals || []).length) {
         pb.innerHTML = `<div class="alert alert-warning"><strong>Suggested changes (${props.proposals.length})</strong>. Nothing changes until you approve.
-          ${props.proposals.map((x) => `<div class="card" style="margin-top:8px;"><div class="pill-row">${badge(proposalLabel(x), 'info')}</div><div class="small" style="margin-top:6px;">${esc(proposalWhy(x))}</div>
+          ${props.proposals.map((x) => `<div class="card" style="margin-top:8px;"><div class="pill-row">${badge(proposalLabel(x), 'info')}</div><div class="small" style="margin-top:8px;">${esc(proposalWhy(x))}</div>
             <div class="small"><strong>Effect:</strong> ${esc(x.impact_summary)}</div><div class="filters"><button class="btn btn-primary btn-sm" data-p="${esc(x.proposal_id)}" data-a="1">Approve</button><button class="btn btn-outline btn-sm" data-p="${esc(x.proposal_id)}" data-a="0">Reject</button></div></div>`).join('')}</div>`;
         pb.querySelectorAll('button[data-p]').forEach((b) => b.addEventListener('click', async () => {
           b.disabled = true;

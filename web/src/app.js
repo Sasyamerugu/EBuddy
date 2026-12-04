@@ -120,7 +120,7 @@ function drawSwitcher(q) {
       <span class="switcher-text"><span class="switcher-name">${esc(s.name)}</span>
         <span class="switcher-meta" style="display:block;">${branch(s.programme_id)} · Sem ${s.current_semester} · ${esc(s.goal_family)}</span></span>
       <span class="tags">${(s.edge_case_tags || []).slice(0, 2).map((t) => badge(TAG_LABELS[t] || t, 'warning')).join('')}</span></button>`).join('')
-    || '<div class="muted small" style="padding:10px;">No profile matches.</div>';
+    || '<div class="muted small" style="padding:12px;">No profile matches.</div>';
   list.querySelectorAll('.switcher-item').forEach((b) => b.addEventListener('click', () => selectProfile(b.dataset.id)));
 }
 async function selectProfile(id) {

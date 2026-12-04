@@ -36,7 +36,7 @@ export function renderChat(container, state) {
         <div class="card"><h4>Try asking</h4>
           <div class="suggest" style="margin-top:8px;">${SUGGESTIONS.map(([tag, q]) => `<button data-q="${esc(q)}"><span class="tag">${esc(tag)}</span>${esc(q)}</button>`).join('')}</div></div>
         <div class="card"><h4>What the buddy sees</h4>
-          <div class="small" style="margin-top:6px;display:grid;gap:4px;">
+          <div class="small" style="margin-top:8px;display:grid;gap:4px;">
             <div><span class="muted">Student</span> · ${esc(p.name || state.studentId)}</div>
             <div><span class="muted">Programme</span> · ${esc(p.programme_id === 'BTECH_EE' ? 'B.Tech Electrical Engineering' : p.programme_id === 'BTECH_MM' ? 'B.Tech Metallurgical & Materials Engineering' : (p.programme_id || 'not loaded'))}, Sem ${esc(p.current_semester ?? '?')}</div>
             <div><span class="muted">Goal</span> · ${esc(p.goal_name || '—')}</div>

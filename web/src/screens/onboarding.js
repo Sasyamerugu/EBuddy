@@ -25,7 +25,7 @@ export function renderOnboarding(container, state, navigate) {
           ${stat('EE / MME', `${students.filter((s) => s.programme_id === 'BTECH_EE').length} / ${students.filter((s) => s.programme_id !== 'BTECH_EE').length}`, 'B.Tech, Years 1-4')}
           ${stat('Goal families', families.length, 'core, tracks, MBA, UPSC, startup…')}
         </div>
-        <div class="pill-row small" style="margin-top:10px;"><span class="muted">Edge cases:</span> ${Object.entries(data.edge_case_counts).map(([k, v]) => badge(`${TAG_LABELS[k] || k}: ${v}`, 'warning')).join(' ')}</div>
+        <div class="pill-row small" style="margin-top:12px;"><span class="muted">Edge cases:</span> ${Object.entries(data.edge_case_counts).map(([k, v]) => badge(`${TAG_LABELS[k] || k}: ${v}`, 'warning')).join(' ')}</div>
         <div id="ob-picked" style="margin-top:16px;"></div>
         <div class="toolbar">
           <select id="f-prog"><option value="">All branches</option><option value="BTECH_EE">EE</option><option value="BTECH_MM">MME</option></select>
@@ -35,7 +35,7 @@ export function renderOnboarding(container, state, navigate) {
           <input id="f-text" placeholder="Search name or id" aria-label="Search profiles" />
         </div>
         <div style="overflow-x:auto;"><table class="table"><thead><tr><th>Student</th><th>Branch</th><th>Sem</th><th>CGPA</th><th>Goal</th><th>Caps</th><th>Edge cases</th><th></th></tr></thead><tbody id="ob-rows"></tbody></table></div>
-        <details class="card" style="margin-top:18px;"><summary><strong>Or onboard a new student</strong></summary>
+        <details class="card" style="margin-top:20px;"><summary><strong>Or onboard a new student</strong></summary>
           <form id="new-form" class="form-grid" style="margin-top:12px;">
             <div class="form-group"><label>Student id *</label><input id="n-id" required value="NEW_STU_001" /></div>
             <div class="form-group"><label>Name *</label><input id="n-name" required value="New Student" /></div>
@@ -89,7 +89,7 @@ export function renderOnboarding(container, state, navigate) {
             <p>${esc(p.programme_id)} • Year ${p.year}, Semester ${p.current_semester} • CGPA ${Number(p.cgpa).toFixed(2)} • ${p.completed_count} courses completed${p.backlog_courses.length ? ` • backlog: ${esc(p.backlog_courses.join(', '))}` : ''}</p>
             <p>Goal: <strong>${esc(p.goal_name)}</strong> ${badge(p.goal_family, 'info')} ${p.previous_goal_ids.length ? `<span class="muted small">(previously ${esc(p.previous_goal_ids.join(', '))})</span>` : ''}</p>
             <p class="small">Evidence ledger: ${badge(p.evidence_by_tier.strong + ' strong', 'success')} ${badge(p.evidence_by_tier.medium + ' medium', 'info')} ${badge(p.evidence_by_tier.weak + ' weak (self-declared)', 'warning')} • Weekly cap ${p.weekly_hours_cap ?? 'not set'} h${p.credit_cap ? ` • Credit cap ${p.credit_cap}` : ''} • Roadmap v${p.plan_version}</p>
-            <p class="pill-row" style="margin:6px 0;">${tagBadges(p.edge_case_tags)}</p>
+            <p class="pill-row" style="margin:8px 0;">${tagBadges(p.edge_case_tags)}</p>
             <div class="filters"><select id="sw-goal">${goalOpts(p.programme_id)}</select><button class="btn btn-outline" id="sw-btn">Switch goal (keeps evidence)</button>
               <a class="btn btn-primary" href="#home">Open dashboard →</a><a class="btn btn-outline" href="#plan">Roadmap</a><a class="btn btn-outline" href="#diagnostic">Take diagnostic</a></div></div>`;
           box.scrollIntoView({ behavior: 'smooth', block: 'nearest' });

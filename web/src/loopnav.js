@@ -73,9 +73,13 @@ function mountDial() {
     <svg viewBox="0 0 180 180" class="lp-svg" role="presentation">${dialSvg()}</svg>
     <a class="lp-hub" href="#home" aria-label="Home"><span aria-hidden="true">&gt;‿&lt;</span></a>
     <span class="lp-cap" aria-hidden="true">The loop</span>`;
-  document.body.appendChild(el);
+  const scrim = document.createElement('div');
+  scrim.className = 'lp-scrim';
+  document.body.append(scrim, el);
   const toggle = el.querySelector('.lp-toggle');
-  const set = (open) => { el.classList.toggle('open', open); toggle.setAttribute('aria-expanded', String(open)); };
+  // while the dial is open the page behind blurs softly, so the six stages read clearly
+  const set = (open) => { el.classList.toggle('open', open); document.body.classList.toggle('dial-open', open); toggle.setAttribute('aria-expanded', String(open)); };
+  scrim.addEventListener('click', () => set(false));
   toggle.addEventListener('click', () => set(!el.classList.contains('open')));
   el.addEventListener('mouseenter', () => set(true));
   el.addEventListener('mouseleave', () => set(false));

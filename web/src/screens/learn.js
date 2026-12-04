@@ -5,12 +5,12 @@ import { registerPlanTwins } from '../tracker.js';
 import { plural, esc, badge, skill, needStudent, errorBox, link, md, codeWarning, courseNotes, pageHeader, section, tabs, wireTabs, empty, ring, doneBtn, doneScope, more, itemTitle, repeatLabels, plainText, codeLabel, wsPart, syncDoneButtons } from '../ui.js';
 
 // Books the official syllabus lists for a course (additive). No holdings data exists, so nothing claims "in the library".
-const bookList = (title, list) => list.length ? `<div class="small muted" style="margin-top:6px;">${title}</div>
+const bookList = (title, list) => list.length ? `<div class="small muted" style="margin-top:8px;">${title}</div>
   <ol class="book-list">${list.map((b) => `<li>${esc(b)}</li>`).join('')}</ol>` : '';
 const textbooksDropdown = (b) => {
   if (!b) return '';
   const n = (b.textbooks || []).length + (b.references || []).length;
-  if (!n) return '<div class="small muted" style="margin-top:6px;">No textbook list for this course in the syllabus source.</div>';
+  if (!n) return '<div class="small muted" style="margin-top:8px;">No textbook list for this course in the syllabus source.</div>';
   return `<details class="books-dd"><summary>Textbooks (${n})</summary>${bookList('Text books', b.textbooks || [])}${bookList('Reference books', b.references || [])}</details>`;
 };
 const goalBookCard = (r) => `<article class="course-tile">
@@ -23,7 +23,7 @@ const instituteBook = (b) => `<li class="iit-book">
   <div class="proj-title">${esc(b.title)}</div>
   <div class="small muted">${esc(b.authors)}${b.book_title && b.document_type === 'Book Chapter' ? ` · in <em>${esc(b.book_title)}</em>` : ''}</div>
   <div class="pill-row small" style="margin-top:4px;"><span class="chip">${esc(b.document_type)}</span><span class="chip">${esc(b.school)}</span>${b.doi ? link(b.doi, 'Publisher page') : ''}</div>
-  <div class="small muted" style="margin-top:2px;">Matched words: ${esc((b.matched_words || []).join(', '))}</div></li>`;
+  <div class="small muted" style="margin-top:4px;">Matched words: ${esc((b.matched_words || []).join(', '))}</div></li>`;
 
 function booksSection(bk) {
   if (!bk) return '';
@@ -50,7 +50,7 @@ const courseTile = (c, books) => `<article class="course-tile${doneScope(`course
   <div class="res">${c.primary
     ? `<div>${link(c.primary.url, c.primary.title)}</div><div class="small muted">${esc(c.primary.provider)} · ${esc(c.primary.coverage_status)}</div>`
     : '<span class="small muted">No lecture resource in the knowledge base for this course.</span>'}
-    ${c.backups.length ? `<details style="margin-top:6px;"><summary class="small">Alternative resources (${c.backups.length})</summary>${c.backups.map((b) => `<div class="small" style="margin-top:4px;">${link(b.url, b.title)}</div>`).join('')}</details>` : ''}
+    ${c.backups.length ? `<details style="margin-top:8px;"><summary class="small">Alternative resources (${c.backups.length})</summary>${c.backups.map((b) => `<div class="small" style="margin-top:4px;">${link(b.url, b.title)}</div>`).join('')}</details>` : ''}
     ${books !== undefined ? textbooksDropdown(books) : ''}</div>
 </article>`;
 
@@ -99,9 +99,9 @@ function trackSection(t, quizzes, videoTests = []) {
         ${vt.video_url ? `<a class="btn btn-outline btn-sm" href="${esc(vt.video_url)}" target="_blank" rel="noopener noreferrer">Watch ↗</a>` : ''}
       </div>
     </div>`).join('')}</div>` : empty('No video MCQ tests available for this phase yet.');
-  const checkpoints = `<ul style="margin-left:18px;">${ph.checkpoints.map((c, i) => `<li class="small${doneScope(`chk:${ph.phase_id}:${i}`)}" style="margin:4px 0;"><span class="done-title">${esc(c.text)}</span> ${c.type ? badge(codeLabel(c.type)) : ''}${doneBtn(`chk:${ph.phase_id}:${i}`, 'Checkpoint')}</li>`).join('')}</ul>
+  const checkpoints = `<ul style="margin-left:20px;">${ph.checkpoints.map((c, i) => `<li class="small${doneScope(`chk:${ph.phase_id}:${i}`)}" style="margin:4px 0;"><span class="done-title">${esc(c.text)}</span> ${c.type ? badge(codeLabel(c.type)) : ''}${doneBtn(`chk:${ph.phase_id}:${i}`, 'Checkpoint')}</li>`).join('')}</ul>
     ${ph.projects.length ? `<h4 style="margin-top:12px;">Portfolio projects</h4>${ph.projects.map((p) => `<div class="card${doneScope(`proj:${p.title}`)}" style="margin-top:8px;"><div class="done-row"><strong class="done-title">${esc(p.title)}</strong>${doneBtn(`proj:${p.title}`, p.title)}</div><div class="small">${esc(p.why)}</div>${(p.rubric || []).length ? more(`<span class="small muted">${esc(p.rubric.join('; '))}</span>`, 'Rubric') : ''}</div>`).join('')}` : ''}`;
-  const problems = t.practice_problems.length ? `<ul style="margin-left:18px;">${t.practice_problems.map((p) => `<li class="small${doneScope(`prob:${p.url || p.title}`)}" style="margin:4px 0;"><span class="done-title">${link(p.url, p.title)}</span> ${badge(p.difficulty)} <span class="muted">${esc(p.topic)}</span>${doneBtn(`prob:${p.url || p.title}`, p.title)}</li>`).join('')}</ul>` : empty('No practice problems listed for this phase.');
+  const problems = t.practice_problems.length ? `<ul style="margin-left:20px;">${t.practice_problems.map((p) => `<li class="small${doneScope(`prob:${p.url || p.title}`)}" style="margin:4px 0;"><span class="done-title">${link(p.url, p.title)}</span> ${badge(p.difficulty)} <span class="muted">${esc(p.topic)}</span>${doneBtn(`prob:${p.url || p.title}`, p.title)}</li>`).join('')}</ul>` : empty('No practice problems listed for this phase.');
   const events = `<p class="small muted" style="margin-bottom:8px;">${esc(t.events.message || '')} (${t.events.locked_count} more unlock with later phases). Dates are expected windows, not confirmed: check the organiser's page.</p>
     <div class="grid-2">${t.events.events.map((e) => `<div class="card"><strong>${esc(e.name)}</strong> <div class="pill-row" style="margin:4px 0;">${badge(e.category)} ${e.is_home_campus ? badge('the Institute', 'success') : ''}</div>
       <div class="small muted">${esc(e.organiser)} · expected ${esc(e.window || 'window not stated')}</div></div>`).join('') || empty('Nothing unlocked yet.')}</div>`;
@@ -109,11 +109,11 @@ function trackSection(t, quizzes, videoTests = []) {
   return section(`${esc(t.track_name)} track`, `
     <div class="phase-card">
       ${ring(Math.round(100 * (t.phase_status || []).filter((x) => x.status === 'demonstrated').length / Math.max(1, (t.phase_status || []).length)), 'phases done', 84)}
-      <div><div class="eyebrow">Current phase ${ph.order}</div><h3 style="margin:2px 0 4px;">${esc(ph.name)}</h3>
+      <div><div class="eyebrow">Current phase ${ph.order}</div><h3 style="margin:4px 0 4px;">${esc(ph.name)}</h3>
         <p class="small">${esc(ph.objective)}</p>
-        <div class="pill-row" style="margin-top:6px;"><span class="chip">~${ph.est_hours} h${ph.hours_basis !== 'source' ? ' (design default)' : ''}</span><span class="chip">checkpoint pass mark ${ph.pass_threshold_pct}%</span></div></div>
+        <div class="pill-row" style="margin-top:8px;"><span class="chip">~${ph.est_hours} h${ph.hours_basis !== 'source' ? ' (design default)' : ''}</span><span class="chip">checkpoint pass mark ${ph.pass_threshold_pct}%</span></div></div>
     </div>
-    <div style="margin-top:14px;">${tabs('track', [
+    <div style="margin-top:16px;">${tabs('track', [
       { id: 'res', label: `Resources (${ph.resources.length})`, html: ph.resources.length ? `<div class="grid-2">${resources}</div>` : empty('No resources for this phase.') },
       ...(phaseTests.length ? [{ id: 'vtests', label: `Video Quizzes (${phaseTests.length})`, html: videoQuizGrid }] : []),
       { id: 'chk', label: 'Checkpoints & projects', html: checkpoints },
@@ -134,7 +134,7 @@ function personaSection(ps) {
 }
 
 // Career goal view (workspace tab): a short line on the goal, and where to go when it has no track here
-const goalIntro = (d) => section('Your career goal', `<div class="card ws-goal"><div class="eyebrow">Learning for your goal</div><h3 style="margin:2px 0 6px;">${esc(d.goal_name)}</h3>
+const goalIntro = (d) => section('Your career goal', `<div class="card ws-goal"><div class="eyebrow">Learning for your goal</div><h3 style="margin:4px 0 8px;">${esc(d.goal_name)}</h3>
   <p class="small">${d.track ? `Work through the <strong>${esc(d.track.track_name)}</strong> track below, current step first. Its resources open first.`
     : (d.persona ? 'Your roadmap is below: milestones by semester, and resources for each.' : 'There is no learning track for this goal here yet. Your career pathway page has the full roadmap for it.')}</p>
   <div class="filters" style="margin-top:8px;"><a class="btn btn-outline btn-sm" href="#plan">See it in My plan →</a>${pathwayLink(d.goal_family)}</div></div>`, 'what you are working towards');
@@ -168,7 +168,7 @@ export function renderLearn(container, state) {
         })}
         ${wsPart('academic', 'Do this first', d.remediation.length ? `<div>${((rep) => d.remediation.map((r) => `<div class="priority"><span class="ico" aria-hidden="true">!</span>
           <div class="${doneScope(`plan:${r.item_id || r.title}`)}" style="flex:1;"><div class="done-row"><div><div class="eyebrow" style="color:var(--color-error);">Do this first</div><strong class="done-title">${esc(itemTitle(r) + (rep[r.item_id] || ''))}</strong></div>${doneBtn(`plan:${r.item_id || r.title}`, itemTitle(r))}</div>${more(`<span class="small">${esc(plainText(r.reason.why_this))}</span>`, 'Why?')}
-          ${r.url ? `<div style="margin-top:6px;">${link(r.url, 'Open the course lectures')}</div>` : ''}</div></div>`).join(''))(repeatLabels(d.remediation))}</div>` : '')}
+          ${r.url ? `<div style="margin-top:8px;">${link(r.url, 'Open the course lectures')}</div>` : ''}</div></div>`).join(''))(repeatLabels(d.remediation))}</div>` : '')}
 
         ${wsPart('academic', "This semester's courses", section("This semester's courses", d.courses.length ? `<div class="course-grid">${d.courses.map((c) => courseTile(c, bk ? (booksByCourse[c.course_id] || { textbooks: [], references: [] }) : undefined)).join('')}</div>` : empty('No courses this semester.'), plural(d.courses.length, 'course'))
           + `<p class="small muted" style="margin-top:8px;">${esc(d.disclaimer)}</p>`)}
@@ -188,7 +188,7 @@ export function renderLearn(container, state) {
         try {
           const r = await api.submitPractice(state.studentId, qid, sel.value);
           fb.innerHTML = `<div class="alert ${r.is_correct ? 'alert-success' : 'alert-error'}"><strong>${r.is_correct ? 'Correct.' : `Not quite. Answer: ${esc(r.correct_answer)}.`}</strong> ${esc(r.explanation || '')}
-            <div style="margin-top:6px;" class="small">Your plan was updated.</div>${r.what_changed_and_why ? `<div class="small" style="margin-top:4px;">${md(r.what_changed_and_why)}</div>` : ''}</div>`;
+            <div style="margin-top:8px;" class="small">Your plan was updated.</div>${r.what_changed_and_why ? `<div class="small" style="margin-top:4px;">${md(r.what_changed_and_why)}</div>` : ''}</div>`;
           if (r.is_correct) api.getProgress(state.studentId).then((pg) => celebrateNewlyProven(state.studentId, pg.proficiency.skills)).catch(() => {});
         } catch (err) { fb.innerHTML = errorBox(err); b.disabled = false; }
       }));

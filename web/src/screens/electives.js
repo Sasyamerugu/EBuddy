@@ -31,9 +31,9 @@ export function renderElectives(container, state) {
 
         <form class="card ask-card" id="el-form">
           <label for="el-q">What would you like to focus on? <span class="muted">(optional)</span></label>
-          <div class="filters" style="margin:6px 0 0;"><input id="el-q" value="${esc(query)}" placeholder="e.g. machine learning, power electronics, materials for batteries" style="flex:1 1 260px;">
+          <div class="filters" style="margin:8px 0 0;"><input id="el-q" value="${esc(query)}" placeholder="e.g. machine learning, power electronics, materials for batteries" style="flex:1 1 260px;">
             <button class="btn btn-primary" type="submit">Suggest electives</button></div>
-          <div class="small muted" style="margin-top:6px;">Using: ${d.intent && d.intent.source === 'profile_goal' ? `your goal (${esc(inp.goal)})` : `your words ("${esc(d.intent ? d.intent.text : query)}")`}</div>
+          <div class="small muted" style="margin-top:8px;">Using: ${d.intent && d.intent.source === 'profile_goal' ? `your goal (${esc(inp.goal)})` : `your words ("${esc(d.intent ? d.intent.text : query)}")`}</div>
         </form>
 
         <div class="stat-row">
@@ -49,10 +49,10 @@ export function renderElectives(container, state) {
         ${d.other_eligible.length ? section('Other electives you can take', `<div class="course-grid">${d.other_eligible.map((c) => courseCard(c, 'other', inPlan)).join('')}</div>`, 'eligible, but not matched to your goal') : ''}
         ${d.future_options.length ? section('Coming up in later semesters', `<div class="course-grid">${d.future_options.map((c) => courseCard(c, 'future')).join('')}</div>`, 'worth keeping in mind') : ''}
         ${(d.rejected || []).length ? `<details class="card details-card"><summary><strong>Courses you cannot take yet (${d.rejected.length})</strong></summary>
-          <ul style="margin:8px 0 0 18px;">${d.rejected.map((x) => `<li class="small"><span class="code">${esc(x.course_code || x.course_id)}</span> ${esc(x.title || '')}: ${esc(x.reason || (x.missing_prerequisites || []).join(', ') || 'not eligible')}</li>`).join('')}</ul></details>` : ''}
+          <ul style="margin:8px 0 0 20px;">${d.rejected.map((x) => `<li class="small"><span class="code">${esc(x.course_code || x.course_id)}</span> ${esc(x.title || '')}: ${esc(x.reason || (x.missing_prerequisites || []).join(', ') || 'not eligible')}</li>`).join('')}</ul></details>` : ''}
 
         <details class="card details-card"><summary><strong>The buddy's explanation</strong> <span class="small muted">tap to read</span> ${r.llm_used ? badge('written by AI', 'info') : badge('written from a template', 'neutral')}</summary>
-          <div class="small" style="margin-top:10px;white-space:normal;">${md(r.answer)}</div>
+          <div class="small" style="margin-top:12px;white-space:normal;">${md(r.answer)}</div>
           <p class="small muted" style="margin-top:8px;">Which courses you can take, the credits and the ranking come from the rules and course data. ${r.llm_used ? 'The AI only wrote this text, and it is checked so it cannot name a course outside the list.' : (r.llm_error ? 'No AI model is set up, so a fixed template wrote this text.' : '')}</p>
         </details>`;
       document.getElementById('el-form').addEventListener('submit', (e) => {

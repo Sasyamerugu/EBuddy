@@ -145,7 +145,7 @@ export function renderMBA(container, state, navigate) {
               <h4 style="margin: 0; color: var(--color-primary); font-size: 1.05rem;">${esc(opt.name)}</h4>
               <span class="badge badge-info" style="font-size: 0.75rem;">${esc(opt.option)}</span>
             </div>
-            <div style="background: var(--bg-subtle); padding: 10px; border-radius: 6px; margin: 8px 0; font-size: 0.85rem;">
+            <div style="background: var(--bg-subtle); padding: 12px; border-radius: 6px; margin: 8px 0; font-size: 0.85rem;">
               <strong>Current Phase:</strong> ${esc(opt.timeline.current_phase)}<br>
               <strong>Next Milestone:</strong> ${esc(opt.timeline.next_milestone)}<br>
               <strong>Capstone:</strong> ${esc(opt.timeline.capstone)}
@@ -153,17 +153,17 @@ export function renderMBA(container, state, navigate) {
             <p style="font-size: 0.85rem; color: var(--text-main); margin: 8px 0;"><strong>Trade-offs:</strong> ${esc(opt.tradeoffs)}</p>
             <div style="font-size: 0.82rem; color: var(--text-muted);">
               <strong>Requirements:</strong>
-              <ul style="margin: 4px 0; padding-left: 18px;">
+              <ul style="margin: 4px 0; padding-left: 20px;">
                 ${opt.requirements.map(r => `<li>${esc(r)}</li>`).join('')}
               </ul>
             </div>
             ${opt.clashes && opt.clashes.length ? `
-              <div style="margin-top: 8px; padding: 6px 10px; background: var(--error-soft); border-left: 3px solid var(--color-error); border-radius: 4px; font-size: 0.8rem; color: var(--color-error);">
+              <div style="margin-top: 8px; padding: 8px 12px; background: var(--error-soft); border-left: 3px solid var(--color-error); border-radius: 4px; font-size: 0.8rem; color: var(--color-error);">
                 <strong>Academic Clash Alert:</strong> ${esc(opt.clashes.join('; '))}
               </div>
             ` : ''}
           </div>
-          <button class="btn btn-outline btn-sm record-choice-btn" data-choice="${esc(opt.option)}" style="margin-top: 14px; width: 100%;">Select & Generate Roadmap</button>
+          <button class="btn btn-outline btn-sm record-choice-btn" data-choice="${esc(opt.option)}" style="margin-top: 16px; width: 100%;">Select & Generate Roadmap</button>
         </div>
       `;
     });
@@ -199,7 +199,7 @@ export function renderMBA(container, state, navigate) {
 
     let html = `
       <div style="background: var(--bg-subtle); border: 1px solid var(--border-color); border-radius: 8px; padding: 16px; margin-bottom: 20px;">
-        <h4 style="margin: 0 0 6px 0; color: var(--color-primary);">Engineering Advantage: ${esc(adv.branch || studentBranch)}</h4>
+        <h4 style="margin: 0 0 8px 0; color: var(--color-primary);">Engineering Advantage: ${esc(adv.branch || studentBranch)}</h4>
         <p style="margin: 0 0 8px 0; font-size: 0.9rem; color: var(--text-main);">${esc(adv.management_translation || '')}</p>
         <div style="font-size: 0.85rem; color: var(--color-primary);">
           <strong>Core Strengths:</strong> ${esc((adv.core_strengths || []).join(' • '))}
@@ -218,10 +218,10 @@ export function renderMBA(container, state, navigate) {
             <span class="badge badge-neutral" style="font-size: 0.75rem;">${esc(p.branch)}</span>
           </div>
           <p style="font-size: 0.88rem; color: var(--text-main); margin: 8px 0;">${esc(p.description)}</p>
-          <div style="font-size: 0.82rem; margin-bottom: 6px;"><strong>Typical Roles:</strong> ${esc(p.typical_roles)}</div>
-          <div style="font-size: 0.82rem; margin-bottom: 6px;"><strong>Valued Skills:</strong> ${esc(p.skills_valued)}</div>
+          <div style="font-size: 0.82rem; margin-bottom: 8px;"><strong>Typical Roles:</strong> ${esc(p.typical_roles)}</div>
+          <div style="font-size: 0.82rem; margin-bottom: 8px;"><strong>Valued Skills:</strong> ${esc(p.skills_valued)}</div>
           <div style="font-size: 0.82rem; color: var(--text-muted);"><strong>Sectors:</strong> ${esc(p.sectors)}</div>
-          <div style="font-size: 0.75rem; color: var(--text-faint); margin-top: 8px; border-top: 1px solid var(--bg-subtle); padding-top: 6px;">${p.reviewed && p.reviewed_by ? 'Reviewed by: ' + esc(p.reviewed_by) : 'Team-written guidance, not yet reviewed'}</div>
+          <div style="font-size: 0.75rem; color: var(--text-faint); margin-top: 8px; border-top: 1px solid var(--bg-subtle); padding-top: 8px;">${p.reviewed && p.reviewed_by ? 'Reviewed by: ' + esc(p.reviewed_by) : 'Team-written guidance, not yet reviewed'}</div>
         </div>
       `;
     });
@@ -309,21 +309,21 @@ export function renderMBA(container, state, navigate) {
 
       area.innerHTML = `
         <div style="background: var(--bg-subtle); padding: 12px; border-radius: 6px; font-size: 0.88rem;">
-          <div style="display: flex; justify-content: space-between; margin-bottom: 6px;">
+          <div style="display: flex; justify-content: space-between; margin-bottom: 8px;">
             <span class="badge badge-info">${esc(q.section)} • ${esc(q.topic)} • draft, not yet reviewed</span>
             <span style="font-size: 0.75rem; color: var(--text-muted);">Difficulty: ${esc(q.difficulty)}/3</span>
           </div>
           <p style="margin: 8px 0; font-weight: 500;">${esc(q.stem)}</p>
           ${q.option_a ? `
-            <div style="display: flex; flex-direction: column; gap: 6px; margin: 10px 0;">
+            <div style="display: flex; flex-direction: column; gap: 8px; margin: 12px 0;">
               <button class="btn btn-outline btn-sm diag-ans-btn" data-ans="a">A) ${esc(q.option_a)}</button>
               <button class="btn btn-outline btn-sm diag-ans-btn" data-ans="b">B) ${esc(q.option_b)}</button>
               <button class="btn btn-outline btn-sm diag-ans-btn" data-ans="c">C) ${esc(q.option_c)}</button>
               <button class="btn btn-outline btn-sm diag-ans-btn" data-ans="d">D) ${esc(q.option_d)}</button>
             </div>
           ` : `
-            <div style="display: flex; gap: 8px; margin: 10px 0;">
-              <input type="text" id="diag-numeric-input" class="form-input" placeholder="Enter answer..." style="padding: 6px 10px; border-radius: 4px; border: 1px solid var(--border-color); flex: 1;">
+            <div style="display: flex; gap: 8px; margin: 12px 0;">
+              <input type="text" id="diag-numeric-input" class="form-input" placeholder="Enter answer..." style="padding: 8px 12px; border-radius: 4px; border: 1px solid var(--border-color); flex: 1;">
               <button id="btn-submit-numeric" class="btn btn-primary btn-sm">Submit</button>
             </div>
           `}
@@ -373,9 +373,9 @@ export function renderMBA(container, state, navigate) {
       `;
       for (const [crit, cinfo] of Object.entries(aData.criteria_scores || {})) {
         h += `
-          <div style="border: 1px solid var(--border-color); border-radius: 4px; padding: 6px 8px; background: var(--bg-surface);">
+          <div style="border: 1px solid var(--border-color); border-radius: 4px; padding: 8px 8px; background: var(--bg-surface);">
             <strong>${esc(crit)}: Level ${esc(cinfo.level)}/4</strong>
-            <div style="color: var(--text-muted); font-size: 0.75rem; margin-top: 2px;">${esc(cinfo.benchmark)}</div>
+            <div style="color: var(--text-muted); font-size: 0.75rem; margin-top: 4px;">${esc(cinfo.benchmark)}</div>
           </div>
         `;
       }
@@ -420,13 +420,13 @@ export function renderMBA(container, state, navigate) {
       const borderC = isExam ? 'var(--color-error)' : 'var(--border-color)';
 
       html += `
-        <details class="card${doneScope(wk)}" style="border: 1px solid ${esc(borderC)}; border-radius: 8px; padding: 14px; background: ${esc(bColor)};" ${wi === 0 ? 'open' : ''}>
+        <details class="card${doneScope(wk)}" style="border: 1px solid ${esc(borderC)}; border-radius: 8px; padding: 16px; background: ${esc(bColor)};" ${wi === 0 ? 'open' : ''}>
           <summary style="display: flex; justify-content: space-between; align-items: center; gap: 8px; cursor: pointer; list-style: none;">
             <strong style="color: var(--color-primary); font-size: 0.98rem;">Week ${esc(w.week_number)}: ${esc(w.phase_name)}</strong>
             <span class="pill-row">${isExam ? '<span class="badge badge-error" style="font-size: 0.75rem;">Exam Week (CGPA Protection)</span>' : '<span class="badge badge-info" style="font-size: 0.75rem;">Standard Week</span>'}${doneBtn(wk, `Week ${w.week_number}`)}<span class="chev" aria-hidden="true">▾</span></span>
           </summary><div style="margin-top: 8px;">
-          ${w.alert ? `<div style="background: var(--error-soft); color: var(--color-error); padding: 6px 10px; border-radius: 4px; font-size: 0.8rem; margin-bottom: 8px;">${esc(w.alert)}</div>` : ''}
-          <div style="display: flex; gap: 16px; font-size: 0.85rem; color: var(--text-muted); margin-bottom: 8px; background: var(--bg-subtle); padding: 6px 10px; border-radius: 4px;">
+          ${w.alert ? `<div style="background: var(--error-soft); color: var(--color-error); padding: 8px 12px; border-radius: 4px; font-size: 0.8rem; margin-bottom: 8px;">${esc(w.alert)}</div>` : ''}
+          <div style="display: flex; gap: 16px; font-size: 0.85rem; color: var(--text-muted); margin-bottom: 8px; background: var(--bg-subtle); padding: 8px 12px; border-radius: 4px;">
             <span>Core Courses: <strong>${esc(w.hours_budget.core_courses)}h</strong></span>
             <span>QA: <strong>${esc(w.hours_budget.qa)}h</strong></span>
             <span>DILR: <strong>${esc(w.hours_budget.dilr)}h</strong></span>
@@ -435,7 +435,7 @@ export function renderMBA(container, state, navigate) {
           </div>
           <div style="font-size: 0.85rem;">
             <strong>Weekly Focus Goals:</strong>
-            <ul style="margin: 4px 0; padding-left: 18px;">
+            <ul style="margin: 4px 0; padding-left: 20px;">
               ${w.focus_goals.map((g, gi) => `<li class="${doneScope(`${wk}:${gi}`)}" style="margin: 4px 0;"><span class="done-title">${esc(g)}</span>${doneBtn(`${wk}:${gi}`, g)}</li>`).join('')}
             </ul>
           </div>
@@ -459,15 +459,15 @@ export function renderMBA(container, state, navigate) {
       </div>
       <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 20px;">
         <div>
-          <label style="display: block; font-weight: 600; margin-bottom: 6px; font-size: 0.9rem;">Story Prompt</label>
+          <label style="display: block; font-weight: 600; margin-bottom: 8px; font-size: 0.9rem;">Story Prompt</label>
           <select id="story-kind-select" class="form-select" style="width: 100%; padding: 8px; border-radius: 6px; margin-bottom: 12px; border: 1px solid var(--border-color);">
             <option value="why_mba">Why MBA after Engineering? (Motivation & Transition)</option>
             <option value="why_not_core">Why not stay in Core Engineering? (Domain Logic)</option>
             <option value="project_story">Engineering Project to Business Impact (STAR)</option>
           </select>
-          <label style="display: block; font-weight: 600; margin-bottom: 6px; font-size: 0.9rem;">Your Draft</label>
-          <textarea id="story-text-input" rows="8" class="form-input" style="width: 100%; padding: 10px; border-radius: 6px; border: 1px solid var(--border-color); font-family: inherit;" placeholder="Draft your story here... Include problem, action, tangible numbers, and engineering context."></textarea>
-          <button id="btn-eval-story" class="btn btn-primary" style="margin-top: 10px; width: 100%;">Evaluate Draft & Get Probing Feedback</button>
+          <label style="display: block; font-weight: 600; margin-bottom: 8px; font-size: 0.9rem;">Your Draft</label>
+          <textarea id="story-text-input" rows="8" class="form-input" style="width: 100%; padding: 12px; border-radius: 6px; border: 1px solid var(--border-color); font-family: inherit;" placeholder="Draft your story here... Include problem, action, tangible numbers, and engineering context."></textarea>
+          <button id="btn-eval-story" class="btn btn-primary" style="margin-top: 12px; width: 100%;">Evaluate Draft & Get Probing Feedback</button>
         </div>
         <div id="story-eval-result" class="card" style="border: 1px solid var(--border-color); border-radius: 8px; padding: 16px; background: var(--bg-surface);">
           <div style="color: var(--text-muted); font-size: 0.9rem;">Submit a draft to receive rubric feedback and probing questions.</div>
@@ -501,20 +501,20 @@ export function renderMBA(container, state, navigate) {
 
     function renderStoryFeedback(target, d) {
       let h = `
-        <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 10px;">
+        <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 12px;">
           <strong style="color: var(--color-primary);">Rubric Score: ${esc(d.total_score)} / ${esc(d.max_score)}</strong>
           <span class="badge badge-info">Version ${esc(d.version)}</span>
         </div>
-        <div style="font-size: 0.82rem; margin-bottom: 12px; display: grid; grid-template-columns: 1fr 1fr; gap: 6px;">
+        <div style="font-size: 0.82rem; margin-bottom: 12px; display: grid; grid-template-columns: 1fr 1fr; gap: 8px;">
       `;
       for (const [crit, sc] of Object.entries(d.scores || {})) {
         h += `<div style="background: var(--bg-subtle); padding: 4px 8px; border-radius: 4px;"><strong>${esc(crit)}:</strong> ${esc(sc)}/4</div>`;
       }
       h += `
         </div>
-        <div style="background: var(--bg-subtle); border-left: 3px solid var(--color-primary); padding: 10px; border-radius: 4px; margin-bottom: 12px;">
+        <div style="background: var(--bg-subtle); border-left: 3px solid var(--color-primary); padding: 12px; border-radius: 4px; margin-bottom: 12px;">
           <strong style="color: var(--color-primary); font-size: 0.85rem;">Probing Questions to Answer in Next Draft:</strong>
-          <ul style="margin: 6px 0; padding-left: 18px; font-size: 0.82rem; color: var(--text-main);">
+          <ul style="margin: 8px 0; padding-left: 20px; font-size: 0.82rem; color: var(--text-main);">
             ${(d.probing_questions || []).map(q => `<li>${esc(q)}</li>`).join('')}
           </ul>
         </div>
@@ -542,9 +542,9 @@ export function renderMBA(container, state, navigate) {
       <div style="display: grid; grid-template-columns: 1fr 2fr; gap: 20px;">
         <div class="card" style="border: 1px solid var(--border-color); border-radius: 8px; padding: 16px; background: var(--bg-surface);">
           <h4 style="margin-top: 0; color: var(--color-primary);">Log Full Mock Result</h4>
-          <input type="text" id="mock-name-input" class="form-input" placeholder="Mock Name (e.g. AIMCAT 2026-03)" style="width: 100%; padding: 6px 10px; margin-bottom: 8px; border: 1px solid var(--border-color); border-radius: 4px;">
-          <input type="number" id="mock-score-input" class="form-input" placeholder="Raw Score (e.g. 85)" style="width: 100%; padding: 6px 10px; margin-bottom: 8px; border: 1px solid var(--border-color); border-radius: 4px;">
-          <input type="number" id="mock-p-input" class="form-input" placeholder="Percentile (e.g. 96.5)" style="width: 100%; padding: 6px 10px; margin-bottom: 12px; border: 1px solid var(--border-color); border-radius: 4px;">
+          <input type="text" id="mock-name-input" class="form-input" placeholder="Mock Name (e.g. AIMCAT 2026-03)" style="width: 100%; padding: 8px 12px; margin-bottom: 8px; border: 1px solid var(--border-color); border-radius: 4px;">
+          <input type="number" id="mock-score-input" class="form-input" placeholder="Raw Score (e.g. 85)" style="width: 100%; padding: 8px 12px; margin-bottom: 8px; border: 1px solid var(--border-color); border-radius: 4px;">
+          <input type="number" id="mock-p-input" class="form-input" placeholder="Percentile (e.g. 96.5)" style="width: 100%; padding: 8px 12px; margin-bottom: 12px; border: 1px solid var(--border-color); border-radius: 4px;">
           <button id="btn-save-mock" class="btn btn-primary" style="width: 100%;">Record Mock & Recalibrate</button>
         </div>
 
@@ -559,21 +559,21 @@ export function renderMBA(container, state, navigate) {
 
           <!-- Tiers -->
           <div style="display: flex; flex-direction: column; gap: 12px;">
-            <div style="border-left: 4px solid var(--color-error); background: var(--bg-surface); padding: 10px 14px; border: 1px solid var(--border-color); border-radius: 6px;">
+            <div style="border-left: 4px solid var(--color-error); background: var(--bg-surface); padding: 12px 16px; border: 1px solid var(--border-color); border-radius: 6px;">
               <strong style="color: var(--color-error);">Reach Tier (High-Band Match):</strong>
-              <div style="font-size: 0.85rem; margin-top: 6px;">
+              <div style="font-size: 0.85rem; margin-top: 8px;">
                 ${(sData.reach || []).map(r => `<div>• <strong>${esc(r.institution_name)}</strong> (${esc(r.programme_name)}) - Cutoff: ${esc(r.cutoff_percentile)}%ile</div>`).join('') || 'None in range'}
               </div>
             </div>
-            <div style="border-left: 4px solid var(--color-primary); background: var(--bg-surface); padding: 10px 14px; border: 1px solid var(--border-color); border-radius: 6px;">
+            <div style="border-left: 4px solid var(--color-primary); background: var(--bg-surface); padding: 12px 16px; border: 1px solid var(--border-color); border-radius: 6px;">
               <strong style="color: var(--color-primary);">Target Tier (Band Spans Cutoff):</strong>
-              <div style="font-size: 0.85rem; margin-top: 6px;">
+              <div style="font-size: 0.85rem; margin-top: 8px;">
                 ${(sData.target || []).map(r => `<div>• <strong>${esc(r.institution_name)}</strong> (${esc(r.programme_name)}) - Cutoff: ${esc(r.cutoff_percentile)}%ile</div>`).join('') || 'None in range'}
               </div>
             </div>
-            <div style="border-left: 4px solid var(--color-success); background: var(--bg-surface); padding: 10px 14px; border: 1px solid var(--border-color); border-radius: 6px;">
+            <div style="border-left: 4px solid var(--color-success); background: var(--bg-surface); padding: 12px 16px; border: 1px solid var(--border-color); border-radius: 6px;">
               <strong style="color: var(--color-success);">Safe Tier (Low-Band Exceeds Cutoff):</strong>
-              <div style="font-size: 0.85rem; margin-top: 6px;">
+              <div style="font-size: 0.85rem; margin-top: 8px;">
                 ${(sData.safe || []).map(r => `<div>• <strong>${esc(r.institution_name)}</strong> (${esc(r.programme_name)}) - Cutoff: ${esc(r.cutoff_percentile)}%ile</div>`).join('') || 'None in range'}
               </div>
             </div>
@@ -625,9 +625,9 @@ export function renderMBA(container, state, navigate) {
           <h4 style="color: var(--color-primary); margin-top: 0;">${esc(studentBranch)} Technical Interview Topics</h4>
           <div style="display: flex; flex-direction: column; gap: 8px;">
             ${(data.topics || []).map(t => `
-              <div class="${doneScope(`viva:${t.topic}`)}" style="background: var(--bg-surface); border: 1px solid var(--border-color); border-radius: 6px; padding: 10px;">
+              <div class="${doneScope(`viva:${t.topic}`)}" style="background: var(--bg-surface); border: 1px solid var(--border-color); border-radius: 6px; padding: 12px;">
                 <div class="done-row"><strong class="done-title" style="color: var(--text-main); font-size: 0.9rem;">${esc(t.topic)}</strong>${doneBtn(`viva:${t.topic}`, t.topic)}</div>
-                <div style="font-size: 0.8rem; color: var(--text-muted); margin-top: 2px;">${esc(t.subtopics || '')}</div>
+                <div style="font-size: 0.8rem; color: var(--text-muted); margin-top: 4px;">${esc(t.subtopics || '')}</div>
                 ${t.interview_level_notes ? more(`<span style="font-size: 0.8rem;">${esc(t.interview_level_notes)}</span>`, 'What panels ask') : ''}
               </div>
             `).join('')}
@@ -638,7 +638,7 @@ export function renderMBA(container, state, navigate) {
           <h4 style="color: var(--color-primary); margin-top: 0;">Written Ability Test (WAT) Practice</h4>
           <div style="display: flex; flex-direction: column; gap: 8px;">
             ${(data.wat_topics || []).map(w => `
-              <div class="${doneScope(`wat:${w.question}`)}" style="background: var(--bg-surface); border: 1px solid var(--border-color); border-radius: 6px; padding: 10px;">
+              <div class="${doneScope(`wat:${w.question}`)}" style="background: var(--bg-surface); border: 1px solid var(--border-color); border-radius: 6px; padding: 12px;">
                 <div class="done-row"><strong class="done-title" style="font-size: 0.88rem;">${esc(w.question)}</strong>${doneBtn(`wat:${w.question}`, 'Essay practice')}</div>
                 ${more(`<span style="font-size: 0.8rem; color: var(--text-muted);">${esc(w.what_good_looks_like)}</span>`, 'What a good answer looks like')}
               </div>
@@ -667,7 +667,7 @@ export function renderMBA(container, state, navigate) {
           <label style="display: block; font-size: 0.85rem; margin-bottom: 4px;">Actual CAT Percentile Achieved</label>
           <input type="number" id="actual-p-input" class="form-input" placeholder="e.g. 84.5" style="width: 100%; padding: 8px; border-radius: 4px; border: 1px solid var(--border-color); margin-bottom: 12px;">
           <button id="btn-eval-result" class="btn btn-outline" style="width: 100%;">Formulate Strategic Options</button>
-          <div id="replan-result-area" style="margin-top: 14px;"></div>
+          <div id="replan-result-area" style="margin-top: 16px;"></div>
         </div>
 
         <div class="card" style="border: 1px solid var(--border-color); border-radius: 8px; padding: 16px; background: var(--bg-surface);">
@@ -682,7 +682,7 @@ export function renderMBA(container, state, navigate) {
             <option value="core_mtech">GATE -> M.Tech Higher Studies Track</option>
           </select>
           <button id="btn-switch-core" class="btn btn-primary" style="width: 100%;">Execute Switch (100% Evidence Preserved)</button>
-          <div id="switch-diff-area" style="margin-top: 14px;"></div>
+          <div id="switch-diff-area" style="margin-top: 16px;"></div>
         </div>
       </div>
     `;
@@ -709,9 +709,9 @@ export function renderMBA(container, state, navigate) {
       rArea.innerHTML = `
         <div style="background: var(--bg-subtle); padding: 12px; border-radius: 6px; font-size: 0.85rem;">
           <strong style="color: var(--color-primary);">${esc(d.status)}</strong>
-          <p style="margin: 6px 0; color: var(--text-main);">${esc(d.recommendation)}</p>
-          <div style="font-weight: 600; margin-top: 6px;">Strategic Actions:</div>
-          <ul style="margin: 4px 0; padding-left: 18px;">
+          <p style="margin: 8px 0; color: var(--text-main);">${esc(d.recommendation)}</p>
+          <div style="font-weight: 600; margin-top: 8px;">Strategic Actions:</div>
+          <ul style="margin: 4px 0; padding-left: 20px;">
             ${(d.recommended_actions || []).map(a => `<li>${esc(a)}</li>`).join('')}
           </ul>
         </div>
@@ -736,8 +736,8 @@ export function renderMBA(container, state, navigate) {
       sArea.innerHTML = `
         <div class="alert alert-success" style="padding: 12px; border-radius: 6px; font-size: 0.85rem;">
           <strong>${esc(d.message)}</strong>
-          <div style="margin-top: 6px; font-weight: 600;">Plan Version Diff (What Changed & Why):</div>
-          <ul style="margin: 4px 0; padding-left: 18px;">
+          <div style="margin-top: 8px; font-weight: 600;">Plan Version Diff (What Changed & Why):</div>
+          <ul style="margin: 4px 0; padding-left: 20px;">
             ${((d.diff && d.diff.what_changed) || []).map(c => `<li>${esc(c)}</li>`).join('')}
           </ul>
         </div>

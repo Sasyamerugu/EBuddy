@@ -58,6 +58,7 @@ const STEPS_META = [
 ];
 
 const LOOKS = Object.keys(BUDDY_PALETTES);
+const pathColour = (p) => (BUDDY_PALETTES[p.look] || BUDDY_PALETTES.sky).body;
 const LOOK_NAMES = Object.fromEntries(LOOKS.map((k) => [k, BUDDY_PALETTES[k].name]));
 
 let active = null;
@@ -219,29 +220,48 @@ export function renderLanding(container, state, navigate) {
       </div>
     </section>
 
-    <!-- Sections 2–9: Classic Bold-Paper Career Branch Cards with Softened Mochi & Personalised Reflections -->
-    ${PATHS.map((p, i) => `
-    <section class="ld-sec ld-path-sec" id="ld-path-${p.key}" data-look="${p.look}" data-pose="${p.pose}" data-x="1.7" data-path="${i}">
-      <div class="ld-card ld-branch-card">
-        <div class="ld-card-top">
-          <div>
-            <p class="ld-eyebrow"><span class="ld-num">${String(i + 1).padStart(2, '0')}</span> ${esc(p.label)}</p>
-            <h2 class="ld-h2">${esc(p.title)}</h2>
+    <!-- Section 2: the career deck. One pinned section; scrolling deals the next path card forward,
+         the cards behind stay visible as coloured layers, and the index jumps straight to any path. -->
+    <section class="ld-sec ld-deck-sec" id="ld-deck" data-look="${PATHS[0].look}" data-pose="${PATHS[0].pose}" data-x="1.7" style="--n:${PATHS.length}" aria-label="Career paths">
+      <div class="ld-deck-pin">
+        <div class="ld-deck-side">
+          <div class="ld-deck-head">
+            <p class="ld-eyebrow">Career paths</p>
+            <h2 class="ld-h2">Eight paths.<br>One buddy.</h2>
           </div>
-          <div class="ld-card-buddy" data-card-buddy="${esc(p.pose)}" data-card-look="${esc(p.look)}" data-card-mood="${esc(p.mood)}"></div>
+          <ol class="ld-deck-index">
+            ${PATHS.map((p, i) => `<li><button type="button" class="ld-di${i === 0 ? ' on' : ''}" data-deck-go="${i}" style="--pc:${pathColour(p)}"${i === 0 ? ' aria-current="true"' : ''}>
+              <span class="ld-di-n">${String(i + 1).padStart(2, '0')}</span><span class="ld-di-t">${esc(p.label)}</span></button></li>`).join('')}
+          </ol>
+          <div class="ld-deck-meter" aria-hidden="true"><span><b id="ld-deck-count">01</b> / ${String(PATHS.length).padStart(2, '0')}</span><i><b id="ld-deck-fill"></b></i><small>Scroll to deal the next path</small></div>
         </div>
-        <p>${esc(p.text)}</p>
-        <ul class="ld-points">
-          ${p.points.map((x, pi) => `<li data-point-id="${p.key}:${pi}" style="--i:${pi}" title="Tap to prioritize">${esc(x)}</li>`).join('')}
-        </ul>
-        <div class="ld-card-reflect" data-reflect-for="${esc(p.family)}" data-reflect-label="${esc(p.label)}" data-reflect-tip="${esc(p.wellbeing)}"></div>
-        <div class="ld-goals" data-goals="${esc(p.family)}"></div>
-        <div class="ld-card-foot">
-          <button type="button" class="ld-btn solid small" data-path-start="${esc(p.family)}">Start on this path →</button>
-          <button type="button" class="ld-pin-btn ${prefs.pinnedPath === p.family ? 'on' : ''}" data-pin-family="${esc(p.family)}">${prefs.pinnedPath === p.family ? `★ ${esc(prefs.name)}'s Pick` : `☆ Pin to ${esc(prefs.name)}`}</button>
+        <div class="ld-deck-stack">
+          ${PATHS.map((p, i) => `
+          <article class="ld-card ld-branch-card ld-deck-card${i === 0 ? ' front' : ''}" id="ld-path-${p.key}" data-path="${i}" style="--pc:${pathColour(p)};--o:${i}"${i === 0 ? '' : ' aria-hidden="true"'}>
+            <div class="ld-deck-tab" aria-hidden="true"><span>${String(i + 1).padStart(2, '0')}</span>${esc(p.label)}</div>
+            <div class="ld-deck-body">
+              <div class="ld-card-top">
+                <div>
+                  <p class="ld-eyebrow"><span class="ld-num">${String(i + 1).padStart(2, '0')}</span> ${esc(p.label)}</p>
+                  <h2 class="ld-h2">${esc(p.title)}</h2>
+                </div>
+                <div class="ld-card-buddy" data-card-buddy="${esc(p.pose)}" data-card-look="${esc(p.look)}" data-card-mood="${esc(p.mood)}"></div>
+              </div>
+              <p>${esc(p.text)}</p>
+              <ul class="ld-points">
+                ${p.points.map((x, pi) => `<li data-point-id="${p.key}:${pi}" style="--i:${pi}" title="Tap to prioritize">${esc(x)}</li>`).join('')}
+              </ul>
+              <div class="ld-card-reflect" data-reflect-for="${esc(p.family)}" data-reflect-label="${esc(p.label)}" data-reflect-tip="${esc(p.wellbeing)}"></div>
+              <div class="ld-goals" data-goals="${esc(p.family)}"></div>
+              <div class="ld-card-foot">
+                <button type="button" class="ld-btn solid small" data-path-start="${esc(p.family)}">Start on this path →</button>
+                <button type="button" class="ld-pin-btn ${prefs.pinnedPath === p.family ? 'on' : ''}" data-pin-family="${esc(p.family)}">${prefs.pinnedPath === p.family ? `★ ${esc(prefs.name)}'s Pick` : `☆ Pin to ${esc(prefs.name)}`}</button>
+              </div>
+            </div>
+          </article>`).join('')}
         </div>
       </div>
-    </section>`).join('')}
+    </section>
 
     <!-- Section 10: Closing Section -->
     <section class="ld-sec ld-end" id="ld-end-sec" data-look="${esc(prefs.look)}" data-pose="cheer" data-x="1.9">
@@ -267,7 +287,66 @@ export function renderLanding(container, state, navigate) {
   const popover = root.querySelector('#ld-custom-popover');
   const openCustomBtn = root.querySelector('#ld-open-custom');
 
-  let mascot = null, disposed = false, current = -1, bubbleTimer = 0, raf = 0, pulseTimer = 0;
+  let mascot = null, disposed = false, current = -1, bubbleTimer = 0, raf = 0, pulseTimer = 0, deckAt = -1;
+
+  // what the companion and page react to, in scroll order: hero, how it works, each card of the deck, the end
+  const deckSec = root.querySelector('#ld-deck');
+  const deckCards = [...root.querySelectorAll('.ld-deck-card')];
+  const deckBtns = [...root.querySelectorAll('[data-deck-go]')];
+  const views = [
+    { el: root.querySelector('#ld-hero-sec'), look: () => prefs.look, pose: 'wave', x: 1.9 },
+    { el: root.querySelector('#ld-how-sec'), look: () => prefs.look, pose: 'idle', x: 1.7 },
+    // the companion steps further right while the deck is open, so the cards never sit on it
+    ...PATHS.map((p, k) => ({ el: deckSec, card: k, path: k, look: () => p.look, pose: p.pose, x: 3.1 })),
+    { el: root.querySelector('#ld-end-sec'), look: () => prefs.look, pose: 'cheer', x: 1.9 },
+  ];
+  const docTop = (el) => el.getBoundingClientRect().top + window.scrollY;
+  const deckStep = () => Math.max(1, deckSec.offsetHeight - window.innerHeight) / PATHS.length;
+  // the scroll line (middle of the screen) at which each view takes over
+  function viewTops() {
+    const half = window.innerHeight / 2, dt = docTop(deckSec), step = deckStep();
+    return views.map((v) => {
+      if (v.card == null) return docTop(v.el);
+      if (narrow()) return docTop(deckCards[v.card]);
+      return v.card === 0 ? dt : dt + v.card * step + half;
+    });
+  }
+  function viewMids() {
+    const half = window.innerHeight / 2, dt = docTop(deckSec), step = deckStep();
+    return views.map((v) => {
+      if (v.card == null) return docTop(v.el) + v.el.offsetHeight / 2;
+      if (narrow()) { const c = deckCards[v.card]; return docTop(c) + c.offsetHeight / 2; }
+      return dt + (v.card + 0.5) * step + half;
+    });
+  }
+  function goView(i) {
+    const v = views[i];
+    if (!v) return;
+    const behavior = reduced ? 'auto' : 'smooth';
+    if (v.card == null) v.el.scrollIntoView({ behavior, block: 'start' });
+    else if (narrow()) deckCards[v.card].scrollIntoView({ behavior, block: 'center' });
+    else window.scrollTo({ top: docTop(deckSec) + v.card * deckStep() + 2, behavior });
+  }
+  function setDeck(k) {
+    if (k === deckAt) return;
+    deckAt = k;
+    deckCards.forEach((c, i) => {
+      c.style.setProperty('--o', String(i - k));
+      c.classList.toggle('front', i === k);
+      c.classList.toggle('gone', i < k);
+      c.classList.toggle('far', i - k > 3);
+      if (i === k) c.removeAttribute('aria-hidden'); else c.setAttribute('aria-hidden', 'true');
+    });
+    deckBtns.forEach((b, i) => {
+      b.classList.toggle('on', i === k);
+      if (i === k) b.setAttribute('aria-current', 'true'); else b.removeAttribute('aria-current');
+    });
+    const count = root.querySelector('#ld-deck-count');
+    if (count) count.textContent = String(k + 1).padStart(2, '0');
+    const fill = root.querySelector('#ld-deck-fill');
+    if (fill) fill.style.transform = `scaleX(${(k + 1) / PATHS.length})`;
+    deckSec.dataset.look = PATHS[k].look;
+  }
 
   function applyLook(look, instant = false) {
     root.style.removeProperty('--glow');
@@ -294,9 +373,9 @@ export function renderLanding(container, state, navigate) {
   }
 
   function renderWellbeingBoxes() {
-    const activeSec = sections[current];
-    const activeFamily = (activeSec && activeSec.dataset.path != null)
-      ? PATHS[Number(activeSec.dataset.path)]?.label
+    const activeView = views[current];
+    const activeFamily = (activeView && activeView.path != null)
+      ? PATHS[activeView.path].label
       : (prefs.pinnedPath || PATHS[0].label);
 
     const heroWb = computeWellbeingProfile(prefs, activeFamily);
@@ -415,15 +494,15 @@ export function renderLanding(container, state, navigate) {
 
   const narrow = () => window.innerWidth < 860;
   function activeIndex() {
-    const mid = window.innerHeight * 0.5;
+    const mid = window.scrollY + window.innerHeight * 0.5;
     let idx = 0;
-    sections.forEach((s, i) => { if (s.getBoundingClientRect().top <= mid) idx = i; });
+    viewTops().forEach((t, i) => { if (t <= mid) idx = i; });
     return idx;
   }
 
   function sectionFloat() {
-    const c = window.innerHeight / 2;
-    const mids = sections.map((s) => { const r = s.getBoundingClientRect(); return r.top + r.height / 2; });
+    const c = window.scrollY + window.innerHeight / 2;
+    const mids = viewMids();
     if (c <= mids[0]) return 0;
     for (let i = 0; i < mids.length - 1; i++) {
       if (c < mids[i + 1]) return i + (c - mids[i]) / (mids[i + 1] - mids[i]);
@@ -455,10 +534,11 @@ export function renderLanding(container, state, navigate) {
 
   function setSection(idx) {
     current = idx;
-    const s = sections[idx];
-    applyLook(s.dataset.look || prefs.look);
+    const v = views[idx];
+    applyLook(v.look() || prefs.look);
+    if (v.card != null) setDeck(v.card);
     if (mascot) {
-      mascot.setPose(reduced ? 'idle' : s.dataset.pose);
+      mascot.setPose(reduced ? 'idle' : v.pose);
       layout();
     }
     railBtns.forEach((b) => {
@@ -466,7 +546,8 @@ export function renderLanding(container, state, navigate) {
       b.classList.toggle('on', on);
       if (on) b.setAttribute('aria-current', 'step'); else b.removeAttribute('aria-current');
     });
-    sections.forEach((x, i) => x.classList.toggle('in', i === idx));
+    sections.forEach((x) => x.classList.toggle('in', x === v.el));
+    renderWellbeingBoxes();
     const on = railBtns.find((b) => b.classList.contains('on'));
     if (on && narrow()) {
       const ol = on.closest('ol');
@@ -476,16 +557,21 @@ export function renderLanding(container, state, navigate) {
 
   function layout() {
     if (!mascot || current < 0) return;
-    const s = sections[current];
     if (narrow()) mascot.setOffset(0, 1.6);
-    else mascot.setOffset(parseFloat(s.dataset.x || '0'), 0);
+    else mascot.setOffset(views[current].x, 0);
   }
 
   // Rail & CTA navigation
-  railBtns.forEach((b) => b.addEventListener('click', () => {
-    const sec = sections[Number(b.dataset.jump)];
-    if (sec) sec.scrollIntoView({ behavior: reduced ? 'auto' : 'smooth', block: 'start' });
-  }));
+  railBtns.forEach((b) => b.addEventListener('click', () => goView(Number(b.dataset.jump))));
+  deckBtns.forEach((b) => b.addEventListener('click', () => goView(2 + Number(b.dataset.deckGo))));
+  // a card behind the front one: tapping its tab brings it forward
+  deckCards.forEach((c) => c.addEventListener('click', () => { if (!c.classList.contains('front')) goView(2 + Number(c.dataset.path)); }));
+  deckSec.addEventListener('keydown', (e) => {
+    if (deckAt < 0 || !['ArrowDown', 'ArrowRight', 'ArrowUp', 'ArrowLeft'].includes(e.key)) return;
+    if (/^(INPUT|TEXTAREA)$/.test(document.activeElement?.tagName)) return;
+    const next = deckAt + (e.key === 'ArrowDown' || e.key === 'ArrowRight' ? 1 : -1);
+    if (next >= 0 && next < PATHS.length) { e.preventDefault(); goView(2 + next); deckBtns[next].focus({ preventScroll: true }); }
+  });
   root.querySelectorAll('[data-path-start]').forEach((b) => b.addEventListener('click', () => {
     try { sessionStorage.setItem('ebuddy_signup_family', b.dataset.pathStart); } catch (e) { /* storage blocked */ }
     navigate(hasStudent ? '#pathways' : '#start');
@@ -656,6 +742,7 @@ export function renderLanding(container, state, navigate) {
 
   renderWellbeingBoxes();
   renderCardBuddies();
+  setDeck(0);
   setSection(0);
   onScroll();
 
