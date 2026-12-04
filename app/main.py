@@ -14,6 +14,7 @@ from app.api.simulator import router as simulator_router
 from app.api.admin import router as admin_router
 from app.api.mba import router as mba_router
 from app.api.buddy import router as buddy_router
+from app.api.video_tests import router as video_tests_router
 from app.services.reprocess_service import reprocess_service
 from app.services.onboarding_service import StudentNotFoundError
 from app.engine.grader import EmptyAnswerError
@@ -66,6 +67,7 @@ app.include_router(simulator_router)
 app.include_router(admin_router)
 app.include_router(mba_router)
 app.include_router(buddy_router)
+app.include_router(video_tests_router)
 app.include_router(recommender_router)
 
 # Ensure static directory exists and mount

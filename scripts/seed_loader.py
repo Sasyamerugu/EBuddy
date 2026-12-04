@@ -650,6 +650,13 @@ def load_all_seeds(conn):
 
             total_loaded += load_career_tracks(conn)
 
+            try:
+                from scripts.seed_video_tests import load_video_tests
+                total_loaded += load_video_tests(conn, base_dir)
+            except ImportError:
+                from seed_video_tests import load_video_tests
+                total_loaded += load_video_tests(conn, base_dir)
+
             # Clear ops.reprocess_queue so initial seed insertions don't leave spurious pending events
             with conn.cursor() as cur:
                 cur.execute("TRUNCATE TABLE ops.reprocess_queue;")
