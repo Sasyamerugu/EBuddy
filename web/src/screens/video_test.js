@@ -6,12 +6,15 @@ const LETTERS = ['A', 'B', 'C', 'D'];
 function formatRichText(text) {
   const s = String(text || '');
   const blocks = s.split(/(```[\s\S]*?```)/g);
-  return blocks.map((part) => {
+  return blocks.map((part, idx) => {
     if (part.startsWith('```') && part.endsWith('```') && part.length >= 6) {
-      const body = part.slice(3, -3).replace(/^[a-zA-Z0-9_+-]*\r?\n/, '').trimEnd();
+      const body = part.slice(3, -3).replace(/^(?:[a-zA-Z0-9_+-]+\r?\n|\r?\n)/, '').trimEnd();
       return `<pre class="vt-code-block" data-raw="1"><code>${esc(body)}</code></pre>`;
     }
-    const inlines = part.split(/(`[^`\n]+`)/g);
+    let prose = part;
+    if (idx > 0 && blocks[idx - 1].startsWith('```')) prose = prose.replace(/^\r?\n/, '');
+    if (idx + 1 < blocks.length && blocks[idx + 1].startsWith('```')) prose = prose.replace(/\r?\n$/, '');
+    const inlines = prose.split(/(`[^`\n]+`)/g);
     return inlines.map((seg) => {
       if (seg.startsWith('`') && seg.endsWith('`') && seg.length >= 2) {
         return `<code class="vt-inline-code" data-raw="1">${esc(seg.slice(1, -1))}</code>`;
@@ -26,8 +29,7 @@ function formatRichText(text) {
         .replace(/\\times\b/g, '×')
         .replace(/\\infty\b/g, '∞')
         .replace(/\$([^$\n]{1,64})\$/g, '$1')
-        .replace(/\[([^\]]+)\]\((https?:\/\/[^\s)]+)\)/g, '<a href="$2" target="_blank" rel="noopener noreferrer">$1 ↗</a>')
-        .replace(/\n/g, '<br/>');
+        .replace(/\[([^\]]+)\]\((https?:\/\/[^\s)]+)\)/g, '<a href="$2" target="_blank" rel="noopener noreferrer">$1 ↗</a>');
     }).join('');
   }).join('');
 }
