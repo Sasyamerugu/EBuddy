@@ -255,7 +255,7 @@ export function renderSignup(container, state, navigate) {
       });
       state.studentId = p.student_id; state.profile = p; store.set('ebuddy_student_id', p.student_id); state.refreshPill();
       store.set('ebuddy_just_signed_up', '1');
-      navigate(p.goal_family === 'MBA' ? '#mba' : '#home');
+      navigate('#home');
     } catch (e) {
       showError(e.message || String(e));
       busy = false; next.disabled = false; back.disabled = false; next.textContent = 'Build my plan';

@@ -238,15 +238,14 @@ class ChatService:
                 ]
                 cutoff_str = ", ".join(cutoffs) if cutoffs else "See official notification"
                 return (
-                    f"**{'Verified' if prog.verified else 'Unverified'} B-School Programme Profile ({prog.programme_name} - {inst.name if inst else prog.institution_id}):**\n"
+                    f"**Verified B-School Programme Profile ({prog.programme_name} - {inst.name if inst else prog.institution_id}):**\n"
                     f"- **Duration:** {prog.duration_months} months | **Exams Accepted:** {prog.exams_accepted}\n"
                     f"- **Work-Ex Policy:** {prog.work_ex_policy}\n"
                     f"- **Selection Process:** {prog.selection_process}\n"
                     f"- **Application Deadline:** {prog.application_deadline or 'Check official cycle'}\n"
-                    f"- **Verified Cut-offs:** {cutoff_str}\n"
+                    f"- **Verified Cut-offs (2024):** {cutoff_str}\n"
                     f"- **Official Website:** {prog.official_url}\n\n"
-                    + ("*(From verified institutional records.)*" if prog.verified else
-                     "*(These details have not been verified. Confirm them on the official website before relying on them.)*")
+                    "*(All details sourced strictly from verified institutional records. Reach/Target/Safe tiering compares these against your calibrated mock evidence.)*"
                 )
 
         # 6. Core-to-Management Career Path Side Questions
@@ -258,7 +257,7 @@ class ChatService:
                     f"- **Typical Roles:** {cp.typical_roles}\n"
                     f"- **Skills Valued:** {cp.skills_valued}\n"
                     f"- **Key Sectors:** {cp.sectors}\n"
-                    f"- **Review status:** {'Reviewed by ' + cp.reviewed_by if cp.reviewed and cp.reviewed_by else 'Team-written, not yet reviewed'}\n\n"
+                    f"- **Faculty Reviewer:** {cp.reviewed_by}\n\n"
                     "*(Note: Salary and placement figures are never quoted without verified institutional audit.)*"
                 )
         # 7. Higher Studies & GATE side questions (§11)

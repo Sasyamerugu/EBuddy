@@ -87,6 +87,8 @@ class MBAPlannerEngine:
         # Identify profile actions to schedule
         actions_to_schedule = []
         for act in self.repo.profile_actions.values():
+            if not act.reviewed:
+                continue
             act_b = act.branch.upper()
             if act_b in ["ANY", "ALL", norm_branch]:
                 # If course code present, validate course existence
@@ -158,8 +160,7 @@ class MBAPlannerEngine:
                         "action": actions_to_schedule[action_idx].action,
                         "criterion": actions_to_schedule[action_idx].criterion_improved,
                         "effort_hours": actions_to_schedule[action_idx].effort_hours,
-                        "course_code": actions_to_schedule[action_idx].course_code,
-                        "reviewed": actions_to_schedule[action_idx].reviewed
+                        "course_code": actions_to_schedule[action_idx].course_code
                     }
                     action_idx += 1
 

@@ -1,6 +1,7 @@
 id,route_id,name,typical_timing,depends_on,exam_id
 MBA-MS01,MBA-RT1,Start CAT preparation,"At least 3 to 12 months before the exam, by chosen template",,
 MBA-MS02,MBA-RT1,CAT registration,Aug to Sep (dates from exam_cycles),MBA-MS01,MBA-EX-CAT
+MBA-MS03,MBA-RT1,NMAT testing window,Nov to Dec (dates from exam_cycles),,MBA-EX-NMAT
 MBA-MS04,MBA-RT1,CAT exam,Late Nov (dates from exam_cycles),MBA-MS02,MBA-EX-CAT
 MBA-MS05,MBA-RT1,SNAP tests,Dec (dates from exam_cycles),,MBA-EX-SNAP
 MBA-MS06,MBA-RT1,XAT exam,Early Jan (dates from exam_cycles),,MBA-EX-XAT

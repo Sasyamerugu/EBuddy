@@ -1,6 +1,5 @@
-from datetime import date
 from fastapi import APIRouter, HTTPException, Query
-from pydantic import BaseModel, Field
+from pydantic import BaseModel
 from typing import Dict, Any, List, Optional
 
 from app.engine.mba_decision import mba_decision_engine
@@ -13,32 +12,8 @@ from app.engine.mba_mocks_shortlist import mba_mocks_shortlist_engine
 from app.engine.mba_conflict_tracker import mba_conflict_tracker_engine
 from app.engine.mba_interview import mba_interview_engine
 from app.engine.mba_replan import mba_replan_engine
-from app.engine.mba_journey import mba_journey_engine
 
 router = APIRouter(prefix="/api/mba", tags=["Core to MBA"])
-
-# -------------------------------------------------------------
-# 0. The student's journey: dates, exams and colleges (official data)
-# -------------------------------------------------------------
-
-class CompareRequest(BaseModel):
-    category: str = "GEN"
-    overall: Optional[float] = Field(None, ge=0, le=100)
-    varc: Optional[float] = Field(None, ge=0, le=100)
-    dilr: Optional[float] = Field(None, ge=0, le=100)
-    qa: Optional[float] = Field(None, ge=0, le=100)
-
-@router.get("/journey")
-def get_journey(semester: int = Query(6, ge=1, le=8), as_of: Optional[date] = Query(None)):
-    return mba_journey_engine.journey(semester=semester, today=as_of)
-
-@router.get("/exams")
-def get_exams():
-    return {"exams": mba_journey_engine.exams()}
-
-@router.post("/colleges")
-def compare_colleges(req: CompareRequest):
-    return mba_journey_engine.colleges(req.category, req.model_dump(exclude={"category"}))
 
 # -------------------------------------------------------------
 # Request Models
@@ -96,7 +71,7 @@ class MockRecordRequest(BaseModel):
     exam_id: str = "MBA-EX-CAT"
     mock_name: str
     raw_score: float
-    percentile: float = Field(ge=0, le=100)
+    percentile: float
     section_scores: Optional[Dict[str, float]] = None
     date_taken: Optional[str] = None
 
@@ -121,7 +96,7 @@ class WATEvaluationRequest(BaseModel):
 class ResultEvaluationRequest(BaseModel):
     student_id: str
     exam_id: str = "MBA-EX-CAT"
-    actual_percentile: float = Field(ge=0, le=100)
+    actual_percentile: float
     category: str = "GEN"
 
 class SwitchBackRequest(BaseModel):
@@ -285,7 +260,6 @@ def get_interview_topics(branch: str = Query("EE")):
     return {
         "branch": branch,
         "topics": [t.model_dump() for t in mba_interview_engine.get_branch_topics(branch)],
-        "branch_questions": [q.model_dump() for q in mba_interview_engine.get_branch_questions(branch)],
         "general_questions": [q.model_dump() for q in mba_interview_engine.get_general_pi_questions()],
         "wat_topics": [w.model_dump() for w in mba_interview_engine.get_wat_topics()]
     }

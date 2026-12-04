@@ -1,275 +1,747 @@
-import { api } from '../api/client.js';
-import { esc, badge, needStudent, errorBox, link, pageHeader, section, stat, empty, doneBtn, doneScope, more } from '../ui.js';
+import { esc, needStudent, pageHeader, doneBtn, doneScope, more } from '../ui.js';
 
-// Core to MBA. Five steps, in the order a student needs them: where you stand today, the exams, the colleges,
-// preparing, and the interview. Facts come from /api/mba (collected from official sites, labelled until checked).
-
-async function call(url, body) {
-  const res = await fetch(url, body ? { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body) } : undefined);
-  const data = await res.json().catch(() => ({}));
-  if (!res.ok) throw new Error(typeof data.detail === 'string' ? data.detail : `Request failed (HTTP ${res.status})`);
-  return data;
+// Reads a fetch response; on an error status it throws the server's message, so the screen shows an error
+// instead of rendering "undefined" (or crashing on a missing field).
+async function readJSON(res) {
+  const body = await res.json().catch(() => ({}));
+  if (!res.ok) throw new Error(typeof body.detail === 'string' ? body.detail : `Request failed (HTTP ${res.status})`);
+  return body;
 }
-const remember = (key, value) => { try { localStorage.setItem(key, JSON.stringify(value)); } catch (e) { /* storage blocked */ } };
-const recall = (key) => { try { return JSON.parse(localStorage.getItem(key) || 'null'); } catch (e) { return null; } };
-const lines = (text) => String(text || '').split('\n').map((l) => l.trim()).filter(Boolean);
-const day = (iso) => new Date(`${iso}T00:00:00`).toLocaleDateString('en-IN', { day: 'numeric', month: 'short', year: 'numeric' });
-// replaces ISO dates inside server sentences with readable ones
-const readable = (text) => esc(String(text || '').replace(/\d{4}-\d{2}-\d{2}/g, day));
-const checked = (row) => (row.verified ? badge('checked', 'success') : badge('not yet checked', 'warning'));
-const note = (text) => `<p class="small muted" style="margin-top:8px;">${text}</p>`;
-const grid = (cards) => `<div class="grid grid-2">${cards.join('')}</div>`;
-const field = (id, label, attrs = '') => `<label class="small" style="display:block;">${label}<input id="${id}" ${attrs} style="width:100%;margin-top:4px;"></label>`;
-const area = (id, label, rows = 2) => `<label class="small" style="display:block;">${label}<textarea id="${id}" rows="${rows}" style="width:100%;margin-top:4px;"></textarea></label>`;
-const UNREVIEWED = 'Team-written study material, not yet reviewed.';
-const STEPS = [['today', '1. Where you stand'], ['exams', '2. Exams'], ['colleges', '3. Colleges'], ['prepare', '4. Prepare'], ['interview', '5. Interview']];
+const errorHtml = (err) => `<div class="alert alert-error">${esc(err && err.message ? err.message : err)}</div>`;
 
 export function renderMBA(container, state, navigate) {
+  // Uses the selected student's real profile; it used to fall back to an invented id with CGPA 8.0, Year 3, Sem 6.
   if (!state.studentId) { needStudent(container); return; }
-  const sid = state.studentId;
+  const studentId = state.studentId;
   const profile = state.profile || {};
-  const semester = profile.current_semester || 6;
-  const cgpa = typeof profile.cgpa === 'number' ? profile.cgpa : undefined;
-  const backlogs = typeof profile.backlogs === 'number' ? profile.backlogs : 0;
-  const hours = profile.weekly_hours_cap || undefined;
-  const branch = profile.programme_id === 'BTECH_MM' ? 'MM' : 'EE';
-  const diagKey = `ebuddy_mba_diag_${sid}`;
-  const scoreKey = `ebuddy_mba_scores_${sid}`;
-  let step = 'today';
+  const cgpa = typeof profile.cgpa === 'number' ? profile.cgpa : undefined;  // undefined = server default
+  const backlogs = typeof profile.backlogs === 'number' ? profile.backlogs : undefined;
+  const semester = profile.current_semester || undefined;
+  const year = profile.year || (semester ? Math.ceil(semester / 2) : undefined);
+  const weeklyHours = profile.weekly_hours_cap || undefined;
+  let activeTab = 'decide';
+  let studentBranch = profile.programme_id === 'BTECH_MM' ? 'MM' : 'EE';
 
   container.innerHTML = `
     ${pageHeader({
       eyebrow: 'Pathway · Core to MBA',
-      title: 'From your B.Tech to an MBA',
-      subtitle: `Semester ${esc(semester)}${cgpa !== undefined ? ` · CGPA ${esc(cgpa)}` : ''} · ${branch === 'MM' ? 'Metallurgy and Materials' : 'Electrical'}. Follow the five steps; nothing here changes your goal unless you choose to.`,
-      actions: '<a class="btn btn-outline" href="#pathways">All pathways</a>'
+      title: 'Management careers, on your terms',
+      subtitle: 'Five routes compared without pushing any of them, an aptitude self-check, a weekly plan that protects your CGPA, then mocks, interviews and re-planning. Built around your engineering advantage.',
+      actions: `<label class="sr-only" for="mba-branch-select">Branch</label>
+        <select id="mba-branch-select" title="Career map and interview topics for this branch">
+          <option value="EE" ${studentBranch === 'EE' ? 'selected' : ''}>EE view</option>
+          <option value="MM" ${studentBranch === 'MM' ? 'selected' : ''}>MME view</option>
+        </select><a class="btn btn-outline" href="#pathways">All pathways</a>`
     })}
+    <div class="alert alert-warning small"><strong>Unverified data.</strong> MBA programmes, cut-offs, exam cycles and practice items are team-written or aggregated, and no reviewer could be confirmed. They are labelled on every tab; confirm dates, fees and cut-offs on the official sites.</div>
     <div class="tabs">
-      <div class="tab-list" role="tablist">${STEPS.map(([id, label]) => `<button role="tab" class="tab${id === step ? ' active' : ''}" data-step="${id}" aria-selected="${id === step}">${label}</button>`).join('')}</div>
+      <div class="tab-list" role="tablist">
+        <button role="tab" class="tab tab-btn active" data-tab="decide" aria-selected="true">Decide</button>
+        <button role="tab" class="tab tab-btn" data-tab="careermap" aria-selected="false">Career map</button>
+        <button role="tab" class="tab tab-btn" data-tab="diagnostic" aria-selected="false">Aptitude & profile</button>
+        <button role="tab" class="tab tab-btn" data-tab="guidance" aria-selected="false">Weekly guidance</button>
+        <button role="tab" class="tab tab-btn" data-tab="story" aria-selected="false">Story builder</button>
+        <button role="tab" class="tab tab-btn" data-tab="shortlist" aria-selected="false">Mocks & shortlist</button>
+        <button role="tab" class="tab tab-btn" data-tab="interview" aria-selected="false">Interview & WAT</button>
+        <button role="tab" class="tab tab-btn" data-tab="replan" aria-selected="false">Re-plan & pivot</button>
+      </div>
       <div id="mba-error" aria-live="polite"></div>
-      <div id="mba-body"></div>
-    </div>`;
+      <div id="mba-tab-content" class="mba-content"><div class="loading-state">Loading the Core to MBA pathway…</div></div>
+    </div>
+  `;
 
-  const body = container.querySelector('#mba-body');
-  const errBox = container.querySelector('#mba-error');
-  const buttons = container.querySelectorAll('[data-step]');
-  const open = (id) => {
-    step = id;
-    buttons.forEach((b) => { const on = b.dataset.step === id; b.classList.toggle('active', on); b.setAttribute('aria-selected', on); });
-    load();
+  // Button handlers run outside loadActiveTab's try/catch: show their failures instead of leaving "Loading..." forever
+  const guarded = (fn) => async (...args) => {
+    try { await fn(...args); }
+    catch (err) {
+      const box = document.getElementById('mba-error');
+      if (box) box.innerHTML = errorHtml(err);
+      container.querySelectorAll('#mba-tab-content .loading-state').forEach((el) => { el.remove(); });
+    }
   };
-  buttons.forEach((b) => b.addEventListener('click', () => open(b.dataset.step)));
-  // failures inside button handlers are shown above the step instead of leaving a spinner behind
-  const on = (root, selector, handler) => root.querySelectorAll(selector).forEach((el) => el.addEventListener('click', async () => {
-    errBox.innerHTML = '';
-    el.disabled = true;
-    try { await handler(el); } catch (err) { errBox.innerHTML = errorBox(err); }
-    el.disabled = false;
-  }));
-  load();
 
-  async function load() {
-    const wanted = step;
-    errBox.innerHTML = '';
-    body.innerHTML = '<div class="loading-state">Loading…</div>';
-    // each step draws into its own element, so a slow answer cannot overwrite the step opened after it
-    const view = document.createElement('div');
+  // Attach event listeners for tabs and branch selector
+  const branchSelect = document.getElementById('mba-branch-select');
+  branchSelect.addEventListener('change', (e) => {
+    studentBranch = e.target.value;
+    loadActiveTab();
+  });
+
+  const tabButtons = container.querySelectorAll('.tab-btn');
+  tabButtons.forEach(btn => {
+    btn.addEventListener('click', () => {
+      tabButtons.forEach(b => { b.classList.remove('active'); b.setAttribute('aria-selected', 'false'); });
+      btn.classList.add('active');
+      btn.setAttribute('aria-selected', 'true');
+      activeTab = btn.getAttribute('data-tab');
+      loadActiveTab();
+    });
+  });
+
+  loadActiveTab();
+
+  async function loadActiveTab() {
+    const content = document.getElementById('mba-tab-content');
+    const errBox = document.getElementById('mba-error');
+    if (errBox) errBox.innerHTML = '';
+    content.innerHTML = '<div class="loading-state">Loading...</div>';
+
     try {
-      await ({ today, exams, colleges, prepare, interview }[wanted])(view);
-      if (step === wanted) { body.innerHTML = ''; body.appendChild(view); }
+      if (activeTab === 'decide') {
+        await renderDecideTab(content);
+      } else if (activeTab === 'careermap') {
+        await renderCareerMapTab(content);
+      } else if (activeTab === 'diagnostic') {
+        await renderDiagnosticTab(content);
+      } else if (activeTab === 'guidance') {
+        await renderGuidanceTab(content);
+      } else if (activeTab === 'story') {
+        await renderStoryTab(content);
+      } else if (activeTab === 'shortlist') {
+        await renderShortlistTab(content);
+      } else if (activeTab === 'interview') {
+        await renderInterviewTab(content);
+      } else if (activeTab === 'replan') {
+        await renderReplanTab(content);
+      }
     } catch (err) {
-      if (step === wanted) body.innerHTML = errorBox(err);
+      content.innerHTML = errorHtml(err);
     }
   }
 
-  // ---------------------------------------------------------------- 1. where you stand
-  async function today(view) {
-    const [j, map] = await Promise.all([
-      call(`/api/mba/journey?semester=${encodeURIComponent(semester)}`),
-      call(`/api/mba/career-map?branch=${branch}&include_general=true`)
-    ]);
-    const now = j.stage === 'this_cycle';
-    const next = j.upcoming[0];
-    view.innerHTML = `
-      <div class="card">
-        <h3>${esc(j.headline)}</h3>
-        <p class="small muted">${esc(j.entry_note)}</p>
-        <div class="stat-row">
-          ${stat('You graduate', esc(j.graduation_year))}
-          ${stat('Your final-year CAT', `CAT ${esc(j.cat_year)}`, now ? 'held on 29 November' : `about ${esc(j.months_to_cat)} months away`)}
-          ${next ? stat('Next date this season', `${esc(next.days_left)} days`, readable(next.label)) : ''}
+  // 1. Decide Tab
+  async function renderDecideTab(target) {
+    const res = await fetch('/api/mba/decision', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({
+        student_id: studentId,
+        student_year: year,
+        student_sem: semester,
+        student_branch: studentBranch,
+        student_cgpa: cgpa,
+        backlogs: backlogs
+      })
+    });
+    const data = await readJSON(res);
+    const options = data.options || [];
+
+    let html = `
+      <div style="margin-bottom: 16px;">
+        <h3 style="color: var(--color-primary);">Side-by-Side Career Pathways Comparison</h3>
+        <p style="color: var(--text-muted); font-size: 0.95rem;">
+          Compare 5 distinct routes side by side. Timelines are team-written guidance; dates and cut-offs are unverified until confirmed at the official source.
+          The buddy maintains strict neutrality and never pushes an MBA over core engineering.
+        </p>
+      </div>
+      <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(320px, 1fr)); gap: 16px;">
+    `;
+
+    options.forEach(opt => {
+      html += `
+        <div class="card" style="border: 1px solid var(--border-color); border-radius: 8px; padding: 16px; background: var(--bg-surface); display: flex; flex-direction: column; justify-content: space-between;">
+          <div>
+            <div style="display: flex; justify-content: space-between; align-items: flex-start; margin-bottom: 8px;">
+              <h4 style="margin: 0; color: var(--color-primary); font-size: 1.05rem;">${esc(opt.name)}</h4>
+              <span class="badge badge-info" style="font-size: 0.75rem;">${esc(opt.option)}</span>
+            </div>
+            <div style="background: var(--bg-subtle); padding: 10px; border-radius: 6px; margin: 8px 0; font-size: 0.85rem;">
+              <strong>Current Phase:</strong> ${esc(opt.timeline.current_phase)}<br>
+              <strong>Next Milestone:</strong> ${esc(opt.timeline.next_milestone)}<br>
+              <strong>Capstone:</strong> ${esc(opt.timeline.capstone)}
+            </div>
+            <p style="font-size: 0.85rem; color: var(--text-main); margin: 8px 0;"><strong>Trade-offs:</strong> ${esc(opt.tradeoffs)}</p>
+            <div style="font-size: 0.82rem; color: var(--text-muted);">
+              <strong>Requirements:</strong>
+              <ul style="margin: 4px 0; padding-left: 18px;">
+                ${opt.requirements.map(r => `<li>${esc(r)}</li>`).join('')}
+              </ul>
+            </div>
+            ${opt.clashes && opt.clashes.length ? `
+              <div style="margin-top: 8px; padding: 6px 10px; background: var(--error-soft); border-left: 3px solid var(--color-error); border-radius: 4px; font-size: 0.8rem; color: var(--color-error);">
+                <strong>Academic Clash Alert:</strong> ${esc(opt.clashes.join('; '))}
+              </div>
+            ` : ''}
+          </div>
+          <button class="btn btn-outline btn-sm record-choice-btn" data-choice="${esc(opt.option)}" style="margin-top: 14px; width: 100%;">Select & Generate Roadmap</button>
+        </div>
+      `;
+    });
+
+    html += `</div>`;
+    target.innerHTML = html;
+
+    target.querySelectorAll('.record-choice-btn').forEach(btn => {
+      btn.addEventListener('click', guarded(async (e) => {
+        const choice = e.target.getAttribute('data-choice');
+        const rRes = await fetch('/api/mba/decision', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({
+            student_id: studentId,
+            student_branch: studentBranch,
+            chosen_option: choice
+          })
+        });
+        const rData = await readJSON(rRes);
+        alert(`Decision recorded: ${choice}. Study plan regenerated!`);
+        activeTab = 'guidance';
+        loadActiveTab();
+      }));
+    });
+  }
+
+  // 2. Career Map Tab
+  async function renderCareerMapTab(target) {
+    const res = await fetch(`/api/mba/career-map?branch=${encodeURIComponent(studentBranch)}&include_general=true`);
+    const data = await readJSON(res);
+    const adv = data.engineering_advantage || {};
+
+    let html = `
+      <div style="background: var(--bg-subtle); border: 1px solid var(--border-color); border-radius: 8px; padding: 16px; margin-bottom: 20px;">
+        <h4 style="margin: 0 0 6px 0; color: var(--color-primary);">Engineering Advantage: ${esc(adv.branch || studentBranch)}</h4>
+        <p style="margin: 0 0 8px 0; font-size: 0.9rem; color: var(--text-main);">${esc(adv.management_translation || '')}</p>
+        <div style="font-size: 0.85rem; color: var(--color-primary);">
+          <strong>Core Strengths:</strong> ${esc((adv.core_strengths || []).join(' • '))}
         </div>
       </div>
-      ${section('Do these next', `<div class="card">${j.steps.map((s, i) => `<div class="criterion${doneScope(`mbastep:${j.stage}:${i}`)}"><span class="done-title">${readable(s)}</span>${doneBtn(`mbastep:${j.stage}:${i}`, 'MBA step')}</div>`).join('')}
-        <p class="filters" style="margin-top:12px;">${now ? '<button class="btn btn-primary" data-go="colleges">Compare my percentiles with colleges</button><button class="btn btn-outline" data-go="interview">Practise interviews</button>'
-          : '<button class="btn btn-primary" data-go="prepare">Start the aptitude check</button><button class="btn btn-outline" data-go="exams">See the exams</button>'}</p></div>`)}
-      ${section(now ? 'Dates coming up' : 'This season’s dates, to show how a year runs', j.upcoming.length ? `<div class="card">${j.upcoming.map((e) => `<div class="criterion">
-          <span><strong>${day(e.date)}</strong> · ${esc(e.label)}${e.note ? ` <span class="small muted">(${esc(e.note)})</span>` : ''}</span>
-          <span class="pill-row">${badge(`${e.days_left} days`, e.days_left <= 7 ? 'error' : 'info')} ${link(e.source_url, 'source')}</span></div>`).join('')}</div>`
-        : empty('No upcoming dates in the data. Check the official exam sites.'), esc(j.data_note))}
-      ${section('Your three routes', `<div class="grid grid-3">${j.routes.map((r) => `<div class="card"><h4>${esc(r.title)}</h4><p class="small"><strong>${esc(r.when)}</strong></p><p class="small">${esc(r.fits)}</p><p class="small muted">The cost: ${esc(r.cost)}</p></div>`).join('')}</div>`)}
-      ${section('Where an MBA can take you', more(grid((map.paths || []).map((p) => `<div class="card"><h4>${esc(p.name)}</h4><p class="small">${esc(p.description)}</p><p class="small muted">Roles: ${esc(p.typical_roles)}</p></div>`)) + note(UNREVIEWED), `Show ${(map.paths || []).length} career paths`))}
-      ${section('Changed your mind?', `<div class="card"><p class="small">Switching sets a core goal and builds a new plan version. Your courses and results are kept.</p>
-        <div class="filters" style="margin-top:8px;"><label class="sr-only" for="mba-goal">New goal</label><select id="mba-goal"></select><button class="btn btn-outline" id="mba-switch" disabled>Switch my goal</button></div><div id="mba-switched"></div></div>`)}`;
-    view.querySelectorAll('[data-go]').forEach((b) => b.addEventListener('click', () => open(b.dataset.go)));
-    const goals = (await api.listGoals(profile.programme_id)).goals.filter((g) => !g.legacy && ['Core', 'Higher Studies'].includes(g.family || 'Core'));
-    const select = view.querySelector('#mba-goal');
-    select.innerHTML = goals.map((g) => `<option value="${esc(g.goal_id)}">${esc(g.name)}</option>`).join('');
-    view.querySelector('#mba-switch').disabled = !goals.length;
-    on(view, '#mba-switch', async () => {
-      state.profile = await api.selectStudent(sid, select.value);
-      if (state.refreshPill) state.refreshPill();
-      view.querySelector('#mba-switched').innerHTML = `<div class="alert alert-success small" style="margin-top:8px;">Your goal is now <strong>${esc(state.profile.goal_name)}</strong> (plan version ${esc(state.profile.plan_version)}). <a href="#plan">See the new plan →</a></div>`;
-    });
-  }
 
-  // ---------------------------------------------------------------- 2. exams
-  async function exams(view) {
-    const data = await call('/api/mba/exams');
-    const row = (label, value) => (value ? `<div class="criterion"><span class="muted">${label}</span><span>${readable(value)}</span></div>` : '');
-    view.innerHTML = data.exams.map((e) => {
-      const c = e.cycle;
-      return `<div class="card" style="margin-bottom:12px;">
-        <div class="flex-between"><h3>${esc(e.name)}${c ? ` ${esc(c.cycle)}` : ''}</h3><span class="pill-row">${checked(e)} ${link(e.official_url, 'official site')}</span></div>
-        <p class="small muted">By ${esc(e.conducting_body)}</p>
-        ${c ? row('Registration', [c.reg_open, c.reg_close].filter(Boolean).length === 2 ? `${c.reg_open} to ${c.reg_close}` : (c.reg_close ? `closes ${c.reg_close}` : '')) + row('Test', c.exam_dates) + row('Result', c.result_date) + row('Fee', c.fee)
-          : '<p class="small">No dates, fee or pattern were collected: the official page could not be read. Use the official site.</p>'}
-        ${row('Length', e.total_minutes ? `${e.total_minutes} minutes, ${e.total_questions} questions` : '')}
-        ${row('Marking', e.marking_scheme)}${row('Who can apply', e.eligibility)}${row('Attempts', e.attempts_rule)}${row('Score', e.score_scale)}
-        ${e.sections.length ? more(e.sections.map((s) => `<div class="criterion"><span>${esc(s.section)}</span><span>${esc(s.questions)} questions${s.minutes ? `, ${esc(s.minutes)} min` : ''}</span></div>`).join(''), 'Sections') : ''}
-        <p class="small" style="margin-top:8px;">${link(e.source_url, 'Source for these facts')}${e.resources.map((r) => ` · ${link(r.url, r.title)}`).join('')}</p>
-      </div>`;
-    }).join('');
-  }
+      <h3 style="color: var(--color-primary); margin-bottom: 12px;">Management Career Pathways</h3>
+      <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(320px, 1fr)); gap: 16px;">
+    `;
 
-  // ---------------------------------------------------------------- 3. colleges
-  async function colleges(view) {
-    const saved = recall(scoreKey) || { category: 'GEN' };
-    const num = (v) => (v === '' || v === undefined || v === null ? null : Number(v));
-    const ask = (s) => call('/api/mba/colleges', { category: s.category, overall: num(s.overall), varc: num(s.varc), dilr: num(s.dilr), qa: num(s.qa) });
-    const [first, docs] = await Promise.all([ask(saved), call(`/api/mba/checklist/${encodeURIComponent(sid)}?category=${encodeURIComponent(saved.category)}`)]);
-    const kind = { meets: ['meets minimums', 'success'], below: ['below a minimum', 'error'], incomplete: ['add your percentiles', 'info'], no_minimum: ['no published minimum', 'neutral'] };
-    const cards = (data) => data.programmes.map((p) => `<div class="card" style="margin-bottom:12px;">
-        <div class="flex-between"><div><h4>${esc(p.institution)}</h4><p class="small muted">${esc(p.programme_name)} · ${esc(p.city)} · ${esc(p.duration_months)} months · ${esc(String(p.exams_accepted || '').replace(/MBA-EX-/g, ''))}</p></div>
-          <span class="pill-row">${badge(...kind[p.status])} ${checked(p)}</span></div>
-        <p class="small">${esc(p.status_text)}</p>
-        ${p.minimums.length ? p.minimums.map((m) => `<div class="criterion"><span>${esc(m.metric)}: at least ${esc(m.minimum)}</span><span>${m.met === null ? '<span class="muted small">not entered</span>' : `yours ${esc(m.yours)} ${badge(m.met ? 'met' : 'below', m.met ? 'success' : 'error')}`}</span></div>`).join('') : ''}
-        ${more(`${[['Work experience', p.work_ex_policy], ['Selection', p.selection_process], ['Last application date', p.application_deadline], ['Fees', p.fees]]
-            .map(([k, v]) => `<div class="criterion"><span class="muted">${k}</span><span>${v ? readable(v) : 'not found on the official page'}</span></div>`).join('')}`, 'Fees, deadline and selection')}
-        <p class="small" style="margin-top:8px;">${link(p.minimum_source_url, 'Source')} · ${link(p.official_url, 'Institute site')}</p>
-      </div>`).join('');
-    view.innerHTML = `
-      <div class="card"><h3>Your CAT percentiles</h3><p class="small muted">Actual or from a recent full mock. Kept only in this browser.</p>
-        <div class="grid grid-3" style="margin-top:8px;">
-          <label class="small">Category<select id="c-category" style="width:100%;margin-top:4px;">${first.categories.map((c) => `<option ${c === first.category ? 'selected' : ''}>${esc(c)}</option>`).join('')}</select></label>
-          ${[['overall', 'Overall'], ['varc', 'VARC'], ['dilr', 'DILR'], ['qa', 'QA']].map(([k, label]) => field(`c-${k}`, label, `type="number" min="0" max="100" step="0.01" value="${esc(saved[k] ?? '')}"`)).join('')}
+    (data.paths || []).forEach(p => {
+      html += `
+        <div class="card" style="border: 1px solid var(--border-color); border-radius: 8px; padding: 16px; background: var(--bg-surface);">
+          <div style="display: flex; justify-content: space-between; align-items: flex-start;">
+            <h4 style="margin: 0; color: var(--color-primary);">${esc(p.name)}</h4>
+            <span class="badge badge-neutral" style="font-size: 0.75rem;">${esc(p.branch)}</span>
+          </div>
+          <p style="font-size: 0.88rem; color: var(--text-main); margin: 8px 0;">${esc(p.description)}</p>
+          <div style="font-size: 0.82rem; margin-bottom: 6px;"><strong>Typical Roles:</strong> ${esc(p.typical_roles)}</div>
+          <div style="font-size: 0.82rem; margin-bottom: 6px;"><strong>Valued Skills:</strong> ${esc(p.skills_valued)}</div>
+          <div style="font-size: 0.82rem; color: var(--text-muted);"><strong>Sectors:</strong> ${esc(p.sectors)}</div>
+          <div style="font-size: 0.75rem; color: var(--text-faint); margin-top: 8px; border-top: 1px solid var(--bg-subtle); padding-top: 6px;">${p.reviewed && p.reviewed_by ? 'Reviewed by: ' + esc(p.reviewed_by) : 'Team-written guidance, not yet reviewed'}</div>
         </div>
-        <p class="filters" style="margin-top:12px;"><button class="btn btn-primary" id="c-go">Compare</button></p></div>
-      ${section('Colleges', `<div id="c-list">${cards(first)}</div>`, esc(first.note))}
-      ${section('Application documents', `<div class="card">${(docs.items || []).map((d) => `<div class="criterion${doneScope(`mbadoc:${d.item_id}`)}"><span class="done-title">${esc(d.document)} <span class="small muted">(${esc(d.applies_to)})</span></span>${doneBtn(`mbadoc:${d.item_id}`, d.document)}</div>`).join('')}</div>`)}`;
-    on(view, '#c-go', async () => {
-      const s = { category: view.querySelector('#c-category').value };
-      for (const k of ['overall', 'varc', 'dilr', 'qa']) {
-        const v = view.querySelector(`#c-${k}`).value;
-        if (v !== '' && !(Number(v) >= 0 && Number(v) <= 100)) throw new Error('Percentiles go from 0 to 100.');
-        s[k] = v;
-      }
-      const data = await ask(s);
-      remember(scoreKey, s);
-      view.querySelector('#c-list').innerHTML = cards(data);
+      `;
     });
+
+    html += `</div>`;
+    target.innerHTML = html;
   }
 
-  // ---------------------------------------------------------------- 4. prepare
-  async function prepare(view) {
-    const diag = recall(diagKey);
-    const [plan, band] = await Promise.all([
-      call('/api/mba/plan', { student_id: sid, branch, current_cgpa: cgpa, backlogs, free_hours_per_week: hours, total_weeks: 16, verbal_gap: !!(diag && diag.verbal_gap) }),
-      call(`/api/mba/mocks/band/${encodeURIComponent(sid)}`)
-    ]);
-    const week = (w, i) => {
-      const key = `mbaweek:${w.week_number}`;
-      const h = w.hours_budget;
-      return `<details class="card${doneScope(key)}" style="margin-bottom:8px;" ${i === 0 ? 'open' : ''}>
-        <summary class="flex-between" style="cursor:pointer;"><strong>Week ${esc(w.week_number)}: ${esc(w.phase_name)}</strong><span class="pill-row">${w.is_exam_week ? badge('semester exams', 'error') : ''}${doneBtn(key, `Week ${w.week_number}`)}</span></summary>
-        ${w.alert ? `<p class="small" style="margin-top:8px;">${esc(w.alert)}</p>` : ''}
-        <p class="small muted" style="margin-top:8px;">Courses ${esc(h.core_courses)} h · QA ${esc(h.qa)} h · DILR ${esc(h.dilr)} h · VARC ${esc(h.varc)} h · Mocks ${esc(h.mocks)} h</p>
-        <ul style="margin:6px 0 0 18px;">${w.focus_goals.map((g) => `<li class="small">${esc(g)}</li>`).join('')}</ul></details>`;
-    };
-    view.innerHTML = `
-      ${section('Aptitude check', `<div class="card"><p class="small">Up to 15 questions across QA, DILR and VARC. It finds your weakest section; it is not a percentile prediction.</p>
-        <div id="d-area" style="margin-top:8px;"><button class="btn btn-primary" id="d-start">${diag ? 'Take it again' : 'Start the check'}</button>
-        ${diag ? `<span class="small muted" style="margin-left:8px;">Last result: ${diag.verbal_gap ? 'verbal gap found' : 'no verbal gap'}</span>` : ''}</div></div>`)}
-      ${section('Your next 16 weeks', `${plan.weekly_schedule.slice(0, 4).map(week).join('')}
-        ${more(plan.weekly_schedule.slice(4).map((w) => week(w, 1)).join(''), `Weeks 5 to ${plan.weekly_schedule.length}`)}`,
-        diag && diag.verbal_gap ? 'Extra verbal time, from your last check' : 'Study hours drop in mid-sem and end-sem weeks')}
-      ${section('Full mocks', `<div class="card"><p class="small">${band.calibrated ? `Your recent range: <strong>${esc(band.band_str)}</strong>` : `${esc(band.mocks_completed || 0)} of 2 mocks logged. A range appears after two.`}</p>
-        <div class="grid grid-3" style="margin-top:8px;">${field('m-name', 'Mock name')}${field('m-score', 'Raw score', 'type="number"')}${field('m-pct', 'Percentile', 'type="number" min="0" max="100" step="0.01"')}</div>
-        <p class="filters" style="margin-top:12px;"><button class="btn btn-outline" id="m-save">Log mock</button></p></div>`)}
-      ${note(`Practice questions and weekly goals: ${UNREVIEWED}`)}`;
+  // 3. Diagnostic & Profile Tab
+  async function renderDiagnosticTab(target) {
+    target.innerHTML = `
+      <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 20px;">
+        <div class="card" style="border: 1px solid var(--border-color); border-radius: 8px; padding: 16px; background: var(--bg-surface);">
+          <h3 style="color: var(--color-primary); margin-top: 0;">Adaptive Aptitude Diagnostic</h3>
+          <p style="font-size: 0.85rem; color: var(--text-muted);">
+            Short, adaptive check across QA, DILR, and VARC (max 15 items). Evaluates verbal gap and calculates estimated percentile.
+          </p>
+          <div id="diag-run-area" style="margin-top: 16px;">
+            <button id="btn-start-diag" class="btn btn-primary" style="width: 100%;">Start Adaptive Diagnostic Check</button>
+          </div>
+        </div>
 
-    const box = view.querySelector('#d-area');
-    const question = (data) => {
+        <div class="card" style="border: 1px solid var(--border-color); border-radius: 8px; padding: 16px; background: var(--bg-surface);">
+          <h3 style="color: var(--color-primary); margin-top: 0;">Comprehensive Profile Audit</h3>
+          <p style="font-size: 0.85rem; color: var(--text-muted);">
+            Scores profile across 6 criteria against 4-level descriptive benchmarks in official rubrics.
+          </p>
+          <div id="profile-audit-results" style="margin-top: 16px;">
+            <button id="btn-run-audit" class="btn btn-outline" style="width: 100%;">Evaluate Current Profile</button>
+          </div>
+        </div>
+      </div>
+    `;
+
+    document.getElementById('btn-start-diag').addEventListener('click', guarded(async () => {
+      const area = document.getElementById('diag-run-area');
+      area.innerHTML = '<div class="loading-state">Initializing test session...</div>';
+      const sRes = await fetch('/api/mba/diagnostic/start', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ student_id: studentId, exam_id: 'MBA-EX-CAT' })
+      });
+      const sData = await readJSON(sRes);
+      renderDiagQuestion(area, sData);
+    }));
+
+    document.getElementById('btn-run-audit').addEventListener('click', guarded(async () => {
+      const pArea = document.getElementById('profile-audit-results');
+      pArea.innerHTML = '<div class="loading-state">Evaluating profile rubrics...</div>';
+      const aRes = await fetch('/api/mba/profile-audit', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          student_id: studentId,
+          branch: studentBranch,
+          cgpa: cgpa,
+          backlogs: backlogs,
+          // The profile has no project / internship records yet: these activities are a fixed sample (labelled in the result)
+          projects: [{ title: 'Autonomous Power Flow Inverter', is_flagship: true }],
+          internships: [{ title: 'Grid Operations Intern', duration_weeks: 8 }],
+          leadership_roles: ['Technical Club Coordinator'],
+          extracurriculars: ['Inter-college podium in Robotics'],
+          work_ex_plan: 'Targeting 2-3 years in energy operations consulting before executive MBA'
+        })
+      });
+      const aData = await readJSON(aRes);
+      renderAuditReport(pArea, aData);
+    }));
+
+    function renderDiagQuestion(area, data) {
       if (data.completed) {
-        remember(diagKey, { verbal_gap: !!data.verbal_gap_detected });
-        box.innerHTML = `<div class="alert alert-success small"><strong>Done.</strong> ${esc(data.overall_accuracy)}% correct over ${esc(data.total_questions_taken)} questions. ${data.verbal_gap_detected ? 'Verbal is your gap.' : 'No verbal gap.'} ${esc(data.indicative_level_range || '')}</div>
-          <p class="filters" style="margin-top:8px;"><button class="btn btn-primary btn-sm" id="d-plan">Update my weeks</button></p>`;
-        on(box, '#d-plan', load);
+        area.innerHTML = `
+          <div class="alert alert-success" style="padding: 12px; border-radius: 6px; font-size: 0.88rem;">
+            <strong>Diagnostic completed</strong><br>
+            Accuracy: ${esc(data.overall_accuracy)}% over ${esc(data.total_questions_taken)} questions<br>
+            Indicative level: ${esc(data.indicative_level_range || '')}<br>
+            Verbal Gap Flag: <strong>${data.verbal_gap_detected ? 'Active (Remediation Required)' : 'None'}</strong>
+          </div>
+          <p class="small muted" style="margin-top:8px;">${esc(data.percentile_note || '')} ${esc(data.item_status_note || '')}</p>
+        `;
         return;
       }
       const q = data.next_question;
-      if (!q) { box.innerHTML = empty('No more questions in this check.'); return; }
-      box.innerHTML = `<div class="q-card"><div class="pill-row"><span class="chip">${esc(q.section)}</span><span class="chip">${esc(q.topic)}</span></div><p class="stem">${esc(q.stem)}</p>
-        <div class="filters">${q.option_a ? ['a', 'b', 'c', 'd'].filter((k) => q[`option_${k}`]).map((k) => `<button class="btn btn-outline btn-sm" data-answer="${k}">${k.toUpperCase()}) ${esc(q[`option_${k}`])}</button>`).join('')
-          : '<input id="d-num" aria-label="Your answer"><button class="btn btn-primary btn-sm" data-answer="">Submit</button>'}</div></div>`;
-      on(box, '[data-answer]', async (el) => {
-        const answer = el.dataset.answer || box.querySelector('#d-num').value.trim();
-        if (!answer) throw new Error('Type an answer first.');
-        question(await call('/api/mba/diagnostic/answer', { session_id: data.session_id, question_id: q.id, user_answer: answer }));
+      if (!q) return;
+
+      area.innerHTML = `
+        <div style="background: var(--bg-subtle); padding: 12px; border-radius: 6px; font-size: 0.88rem;">
+          <div style="display: flex; justify-content: space-between; margin-bottom: 6px;">
+            <span class="badge badge-info">${esc(q.section)} • ${esc(q.topic)} • draft, not yet reviewed</span>
+            <span style="font-size: 0.75rem; color: var(--text-muted);">Difficulty: ${esc(q.difficulty)}/3</span>
+          </div>
+          <p style="margin: 8px 0; font-weight: 500;">${esc(q.stem)}</p>
+          ${q.option_a ? `
+            <div style="display: flex; flex-direction: column; gap: 6px; margin: 10px 0;">
+              <button class="btn btn-outline btn-sm diag-ans-btn" data-ans="a">A) ${esc(q.option_a)}</button>
+              <button class="btn btn-outline btn-sm diag-ans-btn" data-ans="b">B) ${esc(q.option_b)}</button>
+              <button class="btn btn-outline btn-sm diag-ans-btn" data-ans="c">C) ${esc(q.option_c)}</button>
+              <button class="btn btn-outline btn-sm diag-ans-btn" data-ans="d">D) ${esc(q.option_d)}</button>
+            </div>
+          ` : `
+            <div style="display: flex; gap: 8px; margin: 10px 0;">
+              <input type="text" id="diag-numeric-input" class="form-input" placeholder="Enter answer..." style="padding: 6px 10px; border-radius: 4px; border: 1px solid var(--border-color); flex: 1;">
+              <button id="btn-submit-numeric" class="btn btn-primary btn-sm">Submit</button>
+            </div>
+          `}
+        </div>
+      `;
+
+      area.querySelectorAll('.diag-ans-btn').forEach(b => {
+        b.addEventListener('click', guarded(async (e) => {
+          await submitDiag(e.target.getAttribute('data-ans'));
+        }));
       });
-    };
-    on(view, '#d-start', async () => question(await call('/api/mba/diagnostic/start', { student_id: sid, exam_id: 'MBA-EX-CAT' })));
-    on(view, '#m-save', async () => {
-      const raw = view.querySelector('#m-pct').value;
-      const pct = Number(raw);
-      if (raw === '' || !(pct >= 0 && pct <= 100)) throw new Error('Enter a percentile from 0 to 100.');
-      await call('/api/mba/mocks/record', { student_id: sid, exam_id: 'MBA-EX-CAT', mock_name: view.querySelector('#m-name').value || 'Mock', raw_score: Number(view.querySelector('#m-score').value) || 0, percentile: pct });
-      await load();
-    });
+
+      const numBtn = document.getElementById('btn-submit-numeric');
+      if (numBtn) {
+        numBtn.addEventListener('click', guarded(async () => {
+          const val = document.getElementById('diag-numeric-input').value;
+          await submitDiag(val);
+        }));
+      }
+
+      async function submitDiag(ans) {
+        area.innerHTML = '<div class="loading-state">Evaluating answer...</div>';
+        const aRes = await fetch('/api/mba/diagnostic/answer', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({
+            session_id: data.session_id,
+            question_id: q.id,
+            user_answer: ans
+          })
+        });
+        const nextData = await readJSON(aRes);
+        renderDiagQuestion(area, nextData);
+      }
+    }
+
+    function renderAuditReport(target, aData) {
+      let h = `
+        <div style="background: var(--bg-subtle); border-radius: 6px; padding: 12px; margin-bottom: 12px;">
+          <div style="display: flex; justify-content: space-between; align-items: center;">
+            <strong style="color: var(--color-primary);">Composite Profile Rating:</strong>
+            <span class="badge badge-success">${esc(aData.total_score)} / ${esc(aData.max_score)}</span>
+          </div>
+          <div style="font-size: 0.85rem; color: var(--text-main); margin-top: 4px;"><strong>Tier:</strong> ${esc(aData.tier)}</div>
+        </div>
+        <div style="font-size: 0.8rem; display: grid; grid-template-columns: 1fr 1fr; gap: 8px;">
+      `;
+      for (const [crit, cinfo] of Object.entries(aData.criteria_scores || {})) {
+        h += `
+          <div style="border: 1px solid var(--border-color); border-radius: 4px; padding: 6px 8px; background: var(--bg-surface);">
+            <strong>${esc(crit)}: Level ${esc(cinfo.level)}/4</strong>
+            <div style="color: var(--text-muted); font-size: 0.75rem; margin-top: 2px;">${esc(cinfo.benchmark)}</div>
+          </div>
+        `;
+      }
+      h += `</div>`;
+      h += `<p class="small muted" style="margin-top:8px;">Projects, internships and roles in this audit are a fixed sample; the student profile does not store them yet. CGPA, backlogs and branch are the selected student's.</p>`;
+      target.innerHTML = h;
+    }
   }
 
-  // ---------------------------------------------------------------- 5. interview
-  async function interview(view) {
-    const data = await call(`/api/mba/interview/topics?branch=${branch}`);
-    const questions = (list, text = (q) => q.question) => (list || []).map((q) => `<div class="card${doneScope(`pi:${q.id}`)}" style="margin-bottom:8px;">
-      <div class="done-row"><span class="done-title">${esc(text(q))}</span>${doneBtn(`pi:${q.id}`, 'Interview question')}</div>
-      ${q.what_good_looks_like ? more(`<span class="small muted">${esc(q.what_good_looks_like)}</span>`, 'What a good answer does') : ''}</div>`).join('') || empty('None yet.');
-    view.innerHTML = `
-      ${section('Your story', `<div class="card">
-        <label class="small">Prompt<select id="s-kind" style="width:100%;margin-top:4px;"><option value="why_mba">Why an MBA after engineering?</option><option value="why_not_core">Why not stay in core?</option><option value="project_story">A project and what it changed</option></select></label>
-        ${area('s-text', 'Your draft', 6)}<p class="filters" style="margin-top:8px;"><button class="btn btn-primary" id="s-go">Get feedback</button></p><div id="s-out"></div></div>`, 'You write it; the buddy only scores and asks')}
-      ${section('Check your profile', `<div class="card">${grid([area('p-projects', 'Projects (one per line)'), area('p-roles', 'Positions of responsibility (one per line)'), field('p-intern', 'Internship, if any'), field('p-weeks', 'Internship length in weeks', 'type="number" min="0"'), area('p-extra', 'Extracurriculars (one per line)'), field('p-work', 'Work-experience plan')])}
-        <p class="filters" style="margin-top:8px;"><button class="btn btn-outline" id="p-go">Check my profile</button></p><div id="p-out"></div></div>`)}
-      ${section('Questions to practise', `<h4>From your branch</h4>${questions(data.branch_questions)}<h4 style="margin-top:12px;">General</h4>${more(questions(data.general_questions), `Show ${(data.general_questions || []).length} questions`)}
-        <h4 style="margin-top:12px;">Writing topics</h4>${more(questions(data.wat_topics), `Show ${(data.wat_topics || []).length} topics`)}${note(UNREVIEWED)}`)}`;
-    on(view, '#s-go', async () => {
-      const text = view.querySelector('#s-text').value.trim();
-      if (text.length < 10) throw new Error('Write a few sentences first.');
-      const d = await call('/api/mba/story/evaluate', { student_id: sid, kind: view.querySelector('#s-kind').value, text, branch });
-      view.querySelector('#s-out').innerHTML = `<div style="margin-top:8px;"><strong>${esc(d.total_score)} / ${esc(d.max_score)}</strong>
-        ${Object.entries(d.scores || {}).map(([k, v]) => `<div class="criterion"><span>${esc(k)}</span><span>${esc(v)} / 4</span></div>`).join('')}
-        <p class="small" style="margin-top:8px;">Answer these in your next draft:</p><ul style="margin-left:18px;">${(d.probing_questions || []).map((q) => `<li class="small">${esc(q)}</li>`).join('')}</ul>${note(esc(d.coaching_notice))}</div>`;
+  // 4. Weekly Guidance Tab
+  async function renderGuidanceTab(target) {
+    const res = await fetch('/api/mba/plan', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({
+        student_id: studentId,
+        branch: studentBranch,
+        current_cgpa: cgpa,
+        backlogs: backlogs,
+        free_hours_per_week: weeklyHours,
+        total_weeks: 16,
+        verbal_gap: true
+      })
     });
-    on(view, '#p-go', async () => {
-      const v = (id) => view.querySelector(id).value.trim();
-      const d = await call('/api/mba/profile-audit', { student_id: sid, branch, cgpa, backlogs,
-        projects: lines(v('#p-projects')).map((title) => ({ title })),
-        internships: v('#p-intern') ? [{ title: v('#p-intern'), duration_weeks: parseInt(v('#p-weeks'), 10) || 0 }] : [],
-        leadership_roles: lines(v('#p-roles')), extracurriculars: lines(v('#p-extra')), work_ex_plan: v('#p-work') || null });
-      view.querySelector('#p-out').innerHTML = `<div style="margin-top:8px;"><strong>${esc(d.total_score)} / ${esc(d.max_score)}</strong> ${badge(d.tier, 'info')}
-        ${Object.entries(d.criteria_scores || {}).map(([k, c]) => `<div class="criterion"><span>${esc(k)}: ${esc(c.benchmark)}</span><span>${esc(c.level)} / 4</span></div>`).join('')}
-        ${(d.recommended_actions || []).length ? `<p class="small" style="margin-top:8px;">What would raise it:</p><ul style="margin-left:18px;">${d.recommended_actions.map((a) => `<li class="small">${esc(a.action)}</li>`).join('')}</ul>` : ''}
-        ${note('Scored only from your CGPA, backlogs and what you typed; not saved to your profile.')}</div>`;
+    const plan = await readJSON(res);
+    const weeks = plan.weekly_schedule || [];
+
+    let html = `
+      <div style="margin-bottom: 16px;">
+        <h3 style="color: var(--color-primary);">16-Week Balanced Preparation Plan (No Rigid Timetables)</h3>
+        <p style="color: var(--text-muted); font-size: 0.9rem;">
+          Weekly focus goals and hours budgets that automatically adjust around mid-sems and end-sems to protect your CGPA.
+        </p>
+      </div>
+      <div style="display: flex; flex-direction: column; gap: 12px;">
+    `;
+
+    weeks.forEach((w, wi) => {
+      const isExam = w.is_exam_week;
+      const wk = `mbaweek:${w.week_number}`;
+      const bColor = isExam ? 'var(--error-soft)' : 'var(--bg-surface)';
+      const borderC = isExam ? 'var(--color-error)' : 'var(--border-color)';
+
+      html += `
+        <details class="card${doneScope(wk)}" style="border: 1px solid ${esc(borderC)}; border-radius: 8px; padding: 14px; background: ${esc(bColor)};" ${wi === 0 ? 'open' : ''}>
+          <summary style="display: flex; justify-content: space-between; align-items: center; gap: 8px; cursor: pointer; list-style: none;">
+            <strong style="color: var(--color-primary); font-size: 0.98rem;">Week ${esc(w.week_number)}: ${esc(w.phase_name)}</strong>
+            <span class="pill-row">${isExam ? '<span class="badge badge-error" style="font-size: 0.75rem;">Exam Week (CGPA Protection)</span>' : '<span class="badge badge-info" style="font-size: 0.75rem;">Standard Week</span>'}${doneBtn(wk, `Week ${w.week_number}`)}<span class="chev" aria-hidden="true">▾</span></span>
+          </summary><div style="margin-top: 8px;">
+          ${w.alert ? `<div style="background: var(--error-soft); color: var(--color-error); padding: 6px 10px; border-radius: 4px; font-size: 0.8rem; margin-bottom: 8px;">${esc(w.alert)}</div>` : ''}
+          <div style="display: flex; gap: 16px; font-size: 0.85rem; color: var(--text-muted); margin-bottom: 8px; background: var(--bg-subtle); padding: 6px 10px; border-radius: 4px;">
+            <span>Core Courses: <strong>${esc(w.hours_budget.core_courses)}h</strong></span>
+            <span>QA: <strong>${esc(w.hours_budget.qa)}h</strong></span>
+            <span>DILR: <strong>${esc(w.hours_budget.dilr)}h</strong></span>
+            <span>VARC: <strong>${esc(w.hours_budget.varc)}h</strong></span>
+            <span>Mocks: <strong>${esc(w.hours_budget.mocks)}h</strong></span>
+          </div>
+          <div style="font-size: 0.85rem;">
+            <strong>Weekly Focus Goals:</strong>
+            <ul style="margin: 4px 0; padding-left: 18px;">
+              ${w.focus_goals.map((g, gi) => `<li class="${doneScope(`${wk}:${gi}`)}" style="margin: 4px 0;"><span class="done-title">${esc(g)}</span>${doneBtn(`${wk}:${gi}`, g)}</li>`).join('')}
+            </ul>
+          </div>
+        </div></details>
+      `;
     });
+
+    html += `</div>`;
+    target.innerHTML = html;
+  }
+
+  // 5. Story Builder Tab
+  async function renderStoryTab(target) {
+    target.innerHTML = `
+      <div style="margin-bottom: 16px;">
+        <h3 style="color: var(--color-primary);">Story Builder & Interview Narrative Coaching</h3>
+        <p style="color: var(--text-muted); font-size: 0.9rem;">
+          Turn technical projects into quantifiable business narratives.
+          <strong>Strict Coaching Rule:</strong> The buddy scores and probes; you author your own narrative (zero ghostwriting).
+        </p>
+      </div>
+      <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 20px;">
+        <div>
+          <label style="display: block; font-weight: 600; margin-bottom: 6px; font-size: 0.9rem;">Story Prompt</label>
+          <select id="story-kind-select" class="form-select" style="width: 100%; padding: 8px; border-radius: 6px; margin-bottom: 12px; border: 1px solid var(--border-color);">
+            <option value="why_mba">Why MBA after Engineering? (Motivation & Transition)</option>
+            <option value="why_not_core">Why not stay in Core Engineering? (Domain Logic)</option>
+            <option value="project_story">Engineering Project to Business Impact (STAR)</option>
+          </select>
+          <label style="display: block; font-weight: 600; margin-bottom: 6px; font-size: 0.9rem;">Your Draft</label>
+          <textarea id="story-text-input" rows="8" class="form-input" style="width: 100%; padding: 10px; border-radius: 6px; border: 1px solid var(--border-color); font-family: inherit;" placeholder="Draft your story here... Include problem, action, tangible numbers, and engineering context."></textarea>
+          <button id="btn-eval-story" class="btn btn-primary" style="margin-top: 10px; width: 100%;">Evaluate Draft & Get Probing Feedback</button>
+        </div>
+        <div id="story-eval-result" class="card" style="border: 1px solid var(--border-color); border-radius: 8px; padding: 16px; background: var(--bg-surface);">
+          <div style="color: var(--text-muted); font-size: 0.9rem;">Submit a draft to receive rubric feedback and probing questions.</div>
+        </div>
+      </div>
+    `;
+
+    document.getElementById('btn-eval-story').addEventListener('click', guarded(async () => {
+      const kind = document.getElementById('story-kind-select').value;
+      const text = document.getElementById('story-text-input').value;
+      const resArea = document.getElementById('story-eval-result');
+      if (!text || text.trim().length < 10) {
+        alert('Please enter at least a few sentences to evaluate.');
+        return;
+      }
+      resArea.innerHTML = '<div class="loading-state">Scoring against interview rubric...</div>';
+
+      const res = await fetch('/api/mba/story/evaluate', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          student_id: studentId,
+          kind: kind,
+          text: text,
+          branch: studentBranch
+        })
+      });
+      const data = await readJSON(res);
+      renderStoryFeedback(resArea, data);
+    }));
+
+    function renderStoryFeedback(target, d) {
+      let h = `
+        <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 10px;">
+          <strong style="color: var(--color-primary);">Rubric Score: ${esc(d.total_score)} / ${esc(d.max_score)}</strong>
+          <span class="badge badge-info">Version ${esc(d.version)}</span>
+        </div>
+        <div style="font-size: 0.82rem; margin-bottom: 12px; display: grid; grid-template-columns: 1fr 1fr; gap: 6px;">
+      `;
+      for (const [crit, sc] of Object.entries(d.scores || {})) {
+        h += `<div style="background: var(--bg-subtle); padding: 4px 8px; border-radius: 4px;"><strong>${esc(crit)}:</strong> ${esc(sc)}/4</div>`;
+      }
+      h += `
+        </div>
+        <div style="background: var(--bg-subtle); border-left: 3px solid var(--color-primary); padding: 10px; border-radius: 4px; margin-bottom: 12px;">
+          <strong style="color: var(--color-primary); font-size: 0.85rem;">Probing Questions to Answer in Next Draft:</strong>
+          <ul style="margin: 6px 0; padding-left: 18px; font-size: 0.82rem; color: var(--text-main);">
+            ${(d.probing_questions || []).map(q => `<li>${esc(q)}</li>`).join('')}
+          </ul>
+        </div>
+        <div style="font-size: 0.78rem; color: var(--text-muted); border-top: 1px solid var(--border-color); padding-top: 8px;">
+          ${esc(d.coaching_notice)}
+        </div>
+      `;
+      target.innerHTML = h;
+    }
+  }
+
+  // 6. Shortlist & Mocks Tab
+  async function renderShortlistTab(target) {
+    const sRes = await fetch(`/api/mba/shortlist/${encodeURIComponent(studentId)}?category=GEN&preliminary_percentile=94.0`);
+    const sData = await readJSON(sRes);
+
+    let html = `
+      <div style="margin-bottom: 16px;">
+        <h3 style="color: var(--color-primary);">Mocks & Shortlist Tiering</h3>
+        <p style="color: var(--text-muted); font-size: 0.9rem;">
+          A calibrated percentile band needs at least 2 full mocks. Tiers (Reach, Target, Safe) use verified cut-offs only; none is verified yet, so no programme is tiered.
+        </p>
+      </div>
+
+      <div style="display: grid; grid-template-columns: 1fr 2fr; gap: 20px;">
+        <div class="card" style="border: 1px solid var(--border-color); border-radius: 8px; padding: 16px; background: var(--bg-surface);">
+          <h4 style="margin-top: 0; color: var(--color-primary);">Log Full Mock Result</h4>
+          <input type="text" id="mock-name-input" class="form-input" placeholder="Mock Name (e.g. AIMCAT 2026-03)" style="width: 100%; padding: 6px 10px; margin-bottom: 8px; border: 1px solid var(--border-color); border-radius: 4px;">
+          <input type="number" id="mock-score-input" class="form-input" placeholder="Raw Score (e.g. 85)" style="width: 100%; padding: 6px 10px; margin-bottom: 8px; border: 1px solid var(--border-color); border-radius: 4px;">
+          <input type="number" id="mock-p-input" class="form-input" placeholder="Percentile (e.g. 96.5)" style="width: 100%; padding: 6px 10px; margin-bottom: 12px; border: 1px solid var(--border-color); border-radius: 4px;">
+          <button id="btn-save-mock" class="btn btn-primary" style="width: 100%;">Record Mock & Recalibrate</button>
+        </div>
+
+        <div>
+          <div style="background: var(--bg-subtle); border-radius: 6px; padding: 12px; margin-bottom: 16px; border: 1px solid var(--border-color);">
+            <div style="display: flex; justify-content: space-between;">
+              <span>Predicted Score Band: <strong>${esc(sData.estimated_band)}</strong></span>
+              <span class="badge ${sData.calibrated ? 'badge-success' : 'badge-neutral'}">${sData.calibrated ? 'Calibrated (Empirical)' : 'Preliminary'}</span>
+            </div>
+            <div style="font-size: 0.78rem; color: var(--text-muted); margin-top: 4px;">${esc(sData.disclaimer)}</div>
+          </div>
+
+          <!-- Tiers -->
+          <div style="display: flex; flex-direction: column; gap: 12px;">
+            <div style="border-left: 4px solid var(--color-error); background: var(--bg-surface); padding: 10px 14px; border: 1px solid var(--border-color); border-radius: 6px;">
+              <strong style="color: var(--color-error);">Reach Tier (High-Band Match):</strong>
+              <div style="font-size: 0.85rem; margin-top: 6px;">
+                ${(sData.reach || []).map(r => `<div>• <strong>${esc(r.institution_name)}</strong> (${esc(r.programme_name)}) - Cutoff: ${esc(r.cutoff_percentile)}%ile</div>`).join('') || 'None in range'}
+              </div>
+            </div>
+            <div style="border-left: 4px solid var(--color-primary); background: var(--bg-surface); padding: 10px 14px; border: 1px solid var(--border-color); border-radius: 6px;">
+              <strong style="color: var(--color-primary);">Target Tier (Band Spans Cutoff):</strong>
+              <div style="font-size: 0.85rem; margin-top: 6px;">
+                ${(sData.target || []).map(r => `<div>• <strong>${esc(r.institution_name)}</strong> (${esc(r.programme_name)}) - Cutoff: ${esc(r.cutoff_percentile)}%ile</div>`).join('') || 'None in range'}
+              </div>
+            </div>
+            <div style="border-left: 4px solid var(--color-success); background: var(--bg-surface); padding: 10px 14px; border: 1px solid var(--border-color); border-radius: 6px;">
+              <strong style="color: var(--color-success);">Safe Tier (Low-Band Exceeds Cutoff):</strong>
+              <div style="font-size: 0.85rem; margin-top: 6px;">
+                ${(sData.safe || []).map(r => `<div>• <strong>${esc(r.institution_name)}</strong> (${esc(r.programme_name)}) - Cutoff: ${esc(r.cutoff_percentile)}%ile</div>`).join('') || 'None in range'}
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    `;
+
+    target.innerHTML = html;
+    document.getElementById('btn-save-mock').addEventListener('click', guarded(async () => {
+      const name = document.getElementById('mock-name-input').value;
+      const score = parseFloat(document.getElementById('mock-score-input').value) || 0;
+      const p = parseFloat(document.getElementById('mock-p-input').value) || 0;
+      if (!p) {
+        alert('Please enter percentile.');
+        return;
+      }
+      await readJSON(await fetch('/api/mba/mocks/record', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          student_id: studentId,
+          exam_id: 'MBA-EX-CAT',
+          mock_name: name || 'Mock Test',
+          raw_score: score,
+          percentile: p
+        })
+      }));
+      alert('Mock logged. Recalibrating band and shortlist...');
+      renderShortlistTab(target);
+    }));
+  }
+
+  // 7. Interview & WAT Tab
+  async function renderInterviewTab(target) {
+    const res = await fetch(`/api/mba/interview/topics?branch=${encodeURIComponent(studentBranch)}`);
+    const data = await readJSON(res);
+
+    let html = `
+      <div style="margin-bottom: 16px;">
+        <h3 style="color: var(--color-primary);">Branch Technical Viva & General Interview Preparation</h3>
+        <p style="color: var(--text-muted); font-size: 0.9rem;">
+          B-School panels expect engineers to understand fundamental engineering concepts in techno-commercial terms.
+        </p>
+      </div>
+
+      <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 20px;">
+        <div>
+          <h4 style="color: var(--color-primary); margin-top: 0;">${esc(studentBranch)} Technical Interview Topics</h4>
+          <div style="display: flex; flex-direction: column; gap: 8px;">
+            ${(data.topics || []).map(t => `
+              <div class="${doneScope(`viva:${t.topic}`)}" style="background: var(--bg-surface); border: 1px solid var(--border-color); border-radius: 6px; padding: 10px;">
+                <div class="done-row"><strong class="done-title" style="color: var(--text-main); font-size: 0.9rem;">${esc(t.topic)}</strong>${doneBtn(`viva:${t.topic}`, t.topic)}</div>
+                <div style="font-size: 0.8rem; color: var(--text-muted); margin-top: 2px;">${esc(t.subtopics || '')}</div>
+                ${t.interview_level_notes ? more(`<span style="font-size: 0.8rem;">${esc(t.interview_level_notes)}</span>`, 'What panels ask') : ''}
+              </div>
+            `).join('')}
+          </div>
+        </div>
+
+        <div>
+          <h4 style="color: var(--color-primary); margin-top: 0;">Written Ability Test (WAT) Practice</h4>
+          <div style="display: flex; flex-direction: column; gap: 8px;">
+            ${(data.wat_topics || []).map(w => `
+              <div class="${doneScope(`wat:${w.question}`)}" style="background: var(--bg-surface); border: 1px solid var(--border-color); border-radius: 6px; padding: 10px;">
+                <div class="done-row"><strong class="done-title" style="font-size: 0.88rem;">${esc(w.question)}</strong>${doneBtn(`wat:${w.question}`, 'Essay practice')}</div>
+                ${more(`<span style="font-size: 0.8rem; color: var(--text-muted);">${esc(w.what_good_looks_like)}</span>`, 'What a good answer looks like')}
+              </div>
+            `).join('')}
+          </div>
+        </div>
+      </div>
+    `;
+    target.innerHTML = html;
+  }
+
+  // 8. Re-Plan & Pivot Tab
+  async function renderReplanTab(target) {
+    target.innerHTML = `
+      <div style="margin-bottom: 16px;">
+        <h3 style="color: var(--color-primary);">Post-Result Analysis & Lateral Switch-Back to Core</h3>
+        <p style="color: var(--text-muted); font-size: 0.9rem;">
+          When entrance results arrive, formulate realistic paths without sugarcoating or despair.
+          Or seamlessly pivot back to Core Engineering with <strong>100% of your diagnostic and test evidence preserved</strong>.
+        </p>
+      </div>
+
+      <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 20px;">
+        <div class="card" style="border: 1px solid var(--border-color); border-radius: 8px; padding: 16px; background: var(--bg-surface);">
+          <h4 style="color: var(--color-primary); margin-top: 0;">Analyze Actual Exam Result</h4>
+          <label style="display: block; font-size: 0.85rem; margin-bottom: 4px;">Actual CAT Percentile Achieved</label>
+          <input type="number" id="actual-p-input" class="form-input" placeholder="e.g. 84.5" style="width: 100%; padding: 8px; border-radius: 4px; border: 1px solid var(--border-color); margin-bottom: 12px;">
+          <button id="btn-eval-result" class="btn btn-outline" style="width: 100%;">Formulate Strategic Options</button>
+          <div id="replan-result-area" style="margin-top: 14px;"></div>
+        </div>
+
+        <div class="card" style="border: 1px solid var(--border-color); border-radius: 8px; padding: 16px; background: var(--bg-surface);">
+          <h4 style="color: var(--color-primary); margin-top: 0;">Lateral Switch-Back to Core Route</h4>
+          <p style="font-size: 0.85rem; color: var(--text-muted);">
+            Decided to prioritize core engineering campus placements or higher studies?
+            The system switches your active track, shifts focus goals, and generates an official plan version diff.
+          </p>
+          <select id="switch-target-select" class="form-select" style="width: 100%; padding: 8px; border-radius: 4px; border: 1px solid var(--border-color); margin-bottom: 12px;">
+            <option value="core_industry">Core Engineering Industry & PSU Placement Track</option>
+            <option value="core_research">Core Research Mentorship Track</option>
+            <option value="core_mtech">GATE -> M.Tech Higher Studies Track</option>
+          </select>
+          <button id="btn-switch-core" class="btn btn-primary" style="width: 100%;">Execute Switch (100% Evidence Preserved)</button>
+          <div id="switch-diff-area" style="margin-top: 14px;"></div>
+        </div>
+      </div>
+    `;
+
+    document.getElementById('btn-eval-result').addEventListener('click', guarded(async () => {
+      const p = parseFloat(document.getElementById('actual-p-input').value);
+      if (!p) {
+        alert('Enter actual percentile.');
+        return;
+      }
+      const rArea = document.getElementById('replan-result-area');
+      rArea.innerHTML = '<div class="loading-state">Analyzing options...</div>';
+      const res = await fetch('/api/mba/replan/result', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          student_id: studentId,
+          exam_id: 'MBA-EX-CAT',
+          actual_percentile: p,
+          category: 'GEN'
+        })
+      });
+      const d = await readJSON(res);
+      rArea.innerHTML = `
+        <div style="background: var(--bg-subtle); padding: 12px; border-radius: 6px; font-size: 0.85rem;">
+          <strong style="color: var(--color-primary);">${esc(d.status)}</strong>
+          <p style="margin: 6px 0; color: var(--text-main);">${esc(d.recommendation)}</p>
+          <div style="font-weight: 600; margin-top: 6px;">Strategic Actions:</div>
+          <ul style="margin: 4px 0; padding-left: 18px;">
+            ${(d.recommended_actions || []).map(a => `<li>${esc(a)}</li>`).join('')}
+          </ul>
+        </div>
+      `;
+    }));
+
+    document.getElementById('btn-switch-core').addEventListener('click', guarded(async () => {
+      const route = document.getElementById('switch-target-select').value;
+      const sArea = document.getElementById('switch-diff-area');
+      sArea.innerHTML = '<div class="loading-state">Pivoting track & generating version diff...</div>';
+      const res = await fetch('/api/mba/replan/switch-back', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          student_id: studentId,
+          target_route: route,
+          current_plan_version: profile.plan_version || 1,
+          reason: 'Student decided to prioritize core engineering placement after exam results.'
+        })
+      });
+      const d = await readJSON(res);
+      sArea.innerHTML = `
+        <div class="alert alert-success" style="padding: 12px; border-radius: 6px; font-size: 0.85rem;">
+          <strong>${esc(d.message)}</strong>
+          <div style="margin-top: 6px; font-weight: 600;">Plan Version Diff (What Changed & Why):</div>
+          <ul style="margin: 4px 0; padding-left: 18px;">
+            ${((d.diff && d.diff.what_changed) || []).map(c => `<li>${esc(c)}</li>`).join('')}
+          </ul>
+        </div>
+      `;
+    }));
   }
 }

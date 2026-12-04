@@ -164,6 +164,8 @@ class MBAProfileAuditEngine:
             if lvl < 3:
                 # Find matching actions in repo
                 for act in self.repo.profile_actions.values():
+                    if not act.reviewed:
+                        continue
                     if act.criterion_improved == crit:
                         act_b = act.branch.upper()
                         if act_b in ["ANY", "ALL", norm_branch]:
@@ -173,8 +175,7 @@ class MBAProfileAuditEngine:
                                 "action": act.action,
                                 "effort_hours": act.effort_hours,
                                 "timing": act.timing,
-                                "course_code": act.course_code,
-                                "reviewed": act.reviewed
+                                "course_code": act.course_code
                             })
 
         return {

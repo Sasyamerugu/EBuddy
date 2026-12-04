@@ -138,11 +138,6 @@ async function renderStudent(container, state) {
         <span class="btn btn-primary">${esc(next.cta)} →</span>
       </a>
 
-      ${ov.goal_family === 'MBA' ? `<a class="next-card" href="#mba">
-        <div><div class="eyebrow">Your MBA workspace</div><h3>Core to MBA</h3><p class="small muted">Routes, aptitude check, weekly guidance, mocks and interview practice.</p></div>
-        <span class="btn btn-outline">Open Core to MBA →</span>
-      </a>` : ''}
-
       <div class="engage-row">${weekCardHtml(state.studentId, plan)}${trackersCardHtml(trk, ov.goal_name, pf)}</div>
 
       <div class="home-cards">
