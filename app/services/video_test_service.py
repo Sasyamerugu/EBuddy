@@ -48,7 +48,7 @@ _EXP_AFFIRM_RE = re.compile(
     re.I,
 )
 _EXP_LIST_RE = re.compile(
-    r"\b((?:options|choices)\s+)(\(?[A-D]\)?(?:\s*(?:,|/)\s*\(?[A-D]\)?)*(?:\s*(?:,|/|and|or)\s+\(?[A-D]\)?)?)\b",
+    r"\b((?:options|choices)\s+)(\(?[A-D]\)?(?:\s*(?:,\s*(?:and|or)|/|and|or|,)\s*\(?[A-D]\)?)+|\(?[A-D]\)?)\b",
     re.I,
 )
 _EXP_SINGLE_RE = re.compile(r"\b((?:option|choice|answer)\s+\(?)([A-D])(\)?)\b", re.I)
@@ -93,7 +93,7 @@ def remap_explanation_letters(
 
     if not reliable:
         out = re.sub(
-            r"\b(?:options|choices)\s+\(?[A-D]\)?(?:\s*(?:,|/)\s*\(?[A-D]\)?)*(?:\s*(?:,|/|and|or)\s+\(?[A-D]\)?)?",
+            r"\b(?:options|choices)\s+\(?[A-D]\)?(?:\s*(?:,\s*(?:and|or)|/|and|or|,)\s*\(?[A-D]\)?)*",
             "the other options",
             explanation,
             flags=re.I,
