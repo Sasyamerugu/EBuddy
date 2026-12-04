@@ -25,15 +25,20 @@ class MBAInterviewEngine:
             return "MM"
         return b
 
+    @staticmethod
+    def _labelled(row):
+        """Unreviewed team-written rows are still shown, with reviewed=False and never a reviewer name."""
+        return row if row.reviewed or not row.reviewed_by else row.model_copy(update={"reviewed_by": None})
+
     def get_branch_topics(self, branch: str) -> List[BranchPITopic]:
         norm_b = self._normalize_branch(branch)
-        return [t for t in self.repo.branch_pi_topics.values() if t.reviewed and t.branch.upper() == norm_b]
+        return [self._labelled(t) for t in self.repo.branch_pi_topics.values() if t.branch.upper() == norm_b]
 
     def get_branch_questions(self, branch: str, topic_id: Optional[str] = None) -> List[BranchPIQuestion]:
         norm_b = self._normalize_branch(branch)
         questions = [
-            q for q in self.repo.branch_pi_questions.values()
-            if q.reviewed and q.branch.upper() == norm_b
+            self._labelled(q) for q in self.repo.branch_pi_questions.values()
+            if q.branch.upper() == norm_b
         ]
         if topic_id:
             questions = [q for q in questions if q.topic_id == topic_id]
