@@ -64,11 +64,15 @@ def test_api_switch_tier_updates_learn_and_plan_preserving_completed(live_adapti
     assert st0.status_code == 200
     assert st0.json()["tier"] == "A"
 
-    # Step 1 has >= 4 conceptual and >= 4 applied in live seed; fail conceptual, pass applied -> SWITCH B
-    sub = _submit_step(client, s1, "SDE-R01A", c_right=False, a_right=True)
-    assert sub["conceptual_n"] >= 3 and sub["applied_n"] >= 3
-    assert sub["conceptual_pct"] == 0.0
-    assert sub["applied_pct"] == 100.0
+    # Step 1 has >= 4 conceptual and >= 4 applied in live seed; single conceptual fail -> no SWITCH yet (needs STREAK_LEN=2)
+    sub_first = _submit_step(client, s1, "SDE-R01A", c_right=False, a_right=True)
+    assert sub_first["conceptual_n"] >= 3 and sub_first["applied_n"] >= 3
+    assert sub_first["conceptual_pct"] == 0.0
+    assert sub_first["applied_pct"] == 100.0
+    assert sub_first["offer"] is None
+
+    # Second consecutive conceptual fail (< 50%) on Step 3 triggers SWITCH to B
+    sub = _submit_step(client, s1, "SDE-R03A", c_right=False, a_right=True)
     offer = sub["offer"]
     assert offer is not None
     assert offer["kind"] == "switch"
@@ -94,25 +98,27 @@ def test_api_switch_tier_updates_learn_and_plan_preserving_completed(live_adapti
     assert t_by_step[1]["latest_submitted_tier"] == "A"  # already submitted on SDE-R01A
     assert t_by_step[1]["effective_tier"] == "A"
     assert t_by_step[2]["effective_tier"] == "B"         # upcoming steps switched to Tier B
-    assert t_by_step[3]["effective_tier"] == "B"
+    assert t_by_step[4]["effective_tier"] == "B"
 
     learn = client.get(f"/api/v2/students/{s1}/learn").json()
     res = learn["track"]["current_phase"]["resources"]
-    assert all(r["tier"] == "B" for r in res if r.get("step_number") != 1)
+    assert all(r["tier"] == "B" for r in res if r.get("step_number") not in (1, 3))
 
     plan = client.get(f"/api/v2/students/{s1}/plan").json()
     assert plan["adaptive_state"]["tier"] == "B"
     assert plan["horizon"]["track"]["tier"] == "B"
 
-    # Step 2 (only 1 applied in live seed) -> applied_pct is None (< MIN_TYPE_QUESTIONS)
+    # Step 2 (only 1 applied in live seed) -> applied_pct is None (< MIN_TYPE_QUESTIONS), score >= 60% -> streak 1
     sub2 = _submit_step(client, s1, "SDE-R02B", c_right=True, a_right=False)
     assert sub2["applied_n"] < 3
     assert sub2["applied_pct"] is None
+    assert sub2["offer"] is None
 
-    # Complete 2 more qualifying steps >= 60% -> streak hits 3 -> RETURN offer to Tier A
-    _submit_step(client, s1, "SDE-R03B", c_right=True, a_right=True)
     # Step 27 excluded from streak & offers
-    _submit_step(client, s1, "SDE-R27B", c_right=False, a_right=False)
+    sub27 = _submit_step(client, s1, "SDE-R27B", c_right=False, a_right=False)
+    assert sub27["offer"] is None
+
+    # 2nd qualifying step >= 60% -> streak hits 2 -> RETURN offer to Tier A
     sub4 = _submit_step(client, s1, "SDE-R04B", c_right=True, a_right=True)
     ret = sub4["offer"]
     assert ret is not None and ret["kind"] == "return" and ret["payload"]["target_tier"] == "A"
@@ -124,8 +130,9 @@ def test_api_switch_tier_updates_learn_and_plan_preserving_completed(live_adapti
 
 def test_api_relearn_revision_and_manual_completion(live_adaptive_client):
     client, s1, _ = live_adaptive_client
-    # Switch to B first, then score 0% on Step 2 (sparse applied -> fallback target B == current B -> RELEARN fires!)
-    sub1 = _submit_step(client, s1, "SDE-R01A", c_right=False, a_right=True)
+    # Switch to B via 2 conceptual fails, then score 0% on Step 2 (single attempt < 30% -> RELEARN!)
+    assert _submit_step(client, s1, "SDE-R01A", c_right=False, a_right=True)["offer"] is None
+    sub1 = _submit_step(client, s1, "SDE-R03A", c_right=False, a_right=True)
     client.post(f"/api/v2/students/{s1}/offers/{sub1['offer']['offer_id']}/accept")
 
     sub2 = _submit_step(client, s1, "SDE-R02B", c_right=False, a_right=False)

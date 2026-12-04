@@ -193,12 +193,12 @@ class AdaptiveRoutingService:
         domain = test.get("domain") or "sde"
         return (int(step) if step is not None else None), str(domain)
 
-    def compute_streak(
+    def _qualifying_submitted_attempts(
         self,
         student_id: str,
         submitted_attempts: List[Dict[str, Any]],
-    ) -> int:
-        """Count trailing consecutive qualifying submitted tests at >= RETURN_AT_OR_ABOVE since last reset."""
+    ) -> List[Dict[str, Any]]:
+        """Return student's submitted SDE attempts (newest first) excluding Steps 27/35 and pre-reset attempts."""
         with self._lock:
             self._ensure_loaded(student_id)
             reset_iso = self._tiers[student_id].get("streak_reset_at")
@@ -207,6 +207,8 @@ class AdaptiveRoutingService:
 
         qualifying: List[Tuple[datetime, int, Dict[str, Any]]] = []
         for idx, att in enumerate(submitted_attempts):
+            if att.get("student_id") and att.get("student_id") != student_id:
+                continue
             if att.get("status") != "submitted" or att.get("score_percentage") is None:
                 continue
             aid = att.get("attempt_id")
@@ -220,10 +222,18 @@ class AdaptiveRoutingService:
                 continue
             qualifying.append((sub_dt, -idx, att))
 
-        # Most recent first
         qualifying.sort(key=lambda row: (row[0], row[1]), reverse=True)
+        return [row[2] for row in qualifying]
+
+    def compute_streak(
+        self,
+        student_id: str,
+        submitted_attempts: List[Dict[str, Any]],
+    ) -> int:
+        """Count trailing consecutive qualifying submitted tests at >= RETURN_AT_OR_ABOVE since last reset."""
+        qualifying = self._qualifying_submitted_attempts(student_id, submitted_attempts)
         streak = 0
-        for _, _, att in qualifying:
+        for att in qualifying:
             if float(att["score_percentage"]) >= RETURN_AT_OR_ABOVE:
                 streak += 1
             else:
@@ -342,62 +352,99 @@ class AdaptiveRoutingService:
             ]
 
             candidate: Optional[Dict[str, Any]] = None
+            qualifying = self._qualifying_submitted_attempts(student_id, submitted_attempts)
 
-            # Priority 1: SWITCH (Conceptual < SWITCH_BELOW -> B, Applied < SWITCH_BELOW -> C)
-            c_weak = conceptual_pct is not None and float(conceptual_pct) < SWITCH_BELOW
-            a_weak = applied_pct is not None and float(applied_pct) < SWITCH_BELOW
-            switch_target: Optional[str] = None
-            switch_reason: Optional[str] = None
-            if c_weak and a_weak:
-                if float(conceptual_pct) <= float(applied_pct):
+            # Priority 1: SWITCH — requires EXACTLY STREAK_LEN qualifying attempts post-reset, all < SWITCH_BELOW
+            if len(qualifying) >= STREAK_LEN:
+                window = qualifying[:STREAK_LEN]
+                c_low_all = all(
+                    a.get("conceptual_pct") is not None and float(a["conceptual_pct"]) < SWITCH_BELOW
+                    for a in window
+                )
+                a_low_all = all(
+                    a.get("applied_pct") is not None and float(a["applied_pct"]) < SWITCH_BELOW
+                    for a in window
+                )
+                overall_low_all = all(
+                    float(a.get("score_percentage") or 0.0) < SWITCH_BELOW
+                    and (
+                        a.get("conceptual_pct") is None
+                        or a.get("applied_pct") is None
+                        or (float(a["conceptual_pct"]) < SWITCH_BELOW or float(a["applied_pct"]) < SWITCH_BELOW)
+                    )
+                    for a in window
+                )
+                c_vals = [float(a["conceptual_pct"]) for a in window if a.get("conceptual_pct") is not None]
+                a_vals = [float(a["applied_pct"]) for a in window if a.get("applied_pct") is not None]
+                avg_c = (sum(c_vals) / len(c_vals)) if c_vals else None
+                avg_a = (sum(a_vals) / len(a_vals)) if a_vals else None
+
+                switch_target: Optional[str] = None
+                switch_reason: Optional[str] = None
+                if c_low_all and a_low_all:
+                    if (avg_c or 0.0) <= (avg_a or 0.0):
+                        switch_target = "B"
+                        switch_reason = (
+                            f"Your last {STREAK_LEN} tests were below {int(SWITCH_BELOW)}%, mostly in conceptual questions. "
+                            f"Tier B has concept-focused videos."
+                        )
+                    else:
+                        switch_target = "C"
+                        switch_reason = (
+                            f"Your last {STREAK_LEN} tests were below {int(SWITCH_BELOW)}%, mostly in applied questions. "
+                            f"Tier C has practice-focused videos."
+                        )
+                elif c_low_all:
                     switch_target = "B"
                     switch_reason = (
-                        f"Conceptual score was {float(conceptual_pct):.0f}% (below {int(SWITCH_BELOW)}%) on Step {step}."
+                        f"Your last {STREAK_LEN} tests were below {int(SWITCH_BELOW)}%, mostly in conceptual questions. "
+                        f"Tier B has concept-focused videos."
                     )
-                else:
+                elif a_low_all:
                     switch_target = "C"
                     switch_reason = (
-                        f"Applied score was {float(applied_pct):.0f}% (below {int(SWITCH_BELOW)}%) on Step {step}."
+                        f"Your last {STREAK_LEN} tests were below {int(SWITCH_BELOW)}%, mostly in applied questions. "
+                        f"Tier C has practice-focused videos."
                     )
-            elif c_weak:
-                switch_target = "B"
-                switch_reason = (
-                    f"Conceptual score was {float(conceptual_pct):.0f}% (below {int(SWITCH_BELOW)}%) on Step {step}."
-                )
-            elif a_weak:
-                switch_target = "C"
-                switch_reason = (
-                    f"Applied score was {float(applied_pct):.0f}% (below {int(SWITCH_BELOW)}%) on Step {step}."
-                )
-            elif score_pct < SWITCH_BELOW and (conceptual_pct is None or applied_pct is None):
-                # Fallback when >= 1 type has fewer than MIN_TYPE_QUESTIONS items
-                switch_target = "B" if current_tier != "B" else "C"
-                switch_reason = (
-                    f"Overall score was {score_pct:.0f}% (below {int(SWITCH_BELOW)}%, with limited question-type split) on Step {step}."
-                )
+                elif overall_low_all:
+                    if avg_c is not None and avg_a is not None:
+                        switch_target = "B" if avg_c <= avg_a else "C"
+                    elif avg_c is not None and avg_c < SWITCH_BELOW:
+                        switch_target = "B"
+                    elif avg_a is not None and avg_a < SWITCH_BELOW:
+                        switch_target = "C"
+                    else:
+                        switch_target = "B" if current_tier != "B" else "C"
+                    focus_label = "conceptual" if switch_target == "B" else "applied"
+                    tier_desc = "concept-focused videos" if switch_target == "B" else "practice-focused videos"
+                    switch_reason = (
+                        f"Your last {STREAK_LEN} tests were below {int(SWITCH_BELOW)}%, mostly in {focus_label} questions. "
+                        f"Tier {switch_target} has {tier_desc}."
+                    )
 
-            if switch_target and switch_target != current_tier:
-                candidate = {
-                    "kind": "switch",
-                    "step_number": step,
-                    "payload": {
-                        "from_tier": current_tier,
-                        "target_tier": switch_target,
-                        "target_tier_label": TIER_LABELS[switch_target],
+                if switch_target and switch_target != current_tier:
+                    candidate = {
+                        "kind": "switch",
                         "step_number": step,
-                        "topic": topic,
-                        "score_percentage": score_pct,
-                        "conceptual_pct": conceptual_pct,
-                        "applied_pct": applied_pct,
-                        "weak_subtopics": weak_subtopics,
-                        "reason": f"{switch_reason} Switch upcoming steps from Tier {current_tier} to {TIER_LABELS[switch_target]}.",
-                    },
-                }
+                        "payload": {
+                            "from_tier": current_tier,
+                            "target_tier": switch_target,
+                            "target_tier_label": TIER_LABELS[switch_target],
+                            "step_number": step,
+                            "topic": topic,
+                            "streak_count": STREAK_LEN,
+                            "score_percentage": score_pct,
+                            "conceptual_pct": conceptual_pct,
+                            "applied_pct": applied_pct,
+                            "weak_subtopics": weak_subtopics,
+                            "reason": switch_reason,
+                        },
+                    }
 
-            # Priority 2: RETURN (on Tier B/C and STREAK_LEN consecutive qualifying >= RETURN_AT_OR_ABOVE)
-            if candidate is None and current_tier != "A":
-                streak = self.compute_streak(student_id, submitted_attempts)
-                if streak >= STREAK_LEN:
+            # Priority 2: RETURN — on Tier B/C with EXACTLY STREAK_LEN qualifying attempts post-reset, all >= RETURN_AT_OR_ABOVE
+            if candidate is None and current_tier != "A" and len(qualifying) >= STREAK_LEN:
+                window = qualifying[:STREAK_LEN]
+                if all(float(a["score_percentage"]) >= RETURN_AT_OR_ABOVE for a in window):
                     candidate = {
                         "kind": "return",
                         "step_number": step,
@@ -407,16 +454,16 @@ class AdaptiveRoutingService:
                             "target_tier_label": TIER_LABELS["A"],
                             "step_number": step,
                             "topic": topic,
-                            "streak_count": streak,
+                            "streak_count": STREAK_LEN,
                             "score_percentage": score_pct,
                             "reason": (
-                                f"You scored {int(RETURN_AT_OR_ABOVE)}%+ on {streak} consecutive step tests on Tier {current_tier}. "
-                                f"Return upcoming steps to {TIER_LABELS['A']}."
+                                f"Your last {STREAK_LEN} tests scored {int(RETURN_AT_OR_ABOVE)}%+ on Tier {current_tier}. "
+                                f"Tier A resumes the standard intro track."
                             ),
                         },
                     }
 
-            # Priority 3: RELEARN (overall < RELEARN_BELOW)
+            # Priority 3: RELEARN (single attempt strictly below RELEARN_BELOW)
             if candidate is None and score_pct < RELEARN_BELOW:
                 sub_note = f" Weak sub-topics: {', '.join(weak_subtopics[:4])}." if weak_subtopics else ""
                 candidate = {
@@ -428,8 +475,8 @@ class AdaptiveRoutingService:
                         "score_percentage": score_pct,
                         "weak_subtopics": weak_subtopics,
                         "reason": (
-                            f"Overall score on Step {step} ({topic}) was {score_pct:.0f}% (below {int(RELEARN_BELOW)}%). "
-                            f"Pause later steps and revise Step {step} before moving ahead.{sub_note}"
+                            f"You scored {score_pct:.0f}% (below {int(RELEARN_BELOW)}%) on Step {step} ({topic}). "
+                            f"Revise these topics before moving ahead.{sub_note}"
                         ),
                     },
                 }

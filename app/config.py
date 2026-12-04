@@ -39,7 +39,7 @@ class Settings(BaseSettings):
     # Adaptive Routing Thresholds (SDE track, deterministic)
     ADAPTIVE_RELEARN_BELOW: float = 30.0
     ADAPTIVE_SWITCH_BELOW: float = 50.0
-    ADAPTIVE_STREAK_LEN: int = 3
+    ADAPTIVE_STREAK_LEN: int = 2
     ADAPTIVE_RETURN_AT_OR_ABOVE: float = 60.0
     ADAPTIVE_MIN_TYPE_QUESTIONS: int = 3
 

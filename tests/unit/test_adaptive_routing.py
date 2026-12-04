@@ -158,7 +158,7 @@ def _answer_and_submit(svc: VideoTestService, repo: VideoTestRepository, sid: st
 def test_constants_and_seed_question_types_present():
     assert RELEARN_BELOW == 30
     assert SWITCH_BELOW == 50
-    assert STREAK_LEN == 3
+    assert STREAK_LEN == 2
     assert RETURN_AT_OR_ABOVE == 60
     assert MIN_TYPE_QUESTIONS == 3
     assert classify_question_type({"stem": "What is the time complexity of binary search?", "options": []}) == "conceptual"
@@ -194,36 +194,84 @@ def test_min_type_questions_sets_none_when_below_threshold(adaptive_svc):
     assert res["offer"] is None  # overall 80% -> no offer even with 0/2 applied
 
 
+def test_single_attempt_rules_exact_30_20_and_reset_boundary(adaptive_svc):
+    svc, repo = adaptive_svc
+    # Helper to construct a submitted attempt at exact conceptual/applied/overall scores
+    def _exact_submit(sid: str, vid: str, c_correct: int, a_correct: int):
+        att = svc.start_or_resume_attempt(sid, vid, force_new=True, seed_override=7)
+        c_done = a_done = 0
+        snap = {}
+        for q in att["questions"]:
+            qid = q["question_id"]
+            qt = (repo.get_question(qid) or {}).get("question_type")
+            corr_oid = repo.correct_option_by_question[qid]
+            wrong_oid = next(o["option_id"] for o in q["options"] if o["option_id"] != corr_oid)
+            if qt == "conceptual":
+                snap[qid] = corr_oid if c_done < c_correct else wrong_oid
+                c_done += 1
+            else:
+                snap[qid] = corr_oid if a_done < a_correct else wrong_oid
+                a_done += 1
+        return svc.submit_attempt(sid, att["attempt_id"], time_taken_seconds=30, answers_snapshot=snap)
+
+    # 1 attempt at exactly 30% (3/10: 1/5 conceptual=20%, 2/5 applied=40%) -> NO offer (not < 30, and < STREAK_LEN=2)
+    r30 = _exact_submit("STU_30", "SDE-R01A", c_correct=1, a_correct=2)
+    assert r30["score_percentage"] == 30.0
+    assert r30["offer"] is None
+
+    # 1 attempt at 20% (2/10: < 30%) -> RELEARN only (never SWITCH from 1 attempt)
+    r20 = _exact_submit("STU_20", "SDE-R01A", c_correct=1, a_correct=1)
+    assert r20["score_percentage"] == 20.0
+    assert r20["offer"] is not None
+    assert r20["offer"]["kind"] == "relearn"
+
+    # Resolve RELEARN offer (declined -> resets streak window), then 1 attempt below 50% -> NO SWITCH
+    adaptive_routing_service.decline_offer(
+        "STU_20",
+        r20["offer"]["offer_id"],
+        submitted_attempts=svc.get_student_attempts_snapshot("STU_20"),
+    )
+    r_after_reset = _exact_submit("STU_20", "SDE-R03A", c_correct=1, a_correct=3)  # 40%, only 1 post-reset
+    assert r_after_reset["score_percentage"] == 40.0
+    assert r_after_reset["offer"] is None
+
+    # Second consecutive attempt below 50% post-reset (conceptual weak across both) -> SWITCH to B
+    r_second = _exact_submit("STU_20", "SDE-R04A", c_correct=1, a_correct=3)  # 40%
+    assert r_second["offer"] is not None
+    assert r_second["offer"]["kind"] == "switch"
+    assert r_second["offer"]["payload"]["target_tier"] == "B"
+
+
 def test_switch_offer_tiers_never_repeat_active_tier_and_relearn_priority(adaptive_svc):
     svc, repo = adaptive_svc
-    # Conceptual weak (<50%), applied strong (100%) -> switch to B
-    r1 = _answer_and_submit(svc, repo, "STU_SW", "SDE-R01A", c_right=False, a_right=True)
-    assert r1["conceptual_pct"] == 0.0
-    assert r1["applied_pct"] == 100.0
+    # 1st conceptual fail (<50%), applied strong (100%) -> only 1 attempt (< STREAK_LEN=2), no offer
+    r0 = _answer_and_submit(svc, repo, "STU_SW", "SDE-R01A", c_right=False, a_right=True)
+    assert r0["conceptual_pct"] == 0.0
+    assert r0["applied_pct"] == 100.0
+    assert r0["offer"] is None
+
+    # 2nd consecutive conceptual fail -> SWITCH to B
+    r1 = _answer_and_submit(svc, repo, "STU_SW", "SDE-R03A", c_right=False, a_right=True)
     off_b = r1["offer"]
     assert off_b is not None and off_b["kind"] == "switch"
     assert off_b["payload"]["target_tier"] == "B"
 
     # Duplicate pending switch suppressed on another conceptual fail
-    r_dup = _answer_and_submit(svc, repo, "STU_SW", "SDE-R03A", c_right=False, a_right=True)
+    r_dup = _answer_and_submit(svc, repo, "STU_SW", "SDE-R04A", c_right=False, a_right=True)
     assert r_dup["offer"] is None
 
-    # Accept B -> tier becomes B
+    # Accept B -> tier becomes B and streak resets
     acc = adaptive_routing_service.accept_offer("STU_SW", off_b["offer_id"], submitted_attempts=svc.get_student_attempts_snapshot("STU_SW"))
     assert acc["tier"] == "B"
 
-    # Now already on B: scoring 0% conceptual (<50) and 100% applied does NOT re-offer B;
-    # wait: 0/5 conceptual + 5/5 applied = 50% overall (not < 30%).
-    # Scoring 0% overall on Step 2 (only conceptual >= 3, applied < 3; conceptual_pct=0 -> would target B, which == current B -> skipped!)
-    #Wait: on Step 4 (5c, 5a), scoring 0/5 conceptual + 1/5 applied triggers C if a_weak, whereas if conceptual=0 (<30) and applied=100 -> 50% >= 30.
-    # Let's test RELEARN directly on Step 2 where applied_n=2 (<3), tier=B, conceptual=0% & applied=0% -> overall=0% (<30%):
-    r_rel = _answer_and_submit(svc, repo, "STU_SW", "SDE-R02B", c_right=False, a_right=False)
+    # 1 attempt at 0% on Step 3 (only 1 post-reset attempt -> RELEARN fires first; conceptual & applied both 0%)
+    r_rel = _answer_and_submit(svc, repo, "STU_SW", "SDE-R03B", c_right=False, a_right=False)
     assert r_rel["score_percentage"] == 0.0
     assert r_rel["offer"] is not None
     assert r_rel["offer"]["kind"] == "relearn"
     assert len(r_rel["offer"]["payload"]["weak_subtopics"]) >= 1
 
-    # Higher priority SWITCH (e.g. C from applied < 50 on Step 4) expires older pending RELEARN offer!
+    # 2nd consecutive applied fail (0% on S3 + 0% on S4) -> SWITCH to C (higher priority expires older pending RELEARN offer)
     r_exp = _answer_and_submit(svc, repo, "STU_SW", "SDE-R04B", c_right=True, a_right=False)
     assert r_exp["offer"] is not None and r_exp["offer"]["kind"] == "switch"
     assert r_exp["offer"]["payload"]["target_tier"] == "C"
@@ -234,8 +282,9 @@ def test_switch_offer_tiers_never_repeat_active_tier_and_relearn_priority(adapti
 
 def test_step27_excluded_return_streak_and_reset_on_decline(adaptive_svc):
     svc, repo = adaptive_svc
-    # Switch student to C first (applied weak)
-    r0 = _answer_and_submit(svc, repo, "STU_RET", "SDE-R01A", c_right=True, a_right=False)
+    # Switch student to C first (2 consecutive applied weak tests)
+    assert _answer_and_submit(svc, repo, "STU_RET", "SDE-R01A", c_right=True, a_right=False)["offer"] is None
+    r0 = _answer_and_submit(svc, repo, "STU_RET", "SDE-R03A", c_right=True, a_right=False)
     off = r0["offer"]
     assert off["kind"] == "switch" and off["payload"]["target_tier"] == "C"
     adaptive_routing_service.accept_offer("STU_RET", off["offer_id"], submitted_attempts=svc.get_student_attempts_snapshot("STU_RET"))
@@ -246,14 +295,14 @@ def test_step27_excluded_return_streak_and_reset_on_decline(adaptive_svc):
     _answer_and_submit(svc, repo, "STU_RET", "SDE-R27C", c_right=True, a_right=True)
     assert adaptive_routing_service.get_adaptive_state("STU_RET", svc.get_student_attempts_snapshot("STU_RET"))["streak_count"] == 0
 
-    # Two passing steps (< 3 streak)
-    _answer_and_submit(svc, repo, "STU_RET", "SDE-R02C", c_right=True, a_right=True)
-    _answer_and_submit(svc, repo, "STU_RET", "SDE-R03C", c_right=True, a_right=True)
-    assert adaptive_routing_service.get_adaptive_state("STU_RET", svc.get_student_attempts_snapshot("STU_RET"))["streak_count"] == 2
+    # 1 passing step (< STREAK_LEN=2) -> no offer yet
+    r1 = _answer_and_submit(svc, repo, "STU_RET", "SDE-R02C", c_right=True, a_right=True)
+    assert r1["offer"] is None
+    assert adaptive_routing_service.get_adaptive_state("STU_RET", svc.get_student_attempts_snapshot("STU_RET"))["streak_count"] == 1
 
-    # 3rd qualifying step >= 60% triggers RETURN to Tier A
-    r3 = _answer_and_submit(svc, repo, "STU_RET", "SDE-R04C", c_right=True, a_right=True)
-    ret_off = r3["offer"]
+    # 2nd qualifying step >= 60% triggers RETURN to Tier A
+    r2 = _answer_and_submit(svc, repo, "STU_RET", "SDE-R04C", c_right=True, a_right=True)
+    ret_off = r2["offer"]
     assert ret_off is not None and ret_off["kind"] == "return"
     assert ret_off["payload"]["target_tier"] == "A"
 
@@ -271,8 +320,9 @@ def test_step27_excluded_return_streak_and_reset_on_decline(adaptive_svc):
 
 def test_relearn_revision_state_lifted_by_retake_or_manual_complete(adaptive_svc):
     svc, repo = adaptive_svc
-    # Put student on Tier B so Step 2 0% triggers RELEARN directly
-    r0 = _answer_and_submit(svc, repo, "STU_REV", "SDE-R01A", c_right=False, a_right=True)
+    # Switch to Tier B via 2 qualifying conceptual fails, then accept B
+    _answer_and_submit(svc, repo, "STU_REV", "SDE-R01A", c_right=False, a_right=True)
+    r0 = _answer_and_submit(svc, repo, "STU_REV", "SDE-R03A", c_right=False, a_right=True)
     adaptive_routing_service.accept_offer("STU_REV", r0["offer"]["offer_id"], svc.get_student_attempts_snapshot("STU_REV"))
 
     r_rel = _answer_and_submit(svc, repo, "STU_REV", "SDE-R02B", c_right=False, a_right=False)
