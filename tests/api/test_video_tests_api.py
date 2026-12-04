@@ -162,6 +162,10 @@ def test_video_test_api_end_to_end_and_ownership(api_setup):
     assert rev["unattempted_count"] == 0
     assert rev["idempotent_replay"] is False
     assert all("explanation" in q and q["explanation"] for q in rev["questions"])
+    assert all(
+        "source_name" not in q and "source_url" not in q and "licence" not in q
+        for q in rev["questions"]
+    )
 
     # Idempotent resubmit
     r_sub2 = client.post(

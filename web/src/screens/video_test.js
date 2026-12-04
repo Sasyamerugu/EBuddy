@@ -1,5 +1,5 @@
 import { api } from '../api/client.js';
-import { badge, empty, errorBox, esc, link, needStudent, pageHeader, plural, ring, section, stat } from '../ui.js';
+import { badge, empty, errorBox, esc, needStudent, pageHeader, plural, ring, section, stat } from '../ui.js';
 
 const LETTERS = ['A', 'B', 'C', 'D'];
 
@@ -699,7 +699,6 @@ export function renderVideoTest(container, state, navigate) {
                     ${q.explanation_generated ? '<span class="chip">Generated rationale</span>' : ''}
                   </div>
                   <div class="small">${formatRichText(q.explanation || 'No explanation provided.')}</div>
-                  ${q.source_name ? `<div class="vt-source small muted">Source: ${q.source_url ? link(q.source_url, q.source_name) : esc(q.source_name)}${q.licence ? ` (${esc(q.licence)})` : ''}</div>` : ''}
                 </div>
               </article>
             `).join('') : empty(`No ${filter} questions in this attempt.`)}

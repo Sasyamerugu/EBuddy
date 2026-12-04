@@ -782,9 +782,6 @@ class VideoTestService:
                 "marked_for_review": bool(ans.get("marked_for_review", False)),
                 "explanation": q.get("explanation", ""),
                 "explanation_generated": bool(q.get("explanation_generated", False)),
-                "source_name": q.get("source_name", ""),
-                "source_url": q.get("source_url", ""),
-                "licence": q.get("licence", ""),
                 "options": options_out,
                 "concepts": [
                     {
