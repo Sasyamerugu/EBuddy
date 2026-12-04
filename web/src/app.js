@@ -19,6 +19,7 @@ import { store, esc, badge, TAG_LABELS, STAGES, setSkillNames, setResourceNames,
 import { celebrate } from './buddy.js';
 import { syncWorkspace } from './workspace.js';
 import { setTrackerStudent } from './tracker.js';
+import { syncLoopNav } from './loopnav.js';
 
 const state = { studentId: store.get('ebuddy_student_id') || null, profile: null, activeRoute: '#home' };
 
@@ -85,6 +86,7 @@ export function refreshPill() {
   document.getElementById('sw-meta').textContent = p
     ? `${branch(p.programme_id)} · Sem ${p.current_semester} · ${p.goal_family}`
     : 'Sign up or try a sample';
+  syncLoopNav(document.body.dataset.stage, p);
 }
 state.refreshPill = refreshPill;
 

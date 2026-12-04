@@ -494,3 +494,214 @@ body[data-stage] { --pop: var(--stage); }
 .done-btn { border: 1.5px solid var(--border-strong); transition: transform var(--t-press), border-color var(--t-state), background var(--t-state); }
 .done-btn:hover { border-color: var(--text-main); }
 .done-btn:active { transform: scale(.94); }
+
+/* =================================================================== VIBRANT PASS
+ * The mocks get their energy from solid blocks of loop colour, not outlines. Same layouts, same content:
+ * page heads become a solid block in the screen's stage colour, stat tiles and home cards are filled,
+ * sign-up steps each wear their own colour, and three global controls (scrubber, ask-or-jump, loop dial)
+ * are drawn by loopnav.js.
+ * =================================================================== */
+
+/* ------------------------------------------------------------------ page heads: a solid stage-colour hero */
+.page-head, .screen-header, .signup-head {
+  position: relative; isolation: isolate; overflow: hidden;
+  background: var(--stage); color: var(--on-stage);
+  border: 2px solid var(--ink); border-radius: 24px; padding: 26px 28px 24px; margin-bottom: 22px;
+  animation: lp-rise var(--t-enter) var(--ease-snap) backwards;
+}
+.page-head::after, .screen-header::after, .signup-head::after {
+  content: ""; position: absolute; z-index: -1; right: -70px; top: -110px; width: 320px; height: 320px; border-radius: 50%;
+  border: 44px solid color-mix(in oklab, var(--on-stage) 11%, transparent);
+  animation: lp-orbit 18s linear infinite;
+}
+.page-head h2, .screen-header h2, .signup-head h2, .content-container .page-head h2:not(.ld-display) { color: inherit; }
+.page-head .subtitle, .screen-header .subtitle, .screen-header p, .signup-head p { color: color-mix(in oklab, var(--on-stage) 80%, transparent); }
+.page-head .eyebrow, .signup-head .eyebrow { color: inherit; opacity: .88; }
+.page-head .eyebrow::before, .signup-head .eyebrow::before { background: var(--on-stage); animation: none; }
+.page-head .btn-outline, .page-head .btn-secondary, .screen-header .btn-outline { background: var(--cream); color: var(--ink); border-color: var(--ink); }
+.page-head .btn-primary, .screen-header .btn-primary { background: var(--ink); color: var(--cream); border-color: var(--ink); }
+.page-head .btn-primary:hover, .screen-header .btn-primary:hover { box-shadow: 4px 4px 0 var(--cream); }
+.page-head .badge-neutral { background: color-mix(in oklab, var(--on-stage) 16%, transparent); color: inherit; }
+.page-head a:not(.btn), .screen-header a:not(.btn) { color: inherit; }
+@keyframes lp-orbit { to { transform: rotate(360deg) translateX(12px); } }
+
+/* ------------------------------------------------------------------ stat tiles: filled, each its own loop colour */
+.stat { --c: var(--s-personalise); --on: var(--cream); background: var(--c); color: var(--on); border: 2px solid var(--ink); border-radius: 20px; box-shadow: none;
+  transition: transform var(--t-state) var(--ease-spring), box-shadow var(--t-state); }
+.stat:nth-child(6n+2) { --c: var(--s-learn); --on: var(--ink); }
+.stat:nth-child(6n+3) { --c: var(--s-mastery); --on: var(--ink); }
+.stat:nth-child(6n+4) { --c: var(--s-adapt); --on: var(--ink); }
+.stat:nth-child(6n+5) { --c: var(--s-assess); --on: var(--ink); }
+.stat:nth-child(6n+6) { --c: var(--s-practise); --on: var(--ink); }
+.stat .label, .stat .value, .stat .sub { color: inherit; }
+.stat .label, .stat .sub { opacity: .82; }
+.stat:hover { transform: translate(-3px, -3px) rotate(-.4deg); box-shadow: 5px 5px 0 var(--ink); }
+.stat-row > .stat { animation: lp-rise var(--t-enter) var(--ease-snap) backwards; }
+.stat-row > .stat:nth-child(2) { animation-delay: 60ms; } .stat-row > .stat:nth-child(3) { animation-delay: 120ms; } .stat-row > .stat:nth-child(4) { animation-delay: 180ms; }
+
+/* ------------------------------------------------------------------ Home: the next step is a pink "now" block; the three cards are solid */
+.next-card { background: var(--s-learn); color: var(--ink); border: 2px solid var(--ink); box-shadow: 8px 8px 0 var(--ink); position: relative; overflow: hidden; isolation: isolate; padding: 26px 28px; }
+.next-card::after { content: ""; position: absolute; z-index: -1; right: 120px; bottom: -170px; width: 300px; height: 300px; border-radius: 50%; border: 40px solid rgb(20 14 16 / .07); }
+.next-card:hover { color: var(--ink); box-shadow: 11px 11px 0 var(--ink); }
+.next-card h3 { font-size: clamp(1.7rem, 3.2vw, 2.7rem); line-height: .98; }
+.next-card .muted, .next-card .eyebrow { color: rgb(20 14 16 / .74); }
+.next-card .eyebrow::before { background: var(--ink); }
+.next-card .btn-primary { background: var(--ink); border-color: var(--ink); color: var(--cream); min-height: 54px; padding: 0 26px; }
+:root[data-theme="dark"] .next-card { border-color: var(--s-learn); box-shadow: 8px 8px 0 #000; }
+
+.home-card { background: var(--hc); color: var(--hc-on); border: 2px solid var(--ink); }
+.home-card .label { background: var(--ink); color: var(--cream); }
+.home-card .sub { color: inherit; opacity: .82; }
+.home-card .go, .home-card:hover .go { color: inherit; }
+.home-card:hover { color: var(--hc-on); box-shadow: 6px 6px 0 var(--ink); border-color: var(--ink); }
+.home-card .ring circle:first-child, .ring-card .ring circle:first-child { stroke: rgb(20 14 16 / .16); }
+.ring-card .ring circle:last-child { stroke: var(--ink); }
+.ring-card .ring-text, .ring-card .ring-text span { color: var(--ink); }
+
+/* this week: an ink block, like the mock's weekly strip */
+.home-trackers, .engage-row > .card { border: 2px solid var(--ink); }
+.engage-row > .card:first-child { box-shadow: 6px 6px 0 var(--s-assess); }
+.home-trackers { box-shadow: 6px 6px 0 var(--s-adapt); }
+
+/* ------------------------------------------------------------------ sign-up: five colour-coded steps */
+.signup-steps { gap: 8px; }
+.signup-steps li { --c: var(--s-assess); --soft: var(--t-assess); --on: var(--ink);
+  background: var(--soft); border: 2px solid transparent; border-radius: 16px; padding: 10px 12px;
+  transition: transform var(--t-state) var(--ease-spring), background var(--t-state), box-shadow var(--t-state); }
+.signup-steps li:nth-child(2) { --c: var(--s-personalise); --soft: var(--t-personalise); --on: var(--cream); }
+.signup-steps li:nth-child(3) { --c: var(--s-learn); --soft: var(--t-learn); }
+.signup-steps li:nth-child(4) { --c: var(--s-practise); --soft: var(--t-practise); }
+.signup-steps li:nth-child(5) { --c: var(--s-mastery); --soft: var(--t-mastery); }
+.signup-steps li .n { background: var(--c); color: var(--on); }
+.signup-steps li.active { background: var(--c); color: var(--on); border-color: var(--ink); box-shadow: 4px 4px 0 var(--ink); transform: translate(-2px, -2px); }
+.signup-steps li.active strong, .signup-steps li.active small { color: inherit; }
+.signup-steps li.active .n { background: var(--ink); color: var(--cream); }
+.signup-steps li.done { background: var(--soft); border-color: transparent; }
+.signup-steps li.done .n { background: var(--c); color: var(--on); animation: lp-pop .35s var(--ease-spring); }
+.signup-card { border: 2px solid var(--ink); border-radius: 24px; box-shadow: 8px 8px 0 var(--stage); }
+.signup-card h3 { font-family: var(--font-display); font-weight: 900; text-transform: uppercase; letter-spacing: -0.015em; font-size: 1.5rem; }
+
+/* goal families: each family has its colour; picking a goal fills its card */
+.su-family { --fam: var(--s-personalise); --fam-soft: var(--t-personalise); --fam-on: var(--cream); }
+.su-family:nth-of-type(6n+2) { --fam: var(--s-learn); --fam-soft: var(--t-learn); --fam-on: var(--ink); }
+.su-family:nth-of-type(6n+3) { --fam: var(--s-mastery); --fam-soft: var(--t-mastery); --fam-on: var(--ink); }
+.su-family:nth-of-type(6n+4) { --fam: var(--s-adapt); --fam-soft: var(--t-adapt); --fam-on: var(--ink); }
+.su-family:nth-of-type(6n+5) { --fam: var(--s-assess); --fam-soft: var(--t-assess); --fam-on: var(--ink); }
+.su-family:nth-of-type(6n+6) { --fam: var(--s-practise); --fam-soft: var(--t-practise); --fam-on: var(--ink); }
+.su-family-name { display: inline-block; padding: 4px 9px; border-radius: 7px; background: var(--fam); color: var(--fam-on);
+  font-family: var(--font-mono); font-size: 0.62rem; font-weight: 700; letter-spacing: 0.14em; text-transform: uppercase; }
+.su-family .choice.goal { border: 2px solid var(--border-strong); border-radius: 18px; background: var(--bg-surface); }
+.su-family .choice.goal:hover { background: var(--fam-soft); border-color: var(--ink); box-shadow: 4px 4px 0 var(--fam); transform: translate(-2px, -2px); }
+.su-family .choice.goal.on { background: var(--fam); color: var(--fam-on); border-color: var(--ink); box-shadow: 4px 4px 0 var(--ink); }
+.su-family .choice.goal.on span, .su-family .choice.goal.on small, .su-family .choice.goal.on .muted { color: inherit; }
+.choice.not-sure { border-radius: 18px; }
+
+/* ------------------------------------------------------------------ chat: suggestions in loop tints */
+.suggest button:nth-child(4n+1) { background: var(--t-personalise); }
+.suggest button:nth-child(4n+2) { background: var(--t-practise); }
+.suggest button:nth-child(4n+3) { background: var(--t-adapt); }
+.suggest button:nth-child(4n+4) { background: var(--t-assess); }
+.suggest button { border-color: transparent; }
+.suggest button:hover { border-color: var(--ink); background: var(--bg-surface); box-shadow: 4px 4px 0 var(--stage); transform: translate(-2px, -2px); }
+.suggest .tag { font-family: var(--font-mono); letter-spacing: .14em; }
+.chat-side { border: 2px solid var(--ink); }
+.chat-main { border: 2px solid var(--ink); box-shadow: 8px 8px 0 var(--stage); }
+
+/* ------------------------------------------------------------------ plan / learn: coloured semester chips and course codes */
+.sem-chip.current { background: var(--stage); color: var(--on-stage); border-color: var(--ink); box-shadow: 4px 4px 0 var(--ink); }
+.course-code, .course-tile .course-code { background: var(--s-personalise); color: var(--cream); border: 0; border-radius: 7px; padding: 3px 7px; }
+.course-tile, .course-card { border-width: 2px; }
+.pathway { border-width: 2px; }
+.pathway.current { background: var(--t-adapt); }
+
+/* ================================================================== the degree scrubber (top bar) */
+.deg-scrub { flex: 1 1 auto; display: flex; gap: 4px; align-items: flex-end; max-width: 560px; margin: 0 18px; min-width: 0; }
+.deg-scrub[hidden] { display: none; }
+.ds-seg { flex: 1; display: flex; flex-direction: column; gap: 3px; text-decoration: none; color: var(--text-main); min-width: 0; }
+.ds-n { font-family: var(--font-mono); font-size: 0.56rem; font-weight: 700; letter-spacing: .1em; color: var(--text-muted); }
+.ds-bar { position: relative; display: block; height: 12px; border-radius: 4px; transition: transform var(--t-state) var(--ease-spring); }
+.ds-seg.done .ds-bar { background: var(--ink-block); }
+.ds-seg.ahead .ds-bar { border: 1.5px dashed var(--border-strong); }
+.ds-seg.now .ds-bar { border: 2px solid var(--ink-block); background: var(--bg-surface); overflow: visible; }
+.ds-seg.now .ds-bar i { position: absolute; inset: 0 auto 0 0; width: var(--fill, 50%); background: var(--s-personalise); border-radius: 2px; transform-origin: left; animation: lp-fill 1.2s var(--ease-snap) backwards; }
+.ds-seg.now .ds-bar i::after { content: ""; position: absolute; right: -2px; top: -5px; bottom: -5px; width: 3px; border-radius: 2px; background: var(--limit); }
+.ds-you { position: absolute; left: var(--fill, 50%); top: 15px; transform: translateX(-50%); background: var(--limit); color: var(--cream);
+  font-family: var(--font-mono); font-size: 0.5rem; font-weight: 700; letter-spacing: .12em; text-transform: uppercase; padding: 1px 5px; border-radius: 4px; white-space: nowrap; }
+.ds-seg.now .ds-n { color: var(--text-main); }
+.ds-seg:hover .ds-bar { transform: translateY(-2px); }
+.top-nav { gap: 12px; }
+@media (max-width: 1180px) { .deg-scrub { display: none; } }
+
+/* ================================================================== ask or jump */
+.ask-jump { display: inline-flex; align-items: center; gap: 8px; height: 40px; padding: 0 8px 0 14px; border-radius: 999px;
+  border: 1.5px solid var(--border-strong); background: var(--bg-surface); color: var(--text-main); font: inherit; font-weight: 600; font-size: 0.86rem; cursor: pointer;
+  transition: border-color var(--t-state), transform var(--t-press), box-shadow var(--t-state); }
+.ask-jump:hover { border-color: var(--ink-block); box-shadow: 3px 3px 0 var(--stage); }
+.ask-jump:active { transform: scale(.95); }
+.ask-jump kbd, .pal-in kbd { font-family: var(--font-mono); font-size: 0.62rem; font-weight: 700; padding: 2px 7px; border-radius: 6px; background: var(--bg-subtle); color: var(--text-muted); }
+.aj-ico { font-size: 1.05rem; line-height: 1; }
+@media (max-width: 760px) { .ask-jump .aj-t, .ask-jump kbd { display: none; } .ask-jump { padding: 0 12px; } }
+
+.palette { width: min(620px, calc(100vw - 32px)); padding: 0; border: 2px solid var(--ink); border-radius: 24px; background: var(--bg-surface); color: var(--text-main);
+  box-shadow: 10px 10px 0 var(--stage); margin: 12vh auto auto; }
+.palette[open] { animation: lp-drop var(--t-state) var(--ease-spring); }
+.palette::backdrop { background: rgb(20 14 16 / .45); }
+.pal-in { display: flex; align-items: center; gap: 10px; padding: 14px 18px; border-bottom: 1.5px solid var(--border-color); font-size: 1.2rem; }
+.pal-in input, .pal-in input:focus { flex: 1; border: 0; box-shadow: none; padding: 6px 0; font-size: 1.05rem; background: transparent; }
+.pal-list { list-style: none; margin: 0; padding: 8px; max-height: 52vh; overflow: auto; }
+.pal-item { --c: var(--s-assess); display: flex; align-items: center; gap: 12px; padding: 10px 12px; border-radius: 14px; cursor: pointer; transition: background var(--t-state); }
+.pal-item[data-stage="personalise"] { --c: var(--s-personalise); } .pal-item[data-stage="learn"] { --c: var(--s-learn); }
+.pal-item[data-stage="adapt"] { --c: var(--s-adapt); } .pal-item[data-stage="mastery"] { --c: var(--s-mastery); }
+.pal-item[data-stage="home"] { --c: var(--ink-block); }
+.pal-item strong { display: block; font-weight: 700; } .pal-item small { display: block; color: var(--text-muted); font-size: 0.8rem; }
+.pal-dot { width: 26px; height: 26px; flex: none; border-radius: 8px; background: var(--c); }
+.pal-go { margin-left: auto; opacity: 0; font-family: var(--font-mono); transition: opacity var(--t-state); }
+.pal-item.on { background: color-mix(in oklab, var(--c) 22%, var(--bg-surface)); }
+.pal-item.on .pal-go { opacity: .7; }
+.pal-foot { display: flex; justify-content: space-between; gap: 10px; padding: 10px 18px; border-top: 1.5px solid var(--border-color);
+  font-family: var(--font-mono); font-size: 0.6rem; letter-spacing: .1em; text-transform: uppercase; color: var(--text-muted); }
+
+/* ================================================================== the loop dial (bottom right) */
+.loop-dial { position: fixed; right: 22px; bottom: 22px; z-index: 40; width: 64px; height: 64px; }
+body.landing-mode .loop-dial { display: none; }
+.lp-toggle { position: absolute; inset: 0; border-radius: 50%; border: 2px solid var(--ink); cursor: pointer; padding: 0;
+  background: var(--ink); overflow: hidden; display: grid; place-items: center;
+  box-shadow: 4px 4px 0 var(--ink); transition: transform var(--t-state) var(--ease-spring), opacity var(--t-state); }
+.lp-toggle::before { content: ""; position: absolute; inset: 0; animation: lp-spin 24s linear infinite;
+  background: conic-gradient(var(--s-assess) 0 60deg, var(--s-personalise) 0 120deg, var(--s-learn) 0 180deg, var(--s-practise) 0 240deg, var(--s-adapt) 0 300deg, var(--s-mastery) 0 360deg); }
+.lp-toggle .lp-face { position: relative; }
+.lp-toggle:hover { transform: scale(1.08) rotate(-8deg); }
+.lp-face, .lp-hub span { display: grid; place-items: center; width: 30px; height: 30px; margin: auto; border-radius: 50%; background: var(--ink); color: var(--cream);
+  font-family: var(--font-mono); font-size: 0.62rem; font-weight: 700; letter-spacing: -.05em; }
+.lp-svg, .lp-hub, .lp-cap { position: absolute; opacity: 0; pointer-events: none; transition: opacity var(--t-state), transform var(--t-state) var(--ease-spring); }
+.lp-svg { width: 190px; height: 190px; right: 4px; bottom: 4px; transform: scale(.4) rotate(-60deg); transform-origin: 85% 85%; overflow: visible; }
+.lp-hub { right: 59px; bottom: 59px; width: 80px; height: 80px; display: grid; place-items: center; border-radius: 50%; text-decoration: none; transform: scale(.4); transform-origin: 85% 85%; }
+.lp-hub span { width: 60px; height: 60px; font-size: 0.9rem; border: 3px solid var(--bg-surface); }
+.lp-cap { right: 22px; bottom: 206px; font-family: var(--font-mono); font-size: 0.6rem; font-weight: 700; letter-spacing: .14em; text-transform: uppercase;
+  background: var(--ink-block); color: var(--on-ink); padding: 3px 8px; border-radius: 6px; white-space: nowrap; }
+.lp-wedge path { stroke: var(--ink); stroke-width: 2; }
+.lp-wedge text { font-family: var(--font-mono); font-size: 8px; font-weight: 700; letter-spacing: .08em; pointer-events: none; }
+.lp-wedge { transition: transform var(--t-state) var(--ease-spring); outline: none; }
+.lp-wedge:hover, .lp-wedge:focus-visible { transform: translate(calc(var(--dx) * 6px), calc(var(--dy) * 6px)); }
+.lp-wedge.on { transform: translate(calc(var(--dx) * 9px), calc(var(--dy) * 9px)); }
+.lp-wedge.on text { text-decoration: underline; text-decoration-thickness: 1.5px; text-underline-offset: 2px; }
+.loop-dial.open .lp-toggle { opacity: 0; transform: scale(.6) rotate(90deg); pointer-events: none; }
+.loop-dial.open .lp-svg, .loop-dial.open .lp-hub, .loop-dial.open .lp-cap { opacity: 1; pointer-events: auto; transform: none; }
+.loop-dial.open .lp-svg { filter: drop-shadow(5px 5px 0 var(--ink)); }
+@keyframes lp-spin { to { transform: rotate(360deg); } }
+.content-container { padding-bottom: 110px; }
+@media (max-width: 860px) { .loop-dial { right: 14px; bottom: 14px; } }
+@media print { .loop-dial, .deg-scrub, .ask-jump { display: none; } }
+
+/* Home greeting: a saffron block around the companion (Mochi itself is unchanged) */
+.home-greeting.with-buddy { position: relative; isolation: isolate; overflow: hidden; background: var(--s-assess); color: var(--ink);
+  border: 2px solid var(--ink); border-radius: 24px; padding: 22px 26px; margin-bottom: 22px; box-shadow: 8px 8px 0 var(--ink);
+  animation: lp-rise var(--t-enter) var(--ease-snap) backwards; }
+.home-greeting.with-buddy::after { content: ""; position: absolute; z-index: -1; right: -60px; top: -120px; width: 320px; height: 320px; border-radius: 50%;
+  border: 44px solid rgb(20 14 16 / .07); animation: lp-orbit 18s linear infinite; }
+.home-greeting.with-buddy h2, .home-greeting.with-buddy .subtitle, .home-greeting.with-buddy strong, .home-greeting.with-buddy .muted,
+.home-greeting.with-buddy .link-btn, .home-greeting.with-buddy .home-mood-label { color: var(--ink); }
+.home-greeting.with-buddy .subtitle, .home-greeting.with-buddy .muted { opacity: .82; }
+.home-greeting.with-buddy .home-mood-pill { background: var(--cream); color: var(--ink); border-color: var(--ink); }
+.home-greeting.with-buddy .home-mood-pill.on { background: var(--ink); color: var(--cream); }
+:root[data-theme="dark"] .home-greeting.with-buddy { box-shadow: 8px 8px 0 #000; }
