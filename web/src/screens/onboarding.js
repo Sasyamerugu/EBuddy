@@ -84,6 +84,7 @@ export function renderOnboarding(container, state, navigate) {
         try {
           const p = await api.selectStudent(id, goalId);
           state.studentId = id; state.profile = p; store.set('ebuddy_student_id', id); state.refreshPill();
+          if (goalId && p.goal_family === 'MBA') { navigate('#mba'); return; }  // just switched to MBA
           box.innerHTML = `<div class="card picked"><div class="eyebrow">Selected profile</div>
             <h3>${esc(p.name)} <span class="muted small">${esc(p.student_id)}</span></h3>
             <p>${esc(p.programme_id)} • Year ${p.year}, Semester ${p.current_semester} • CGPA ${Number(p.cgpa).toFixed(2)} • ${p.completed_count} courses completed${p.backlog_courses.length ? ` • backlog: ${esc(p.backlog_courses.join(', '))}` : ''}</p>
@@ -91,7 +92,7 @@ export function renderOnboarding(container, state, navigate) {
             <p class="small">Evidence ledger: ${badge(p.evidence_by_tier.strong + ' strong', 'success')} ${badge(p.evidence_by_tier.medium + ' medium', 'info')} ${badge(p.evidence_by_tier.weak + ' weak (self-declared)', 'warning')} • Weekly cap ${p.weekly_hours_cap ?? 'not set'} h${p.credit_cap ? ` • Credit cap ${p.credit_cap}` : ''} • Roadmap v${p.plan_version}</p>
             <p class="pill-row" style="margin:6px 0;">${tagBadges(p.edge_case_tags)}</p>
             <div class="filters"><select id="sw-goal">${goalOpts(p.programme_id)}</select><button class="btn btn-outline" id="sw-btn">Switch goal (keeps evidence)</button>
-              <a class="btn btn-primary" href="#home">Open dashboard →</a><a class="btn btn-outline" href="#plan">Roadmap</a><a class="btn btn-outline" href="#diagnostic">Take diagnostic</a></div></div>`;
+              ${p.goal_family === 'MBA' ? '<a class="btn btn-primary" href="#mba">Open Core to MBA →</a>' : ''}<a class="btn btn-primary" href="#home">Open dashboard →</a><a class="btn btn-outline" href="#plan">Roadmap</a><a class="btn btn-outline" href="#diagnostic">Take diagnostic</a></div></div>`;
           box.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
           document.getElementById('sw-goal').value = p.goal_id;
           document.getElementById('sw-btn').addEventListener('click', () => pick(id, document.getElementById('sw-goal').value));
@@ -113,7 +114,7 @@ export function renderOnboarding(container, state, navigate) {
             aims: val('n-int') ? `Interested in ${val('n-int')}` : null
           });
           state.studentId = p.student_id; state.profile = p; store.set('ebuddy_student_id', p.student_id); state.refreshPill();
-          navigate('#plan');
+          navigate(p.goal_family === 'MBA' ? '#mba' : '#plan');
         } catch (err) { msg.innerHTML = errorBox(err); }
       });
     } catch (err) { body.innerHTML = errorBox(err); }

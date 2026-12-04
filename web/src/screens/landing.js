@@ -241,7 +241,8 @@ export function renderLanding(container, state, navigate) {
   // "Start on this path" remembers the family so the sign-up can preselect a goal from it
   root.querySelectorAll('[data-path-start]').forEach((b) => b.addEventListener('click', () => {
     try { sessionStorage.setItem('ebuddy_signup_family', b.dataset.pathStart); } catch (e) { /* storage blocked */ }
-    navigate(hasStudent ? '#pathways' : '#start');
+    const mine = b.dataset.pathStart === 'MBA' ? '#mba' : '#pathways';
+    navigate(hasStudent ? mine : '#start');
   }));
 
   // real goal names per family, from both branches
