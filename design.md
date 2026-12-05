@@ -135,7 +135,7 @@ A short summary: what changed (screens and files), which PS requirements it cove
 These are built and agreed. Keep them unless the PS requires otherwise.
 
 **Welcome page (`#welcome`)**
-- **Top bar:** logo, three page links (How it works, Career paths, For reviewers), Calm, and light/dark. Its "Open my plan" button appears only after the hero's own button has scrolled away.
+- **Top bar:** logo, two page links (How it works, Career paths), Calm, and light/dark. Its "Open my plan" button appears only after the hero's own button has scrolled away.
 - **Hero:** the headline's second line types itself and cycles through "Your pace.", "Your goal." and "Your mood.". Under the buttons, a loop strip (Assess, Plan, Learn, Practise, Adapt, Prove) lights the step being shown.
 - **Mochi's stage:** a solid cobalt panel frames Mochi, placed from Mochi's resting position every frame. On its corners sit the four steps a new student goes through: 1 Check my level, 2 Your plan, 3 Adapt, 4 Prove it. Dashed lines run from Mochi to the cards. The steps take turns; Mochi types what the current step does in a message card, after a short "thinking" pause.
 - **The stage travels with Mochi:** cobalt in the hero, the lit step's colour in How it works, dark in the career deck (where the page takes each path's colour and the path number slides in), mint at the end. Colour changes are flat cross-fades.
@@ -143,6 +143,14 @@ These are built and agreed. Keep them unless the PS requires otherwise.
 - **How it works:** the four rows light up in turn, each in its own colour, with a bar running along the lit row. After the last one the page moves on to the career paths, under the rule in §4.
 - **Career deck:** one pinned, stacked deck of the eight paths. Scrolling, the arrow keys or the index brings the next card forward.
 - **Phones:** Mochi above the words; no panel, cards or loop strip.
+
+**Flow into the app**
+- There is no reviewers page. Once a student is chosen (a sample student or a new profile), the app opens on that student's dashboard and every later visit returns there.
+- From the dashboard, the logo goes back to the welcome page, and the sidebar footer offers New profile, Switch student and Admin. Nothing else sits between the student and their own screens.
+
+**Home (the dashboard)**
+- Under the greeting, a quiet four-stop loop rail (Check my level, My plan, Learn & practise, Prove it) shows each stop's real status. The stop that "Your next step" points at is filled solid; finished stops carry a tick. It stays quieter than the next-step card, which remains the one loud section.
+- Rings draw to their value and numbers count up once on load. A tick anywhere moves the trackers from their old value to the new one. Calm mode and reduced motion show the final state at once.
 
 **App shell (every app screen)**
 - The degree scrubber (S1–S8, "you" marker, how far into the term), Ask or jump (`/`), and the loop dial, whose Adapt sector opens the plan's two-futures section.

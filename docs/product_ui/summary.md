@@ -65,7 +65,7 @@ All design tokens and overrides live in `web/src/design/loop.css`, loaded last a
 - **Degree scrubber** in the top bar shows S1 to S8 as done, now (with a "you" marker and how far into the term) and ahead.
 - **Ask or jump** (press `/`) jumps to any page or sends the words to the buddy. It also lists *If a quiz goes well or badly*.
 - **Loop dial** (bottom right) has the six loop stages, with Mochi as Home. Opening it blurs the page slightly. Its **Adapt** sector now opens the plan's two-futures section (it used to point at Career pathways).
-- **Sidebar footer** shows four clear links (New profile, Switch student, Admin, For reviewers) and the data note.
+- **Sidebar footer** shows three clear links (New profile, Switch student, Admin) and the data note. There is no reviewers page: once a student is chosen, the app opens on that student's dashboard.
 - **No flash on refresh.** The page shows plain paper until the router has picked the screen (with a 4-second failsafe). Before, the router waited up to 1.5 s for skill names, so a refresh showed the empty sidebar and frame first.
 - **Dark mode:** amber link colour applies only inside app screens. It had been turning the landing page's "Open my plan" amber on cream.
 

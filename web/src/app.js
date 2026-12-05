@@ -1,4 +1,4 @@
-import { renderHome, renderReviewers } from './screens/home.js';
+import { renderHome } from './screens/home.js';
 import { renderOnboarding } from './screens/onboarding.js';
 import { renderDiagnostic } from './screens/diagnostic.js';
 import { renderPlan } from './screens/plan.js';
@@ -42,7 +42,6 @@ const routes = {
   '#pw-startup': { title: 'Career pathways', render: (c, s, n) => renderPathways(c, s, n, 'startup'), nav: '#pathways' },
   '#mba': { title: 'Core to MBA', render: renderMBA, nav: '#pathways' },
   '#mtech': { title: 'Higher studies (M.Tech)', render: renderMTechScreen, nav: '#pathways' },
-  '#reviewers': { title: 'For reviewers', render: renderReviewers },
   '#admin': { title: 'Admin', render: renderAdmin }
 };
 

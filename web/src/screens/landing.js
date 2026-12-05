@@ -323,7 +323,7 @@ export function renderLanding(container, state, navigate) {
           <a class="ld-btn solid" href="${startHref}">${startText} →</a>
           <a class="ld-btn ghost" href="#onboard">Explore a sample student</a>
         </div>
-        <p class="ld-foot">All students in this demo are made-up sample profiles. <a href="#reviewers">For reviewers</a></p>
+        <p class="ld-foot">All students in this demo are made-up sample profiles.</p>
       </div>
     </section>
   </div>`;

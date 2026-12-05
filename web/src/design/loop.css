@@ -698,12 +698,12 @@ body.landing-mode .loop-dial { display: none; }
 /* ------------------------------------------------------------------ dark mode: warm cream text, amber links, no cold greys */
 :root[data-theme="dark"] .msg-assistant .msg-bubble, :root[data-theme="dark"] .alert, :root[data-theme="dark"] .tag-skill,
 :root[data-theme="dark"] .badge-neutral { color: var(--text-main); }
-:root[data-theme="dark"] body:not(.landing-mode) .content-container a:not(.btn):not(.home-card):not(.next-card):not(.sem-chip):not(.ws-group),
+:root[data-theme="dark"] body:not(.landing-mode) .content-container a:not(.btn):not(.home-card):not(.next-card):not(.sem-chip):not(.ws-group):not(.hl-step),
 :root[data-theme="dark"] .link-btn { color: #F3C98B; }
 :root[data-theme="dark"] .page-head .subtitle, :root[data-theme="dark"] .screen-header p { color: color-mix(in oklab, var(--on-stage) 88%, transparent); }
 :root[data-theme="dark"] .page-head a:not(.btn), :root[data-theme="dark"] .screen-header a:not(.btn) { color: inherit; }
 @media (prefers-color-scheme: dark) {
-  :root:not([data-theme="light"]) body:not(.landing-mode) .content-container a:not(.btn):not(.home-card):not(.next-card):not(.sem-chip):not(.ws-group),
+  :root:not([data-theme="light"]) body:not(.landing-mode) .content-container a:not(.btn):not(.home-card):not(.next-card):not(.sem-chip):not(.ws-group):not(.hl-step),
   :root:not([data-theme="light"]) .link-btn { color: #F3C98B; }
 }
 
@@ -1254,7 +1254,66 @@ html[data-calm="on"] .ld-caret { display: none; }
 .ws-switch a { font-family: var(--font-sans); text-transform: none; letter-spacing: 0; font-size: 0.8rem; font-weight: 700; white-space: nowrap; padding: 8px 4px; }
 /* phones: the hero keeps to its words and buttons; the loop strip lives in the app's dial instead */
 @media (max-width: 860px) { .ld-loop-cap, .ld-loop { display: none; } }
-/* sidebar footer: three actions in a row, the reviewers' page as a small text link beside the data note */
+/* sidebar footer: three actions in a row above the data note */
 .sidebar-footer .sf-links a:last-child { grid-column: span 2; }
 .sidebar-footer .sf-meta .sf-small { display: inline; min-height: 0; padding: 0; border: 0; border-radius: 0; background: none; color: inherit; text-decoration: underline; text-underline-offset: 2px; }
 .sidebar-footer .sf-meta .sf-small:hover { color: var(--text-main); background: none; }
+
+/* ===================================================================
+ * HOME: THE LOOP AT A GLANCE
+ * Four stops with their real status. The stop "Your next step" points at is solid; finished stops carry a tick.
+ * It is a map, so it stays quieter than the next-step card below it: no offset block, no looping motion.
+ * =================================================================== */
+.home-loop { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 12px; margin: 20px 0 24px; }
+.hl-step {
+  --hl: var(--s-assess); --hl-on: var(--ink);
+  position: relative; display: flex; align-items: center; gap: 12px; min-width: 0;
+  padding: 12px 16px; border: 1.5px solid var(--border-strong); border-radius: var(--radius-md);
+  background: var(--bg-surface); color: var(--text-main); text-decoration: none;
+  transition: border-color var(--t-state) var(--ease-snap), transform var(--t-state) var(--ease-spring);
+}
+.hl-plan { --hl: var(--s-personalise); --hl-on: var(--cream); }
+.hl-learn { --hl: var(--s-learn); }
+.hl-prove { --hl: var(--s-mastery); }
+.hl-step:hover { border-color: var(--text-main); color: var(--text-main); transform: translateY(-2px); }
+.hl-step:active { transform: scale(.98); transition-duration: var(--t-press); }
+.hl-step:focus-visible { outline: 2px solid var(--text-main); outline-offset: 2px; }
+/* the thread between stops: ink once the stop before it is finished */
+.hl-step + .hl-step::before {
+  content: ''; position: absolute; left: -14px; top: 50%; width: 12px; height: 2px; border-radius: 2px; background: var(--border-strong);
+}
+.hl-step.is-done + .hl-step::before { background: var(--text-main); }
+.hl-n {
+  flex: none; display: grid; place-items: center; width: 32px; height: 32px; border-radius: 999px;
+  border: 1.5px solid var(--hl); font-family: var(--font-mono); font-size: 0.8rem; font-weight: 800; color: var(--text-main);
+}
+.hl-body { display: grid; gap: 2px; min-width: 0; }
+.hl-t { font-weight: 800; font-size: 0.9rem; line-height: 1.25; }
+.hl-s { font-size: 0.76rem; line-height: 1.3; color: var(--text-muted); }
+.hl-step.is-done .hl-n { background: var(--hl); border-color: var(--hl); color: var(--hl-on); animation: hl-tick .42s var(--ease-spring) backwards; }
+.hl-step:nth-child(2) .hl-n { animation-delay: 80ms; }
+.hl-step:nth-child(3) .hl-n { animation-delay: 160ms; }
+.hl-step:nth-child(4) .hl-n { animation-delay: 240ms; }
+/* selected = solid fill */
+.hl-step.is-now { background: var(--hl); border-color: var(--hl); color: var(--hl-on); }
+.hl-step.is-now:hover { border-color: var(--text-main); color: var(--hl-on); }
+.hl-step.is-now .hl-n { background: var(--hl-on); border-color: var(--hl-on); color: var(--hl); }
+.hl-step.is-now .hl-s { color: inherit; opacity: .85; }
+.hl-tag {
+  display: inline-block; margin-left: 4px; padding: 2px 6px; border-radius: 6px; vertical-align: 2px;
+  background: var(--hl-on); color: var(--hl); font-family: var(--font-mono); font-style: normal;
+  font-size: 0.56rem; font-weight: 800; letter-spacing: 0.12em; text-transform: uppercase;
+}
+@keyframes hl-tick { from { transform: scale(.6); opacity: 0; } to { transform: none; opacity: 1; } }
+@media (max-width: 1100px) and (min-width: 861px) { .hl-step { padding: 12px; gap: 8px; } .hl-n { width: 28px; height: 28px; } }
+@media (max-width: 860px) {
+  .home-loop { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; margin: 16px 0 20px; }
+  .hl-step { padding: 12px; gap: 8px; }
+  .hl-step + .hl-step::before { display: none; }
+}
+/* phones: the screen name stays one word on one line; the student pill gives way instead */
+@media (max-width: 640px) {
+  .top-nav h1 { font-size: 1rem; white-space: nowrap; flex: none; }
+  .switcher-btn { min-width: 0; }
+  .switcher-btn .switcher-name { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+}
