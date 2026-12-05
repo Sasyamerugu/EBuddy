@@ -198,15 +198,15 @@ Behaviour API clients should know:
 | `data/seed/student/` | 75 synthetic profiles: transcript with grades, goals, declared interests, evidence with reliability tier, constraints |
 | `data/seed/personas/<id>/students.csv` | Per-persona rosters used by the conformance tests |
 | `data/seed/core_to_core`, `mba`, `core_to_mba`, `core_to_mtech` | Feature-module seeds from earlier work |
-| `data/seed/video_tests/` | Canonical SDE concepts (35), verified 4-option MCQs (510, MIT + CC BY 4.0 Generated, `NOTICE.md`), `video_concept_map.json` (102 Excel-step links across 105 playlists), and `video_tests.json` (35 step pools; 30 published `pool>=12` & `>=2`/sub-topic, 5 unpublished) |
+| `data/seed/video_tests/` | Canonical concepts (55: 35 SDE + 20 DA), verified 4-option MCQs (758: MIT + `CC BY 4.0 (Generated)` + 28 legacy DA items with `origin not recorded`, `NOTICE.md`), `video_concept_map.json` (156 Excel-step links across 165 playlists), and `video_tests.json` (55 step pools; 34/35 SDE published, 18/20 DA published) |
 | `sde/`, `da/`, `aiml/` | Career tracks: `data/` (source workbooks), `scripts/` (pipelines), `output/{curriculum,events,quiz}/` (generated CSVs read by the app) |
 
 Career tracks as loaded by `app/kb/track_repo.py`:
 
 | Track | Phases | Resources | Events | Assessment material |
 |---|---|---|---|---|
-| SDE | 8 | 105 | 41 | 1,193 unique practice problems (links) |
-| Data Analyst | 5 | 23 | 35 | 47-question bank |
+| SDE | 8 | 105 | 41 | 1,193 unique practice problems (links) + 34 published step MCQ pools |
+| Data Analyst | 5 | 60 (20 steps × A/B/C) | 35 | 47-question bank + 18 published step MCQ pools |
 | AI/ML | 6 | 55 | 62 | none yet |
 
 Regenerate the track CSVs from their workbooks, or the profiles:
@@ -542,7 +542,7 @@ app/
   templates/, static/   older server-rendered pages
 web/           web app (vanilla JS modules, no build step): src/screens/*.js (including video_test.js), src/buddy.js (in-app eBuddy, celebrations),
                src/landing/ (3D mascot), src/design/{tokens,style,theme,landing}.css
-migrations/    reversible SQL migrations (001..003: video_mcq_tests, verification_metadata, step_pool_tests)
+migrations/    reversible SQL migrations (001..005: video_mcq_tests, verification_metadata, step_pool_tests, adaptive_routing, track_adaptive_routing)
 report/ product/ end-term report and UX design document
 demo/          demo video (not tracked)
 data/raw/      source material
@@ -727,12 +727,12 @@ $response | ConvertTo-Json -Depth 5
 
 ---
 
-## 14. Video-Wise MCQ Tests (`SDE` scope, roadmap-step driven)
+## 14. Video-Wise MCQ Tests (`SDE` & `Data Analyst`, roadmap-step driven)
 
-Each step in [`data/source/SDE_Prep_Roadmap_with_Playlists.xlsx`](data/source/SDE_Prep_Roadmap_with_Playlists.xlsx) (`35` steps, `105` A/B/C playlists) maps deterministically (`Step -> Concept -> Verified Step Pool`) to a shared step checkpoint quiz (`kb.video_test`, `STEST_SDE_01`..`STEST_SDE_35`). Playlists `A`, `B`, and `C` of the same step share one pool (`15–20` MCQs) and attempt history, drawing a balanced `10`-question subset across all Excel sub-topics (~40% easy / ~40% medium / ~20% hard, with Step 1/Step 28 language filtering) on each attempt. Submitting updates `topic_test` skill evidence and re-plans.
+Each step in [`data/source/SDE_Prep_Roadmap_with_Playlists.xlsx`](data/source/SDE_Prep_Roadmap_with_Playlists.xlsx) (`35` steps, `105` A/B/C playlists) and [`data/source/Data_Analyst_Roadmap_with_Playlists.xlsx`](data/source/Data_Analyst_Roadmap_with_Playlists.xlsx) (`20` steps, `60` A/B/C playlists; optional full courses listed in the workbook's `Notes` sheet are not part of the tiered A/B/C pools) maps deterministically (`Step -> Concept -> Verified Step Pool`) to one shared step checkpoint quiz (`kb.video_test`: `STEST_SDE_01`..`STEST_SDE_35` and `STEST_DA_01`..`STEST_DA_20`). Playlists `A`, `B`, and `C` of the same step share one pool (`15–20` MCQs) and attempt history, drawing a balanced `10`-question subset across all Excel sub-topics (~40% easy / ~40% medium / ~20% hard, with SDE Step 1/Step 28 language filtering) on each attempt. Submitting updates `topic_test` skill evidence and re-plans.
 
 ### Schema, Migrations & Seeding
-- Reversible SQL migrations `001`–`003` in `migrations/` (also mirrored in `docker/init.sql`) define `kb.concept`, `kb.mcq_question` (with `sub_topic`, `language_tag`, and provenance/verification columns), `kb.mcq_option` (single-correct partial unique index `uq_mcq_one_correct_option`), `kb.mcq_question_concept`, `kb.video_concept_map`, `kb.video_test` (`step_number`, `subtopics`, `draw_count`, `test_mode`), `kb.video_test_question`, `student.video_test_attempt`, and `student.video_test_attempt_answer`.
+- Reversible SQL migrations `001`–`005` in `migrations/` (also mirrored in `docker/init.sql`) define `kb.concept`, `kb.mcq_question` (with `sub_topic`, `language_tag`, `question_type`, and provenance/verification columns), `kb.mcq_option` (single-correct partial unique index `uq_mcq_one_correct_option`), `kb.mcq_question_concept`, `kb.video_concept_map`, `kb.video_test` (`step_number`, `subtopics`, `draw_count`, `test_mode`), `kb.video_test_question`, `student.video_test_attempt`, `student.video_test_attempt_answer`, and track-partitioned (`track_id IN ('sde', 'da')`) `student.student_tier`, `student.student_offer`, and `student.student_revision`.
 - Apply migrations or validate seed files:
 
 ```bash
@@ -741,11 +741,17 @@ python scripts/migrate_video_tests.py --up
 python scripts/seed_video_tests.py --validate-only
 ```
 
-### Question Sourcing, Haiku Guard, Cache & Publish Gate
-- Permissive & attribution-documented question sources (`322` open-repo MCQs carrying `source_name`, `source_url`, `licence`, `copyright_holder`, plus `data/seed/video_tests/NOTICE.md`; zero `CC BY-NC` / `CC BY-SA` items remain): `OpenDSA (Virginia Tech)` (`MIT`), `tuandunghcmut/coding-mcq-reasoning` (`mit` metadata / upstream CodeMMLU provenance noted in `NOTICE.md`), `anu1436/Python_MCQ_Quiz` (`MIT`), plus verified original concept/sub-topic MCQs (`EBuddy Concept Assessment Bank`, `195` `CC BY 4.0 (Generated)` — code/trace questions executed in isolated Python and conceptual items verified by independent blind-solver consensus).
-- **Configurable Claude Haiku script guard (`MCQ_ALLOW_NON_HAIKU`):** By default (`MCQ_ALLOW_NON_HAIKU=false`), all uncached LLM calls made by curation scripts (`scripts/mcq_llm_pipeline.py`, `scripts/fill_step_pools.py`, `scripts/scrape_sde_mcqs.py`) must use Claude Haiku (`MCQ_LLM_MODEL=anthropic/claude-haiku-4-5-20251001`) with a valid `ANTHROPIC_API_KEY` (or `MCQ_LLM_API_KEY`), failing immediately with `RuntimeError` if another model or non-Anthropic key is configured. Setting `MCQ_ALLOW_NON_HAIKU=true` permits the scripts to use the configured `LLM_MODEL` / `LLM_API_KEY` (still rejecting `fake` or missing credentials).
+### Question Sourcing, DA Quiz Bank Build, Haiku Guard, Cache & Publish Gate
+- **Sources & licences (`758` active MCQs across SDE + DA, see [`data/seed/video_tests/NOTICE.md`](data/seed/video_tests/NOTICE.md); zero `CC BY-NC` / `CC BY-SA` items):**
+  - Open-repo SDE/shared items (`322` items, `MIT` / `MIT` metadata): `OpenDSA (Virginia Tech)` (`99`), `tuandunghcmut/coding-mcq-reasoning` (`218`, upstream CodeMMLU provenance noted in `NOTICE.md`), `anu1436/Python_MCQ_Quiz` (`5`).
+  - Verified generated concept/sub-topic gap items (`EBuddy Concept Assessment Bank`, `408` `CC BY 4.0 (Generated)`: `195` SDE + `213` DA).
+  - Imported legacy DA items (`28` `MCQ_DA_L_*` items from `da/archive/legacy_roadmap/data/Data_Analyst_Questions.xlsx`, blind-verified via `dual_llm_consensus`): stored with `source_name="legacy project data (origin not recorded)"` and `licence="origin not recorded"` because the archived workbook does not record an author or licence.
+- **Verification methods recorded per question:** SQL items are verified via SQLite execution + blind consensus (`sql_sqlite_exec+dual_llm_consensus`), Python/NumPy/Pandas code-trace items via isolated Python execution + blind consensus (`python_exec+dual_llm_consensus`), and conceptual / BI-tool items (Excel, Power Query, Power BI, DAX, Tableau, statistics, storytelling, metrics, career overview) via second-pass independent blind-solver consensus (`dual_llm_consensus`).
+- **Configurable Claude Haiku script guard (`MCQ_ALLOW_NON_HAIKU`):** By default (`MCQ_ALLOW_NON_HAIKU=false`), all uncached LLM calls made by curation scripts (`scripts/mcq_llm_pipeline.py`, `scripts/fill_step_pools.py`, `scripts/build_da_step_pools.py`, `scripts/scrape_sde_mcqs.py`) must use Claude Haiku (`MCQ_LLM_MODEL=anthropic/claude-haiku-4-5-20251001`) with a valid `ANTHROPIC_API_KEY` (or `MCQ_LLM_API_KEY`), failing immediately with `RuntimeError` if another model or non-Anthropic key is configured. Setting `MCQ_ALLOW_NON_HAIKU=true` permits the scripts to use the configured `LLM_MODEL` / `LLM_API_KEY` (still rejecting `fake` or missing credentials).
 - **LLM cache behaviour (`.cache/mcq_llm/`):** Cache writes use model-agnostic SHA-256 keys (`namespace:payload`). Cache reads check the model-agnostic hash first and fall back read-only to legacy `gemini/gemini-3.5-flash-lite` / Gemini-keyed hashes so previously verified entries remain reusable without triggering mass re-verification across model changes (delete legacy cache entries explicitly if fresh Haiku re-verification is desired).
-- To edit a step's curriculum or playlists, update `data/source/SDE_Prep_Roadmap_with_Playlists.xlsx` (or add step-keyed overrides in `data/seed/video_tests/video_concept_overrides.json`), then run:
+- **Updating SDE or DA from the Excel workbooks:**
+  - For **DA**, edit `data/source/Data_Analyst_Roadmap_with_Playlists.xlsx`, then regenerate the DA curriculum CSVs (`python da/scripts/build_da_csvs.py`; legacy pre-rebuild assets remain archived in `da/archive/legacy_roadmap/`) and rebuild the DA step pools (`MCQ_ALLOW_NON_HAIKU=true python scripts/build_da_step_pools.py --target-per-step 16 --min-per-subtopic 2` — reuses verified matching SDE SQL/Python/Git items, blind-verifies legacy DA MCQs, fills remaining sub-topic gaps, syncs `da/output/quiz/01_question_bank.csv`, and regenerates reports).
+  - For **SDE**, edit `data/source/SDE_Prep_Roadmap_with_Playlists.xlsx` (or `data/seed/video_tests/video_concept_overrides.json`), then run:
 
 ```bash
 python scripts/curate_open_sources.py
@@ -753,7 +759,7 @@ python scripts/fill_step_pools.py --target-per-step 16 --min-per-subtopic 2
 python scripts/map_videos_to_concepts.py --min-pool 12 --target-pool 20 --draw-count 10
 ```
 
-- **Publish gate (`pool >= 12` and `min_per_subtopic >= 2`):** A technical step publishes (`is_published=true`) only when its verified pool has `>= 12` questions AND every sub-topic in `what_to_cover` has `>= 2` verified questions. All `34` technical steps (`STEST_SDE_01`..`STEST_SDE_34`) are published (`1` intentionally unpublished: Step 35 `Mock interviews & behavioural prep`). Reports are written to `docs/video_mcq_ingestion_report.md` and `docs/video_concept_mapping_report.md`.
+- **Publish gate (`pool >= 12` and `min_per_subtopic >= 2`):** A technical step publishes (`is_published=true`) only when its verified pool has `>= 12` questions AND every sub-topic in `what_to_cover` has `>= 2` verified questions. All `34` technical SDE steps (`STEST_SDE_01`..`STEST_SDE_34`; Step `35` intentionally unpublished) and all `18` technical DA steps (`STEST_DA_01`..`STEST_DA_18`; Steps `19` Portfolio projects and `20` Interview preparation intentionally unpublished with `"No test for this step"`) are published. Reports are written to `docs/video_mcq_ingestion_report.md` and `docs/video_concept_mapping_report.md`.
 
 ### Backend API & Verification
 - Endpoints under `app/api/video_tests.py` (ownership checked, no pre-submission answer/explanation leakage, seed-reproducible sub-topic balanced draws, idempotent re-submission, 30 submits/min sliding-window rate limit):
@@ -764,25 +770,25 @@ python scripts/map_videos_to_concepts.py --min-pool 12 --target-pool 20 --draw-c
   - `PUT /api/v2/students/{student_id}/video-test-attempts/{attempt_id}/answer`
   - `POST /api/v2/students/{student_id}/video-test-attempts/{attempt_id}/submit`
   - `GET /api/v2/students/{student_id}/video-test-attempts/{attempt_id}/review`
-  - `GET /api/v2/students/{student_id}/adaptive-state`
-  - `GET /api/v2/students/{student_id}/offers`
+  - `GET /api/v2/students/{student_id}/adaptive-state` (accepts optional `?track_id=sde|da`)
+  - `GET /api/v2/students/{student_id}/offers` (accepts optional `?track_id=sde|da`)
   - `POST /api/v2/students/{student_id}/offers/{offer_id}/accept`
   - `POST /api/v2/students/{student_id}/offers/{offer_id}/decline`
-  - `POST /api/v2/students/{student_id}/revision/complete`
+  - `POST /api/v2/students/{student_id}/revision/complete` (accepts `track_id`)
 
-### Adaptive Routing Flow (`SDE`, deterministic)
+### Adaptive Routing Flow (`SDE` & `Data Analyst`, partitioned per track)
 - Each MCQ in `data/seed/video_tests/questions.json` is rule-tagged via `scripts/audit_items.py` (`conceptual`, `applied`, or `unknown`), stored in `kb.mcq_question.question_type` (Migration `004`). `_draw_balanced_from_pool` draws up to `4` conceptual and `4` applied items per test alongside sub-topic and difficulty balance, falling back cleanly on pools with fewer items of a type.
-- Submitted attempts store `conceptual_pct`, `applied_pct` (`NULL` when `< MIN_TYPE_QUESTIONS`), `conceptual_n`, and `applied_n`. Student tier (`A` | `B` | `C`, default `A`), pending/resolved offers (`student.student_offer`), and active step revisions (`student.student_revision`) persist in PostgreSQL.
-- Post-submit offer rules (strictly excluding Step `27` mixed and Step `35` no-test) evaluate in priority order **`SWITCH -> RETURN -> RELEARN`** (at most one active pending offer, no duplicate `(student, kind)`, higher priority expires older lower-priority pending offers; resolving any offer resets the streak):
-  - **SWITCH:** `STREAK_LEN` consecutive qualifying step tests below `SWITCH_BELOW` (`conceptual_pct < SWITCH_BELOW` -> Tier `B` *Conceptual / alternative explanation*, `applied_pct < SWITCH_BELOW` -> Tier `C` *Practice-oriented*, or overall `< SWITCH_BELOW` fallback if a type has `< MIN_TYPE_QUESTIONS` questions; never offers the active tier).
-  - **RETURN:** On Tier `B` or `C` with `STREAK_LEN` consecutive qualifying step tests `>= RETURN_AT_OR_ABOVE` since the last offer resolution -> Tier `A`.
-  - **RELEARN:** Overall score strictly below `RELEARN_BELOW` -> marks that step for `Revision` with weak sub-topics and places later steps `On hold` until re-attempt or `Done revising, continue` / `Move ahead`.
+- Submitted attempts store `conceptual_pct`, `applied_pct` (`NULL` when `< MIN_TYPE_QUESTIONS`), `conceptual_n`, and `applied_n`. Student tier (`A` | `B` | `C`, default `A`), pending/resolved offers (`student.student_offer`), and active step revisions (`student.student_revision`) are partitioned by `(student_id, track_id)` via Migration `005`, so SDE and DA adaptive states are completely independent for the same student.
+- Post-submit offer rules (strictly excluding SDE Step `27` mixed / Step `35` no-test, and DA Steps `19` / `20` no-test) evaluate per track in priority order **`SWITCH -> RETURN -> RELEARN`** (at most one active pending offer per track, no duplicate `(student, track, kind)`, higher priority expires older lower-priority pending offers on that track; resolving any offer resets that track's streak):
+  - **SWITCH:** `STREAK_LEN` (`2`) consecutive qualifying step tests below `SWITCH_BELOW` (`50%`) — weighted `conceptual_pct < SWITCH_BELOW` -> Tier `B` *Conceptual / alternative explanation* (also when both are weak, unless already on `B`), weighted `applied_pct < SWITCH_BELOW` -> Tier `C` *Practice-oriented*, or overall `< SWITCH_BELOW` fallback (Tier `B`) when type data is absent (`< MIN_TYPE_QUESTIONS`); never offers the active tier.
+  - **RETURN:** On Tier `B` or `C` with `STREAK_LEN` (`2`) consecutive qualifying step tests `>= RETURN_AT_OR_ABOVE` (`60%`) since the last offer resolution -> Tier `A`.
+  - **RELEARN:** Overall score strictly below `RELEARN_BELOW` (`30%`) -> marks that step for `Revision` with weak sub-topics and places later steps `On hold` until re-attempt or `Done revising, continue` / `Move ahead`.
 - Central thresholds configured in `app/config.py`: `RELEARN_BELOW=30`, `SWITCH_BELOW=50`, `STREAK_LEN=2`, `RETURN_AT_OR_ABOVE=60`, `MIN_TYPE_QUESTIONS=3`.
 
 - Run the feature unit & API test suite:
 
 ```bash
-python -m pytest tests/unit/test_video_mcq_scraper_and_mapping.py tests/unit/test_video_test_scoring.py tests/unit/test_adaptive_routing.py tests/api/test_video_tests_api.py tests/api/test_adaptive_routing_api.py -v
+python -m pytest tests/unit/test_video_mcq_scraper_and_mapping.py tests/unit/test_video_test_scoring.py tests/unit/test_adaptive_routing.py tests/unit/test_da_track_and_adaptive.py tests/api/test_video_tests_api.py tests/api/test_adaptive_routing_api.py tests/api/test_da_adaptive_routing_api.py -v
 ```
 
 
