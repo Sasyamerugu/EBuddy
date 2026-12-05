@@ -22,7 +22,7 @@ const goalBookCard = (r) => `<article class="course-tile">
 const instituteBook = (b) => `<li class="iit-book">
   <div class="proj-title">${esc(b.title)}</div>
   <div class="small muted">${esc(b.authors)}${b.book_title && b.document_type === 'Book Chapter' ? ` · in <em>${esc(b.book_title)}</em>` : ''}</div>
-  <div class="pill-row small" style="margin-top:4px;"><span class="chip">${esc(b.document_type)}</span><span class="chip">${esc(b.school)}</span>${b.doi ? link(b.doi, 'Publisher page') : ''}</div>
+  <div class="pill-row small" style="margin-top:4px;"><span class="chip">${esc(b.document_type)}</span><span class="chip chip-long">${esc(b.school)}</span>${b.doi ? link(b.doi, 'Publisher page') : ''}</div>
   <div class="small muted" style="margin-top:4px;">Matched words: ${esc((b.matched_words || []).join(', '))}</div></li>`;
 
 function booksSection(bk) {
@@ -43,15 +43,16 @@ function booksSection(bk) {
 }
 
 const courseTile = (c, books) => `<article class="course-tile${doneScope(`course:${c.course_id}`)}">
-  <div class="done-row"><div class="pill-row"><span class="code">${esc(c.display_code || c.course_id || '')}</span>${c.credits != null ? `<span class="chip">${c.credits} cr</span>` : ''}${c.weekly_hours != null ? `<span class="chip">${c.weekly_hours} h/wk</span>` : ''}</div>${doneBtn(`course:${c.course_id}`, c.title || c.course_id)}</div>
+  <div class="tile-head"><span class="code">${esc(c.display_code || c.course_id || '')}</span>${c.credits != null ? `<span class="chip">${c.credits} cr</span>` : ''}${c.weekly_hours != null ? `<span class="chip">${c.weekly_hours} h/wk</span>` : ''}</div>
   <h4 class="done-title">${esc(c.title || '')}</h4>
   ${codeWarning(c.course_notes)}${courseNotes(c.course_notes)}
-  ${(c.skills || []).length ? `<div class="pill-row">${c.skills.map((s) => `<span class="chip">${skill(s)}</span>`).join('')}</div>` : ''}
+  ${(c.skills || []).length ? `<div class="pill-row">${c.skills.map((s) => `<span class="chip chip-long">${skill(s)}</span>`).join('')}</div>` : ''}
   <div class="res">${c.primary
     ? `<div>${link(c.primary.url, c.primary.title)}</div><div class="small muted">${esc(c.primary.provider)} · ${esc(c.primary.coverage_status)}</div>`
     : '<span class="small muted">No lecture resource in the knowledge base for this course.</span>'}
     ${c.backups.length ? `<details style="margin-top:8px;"><summary class="small">Alternative resources (${c.backups.length})</summary>${c.backups.map((b) => `<div class="small" style="margin-top:4px;">${link(b.url, b.title)}</div>`).join('')}</details>` : ''}
     ${books !== undefined ? textbooksDropdown(books) : ''}</div>
+  <div class="tile-foot">${doneBtn(`course:${c.course_id}`, c.title || c.course_id)}</div>
 </article>`;
 
 const questionCard = (q) => `<div class="q-card" id="q-${esc(q.question_id)}">

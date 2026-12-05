@@ -61,6 +61,10 @@ const STEPS_META = [
 const LOOKS = Object.keys(BUDDY_PALETTES);
 const pathColour = (p) => (BUDDY_PALETTES[p.look] || BUDDY_PALETTES.sky).body;
 const LOOK_NAMES = Object.fromEntries(LOOKS.map((k) => [k, BUDDY_PALETTES[k].name]));
+// the six stages of the loop, in the colours the app uses for them
+const LOOP_STRIP = [['assess', 'Assess'], ['personalise', 'Plan'], ['learn', 'Learn'], ['practise', 'Practise'], ['adapt', 'Adapt'], ['mastery', 'Prove']];
+// which proof card in the hero shows which stage, in the order the loop runs
+const PROOF_ORDER = ['assess', 'personalise', 'adapt', 'mastery'];
 
 let active = null;
 
@@ -81,6 +85,12 @@ export function renderLanding(container, state, navigate) {
   container.innerHTML = `
   <div class="landing" id="landing" data-look="${esc(prefs.look)}">
     <div class="ld-stage" id="ld-stage" role="img" aria-label="Interactive soft companion">
+      <div class="ld-hero-panel" id="ld-hero-panel" aria-hidden="true">
+        <i class="ld-spark" style="--x:14%;--y:44%;--d:0s"></i><i class="ld-spark" style="--x:88%;--y:54%;--d:1.1s"></i>
+        <i class="ld-spark" style="--x:62%;--y:7%;--d:2.2s"></i><i class="ld-spark small" style="--x:30%;--y:80%;--d:.6s"></i>
+        <b class="ld-panel-num" id="ld-panel-num">01</b>
+      </div>
+      <svg class="ld-wires" id="ld-wires" aria-hidden="true"></svg>
       <div class="ld-bubble" id="ld-bubble" hidden>Hi, I'm ${esc(prefs.name)}!</div>
       <div class="ld-load" id="ld-load">Waking up ${esc(prefs.name)}…</div>
     </div>
@@ -91,6 +101,11 @@ export function renderLanding(container, state, navigate) {
         <span>Ebuddy</span>
         <span class="ld-buddy-tag" id="ld-top-buddy-name">${esc(prefs.name)}</span>
       </a>
+      <nav class="ld-links" aria-label="On this page">
+        <button type="button" data-goto="how">How it works</button>
+        <button type="button" data-goto="deck">Career paths</button>
+        <a href="#reviewers">For reviewers</a>
+      </nav>
       <div class="ld-actions">
         <a class="ld-pill solid ld-top-cta" href="${startHref}">${startText}</a>
         <button type="button" class="ld-pill" id="ld-calm" aria-pressed="${isCalm()}" title="Fewer moving parts: ${esc(prefs.name)} stops floating and the page stops animating">Calm: ${isCalm() ? 'on' : 'off'}</button>
@@ -104,6 +119,37 @@ export function renderLanding(container, state, navigate) {
         <button type="button" class="ld-pill" id="ld-wave">Say hi</button>
         <button type="button" class="ld-pill" id="ld-colour" aria-label="Change companion colour"><span class="ld-dot" aria-hidden="true"></span>Colour</button>
         <button type="button" class="ld-pill" id="ld-open-custom" aria-expanded="false" aria-controls="ld-custom-popover">Personalise</button>
+      </div>
+    </div>
+
+    <!-- the hero's corners: the four steps a new student goes through, in loop order -->
+    <div class="ld-proof" id="ld-proof" aria-hidden="true">
+      <div class="ld-pf" data-pf="assess" style="--c:var(--s-assess)">
+        <span class="ld-pf-tab">1 · Check my level</span>
+        <b>See where you stand</b>
+        <span class="ld-pf-bar"><i style="width:58%"></i><em style="left:80%"></em></span>
+        <small>A short quiz: your level, and the level your goal needs</small>
+      </div>
+      <div class="ld-pf" data-pf="personalise" style="--c:var(--s-personalise);--on:var(--cream)">
+        <span class="ld-pf-tab">2 · Your plan</span>
+        <b>Every semester, to graduation</b>
+        <small class="ld-pf-ok">✓ Prerequisites in order</small>
+        <small class="ld-pf-ok">✓ Offered in that semester</small>
+        <small class="ld-pf-ok">✓ Within your credit cap</small>
+      </div>
+      <div class="ld-pf" data-pf="adapt" style="--c:var(--s-adapt)">
+        <span class="ld-pf-tab">3 · Adapt</span>
+        <b>A quiz goes badly?</b>
+        <small>Your plan changes, and tells you why</small>
+      </div>
+      <div class="ld-pf" data-pf="mastery" style="--c:var(--s-mastery)">
+        <span class="ld-pf-tab">4 · Prove it</span>
+        <b>Learning → Proven</b>
+        <small>A timed test turns a skill into proof</small>
+      </div>
+      <div class="ld-say" id="ld-say">
+        <p><b id="ld-say-name">${esc(prefs.name)}:</b> <span id="ld-say-text"></span><span class="ld-caret" aria-hidden="true"></span></p>
+        <span class="ld-say-dots" aria-hidden="true"><i></i><i></i><i></i></span>
       </div>
     </div>
 
@@ -189,14 +235,17 @@ export function renderLanding(container, state, navigate) {
     <!-- Section 0: Spacious Editorial Hero (3D Soft Companion breathes freely on the right) -->
     <section class="ld-sec ld-hero" id="ld-hero-sec" data-look="${esc(prefs.look)}" data-pose="wave" data-x="1.9">
       <div class="ld-hero-copy">
-        <p class="ld-eyebrow">Personalised learning buddy</p>
-        <h1 class="ld-display">Your plan.<br><span class="accent">Your pace.</span></h1>
+        <p class="ld-eyebrow ld-ruled">Personalised learning buddy</p>
+        <h1 class="ld-display">Your plan.<br><span class="accent"><span id="ld-type" aria-hidden="true">Your pace.</span><span class="ld-caret" aria-hidden="true"></span><span class="sr-only">Your pace.</span></span></h1>
         <p class="ld-lede">Meet <strong id="ld-hero-buddy-inline">${esc(prefs.name)}</strong> — one buddy that checks your level, plans every semester to your goal, and adapts when life does.</p>
         <div class="ld-cta">
           <a class="ld-btn solid" href="${startHref}">${startText} →</a>
           <a class="ld-btn ghost" href="#onboard">Explore a sample student</a>
         </div>
-        <p class="ld-scroll" aria-hidden="true">Scroll to meet <span id="ld-scroll-name">${esc(prefs.name)}</span> ↓</p>
+        <p class="ld-loop-cap">The loop <span id="ld-loop-name">${esc(prefs.name)}</span> runs with you, every week</p>
+        <ol class="ld-loop" aria-label="The loop ${esc(prefs.name)} runs with you">
+          ${LOOP_STRIP.map(([k, label]) => `<li data-loop="${k}" style="--c:var(--s-${k})"><i aria-hidden="true"></i>${label}</li>`).join('')}
+        </ol>
       </div>
       <div class="ld-ticker" aria-hidden="true"><div>${'<span>Check my level</span><span>Plan every semester</span><span>Learn &amp; practise</span><span>Prove your skills</span><span>Mood-aware pacing</span>'.repeat(5)}</div></div>
     </section>
@@ -435,6 +484,8 @@ export function renderLanding(container, state, navigate) {
     const setText = (sel, val) => { const el = root.querySelector(sel); if (el) el.textContent = val; };
     setText('#ld-top-buddy-name', prefs.name);
     setText('#ld-hero-buddy-inline', prefs.name);
+    setText('#ld-say-name', `${prefs.name}:`);
+    setText('#ld-loop-name', prefs.name);
     root.querySelector('#ld-buddy-bar').setAttribute('aria-label', `${prefs.name} controls`);
     setText('#ld-scroll-name', prefs.name);
     setText('#ld-pop-name-lbl', prefs.name);
@@ -494,8 +545,10 @@ export function renderLanding(container, state, navigate) {
 
   root.querySelectorAll('#ld-how-steps li').forEach((li) => {
     li.addEventListener('click', () => {
+      stopSteps(true);
       root.querySelectorAll('#ld-how-steps li').forEach((item) => item.classList.remove('active'));
       li.classList.add('active');
+      root.style.setProperty('--step-c', getComputedStyle(li).getPropertyValue('--c'));
     });
   });
 
@@ -557,6 +610,14 @@ export function renderLanding(container, state, navigate) {
     // the hero has its own primary button, so the top bar only repeats it once the hero is gone;
     // in the deck the companion wears each path's colours, so its own controls step aside
     root.classList.toggle('at-hero', idx === 0);
+    root.dataset.sec = idx === 0 ? 'hero' : idx === 1 ? 'how' : v.card != null ? 'deck' : 'end';
+    if (v.card != null) {
+      root.style.setProperty('--pc-now', pathColour(PATHS[v.card]));
+      const num = root.querySelector('#ld-panel-num');
+      const n = String(v.card + 1).padStart(2, '0');
+      if (num && num.textContent !== n) { num.textContent = n; num.classList.remove('in'); void num.offsetWidth; num.classList.add('in'); }
+    }
+    if (idx === 1) runSteps(); else stopSteps(false);
     root.classList.toggle('in-deck', v.card != null);
     renderWellbeingBoxes();
     const on = railBtns.find((b) => b.classList.contains('on'));
@@ -735,10 +796,202 @@ export function renderLanding(container, state, navigate) {
     dockRaf = 0;
     if (disposed || !mascot) return;
     const p = mascot.restScreen(narrow() ? -1.15 : -2.05);
-    buddyBar.style.transform = `translate(${Math.round(p.x)}px, ${Math.round(Math.min(p.y, dockFloor))}px) translateX(-50%)`;
+    const barY = Math.min(p.y, dockFloor);
+    buddyBar.style.transform = `translate(${Math.round(p.x)}px, ${Math.round(barY)}px) translateX(-50%)`;
     buddyBar.classList.add('docked');
+    try { frameHero(barY); } catch (e) { /* a frame that cannot be placed is skipped; the next one tries again */ }
     dockRaf = requestAnimationFrame(dock);
   }
+
+  // the hero's colour panel frames the companion (it follows the figure's resting place, not its float),
+  // and the four proof cards sit on the panel's corners, outside the figure's round body
+  const heroPanel = root.querySelector('#ld-hero-panel');
+  const proof = root.querySelector('#ld-proof');
+  const proofCards = PROOF_ORDER.map((k) => proof.querySelector(`[data-pf="${k}"]`));
+  const say = root.querySelector('#ld-say');
+  const wires = root.querySelector('#ld-wires');
+  let lastFrame = '', copyRight = 0;
+  // the right edge of the hero's words, so the panel and cards never sit on them
+  function measureCopy() {
+    const r = document.createRange();
+    copyRight = 0;
+    const sec = root.dataset.sec || 'hero';
+    if (sec === 'how' || sec === 'deck') {
+      const box = root.querySelector(sec === 'how' ? '#ld-how-sec .ld-card' : '#ld-deck .ld-deck-stack');
+      copyRight = box ? box.getBoundingClientRect().right : 0;
+    } else {
+      const sel = sec === 'end' ? '.ld-end-copy > *' : '.ld-hero-copy > h1, .ld-hero-copy > .ld-lede, .ld-hero-copy > .ld-cta, .ld-hero-copy > .ld-loop';
+      // the visible words only: screen-reader text is laid out too, at full size, though nobody sees it
+      root.querySelectorAll(sel).forEach((el) => {
+        const walk = document.createTreeWalker(el, NodeFilter.SHOW_TEXT, { acceptNode: (n) => (n.parentElement.closest('.sr-only') || !n.textContent.trim() ? NodeFilter.FILTER_REJECT : NodeFilter.FILTER_ACCEPT) });
+        for (let n = walk.nextNode(); n; n = walk.nextNode()) { r.selectNodeContents(n); copyRight = Math.max(copyRight, r.getBoundingClientRect().right); }
+      });
+    }
+  }
+  function frameHero(barY) {
+    measureCopy();
+    const c = mascot.restScreen(0);
+    const r = c.y - mascot.restScreen(1.8).y;            // the aura's radius, in pixels
+    const vw = window.innerWidth;
+    const atHero = root.classList.contains('at-hero');
+    const barShown = !root.classList.contains('in-deck');
+    const top = Math.max(88, c.y - r * 1.02);
+    const bottom = barShown ? Math.min(barY + buddyBar.offsetHeight + 24, dockFloor + buddyBar.offsetHeight + 4) : Math.min(c.y + r * 1.02, window.innerHeight - 32);
+    const left = Math.max(narrow() ? 16 : copyRight + 32, c.x - r * 1.16);
+    const right = Math.min(vw - 24, c.x + r * 1.16);
+    const key = [top, bottom, left, right, barY, atHero, copyRight].map((v) => Math.round(v)).join(',');
+    if (key === lastFrame) return;
+    lastFrame = key;
+    Object.assign(heroPanel.style, { left: `${left}px`, top: `${top}px`, width: `${Math.max(0, right - left)}px`, height: `${Math.max(0, bottom - top)}px` });
+    // on a phone the words need the whole width, so the companion stands on the page itself
+    heroPanel.classList.toggle('placed', !narrow() && right - left > 160);
+    const showCards = atHero && !narrow() && r > 150;
+    proof.classList.toggle('placed', showCards);
+    wires.classList.toggle('placed', showCards);
+    if (!showCards) { wires.innerHTML = ''; return; }
+    // the figure's outline (body and ears), as an ellipse a little wider than it is tall
+    const cy = c.y - r * 0.02;
+    const clearOfFigure = (x0, y0, x1, y1) => {
+      const px = Math.max(x0, Math.min(c.x, x1)), py = Math.max(y0, Math.min(cy, y1));
+      return ((px - c.x) / (r * 0.84)) ** 2 + ((py - cy) / (r * 0.7)) ** 2 >= 1;
+    };
+    const floor = dockFloor + buddyBar.offsetHeight + 4;
+    const taken = [];
+    const clearOfCards = (x0, y0, x1, y1) => taken.every(([a0, b0, a1, b1]) => x1 + 8 <= a0 || a1 + 8 <= x0 || y1 + 8 <= b0 || b1 + 8 <= y0);
+    // each card tries its spots in order and takes the first one clear of the words, the figure and the other cards
+    const place = (el, spots) => {
+      const w = el.offsetWidth, h = el.offsetHeight;
+      let at = null;
+      for (const [fx, fy] of spots) {
+        const x = Math.max(16, Math.min(vw - w - 16, fx(w))), y = fy(h);
+        if (x >= copyRight + 16 && y >= 76 && y + h <= floor && clearOfFigure(x, y, x + w, y + h) && clearOfCards(x, y, x + w, y + h)) { at = [x, y]; break; }
+      }
+      el.classList.toggle('off', !at);
+      if (!at) return null;
+      el.style.transform = `translate(${Math.round(at[0])}px, ${Math.round(at[1])}px)`;
+      taken.push([at[0], at[1], at[0] + w, at[1] + h]);
+      return [at[0] + w / 2, at[1] + h / 2];
+    };
+    const [assess, plan, adapt, prove] = proofCards;
+    const outward = (k) => (w) => right - w * k;
+    const atTop = (h) => Math.max(76, top - h * 0.45), atFoot = (h) => barY - 16 - h;
+    const ends = [
+      place(assess, [[() => left + 20, atTop]]),
+      place(plan, [[outward(0.62), atTop], [outward(0.4), atTop], [outward(0.2), atTop]]),
+      place(prove, [[outward(0.62), atFoot], [outward(0.4), atFoot], [outward(0.2), atFoot]]),
+      place(adapt, [[() => left + 20, atFoot]])
+    ];
+    const mid = (k) => (w) => c.x - w / 2 + k;
+    // between the two bottom cards when both are there, else under the figure
+    const foot = taken.filter(([, b0]) => b0 > c.y);
+    const gapL = foot.length === 2 ? Math.min(foot[0][2], foot[1][2]) : 0, gapR = foot.length === 2 ? Math.max(foot[0][0], foot[1][0]) : 0;
+    say.style.width = `${gapR - gapL >= 196 ? Math.min(232, gapR - gapL - 16) : 216}px`;
+    const gap = gapR - gapL >= 196 ? [(gapL + gapR) / 2] : [];
+    place(say, [...gap.map((g) => [(w) => g - w / 2, atFoot]), [mid(0), atFoot], [mid(80), atFoot], [mid(-80), atFoot], [mid(150), atFoot]]);
+    // dashed lines from the figure to each card it talks about (drawn under the figure, so they start at its edge)
+    wires.innerHTML = ends.filter(Boolean).map(([x, y]) => `<path d="M${Math.round(c.x)} ${Math.round(cy)} L${Math.round(x)} ${Math.round(y)}"/>`).join('');
+  }
+
+  // the loop runs in the hero: each step card takes its turn, the strip under the buttons follows it,
+  // and the companion says what that step does for a new student, typed out as it says it
+  const SAY = {
+    assess: 'Hi! A few quick questions, and I will know where you stand.',
+    personalise: 'Then I plan every semester to your goal, and check every rule.',
+    adapt: 'Rough week? I change the plan, and tell you exactly why.',
+    mastery: 'Pass a timed test, and that skill counts as proven.'
+  };
+  const typer = (el) => {
+    let t = 0;
+    return {
+      type(text, speed, done) {
+        clearTimeout(t);
+        let i = el.textContent.length && text.startsWith(el.textContent) ? el.textContent.length : 0;
+        const tick = () => { el.textContent = text.slice(0, ++i); if (i < text.length) t = setTimeout(tick, speed); else if (done) t = setTimeout(done, 0); };
+        tick();
+      },
+      erase(to, speed, done) {
+        clearTimeout(t);
+        const tick = () => { if (el.textContent.length > to.length) { el.textContent = el.textContent.slice(0, -1); t = setTimeout(tick, speed); } else if (done) done(); };
+        tick();
+      },
+      set(text) { clearTimeout(t); el.textContent = text; },
+      stop() { clearTimeout(t); }
+    };
+  };
+  const still = () => prefersReduced || isCalm();
+  const sayText = typer(root.querySelector('#ld-say-text'));
+  let sayWait = 0;
+  const loopItems = [...root.querySelectorAll('.ld-loop li')];
+  let loopStep = 0;
+  function stepLoop() {
+    const k = PROOF_ORDER[loopStep % PROOF_ORDER.length];
+    proofCards.forEach((el) => el.classList.toggle('on', el.dataset.pf === k));
+    loopItems.forEach((li) => li.classList.toggle('on', li.dataset.loop === k));
+    clearTimeout(sayWait);
+    if (still()) { say.classList.remove('thinking'); sayText.set(SAY[k]); return; }
+    sayText.set('');
+    say.classList.add('thinking');
+    sayWait = setTimeout(() => { say.classList.remove('thinking'); sayText.type(SAY[k], 24); }, 650);
+  }
+  stepLoop();
+  const loopTimer = setInterval(() => {
+    if (isCalm() || !root.classList.contains('at-hero') || document.hidden) return;
+    loopStep += 1;
+    stepLoop();
+  }, 4200);
+
+  // the headline's second line types itself: your pace, your goal, your mood
+  const head = typer(root.querySelector('#ld-type'));
+  const WORDS = ['Your pace.', 'Your goal.', 'Your mood.'];
+  let wordAt = 0, headTimer = 0;
+  function nextWord() {
+    clearTimeout(headTimer);
+    headTimer = setTimeout(() => {
+      if (still() || !root.classList.contains('at-hero') || document.hidden) { nextWord(); return; }
+      wordAt = (wordAt + 1) % WORDS.length;
+      root.classList.add('ld-typing');
+      head.erase('Your ', 55, () => setTimeout(() => head.type(WORDS[wordAt], 95, () => { root.classList.remove('ld-typing'); nextWord(); }), 220));
+    }, 3200);
+  }
+  nextWord();
+
+  // how it works: the four steps light up in turn, each in its own colour; when the last one is done,
+  // the page moves on to the career paths, once, unless the student has started scrolling or tapping
+  const stepEls = [...root.querySelectorAll('#ld-how-steps li')];
+  let stepsTimer = 0, stepsTaken = false, autoMoved = false, stepsStart = 0, userMoved = false;
+  const markMoved = () => { if (Date.now() - stepsStart > 900) userMoved = true; };
+  ['wheel', 'touchstart', 'keydown'].forEach((ev) => window.addEventListener(ev, markMoved, { passive: true }));
+  function runSteps() {
+    if (stepsTimer || stepsTaken || still()) return;
+    stepsStart = Date.now(); userMoved = false;
+    let i = 0;
+    const next = () => {
+      stepEls.forEach((li, k) => { li.classList.toggle('active', k === i); li.classList.toggle('auto', k === i); });
+      root.style.setProperty('--step-c', getComputedStyle(stepEls[i]).getPropertyValue('--c'));
+      i += 1;
+      if (i < stepEls.length) { stepsTimer = setTimeout(next, 1800); return; }
+      stepsTimer = setTimeout(() => {
+        stepsTimer = 0;
+        stepEls.forEach((li) => li.classList.remove('auto'));
+        if (!userMoved && !autoMoved && current === 1 && !customOpen) {
+          autoMoved = true;
+          window.scrollTo({ top: docTop(deckSec), behavior: 'smooth' });
+        }
+      }, 1800);
+    };
+    next();
+  }
+  function stopSteps(byUser) {
+    clearTimeout(stepsTimer); stepsTimer = 0;
+    stepEls.forEach((li) => li.classList.remove('auto'));
+    if (byUser) stepsTaken = true;
+  }
+
+  // top bar: jump to a part of the page
+  root.querySelectorAll('[data-goto]').forEach((b) => b.addEventListener('click', () => {
+    const el = b.dataset.goto === 'how' ? root.querySelector('#ld-how-sec') : deckSec;
+    window.scrollTo({ top: docTop(el) + (b.dataset.goto === 'how' ? 0 : 1), behavior: still() ? 'auto' : 'smooth' });
+  }));
 
   let line = 0;
   function showBubble(customText = null) {
@@ -779,6 +1032,9 @@ export function renderLanding(container, state, navigate) {
     clearTimeout(pulseTimer);
     cancelAnimationFrame(raf);
     cancelAnimationFrame(dockRaf);
+    clearInterval(loopTimer);
+    clearTimeout(headTimer); clearTimeout(sayWait); clearTimeout(stepsTimer); head.stop(); sayText.stop();
+    ['wheel', 'touchstart', 'keydown'].forEach((ev) => window.removeEventListener(ev, markMoved));
     window.removeEventListener('scroll', measureDock);
     window.removeEventListener('resize', measureDock);
     if (mascot) mascot.dispose();
