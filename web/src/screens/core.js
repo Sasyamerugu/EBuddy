@@ -22,7 +22,7 @@ function gateCard(g, areaName) {
         <div><div class="bar"><span style="width:${Math.min(100, d.current_level)}%"></span><i style="left:${Math.min(100, d.required_level)}%"></i></div>
           <div class="nums"><span>level ${d.current_level}</span><span>required ${d.required_level}</span></div></div>
         <div>${d.passed ? badge('met', 'success') : (d.has_tested_evidence ? badge('below target', 'warning') : badge('no assessed evidence', 'neutral'))}</div></div>`).join('')}</div>` : ''}
-    ${(g.reasons || []).length ? `<details style="margin-top:10px;"><summary class="small">What is missing (${g.reasons.length})</summary><ul style="margin:6px 0 0 18px;">${g.reasons.map((r) => `<li class="small">${esc(plainText(r))}</li>`).join('')}</ul></details>` : ''}
+    ${(g.reasons || []).length ? `<details style="margin-top:12px;"><summary class="small">What is missing (${g.reasons.length})</summary><ul style="margin:8px 0 0 20px;">${g.reasons.map((r) => `<li class="small">${esc(plainText(r))}</li>`).join('')}</ul></details>` : ''}
   </div>`;
 }
 
@@ -91,7 +91,7 @@ export function renderCore(container, state) {
       const research = `
         <div class="filters"><label for="cc-area" class="small muted">Research area</label>
           <select id="cc-area">${areas.areas.map((a) => `<option value="${esc(a.area_id)}" ${a.area_id === areaId ? 'selected' : ''}>${esc(a.name)}${a.taster_tasks ? '' : ' (no taster tasks yet)'}</option>`).join('')}</select></div>
-        ${area.description ? `<p class="small muted" style="margin-bottom:10px;">${esc(area.description)}</p>` : ''}
+        ${area.description ? `<p class="small muted" style="margin-bottom:12px;">${esc(area.description)}</p>` : ''}
         ${gateCard(gate, area.name)}
 
         ${section('Faculty who work in this area', `
@@ -110,14 +110,14 @@ export function renderCore(container, state) {
           ${more('<span class="small muted">A mentor or faculty member scores written work against the rubric. Each review records the reviewer&rsquo;s name, and only reviewed scores count towards the gate. Needs admin access when the server sets an admin token.</span>', 'How review works')}
           ${pending.length ? pending.map((s) => `<div class="card" style="margin-bottom:8px;" data-review="${esc(s.submission_id)}">
               <div class="pill-row">${badge(s.kind.replace('_', ' '), 'info')}<span class="small muted">${s.word_count} words · ${esc(s.submitted_at.slice(0, 16).replace('T', ' '))}</span></div>
-              <div class="small" style="margin:6px 0;"><strong>${esc(s.title)}</strong></div>
+              <div class="small" style="margin:8px 0;"><strong>${esc(s.title)}</strong></div>
               <blockquote class="small quote">${esc(s.text)}</blockquote>
               <div class="filters"><input type="number" min="0" max="100" placeholder="Score" class="inline-input" style="width:90px;" data-score aria-label="Score">
                 <input placeholder="Reviewer name" class="inline-input" data-reviewer aria-label="Reviewer name">
                 <button class="btn btn-primary btn-sm" data-do-review>Save review</button></div><div class="small" data-review-msg></div></div>`).join('')
             : empty('Nothing is waiting for review.')}
           ${subs.filter((s) => s.status === 'reviewed').length ? `<details style="margin-top:8px;"><summary class="small">Reviewed work (${subs.filter((s) => s.status === 'reviewed').length})</summary>
-            <table class="table" style="margin-top:6px;"><tbody>${subs.filter((s) => s.status === 'reviewed').map((s) => `<tr><td>${esc(s.kind.replace('_', ' '))}</td><td class="small">${esc(s.title)}</td><td>${s.score}</td><td class="small">${esc(s.reviewer)}</td></tr>`).join('')}</tbody></table></details>` : ''}`)}`;
+            <table class="table" style="margin-top:8px;"><tbody>${subs.filter((s) => s.status === 'reviewed').map((s) => `<tr><td>${esc(s.kind.replace('_', ' '))}</td><td class="small">${esc(s.title)}</td><td>${s.score}</td><td class="small">${esc(s.reviewer)}</td></tr>`).join('')}</tbody></table></details>` : ''}`)}`;
 
       const indGroups = [
         ['GATE preparation', ind.gate_preparation_phases], ['Design and simulation tools', ind.simulation_and_design_tools],
@@ -126,7 +126,7 @@ export function renderCore(container, state) {
       const industry = `
         <div class="card"><div class="eyebrow">${esc(ind.track)}</div><p style="margin-top:4px;">${esc(ind.summary)}</p></div>
         ${indGroups.map(([title, items]) => section(title, (items || []).length ? `<div class="grid-2">${items.map((m) => `<div class="card${doneScope(`ind:${m.name}`)}">
-            <div class="done-row"><strong class="done-title">${esc(m.name)}</strong>${doneBtn(`ind:${m.name}`, m.name)}</div><div class="pill-row" style="margin:6px 0;"><span class="chip">${esc(m.kind.replace('_', ' '))}</span><span class="chip">${esc(m.typical_timing)}</span></div>
+            <div class="done-row"><strong class="done-title">${esc(m.name)}</strong>${doneBtn(`ind:${m.name}`, m.name)}</div><div class="pill-row" style="margin:8px 0;"><span class="chip">${esc(m.kind.replace('_', ' '))}</span><span class="chip">${esc(m.typical_timing)}</span></div>
             ${m.source_url ? `<div class="small">${link(m.source_url, 'Official source')}</div>` : ''}</div>`).join('')}</div>` : empty('Nothing listed for this branch yet.'))).join('')}`;
 
       const week = wk ? `

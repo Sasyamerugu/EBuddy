@@ -8,17 +8,24 @@
   <script>
     // apply the saved theme before first paint (no flash); storage may be blocked
     try { var t = localStorage.getItem('ebuddy_theme'); if (t === 'light' || t === 'dark') document.documentElement.dataset.theme = t; } catch (e) {}
+    try { if (localStorage.getItem('ebuddy_calm') === 'on') document.documentElement.dataset.calm = 'on'; } catch (e) {}
+    // hold the shell back until the router has decided which screen this is, so a refresh never flashes
+    // the sidebar over an empty page (or over the landing page, which has no sidebar); 4 s failsafe
+    document.documentElement.classList.add('booting');
+    setTimeout(function () { document.documentElement.classList.remove('booting'); }, 4000);
   </script>
+  <link rel="icon" type="image/svg+xml" href="./assets/logo-mark.svg">
   <link rel="stylesheet" href="./src/design/style.css">
   <link rel="stylesheet" href="./src/design/theme.css">
   <link rel="stylesheet" href="./src/design/bold.css">
+  <link rel="stylesheet" href="./src/design/loop.css">
 </head>
 <body>
   <aside class="sidebar" id="sidebar" aria-label="Main navigation">
     <a class="brand-header brand-link" href="#welcome" title="Back to the Ebuddy home page" aria-label="Ebuddy: go to the home page">
-      <div class="brand-mark" aria-hidden="true">E</div>
+      <img class="brand-mark brand-logo" src="./assets/logo-mark.svg" alt="" aria-hidden="true">
       <div>
-        <div class="brand-title">Ebuddy</div>
+        <div class="brand-title"><span class="wm-e">E</span>buddy</div>
         <div class="brand-subtitle">Personalised Learning Buddy</div>
       </div>
     </a>
@@ -33,8 +40,10 @@
       <li class="nav-item"><a href="#pathways"><span class="nav-ico" aria-hidden="true">⊞</span> Career pathways</a></li>
     </ul>
     <div class="sidebar-footer">
-      <a href="#start">New profile</a> · <a href="#onboard">Switch student</a> · <a href="#admin">Admin</a> · <a href="#reviewers">For reviewers</a>
-      <div style="margin-top: 6px;">The Institute · B.Tech EE &amp; MME · sample students</div>
+      <nav class="sf-links" aria-label="More">
+        <a href="#start">New profile</a><a href="#onboard">Switch student</a><a href="#admin">Admin</a>
+      </nav>
+      <p class="sf-meta">The Institute · B.Tech EE &amp; MME · sample students</p>
     </div>
   </aside>
   <div class="scrim" id="scrim"></div>

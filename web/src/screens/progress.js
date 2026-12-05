@@ -83,11 +83,11 @@ export function renderProgress(container, state) {
         ${adaptiveBox}
         <div class="card goal-progress" id="goal-progress">
           <div class="gp-top"><div class="gp-pct"><strong>${trk.goal.pct}%</strong><span>of your goal done</span></div>
-            <div><div class="eyebrow">Goal progress · Semesters 1-8</div><h3 style="margin:2px 0 2px;">${esc(d.goal_name)}</h3>
+            <div><div class="eyebrow">Goal progress · Semesters 1-8</div><h3 style="margin:4px 0 4px;">${esc(d.goal_name)}</h3>
               <div class="small muted">${trk.goal.done} of ${plural(trk.goal.total, 'goal step')} marked done, across every semester. It grows each time you tap <strong>Mark as done</strong> on a goal step in My plan or Learn &amp; practise.</div></div></div>
           <div class="progress gp-bar" role="progressbar" aria-valuemin="0" aria-valuemax="100" aria-valuenow="${trk.goal.pct}" aria-label="Goal progress"><span style="width:${trk.goal.pct}%"></span></div>
           ${trk.goal.bySem.length ? `<div class="gp-sems">${trk.goal.bySem.map((x) => `<div class="gp-sem${x.current ? ' now' : ''}" title="Semester ${x.semester}: ${x.done} of ${x.total} done"><div class="gp-sem-bar"><span style="height:${Math.round((100 * x.done) / x.total)}%"></span></div><small>S${x.semester}</small></div>`).join('')}</div>` : ''}
-          ${pf ? `<details class="more-dd" style="margin-top:10px;"><summary>Skill readiness from your tests</summary><div class="more-body">${readinessCardHtml(pf, d.goal_name)}</div></details>` : ''}
+          ${pf ? `<details class="more-dd" style="margin-top:12px;"><summary>Skill readiness from your tests</summary><div class="more-body">${readinessCardHtml(pf, d.goal_name)}</div></details>` : ''}
         </div>
         <div class="two-ledgers">
           <div class="card"><div class="ledger">
@@ -114,7 +114,7 @@ export function renderProgress(container, state) {
             <details class="more-dd" style="margin-top:8px;"><summary>Skills proven by tests (${pf.skills_demonstrated} of ${pf.skills_total})</summary><div class="more-body">
             <div class="ledger"><div><h3>Skills proven</h3>
               <div class="small">${pf.skills_demonstrated} of ${pf.skills_total} skills for your goal ${pf.goal_demonstrated ? badge('goal reached', 'success') : ''}</div>
-              <p class="small muted" style="margin-top:6px;">A skill counts as proven when you score ${th.timed_quiz}% or more in a timed test and reach the level your goal needs.</p></div></div>
+              <p class="small muted" style="margin-top:8px;">A skill counts as proven when you score ${th.timed_quiz}% or more in a timed test and reach the level your goal needs.</p></div></div>
             <div class="criteria" style="margin-top:12px;">${pf.goal_level.map((g, i) => {
               const [type, cta, how] = CRITERION_ACTIONS[i] || [];
               return `<div class="criterion"><span>${esc(g.name)}${!g.met && how ? `<details class="more-dd crit-how"><summary>What counts?</summary><div class="more-body small muted">${how}</div></details>` : ''}</span>
@@ -126,7 +126,7 @@ export function renderProgress(container, state) {
         </div>
 
         ${section('Skill by skill', pf.skills.length ? `<div class="card">${pf.skills.map(skillRow).join('')}</div>
-          <p class="small muted" style="margin-top:6px;">The bar is your level; the red mark is the level your goal needs.</p>` : empty('No skills are listed for this goal yet.'), `${pf.skills_demonstrated} of ${pf.skills_total} proven`)}
+          <p class="small muted" style="margin-top:8px;">The bar is your level; the red mark is the level your goal needs.</p>` : empty('No skills are listed for this goal yet.'), `${pf.skills_demonstrated} of ${pf.skills_total} proven`)}
 
         <details class="card details-card"><summary><strong>Add a result or see all results</strong></summary><div style="margin-top:12px;">${tabs('evidence', [
           { id: 'log', label: 'Add a result', html: `<div>
@@ -136,8 +136,8 @@ export function renderProgress(container, state) {
                 <input id="ev-score" type="number" min="0" max="100" value="80" class="inline-input" style="width:90px;" aria-label="Score" /><button class="btn btn-primary" id="ev-add">Save and update my plan</button></div>
               <div id="ev-msg"></div></div>` },
           { id: 'ledger', label: `All results (${d.evidence.length})`, html: `
-              <div class="card" style="margin-bottom:10px;">${stackBar([{ label: 'Tested', value: tierCount('strong'), cls: 's1' }, { label: 'Practice', value: tierCount('medium'), cls: 's2' }, { label: 'Self-rated', value: tierCount('weak'), cls: 's3' }])}
-                <p class="small muted" style="margin-top:6px;">Tested results count the most. Self-ratings count the least and, on their own, can never take a skill above level 40.</p></div>
+              <div class="card" style="margin-bottom:12px;">${stackBar([{ label: 'Tested', value: tierCount('strong'), cls: 's1' }, { label: 'Practice', value: tierCount('medium'), cls: 's2' }, { label: 'Self-rated', value: tierCount('weak'), cls: 's3' }])}
+                <p class="small muted" style="margin-top:8px;">Tested results count the most. Self-ratings count the least and, on their own, can never take a skill above level 40.</p></div>
               <div style="overflow-x:auto;"><table class="table"><thead><tr><th>Skill</th><th>From</th><th>Score</th><th>Type</th><th>Note</th></tr></thead><tbody>
                 ${d.evidence.map((e) => `<tr><td>${esc(e.skill_name)}</td><td>${esc(SOURCE_LABEL[e.source_type] || e.source_type)}</td><td>${e.score}</td><td>${tierBadge(e.reliability_tier)}</td><td class="small muted">${esc(e.notes || '')}</td></tr>`).join('')}</tbody></table></div>` }
         ])}</div></details>`;

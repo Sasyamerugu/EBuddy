@@ -1,174 +1,337 @@
-/* Landing hero (#welcome): full-screen 3D mascot behind scrolling career sections.
+/* Landing hero (#welcome): scroll-driven 3D soft companion behind scrolling career branch cards.
+   As you scroll past each branch card, background aura and companion tint morph smoothly.
    The app chrome (sidebar, top bar) is hidden while body.landing-mode is set. */
 body.landing-mode .sidebar, body.landing-mode .top-nav, body.landing-mode .journey, body.landing-mode .scrim { display: none !important; }
+body.landing-mode .main-wrapper { margin-left: 0 !important; }
 body.landing-mode .content-container { padding: 0; max-width: none; }
 body.landing-mode { overflow-x: clip; }
 
+@property --glow { syntax: "<color>"; inherits: true; initial-value: #8ec5fc; }
+@property --glow2 { syntax: "<color>"; inherits: true; initial-value: #ffd6a5; }
+@property --pulse { syntax: "<number>"; inherits: true; initial-value: 0; }
+
 .landing {
   --ld-ink: var(--text-main); --ld-mute: var(--text-muted); --ld-line: var(--border-color);
-  --ld-glass: color-mix(in oklab, var(--bg-page) 78%, transparent);
-  --glow: #3d7fe0; --glow2: #f0b43c;
+  --ld-glass: color-mix(in oklab, var(--bg-page) 86%, transparent);
+  --glow: #8ec5fc; --glow2: #ffd6a5;
+  --ld-wash: color-mix(in oklab, var(--glow) 6%, var(--bg-page));
+  --pulse: 0;
   position: relative; color: var(--ld-ink);
+  transition: --glow 0.85s ease, --glow2 0.85s ease, --pulse 0.45s ease-out;
 }
-.landing[data-look="sky"] { --glow: #3d7fe0; --glow2: #f0b43c; }
-.landing[data-look="sunrise"] { --glow: #ff7a1a; --glow2: #40d8ff; }
-.landing[data-look="mint"] { --glow: #28bfa1; --glow2: #ffd88a; }
-.landing[data-look="coral"] { --glow: #ff5f6d; --glow2: #ffcf5a; }
-.landing[data-look="lavender"] { --glow: #9a8bff; --glow2: #ff8fc8; }
-.landing[data-look="midnight"] { --glow: #8fbf20; --glow2: #262c38; }
-.landing[data-look="scholar"] { --glow: #3a5fa8; --glow2: #e2b04a; }
-.landing[data-look="ember"] { --glow: #ff7b29; --glow2: #ffd36b; }
-.landing[data-look="civic"] { --glow: #2f9d6b; --glow2: #f2c14e; }
+.landing[data-look="sky"]      { --glow: #8ec5fc; --glow2: #ffd6a5; }
+.landing[data-look="sunrise"]  { --glow: #ffb997; --glow2: #ffe29a; }
+.landing[data-look="mint"]     { --glow: #8ce0c4; --glow2: #fce7a2; }
+.landing[data-look="coral"]    { --glow: #ff9ebb; --glow2: #ffcf9f; }
+.landing[data-look="lavender"] { --glow: #c3b1ff; --glow2: #ffb3db; }
+.landing[data-look="midnight"] { --glow: #f7d86c; --glow2: #a8e387; }
+.landing[data-look="scholar"]  { --glow: #9fb7e5; --glow2: #f4d38c; }
+.landing[data-look="ember"]    { --glow: #ffa781; --glow2: #ffe09e; }
+.landing[data-look="civic"]    { --glow: #8dd6b5; --glow2: #f3d79b; }
+.landing.pulse { --pulse: 1; transition: --glow 0.85s ease, --glow2 0.85s ease, --pulse 0.14s ease-in; }
 
-/* the 3D stage stays fixed behind everything */
+/* the 3D stage stays fixed behind everything with calm ambient aura */
 .ld-stage {
   position: fixed; inset: 0; z-index: 0; overflow: hidden;
   background:
-    radial-gradient(circle at 1px 1px, color-mix(in oklab, var(--ld-ink) 16%, transparent) 1px, transparent 1.4px) 0 0 / 22px 22px,
-    radial-gradient(ellipse 60% 55% at var(--mx, 60%) var(--my, 48%),
-      color-mix(in oklab, var(--glow) calc(32% + var(--pulse) * 22%), var(--ld-wash)) 0%,
-      color-mix(in oklab, var(--glow2) calc(8% + var(--pulse) * 10%), var(--ld-wash)) 45%, var(--ld-wash) 78%);
+    radial-gradient(circle at 1px 1px, color-mix(in oklab, var(--ld-ink) 11%, transparent) 1px, transparent 1.4px) 0 0 / 22px 22px,
+    radial-gradient(ellipse 58% 52% at 68% 48%,
+      color-mix(in oklab, var(--glow) calc(24% + var(--pulse) * 14%), var(--ld-wash)) 0%,
+      color-mix(in oklab, var(--glow2) calc(8% + var(--pulse) * 6%), var(--ld-wash)) 52%, var(--ld-wash) 82%);
 }
-/* the whole page takes a slight tint of the mascot's colour, and every colour change eases in */
-@property --pulse { syntax: "<number>"; inherits: true; initial-value: 0; }
-.landing {
-  --ld-wash: color-mix(in oklab, var(--glow) 7%, var(--bg-page));
-  --pulse: 0;
-  transition: --glow 0.9s ease, --glow2 0.9s ease, --pulse 0.6s ease-out;
-}
-.landing.pulse { --pulse: 1; transition: --glow 0.9s ease, --glow2 0.9s ease, --pulse 0.12s ease-in; }
-.ld-pill .ld-dot { width: 14px; height: 14px; border-radius: 50%; background: var(--glow); box-shadow: 5px 0 0 -2px var(--glow2); transition: background 0.9s, box-shadow 0.9s; margin-right: 4px; }
+.ld-stage.no-3d { display: grid; place-items: center; }
 .ld-stage canvas { position: absolute; inset: 0; width: 100%; height: 100%; display: block; cursor: grab; touch-action: pan-y; }
 .ld-stage canvas:active { cursor: grabbing; }
 .ld-load { position: absolute; inset: 0; display: grid; place-items: center; color: var(--ld-mute); font-weight: 600; letter-spacing: 0.02em; }
 .ld-bubble {
   position: absolute; left: 0; top: 0; z-index: 3; pointer-events: none; white-space: nowrap;
-  background: var(--bg-surface); color: var(--ld-ink); border: 1px solid var(--ld-line);
-  padding: 8px 14px; border-radius: 16px 16px 16px 4px; font-weight: 700; font-size: 0.95rem;
+  background: var(--bg-surface); color: var(--ld-ink); border: 1.5px solid var(--ld-ink);
+  padding: 8px 16px; border-radius: 16px 16px 16px 4px; font-weight: 700; font-size: 0.9rem;
   box-shadow: 0 8px 24px rgba(10, 14, 30, 0.14); animation: ld-pop 0.25s ease-out;
 }
 @keyframes ld-pop { from { opacity: 0; margin-top: 8px; } to { opacity: 1; margin-top: 0; } }
 
 /* top bar */
 .ld-top {
-  position: fixed; top: 0; left: 0; right: 0; z-index: 6; display: flex; align-items: center; justify-content: space-between; gap: 12px;
-  padding: 18px clamp(16px, 3vw, 36px); pointer-events: none;
+  position: fixed; top: 0; left: 0; right: 0; z-index: 9; display: flex; align-items: center; justify-content: space-between; gap: 12px;
+  padding: 16px clamp(16px, 3vw, 36px) 24px; pointer-events: none;
+  background: linear-gradient(to bottom, var(--bg-page) 0%, color-mix(in oklab, var(--bg-page) 85%, transparent) 60%, transparent 100%);
 }
 .ld-top > * { pointer-events: auto; }
-.ld-brand { display: inline-flex; align-items: center; gap: 10px; text-decoration: none; color: var(--ld-ink); font-family: var(--font-serif); font-weight: 700; font-size: 1.15rem; }
-.ld-brand .brand-mark { width: 34px; height: 34px; border-radius: 10px; }
-.ld-pills, .ld-actions { display: flex; gap: 8px; align-items: center; }
-.ld-pill {
-  font: inherit; font-size: 0.88rem; font-weight: 600; min-height: 40px; padding: 0 16px; border-radius: 999px;
-  border: 1px solid color-mix(in oklab, var(--ld-ink) 35%, transparent); background: var(--ld-glass); color: var(--ld-ink);
-  display: inline-flex; align-items: center; gap: 6px; cursor: pointer; text-decoration: none; backdrop-filter: blur(8px);
-  transition: background 0.15s, border-color 0.15s, transform 0.15s;
+.ld-brand { display: inline-flex; align-items: center; gap: 8px; text-decoration: none; color: var(--ld-ink); font-family: var(--font-serif); font-weight: 700; font-size: 1.1rem; }
+.ld-brand .brand-mark { width: 34px; height: 34px; border-radius: 10px; display: grid; place-items: center; }
+.ld-buddy-tag {
+  font-family: var(--font-mono); font-size: 0.7rem; font-weight: 700; padding: 4px 8px; border-radius: 999px;
+  background: color-mix(in oklab, var(--glow) 34%, var(--bg-surface));
+  border: 1px solid color-mix(in oklab, var(--glow) 55%, var(--ld-line));
+  color: var(--ld-ink);
 }
-.ld-pill:hover { border-color: var(--ld-ink); color: var(--ld-ink); transform: translateY(-1px); }
-.ld-pill[aria-pressed="true"] { background: var(--ld-ink); color: var(--bg-page); }
+.ld-pills, .ld-actions { display: flex; gap: 8px; align-items: center; flex-wrap: wrap; }
+.ld-pill {
+  font: inherit; font-size: 0.84rem; font-weight: 600; min-height: 36px; padding: 0 12px; border-radius: 999px;
+  border: 1px solid color-mix(in oklab, var(--ld-ink) 35%, transparent); background: var(--ld-glass); color: var(--ld-ink);
+  display: inline-flex; align-items: center; gap: 8px; cursor: pointer; text-decoration: none;
+  transition: background 0.15s, color 0.15s, border-color 0.15s, transform 0.15s;
+}
+.ld-pill:hover { border-color: var(--ld-ink); transform: translateY(-1px); }
+.ld-pill[aria-pressed="true"], .ld-pill[aria-expanded="true"] {
+  background: color-mix(in oklab, var(--glow) 38%, var(--bg-surface));
+  color: var(--ld-ink);
+  border-color: var(--ld-ink);
+}
 .ld-pill.solid { background: var(--ld-ink); color: var(--bg-page); border-color: var(--ld-ink); }
-.ld-pill.solid:hover { color: var(--bg-page); }
-.ld-pill.icon { width: 40px; padding: 0; justify-content: center; }
+.ld-pill.icon { width: 36px; padding: 0; justify-content: center; }
+.ld-pill .ld-dot { width: 13px; height: 13px; border-radius: 50%; background: var(--glow); box-shadow: 5px 0 0 -2px var(--glow2); margin-right: 4px; }
 .ld-pill:focus-visible, .ld-btn:focus-visible, .ld-rail button:focus-visible { outline: 3px solid var(--glow); outline-offset: 2px; }
 
-/* career rail, like a table of contents on the right */
+/* Personalise Studio Popover — docks left so 3D companion stays visible on right */
+.ld-custom-popover {
+  position: fixed; top: 74px; left: clamp(16px, 4vw, 56px); z-index: 12;
+  width: min(468px, calc(100vw - 28px)); max-height: calc(100vh - 96px); overflow-y: auto;
+  background: var(--bg-surface); border: 2px solid var(--ld-ink); border-radius: 22px; padding: 16px 20px;
+  box-shadow: 0 22px 52px rgba(10, 14, 30, 0.22);
+  animation: ld-pop 0.2s ease-out;
+}
+.ld-pop-head { display: flex; align-items: center; justify-content: space-between; margin-bottom: 12px; }
+.ld-pop-head strong { font-size: 1rem; font-weight: 800; }
+.ld-pop-close { border: none; background: transparent; color: var(--ld-mute); font-size: 1.4rem; line-height: 1; cursor: pointer; padding: 0 4px; }
+.ld-pop-close:hover { color: var(--ld-ink); }
+.ld-pop-body { display: grid; gap: 12px; }
+.ld-pop-section { border-top: 1px solid var(--ld-line); padding-top: 8px; }
+.ld-pop-row { display: grid; grid-template-columns: 92px 1fr; gap: 12px; align-items: center; }
+.ld-pop-row > label, .ld-pop-row > span {
+  font-family: var(--font-mono); font-size: 0.72rem; font-weight: 700; text-transform: uppercase; letter-spacing: 0.06em; color: var(--ld-mute);
+}
+.ld-pop-row input {
+  width: 100%; padding: 8px 12px; border-radius: 10px; border: 1.5px solid var(--border-strong);
+  background: var(--bg-page); color: var(--ld-ink); font: inherit; font-weight: 650; font-size: 0.9rem;
+}
+.ld-pill-grid, .ld-swatch-row { display: flex; flex-wrap: wrap; gap: 8px; }
+.ld-opt-pill {
+  padding: 4px 12px; border-radius: 999px; border: 1.5px solid var(--ld-line);
+  background: var(--bg-page); color: var(--ld-ink); font: inherit; font-size: 0.76rem; font-weight: 650; cursor: pointer;
+  transition: transform 0.14s, background 0.14s, border-color 0.14s;
+}
+.ld-opt-pill:hover { transform: translateY(-1px); border-color: var(--ld-ink); }
+.ld-opt-pill.on { background: var(--ld-ink); color: var(--bg-page); border-color: var(--ld-ink); }
+.ld-swatch {
+  width: 24px; height: 24px; border-radius: 50%; border: 2px solid color-mix(in oklab, var(--ld-ink) 28%, transparent);
+  background: linear-gradient(135deg, var(--sw-a, #9ed5ff), var(--sw-b, #ffe1b5)); cursor: pointer; padding: 0;
+  transition: transform 0.14s, box-shadow 0.14s;
+}
+.ld-swatch:hover { transform: scale(1.12); }
+.ld-swatch.on { border-color: var(--ld-ink); box-shadow: 0 0 0 2px var(--bg-surface), 0 0 0 4px var(--ld-ink); }
+
+/* Right Rail synced cleanly to scrolling career cards */
 .ld-rail { position: fixed; right: clamp(16px, 3vw, 36px); top: 50%; transform: translateY(-46%); z-index: 5; text-align: right; }
-.ld-rail-cap { font-size: 0.72rem; font-weight: 700; letter-spacing: 0.14em; text-transform: uppercase; color: var(--ld-mute); margin-bottom: 14px; line-height: 1.5; }
+.ld-rail-cap { font-size: 0.72rem; font-weight: 700; letter-spacing: 0.14em; text-transform: uppercase; color: var(--ld-mute); margin-bottom: 16px; line-height: 1.5; }
 .ld-rail ol { list-style: none; margin: 0; padding: 0; display: grid; gap: 4px; justify-items: end; }
 .ld-rail button {
-  font: inherit; font-size: 0.95rem; font-weight: 500; color: var(--ld-ink); background: transparent; cursor: pointer;
-  border: 1px solid transparent; border-radius: 999px; padding: 7px 16px; display: inline-flex; align-items: center; gap: 9px;
-  transition: border-color 0.2s, background 0.2s;
+  font: inherit; font-size: 0.92rem; font-weight: 500; color: var(--ld-ink); background: transparent; cursor: pointer;
+  border: 1px solid transparent; border-radius: 999px; padding: 8px 16px; display: inline-flex; align-items: center; gap: 8px;
+  transition: border-color 0.2s, background 0.2s, transform 0.18s;
 }
-.ld-rail button::before { content: ""; width: 12px; height: 12px; border-radius: 50%; background: var(--sw, #999); box-shadow: 4px 0 0 -1px var(--sw2, transparent); opacity: 0.55; transition: opacity 0.2s, transform 0.2s; }
-.ld-rail button:hover::before, .ld-rail button.on::before { opacity: 1; transform: scale(1.15); }
+.ld-rail button:hover { transform: translateX(-3px); }
+.ld-rail button::before { content: ""; width: 12px; height: 12px; border-radius: 50%; background: var(--sw, #999); box-shadow: 4px 0 0 -1px var(--sw2, transparent); opacity: 0.62; transition: opacity 0.2s, transform 0.2s; }
+.ld-rail button:hover::before, .ld-rail button.on::before { opacity: 1; transform: scale(1.18); }
 .ld-rail button.on { border-color: color-mix(in oklab, var(--ld-ink) 45%, transparent); background: var(--ld-glass); font-weight: 700; }
 
-.ld-hint { position: fixed; left: clamp(16px, 3vw, 36px); top: 92px; z-index: 4; color: var(--ld-mute); font-size: 0.85rem; pointer-events: none; }
-.ld-progress { position: fixed; left: 0; right: 0; bottom: 0; height: 3px; z-index: 6; background: color-mix(in oklab, var(--ld-ink) 8%, transparent); }
-.ld-progress span { display: block; height: 100%; background: var(--glow); transform-origin: left; transform: scaleX(0); transition: background 0.6s; }
+/* Hint sits top-right so it never overlaps hero headline/eyebrow */
+.ld-hint { position: fixed; right: clamp(16px, 3vw, 36px); top: 72px; text-align: right; z-index: 4; color: var(--ld-mute); font-size: 0.8rem; pointer-events: none; transition: opacity 0.3s; }
+.landing.scrolled .ld-hint { opacity: 0; }
+.ld-progress { position: fixed; left: 0; right: 0; bottom: 0; height: 4px; z-index: 6; background: color-mix(in oklab, var(--ld-ink) 8%, transparent); }
+.ld-progress span { display: block; height: 100%; background: var(--glow); transform-origin: left; transform: scaleX(0); }
 
-/* scrolling sections sit above the stage; only their cards catch the pointer so the bot can be dragged */
-.ld-sec { position: relative; z-index: 2; min-height: 100vh; min-height: 100svh; display: flex; align-items: center; padding: 96px clamp(16px, 5vw, 72px); pointer-events: none; }
-.ld-sec a, .ld-sec button, .ld-card, .ld-hero-copy, .ld-end-copy { pointer-events: auto; }
-.ld-hero { align-items: flex-end; padding-bottom: 10vh; }
-.ld-hero-copy { max-width: 760px; pointer-events: none; }
-.ld-hero-copy a, .ld-hero-copy .ld-cta { pointer-events: auto; }
-.ld-eyebrow { font-size: 0.76rem; font-weight: 700; letter-spacing: 0.14em; text-transform: uppercase; color: var(--ld-mute); margin: 0 0 12px; }
-.ld-num { color: var(--glow); margin-right: 6px; }
+/* Sections above stage */
+.ld-sec { position: relative; z-index: 2; min-height: 100vh; min-height: 100svh; display: flex; align-items: center; scroll-margin-top: 76px; padding: 96px clamp(16px, 5vw, 72px); pointer-events: none; }
+.ld-sec a, .ld-sec button, .ld-sec input, .ld-card, .ld-mini-card, .ld-hero-copy, .ld-end-copy { pointer-events: auto; }
+.ld-hero { align-items: flex-end; padding-top: 96px; padding-bottom: calc(10vh + 52px); }
+.ld-hero-copy { max-width: 720px; pointer-events: none; }
+.ld-hero-copy a, .ld-hero-copy button, .ld-hero-copy .ld-cta { pointer-events: auto; }
+.ld-eyebrow { font-size: 0.75rem; font-weight: 700; letter-spacing: 0.14em; text-transform: uppercase; color: var(--ld-mute); margin: 0 0 12px; }
+.ld-num { color: var(--glow); margin-right: 8px; }
 .ld-display {
-  font-family: var(--font-sans); font-weight: 800; font-size: clamp(54px, 9vw, 128px); line-height: 0.92; letter-spacing: -0.045em;
-  color: var(--ld-ink); margin: 0 0 18px;
+  font-family: var(--font-sans); font-weight: 800; font-size: clamp(54px, 8.6vw, 120px); line-height: 0.92; letter-spacing: -0.045em;
+  color: var(--ld-ink); margin: 0 0 20px;
 }
-.ld-display.small { font-size: clamp(42px, 6vw, 84px); }
-.ld-lede { font-size: clamp(1rem, 1.3vw, 1.18rem); color: var(--ld-mute); max-width: 46ch; margin: 0 0 22px; line-height: 1.5; }
-.ld-cta { display: flex; flex-wrap: wrap; gap: 10px; }
-.ld-cta.center { justify-content: center; }
+.ld-display.small { font-size: clamp(38px, 5.4vw, 74px); }
+.ld-lede { font-size: clamp(1rem, 1.3vw, 1.18rem); color: var(--ld-mute); max-width: 46ch; margin: 0 0 24px; line-height: 1.5; }
+
+/* Hero Compact Name, Mood, Vibe & Decision Reflection Card */
+.ld-mini-card {
+  max-width: 550px; margin: 0 0 16px; padding: 12px 16px; border-radius: 20px;
+  background: color-mix(in oklab, var(--bg-surface) 93%, transparent);
+  border: 1.5px solid color-mix(in oklab, var(--ld-ink) 40%, transparent);
+  box-shadow: 0 14px 34px color-mix(in oklab, var(--ld-ink) 9%, transparent);
+  transition: transform 0.22s ease, box-shadow 0.22s ease;
+}
+.ld-mini-card:hover { transform: translateY(-2px); }
+.ld-mc-top { display: flex; align-items: center; justify-content: space-between; gap: 12px; flex-wrap: wrap; margin-bottom: 12px; }
+.ld-mc-name-wrap { display: inline-flex; align-items: center; gap: 8px; }
+.ld-mc-name-wrap span { font-family: var(--font-mono); font-size: 0.7rem; font-weight: 700; text-transform: uppercase; letter-spacing: 0.06em; color: var(--ld-mute); }
+.ld-mc-name-wrap input {
+  width: 126px; padding: 4px 12px; border-radius: 999px; border: 1.5px solid var(--border-strong);
+  background: var(--bg-page); color: var(--ld-ink); font: inherit; font-weight: 700; font-size: 0.84rem;
+}
+.ld-mc-style-btn {
+  border: 1.5px solid var(--border-strong); background: color-mix(in oklab, var(--glow) 24%, var(--bg-surface));
+  color: var(--ld-ink); font: inherit; font-size: 0.76rem; font-weight: 700; padding: 4px 12px; border-radius: 999px; cursor: pointer;
+}
+.ld-mc-mood { margin-bottom: 12px; }
+.ld-mc-vibes { margin-bottom: 12px; }
+.ld-mc-q { display: block; font-size: 0.75rem; font-weight: 700; color: var(--ld-mute); margin-bottom: 8px; }
+.ld-mood-row { display: flex; flex-wrap: wrap; gap: 4px; }
+.ld-mood-pill {
+  display: inline-flex; align-items: center; gap: 4px; padding: 4px 8px; border-radius: 999px;
+  border: 1.5px solid var(--ld-line); background: var(--bg-page); color: var(--ld-ink);
+  font: inherit; font-size: 0.76rem; font-weight: 650; cursor: pointer;
+  transition: transform 0.14s ease, background 0.14s ease, border-color 0.14s ease;
+}
+.ld-mood-pill:hover { transform: translateY(-1px); border-color: var(--ld-ink); }
+.ld-mood-pill.on { border-color: var(--ld-ink); background: color-mix(in oklab, var(--glow) 34%, var(--bg-surface)); font-weight: 750; }
+.ld-mood-dot { width: 8px; height: 8px; border-radius: 50%; flex: none; background: var(--glow); }
+.ld-mood-dot[data-m="happy"]    { background: #ffb8d0; }
+.ld-mood-dot[data-m="peaceful"] { background: #a8dec4; }
+.ld-mood-dot[data-m="curious"]  { background: #ffe08a; }
+.ld-mood-dot[data-m="focused"]  { background: #9ecbff; }
+.ld-mood-dot[data-m="tired"]    { background: #ced6df; }
+.ld-mood-dot[data-m="stressed"] { background: #cbb8f8; }
+.ld-mood-hint { margin: 8px 0 0; font-size: 0.78rem; color: var(--ld-mute); }
+
+/* Well-Being Meters */
+.ld-wb-meters {
+  border-top: 1px solid var(--ld-line);
+  padding-top: 8px;
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 8px 12px;
+}
+.ld-meter-lbl { display: flex; justify-content: space-between; font-size: 0.7rem; font-weight: 700; margin-bottom: 4px; }
+.ld-meter-lbl span { color: var(--ld-mute); }
+.ld-meter-track { height: 7px; border-radius: 999px; background: color-mix(in oklab, var(--ld-ink) 10%, transparent); overflow: hidden; }
+.ld-meter-track span {
+  display: block; height: 100%; border-radius: 999px;
+  background: linear-gradient(90deg, var(--glow), var(--glow2));
+  transition: width 0.45s cubic-bezier(.22,1,.36,1);
+}
+.ld-meter-note {
+  grid-column: 1 / -1; margin: 4px 0 0;
+  font-size: 0.77rem; line-height: 1.4; color: var(--ld-ink); font-weight: 600;
+}
+
+.ld-cta { display: flex; flex-wrap: wrap; gap: 12px; }
 .ld-btn {
-  font: inherit; font-weight: 700; font-size: 1rem; min-height: 48px; padding: 0 22px; border-radius: 999px; display: inline-flex; align-items: center;
-  text-decoration: none; cursor: pointer; border: 1px solid var(--ld-ink); transition: transform 0.15s, box-shadow 0.15s;
+  font: inherit; font-weight: 700; font-size: 0.94rem; min-height: 44px; padding: 0 20px; border-radius: 999px; display: inline-flex; align-items: center;
+  text-decoration: none; cursor: pointer; border: 1.5px solid var(--ld-ink); transition: transform 0.16s, box-shadow 0.16s;
 }
 .ld-btn.solid { background: var(--ld-ink); color: var(--bg-page); }
-.ld-btn.solid:hover { color: var(--bg-page); transform: translateY(-1px); box-shadow: 0 8px 22px color-mix(in oklab, var(--glow) 40%, transparent); }
-.ld-btn.ghost { background: var(--ld-glass); color: var(--ld-ink); backdrop-filter: blur(8px); }
-.ld-btn.ghost:hover { color: var(--ld-ink); transform: translateY(-1px); }
-.ld-btn.small { min-height: 42px; font-size: 0.93rem; margin-top: 6px; }
-.ld-scroll { margin: 26px 0 0; color: var(--ld-mute); font-size: 0.85rem; animation: ld-bob 2s ease-in-out infinite; }
+.ld-btn.solid:hover { color: var(--bg-page); transform: translateY(-2px); box-shadow: 0 10px 24px color-mix(in oklab, var(--glow) 40%, transparent); }
+.ld-btn.ghost { background: var(--ld-glass); color: var(--ld-ink); }
+.ld-btn.ghost:hover { color: var(--ld-ink); transform: translateY(-2px); }
+.ld-btn.small { min-height: 38px; font-size: 0.86rem; padding: 0 16px; }
+.ld-scroll { margin: 16px 0 0; color: var(--ld-mute); font-size: 0.82rem; animation: ld-bob 2s ease-in-out infinite; }
 @keyframes ld-bob { 50% { transform: translateY(5px); } }
 
+/* Crisp Bold-Paper Career Story Cards (clean opaque surface, zero glass blur) */
 .ld-card {
-  max-width: 460px; background: var(--ld-glass); backdrop-filter: blur(14px); -webkit-backdrop-filter: blur(14px);
-  border: 1px solid var(--ld-line); border-radius: 26px; padding: clamp(20px, 2.4vw, 32px);
+  position: relative;
+  width: min(490px, 100%); max-width: 490px;
+  background: var(--bg-surface);
+  color: var(--ld-ink);
+  border: 1.5px solid var(--ld-line);
+  border-radius: 24px;
+  padding: clamp(20px, 2.3vw, 28px);
   box-shadow: 0 20px 50px rgba(10, 14, 30, 0.08);
-  opacity: 0.35; transform: translateY(24px); transition: opacity 0.5s ease, transform 0.5s ease;
+  opacity: 0.4; transform: translateY(22px);
+  transition: opacity 0.45s ease, transform 0.35s ease, box-shadow 0.2s ease;
 }
+.ld-branch-card { min-height: 440px; display: flex; flex-direction: column; }
 .ld-sec.in .ld-card { opacity: 1; transform: none; }
-.ld-card p { color: var(--ld-mute); margin: 0 0 14px; }
-.ld-h2 { font-family: var(--font-sans); font-weight: 800; font-size: clamp(28px, 3.2vw, 42px); line-height: 1.02; letter-spacing: -0.03em; margin: 0 0 12px; }
-.ld-points { list-style: none; margin: 0 0 14px; padding: 0; display: grid; gap: 8px; }
-.ld-points li { display: flex; gap: 10px; align-items: baseline; }
-.ld-points li::before { content: ""; flex: none; width: 8px; height: 8px; border-radius: 50%; background: var(--glow); transform: translateY(-1px); }
-.ld-goals { display: flex; flex-wrap: wrap; gap: 6px; margin: 0 0 14px; }
-.ld-goals:empty { display: none; }
-.ld-goals-cap { width: 100%; font-size: 0.72rem; font-weight: 700; letter-spacing: 0.1em; text-transform: uppercase; color: var(--ld-mute); }
-.ld-chip { font-size: 0.82rem; border: 1px solid var(--ld-line); background: var(--bg-surface); border-radius: 999px; padding: 4px 10px; }
-.ld-chip small { color: var(--ld-mute); font-weight: 700; margin-left: 2px; }
-.ld-steps { margin: 6px 0 0; padding: 0; list-style: none; counter-reset: s; display: grid; gap: 12px; }
-.ld-steps li { counter-increment: s; display: grid; grid-template-columns: 34px 1fr; column-gap: 12px; }
-.ld-steps li::before { content: counter(s); grid-row: span 2; width: 34px; height: 34px; border-radius: 50%; display: grid; place-items: center; font-weight: 800; background: var(--glow); color: #fff; }
-.ld-steps b { font-size: 1rem; }
-.ld-steps span { color: var(--ld-mute); font-size: 0.92rem; }
 
-.ld-end { justify-content: center; align-items: flex-end; padding-bottom: 12vh; text-align: center; }
+.ld-card-top { display: flex; align-items: flex-start; justify-content: space-between; gap: 12px; }
+.ld-card-buddy { flex: none; transition: transform 0.22s ease; }
+.ld-card:hover .ld-card-buddy { transform: scale(1.07) rotate(-3deg); }
+.ld-card p { color: var(--ld-mute); margin: 0 0 12px; line-height: 1.48; }
+.ld-h2 { font-family: var(--font-sans); font-weight: 800; font-size: clamp(24px, 2.8vw, 36px); line-height: 1.05; letter-spacing: -0.03em; margin: 0 0 12px; }
+
+.ld-points { list-style: none; margin: 0 0 12px; padding: 0; display: grid; gap: 4px; }
+.ld-points li {
+  display: flex; gap: 12px; align-items: baseline; padding: 8px 8px; border-radius: 10px; cursor: pointer;
+  color: var(--ld-ink); font-size: 0.88rem;
+  opacity: 0.6; transform: translateX(-6px);
+  transition: opacity 0.3s ease, transform 0.3s ease, background 0.16s;
+  transition-delay: calc(var(--i, 0) * 45ms);
+}
+.ld-sec.in .ld-points li { opacity: 1; transform: none; }
+.ld-points li:hover { background: color-mix(in oklab, var(--glow) 14%, var(--bg-page)); transform: translateX(2px); }
+.ld-points li::before { content: ""; flex: none; width: 8px; height: 8px; border-radius: 50%; background: var(--glow); transform: translateY(-1px); transition: transform 0.18s; }
+.ld-points li.checked { font-weight: 700; background: color-mix(in oklab, var(--glow) 22%, var(--bg-page)); }
+.ld-points li.checked::before { transform: scale(1.25); background: var(--ld-ink); }
+
+.ld-card-reflect {
+  background: var(--bg-sunken);
+  border: 1px solid var(--ld-line); border-radius: 14px; padding: 8px 12px; margin-bottom: 12px;
+}
+.ld-cr-pills { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 4px; }
+.ld-cr-pill {
+  font-family: var(--font-mono); font-size: 0.69rem; padding: 4px 8px; border-radius: 999px;
+  background: var(--bg-surface); border: 1px solid var(--ld-line); color: var(--ld-ink);
+}
+.ld-cr-note { margin: 0 !important; font-size: 0.77rem; color: var(--ld-ink) !important; font-weight: 600; line-height: 1.4; }
+
+.ld-goals { display: flex; flex-wrap: wrap; gap: 8px; margin: 0 0 12px; }
+.ld-goals:empty { display: none; }
+.ld-goals-cap { width: 100%; font-size: 0.7rem; font-weight: 700; letter-spacing: 0.1em; text-transform: uppercase; color: var(--ld-mute); }
+.ld-chip { font-size: 0.78rem; border: 1px solid var(--ld-line); background: var(--bg-page); color: var(--ld-ink); border-radius: 999px; padding: 4px 8px; }
+.ld-chip small { color: var(--ld-mute); font-weight: 700; margin-left: 4px; }
+.ld-chip-more { cursor: pointer; font-weight: 750; background: color-mix(in oklab, var(--glow) 22%, var(--bg-surface)); }
+
+.ld-card-foot { margin-top: auto; display: flex; align-items: center; justify-content: space-between; gap: 8px; flex-wrap: wrap; padding-top: 4px; }
+.ld-pin-btn {
+  border: 1.5px solid var(--ld-line); background: var(--bg-page); color: var(--ld-ink);
+  font: inherit; font-size: 0.78rem; font-weight: 700; padding: 8px 12px; border-radius: 999px; cursor: pointer;
+  transition: transform 0.14s, background 0.14s, border-color 0.14s;
+}
+.ld-pin-btn:hover { transform: translateY(-1px); border-color: var(--ld-ink); }
+.ld-pin-btn.on { background: color-mix(in oklab, var(--glow) 34%, var(--bg-surface)); border-color: var(--ld-ink); }
+
+/* Interactive 4-Step list inside "How it works" */
+.ld-steps { margin: 8px 0 0; padding: 0; list-style: none; counter-reset: s; display: grid; gap: 8px; }
+.ld-steps li {
+  counter-increment: s; display: grid; grid-template-columns: 34px 1fr; column-gap: 12px;
+  padding: 8px 12px; border-radius: 14px; border: 1px solid transparent; cursor: pointer;
+  transition: background 0.18s ease, border-color 0.18s ease;
+}
+.ld-steps li:hover { background: color-mix(in oklab, var(--glow) 10%, transparent); }
+.ld-steps li.active { background: color-mix(in oklab, var(--glow) 16%, var(--bg-page)); border-color: color-mix(in oklab, var(--glow) 55%, var(--ld-line)); }
+.ld-steps li::before { content: counter(s); grid-row: span 3; width: 32px; height: 32px; border-radius: 50%; display: grid; place-items: center; font-weight: 800; background: var(--glow); color: #180e14; }
+.ld-steps b { font-size: 0.96rem; color: var(--ld-ink); }
+.ld-steps span { color: var(--ld-mute); font-size: 0.86rem; }
+.ld-step-tip { display: none; grid-column: 2; margin-top: 4px; font-size: 0.78rem; color: var(--ld-ink); font-weight: 600; }
+.ld-steps li.active .ld-step-tip { display: block; animation: ld-pop 0.2s ease-out; }
+
+.ld-end { justify-content: flex-start; align-items: flex-end; padding-bottom: 12vh; text-align: left; }
 .ld-end-copy { max-width: 640px; pointer-events: none; }
 .ld-end-copy a { pointer-events: auto; }
-.ld-end .ld-lede { margin-left: auto; margin-right: auto; }
-.ld-foot { margin-top: 22px; color: var(--ld-mute); font-size: 0.85rem; }
+.ld-end .ld-lede { margin-left: 0; }
+.ld-foot { margin-top: 24px; color: var(--ld-mute); font-size: 0.85rem; }
 
-/* narrow screens: the bot stays centred at the top, text cards sit at the bottom, careers become a strip */
 @media (max-width: 860px) {
   .ld-pills, .ld-actions .ghost, .ld-hint { display: none; }
   .ld-rail { top: auto; bottom: 10px; left: 0; right: 0; transform: none; text-align: left; }
   .ld-rail-cap { display: none; }
-  .ld-rail ol { display: flex; overflow-x: auto; gap: 6px; padding: 0 16px 4px; scrollbar-width: none; }
+  .ld-rail ol { display: flex; overflow-x: auto; gap: 8px; padding: 0 16px 4px; scrollbar-width: none; }
   .ld-rail ol::-webkit-scrollbar { display: none; }
-  .ld-rail button { white-space: nowrap; font-size: 0.85rem; padding: 6px 12px; background: var(--ld-glass); backdrop-filter: blur(8px); }
-  .ld-sec { align-items: flex-end; padding: 80px 16px 72px; }
-  .ld-hero { padding-bottom: 72px; }
-  .ld-card { max-width: none; width: 100%; padding: 18px; }
-  .ld-display { font-size: clamp(44px, 13vw, 64px); }
+  .ld-rail button { white-space: nowrap; font-size: 0.85rem; padding: 8px 12px; background: var(--ld-glass); }
+  .ld-sec { align-items: flex-end; padding: 76px 16px 92px; }
+  .ld-hero { padding-top: 84px; padding-bottom: 92px; }
+  .ld-card { max-width: none; width: 100%; min-height: 0; padding: 16px; }
+  .ld-display { font-size: clamp(36px, 10.5vw, 54px); }
+  .ld-wb-meters { grid-template-columns: 1fr; }
   .ld-scroll { display: none; }
+  .ld-load { place-items: start center; padding-top: 30vh; }
 }
 @media (prefers-reduced-motion: reduce) {
-  .landing, .landing.pulse { transition: none; }
-  .ld-card, .ld-pill, .ld-btn, .ld-stage, .ld-progress span { transition: none; }
-  .ld-scroll, .ld-bubble { animation: none; }
+  .landing, .landing.pulse, .ld-card, .ld-points li, .ld-meter-track span, .ld-pill, .ld-btn, .ld-stage, .ld-progress span { transition: none; }
+  .ld-scroll, .ld-bubble, .ld-ticker > div { animation: none; }
 }
-.ld-hint { transition: opacity 0.3s; }
-.landing.scrolled .ld-hint { opacity: 0; }
-/* cards scroll under the top bar: fade them out behind it */
-.ld-top { background: linear-gradient(to bottom, var(--bg-page) 0%, color-mix(in oklab, var(--bg-page) 85%, transparent) 60%, transparent 100%); padding-bottom: 26px; }
-@media (max-width: 860px) { .ld-load { place-items: start center; padding-top: 30vh; } }
-/* the closing section mirrors the hero: text bottom-left, bot cheering on the right */
-.ld-end { justify-content: flex-start; text-align: left; }
-.ld-end .ld-lede { margin-left: 0; }

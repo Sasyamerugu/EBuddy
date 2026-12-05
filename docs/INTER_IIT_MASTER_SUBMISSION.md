@@ -2,7 +2,7 @@
 
 The Institute, B.Tech Electrical Engineering (EE) and B.Tech Metallurgical and Materials Engineering (MME).
 
-Every number in this document comes from the repository or from commands recorded in `docs/CHANGELOG_CLAUDE_RUN.md`. Where something could not be confirmed it is marked **unverified**.
+Every number in this document comes from the repository or from commands recorded in `docs/CHANGELOG_RUN.md`. Where something could not be confirmed it is marked **unverified**.
 
 **Run it:** `docker compose up`, then open http://localhost:8000/app/ (web app) and http://localhost:8080 (Adminer).
 
@@ -312,6 +312,6 @@ Adminer login: system PostgreSQL, server `db`, user `ebuddy_user`, password `ebu
 
 ## 6. What was and was not verified
 
-Verified during development: 198 automated tests; the 75-profile verifier; the Docker stack building and starting with health, web app and Adminer responding; a direct database edit being re-planned; reset. Details and exact commands are in `docs/CHANGELOG_CLAUDE_RUN.md`.
+Verified during development: 198 automated tests; the 75-profile verifier; the Docker stack building and starting with health, web app and Adminer responding; a direct database edit being re-planned; reset. Details and exact commands are in `docs/CHANGELOG_RUN.md`.
 
 Not verified: a live LLM provider; the unmodified Dockerfile `pip` step outside the development sandbox (a certificate override was needed there); link health of resources; the browser check was not repeated after the final planner fixes; the demo path above was exercised through the API and an earlier browser run, not rehearsed end to end against the final build.

@@ -260,10 +260,19 @@ class TestPersonaConformance(unittest.TestCase):
         if "CONF_STU_EE_EDGE_BACKLOG" in profiles_by_id:
             stu, comp = profiles_by_id["CONF_STU_EE_EDGE_BACKLOG"]
             gaps = self.gap_analyzer.analyze_gaps(goal, reqs, [])
-            plan = self.planner.generate_plan(stu, goal, gaps, [], [], completed_course_ids=comp)
+            # EE2L003 (Sem IV) runs only in even semesters, so a Sem V student clears it in Sem VI, the next term it runs
+            plan = self.planner.generate_plan(stu, goal, gaps, [], [], completed_course_ids=comp, horizon="degree")
             backlog_items = [it for it in plan.items if "Backlog" in (it.reason.intent or "") or "BACKLOG" in it.item_id]
             self.assertTrue(len(backlog_items) > 0, "Backlog course was not prioritized in plan for backlog student")
             self.assertIn("EE2L003", [it.course_id for it in backlog_items])
+            ee2l003 = next(it for it in backlog_items if it.course_id == "EE2L003")
+            first_term = next(s for s in range(stu.current_semester, 9) if self.planner.offered_in("EE2L003", s))
+            self.assertEqual(ee2l003.semester_number, first_term)
+            # the one-semester view cannot place it this term, and says when to clear it instead
+            now = self.planner.generate_plan(stu, goal, gaps, [], [], completed_course_ids=comp)
+            if not self.planner.offered_in("EE2L003", stu.current_semester):
+                self.assertNotIn("EE2L003", [it.course_id for it in now.items if it.item_type == "course"])
+                self.assertTrue(any("EE2L003" in a and f"Semester {stu.current_semester + 1}" in a for a in now.advisories), now.advisories)
 
         # Edge 2: CGPA Cutoff Student (CONF_STU_EE_EDGE_CGPA_CUTOFF, CGPA 7.95 < 8.00)
         if "CONF_STU_EE_EDGE_CGPA_CUTOFF" in profiles_by_id:
@@ -279,7 +288,8 @@ class TestPersonaConformance(unittest.TestCase):
         if "CONF_STU_EE_EDGE_GOAL_PIVOT" in profiles_by_id:
             stu, comp = profiles_by_id["CONF_STU_EE_EDGE_GOAL_PIVOT"]
             gaps_power = self.gap_analyzer.analyze_gaps(goal, reqs, [])
-            plan_power = self.planner.generate_plan(stu, goal, gaps_power, [], [], completed_course_ids=comp)
+            # over the whole degree: a Sem IV student has no goal-dependent choice left that runs in Sem IV itself
+            plan_power = self.planner.generate_plan(stu, goal, gaps_power, [], [], completed_course_ids=comp, horizon="degree")
 
             goal_sde = Goal(goal_id="GOAL_CROSS_SDE_DATA", name="SDE Goal", category="career", description="SDE", source_id="TEST")
             reqs_sde = [
@@ -289,7 +299,7 @@ class TestPersonaConformance(unittest.TestCase):
                 GoalRequirement(goal_id=goal_sde.goal_id, skill_id="SKILL_AI_ML", required_level=80.0, source_id="TEST")
             ]
             gaps_sde = self.gap_analyzer.analyze_gaps(goal_sde, reqs_sde, [])
-            plan_sde = self.planner.generate_plan(stu, goal_sde, gaps_sde, [], [], completed_course_ids=comp)
+            plan_sde = self.planner.generate_plan(stu, goal_sde, gaps_sde, [], [], completed_course_ids=comp, horizon="degree")
 
             power_courses = [it.course_id for it in plan_power.items if it.item_type == "course"]
             sde_courses = [it.course_id for it in plan_sde.items if it.item_type == "course"]

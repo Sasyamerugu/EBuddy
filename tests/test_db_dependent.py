@@ -69,7 +69,7 @@ class TestDBDependent(unittest.TestCase):
             "kb.consultancy_engagement": 17,
             "kb.publication": 102,
             "kb.faculty": 51,
-            "kb.data_issue": 56
+            "kb.data_issue": 57
         }
         with self.conn.cursor() as cur:
             for table_name, expected in expected_counts.items():

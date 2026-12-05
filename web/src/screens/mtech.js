@@ -26,7 +26,7 @@ function overview(d) {
         ${more(`${f.how ? `<div class="small"><strong>How:</strong> ${esc(f.how)}</div>` : ''}<div class="small muted" style="margin-top:4px;">Why: ${esc(f.why)}</div>`, f.how ? 'How and why' : 'Why?')}</div>`; }).join('') || empty('No GATE focus items this week.'), 'weekly goals and hours, never times of day')}
     ${(d.conflicts || []).length ? section('Clashes to decide on', d.conflicts.map((c) => `<div class="alert ${c.severity === 'high' ? 'alert-warning' : 'alert-info'}">
         <strong>${esc(c.title)}</strong> <span class="small muted">${esc(c.date_window)}</span>
-        <ul style="margin:6px 0 0 18px;">${(c.options || []).map((o) => `<li class="small">${esc(o)}</li>`).join('')}</ul>
+        <ul style="margin:8px 0 0 20px;">${(c.options || []).map((o) => `<li class="small">${esc(o)}</li>`).join('')}</ul>
         ${c.trade_off_description ? `<div class="small" style="margin-top:4px;">${esc(c.trade_off_description)}</div>` : ''}</div>`).join('')) : ''}`;
 }
 
@@ -34,15 +34,15 @@ function eligibility(d) {
   const e = d.eligibility;
   return `
     <div class="card"><div class="flex-between"><div><div class="eyebrow">GATE ${esc(d.paper_code)} paper</div>
-        <h3 style="margin:2px 0;">${e.status === 'eligible' ? 'Eligible to sit GATE' : (e.status === 'eligible_later' ? `Eligible later${e.when_eligible ? `: ${esc(e.when_eligible)}` : ''}` : 'Not eligible with this paper')}</h3></div>
+        <h3 style="margin:4px 0;">${e.status === 'eligible' ? 'Eligible to sit GATE' : (e.status === 'eligible_later' ? `Eligible later${e.when_eligible ? `: ${esc(e.when_eligible)}` : ''}` : 'Not eligible with this paper')}</h3></div>
         ${badge(e.status.replace('_', ' '), STATUS_KIND[e.status] || 'neutral')}</div>
-      <p class="small" style="margin-top:6px;">${esc(e.rule_text)}</p>
-      ${(e.reasons || []).length ? `<ul style="margin:6px 0 0 18px;">${e.reasons.map((r) => `<li class="small">${esc(r)}</li>`).join('')}</ul>` : ''}
-      ${e.best_valid_option ? `<p class="small" style="margin-top:6px;"><strong>Best option:</strong> ${esc(e.best_valid_option)}</p>` : ''}
-      <p class="small muted" style="margin-top:6px;">Rule source: ${esc(e.rule_source || 'not stated')}. Confirm in the official GATE brochure.</p></div>
+      <p class="small" style="margin-top:8px;">${esc(e.rule_text)}</p>
+      ${(e.reasons || []).length ? `<ul style="margin:8px 0 0 20px;">${e.reasons.map((r) => `<li class="small">${esc(r)}</li>`).join('')}</ul>` : ''}
+      ${e.best_valid_option ? `<p class="small" style="margin-top:8px;"><strong>Best option:</strong> ${esc(e.best_valid_option)}</p>` : ''}
+      <p class="small muted" style="margin-top:8px;">Rule source: ${esc(e.rule_source || 'not stated')}. Confirm in the official GATE brochure.</p></div>
     ${section('Routes after the degree', `<div class="grid-2">${d.routes.map((r) => `<div class="card">
         <div class="flex-between"><strong>${esc(r.label)}</strong>${badge(r.status.replace('_', ' '), STATUS_KIND[r.status] || 'neutral')}</div>
-        <ul style="margin:6px 0 0 18px;">${(r.reasons || []).map((x) => `<li class="small">${esc(x)}</li>`).join('')}</ul>
+        <ul style="margin:8px 0 0 20px;">${(r.reasons || []).map((x) => `<li class="small">${esc(x)}</li>`).join('')}</ul>
         ${r.best_valid_option ? `<div class="small muted" style="margin-top:4px;">${esc(r.best_valid_option)}</div>` : ''}</div>`).join('')}</div>`, 'from your year, CGPA and backlogs')}`;
 }
 
@@ -67,19 +67,19 @@ function mocks(d) {
     <div class="two-ledgers">
       <div class="card"><h3>Log a full-length mock</h3>
         <p class="small muted">A score band appears after 2 mocks; readiness needs at least 3. Mistake counts feed the conceptual-mistake check.</p>
-        <div class="form-grid" style="margin-top:10px;">
+        <div class="form-grid" style="margin-top:12px;">
           <div class="form-group"><label for="mk-name">Mock name</label><input id="mk-name" placeholder="e.g. Full mock 3" /></div>
           <div class="form-group"><label for="mk-score">GATE score (0-1000)</label><input id="mk-score" type="number" min="0" max="1000" /></div>
           <div class="form-group"><label for="mk-concept">Conceptual mistakes</label><input id="mk-concept" type="number" min="0" value="0" /></div>
           <div class="form-group"><label for="mk-other">Other mistakes</label><input id="mk-other" type="number" min="0" value="0" /></div>
         </div>
         <div class="filters"><button class="btn btn-primary" id="mk-save">Save mock</button><span class="small" id="mk-msg"></span></div>
-        ${d.mocks.length ? `<table class="table" style="margin-top:6px;"><thead><tr><th>Mock</th><th>Score</th><th>Mistakes</th></tr></thead><tbody>${d.mocks.map((m) => `<tr><td>${esc(m.name)}</td><td>${m.score}</td><td class="small">${m.concept_mistakes} concept · ${m.other_mistakes} other</td></tr>`).join('')}</tbody></table>` : ''}</div>
+        ${d.mocks.length ? `<table class="table" style="margin-top:8px;"><thead><tr><th>Mock</th><th>Score</th><th>Mistakes</th></tr></thead><tbody>${d.mocks.map((m) => `<tr><td>${esc(m.name)}</td><td>${m.score}</td><td class="small">${m.concept_mistakes} concept · ${m.other_mistakes} other</td></tr>`).join('')}</tbody></table>` : ''}</div>
       <div class="card"><div class="ledger">${ring(100 * met / r.checklist.length, 'ready', 104)}
           <div><div class="eyebrow">Predicted score band</div>
             ${b ? `<h3>${Math.round(b.min_score)} – ${Math.round(b.max_score)}</h3><p class="small muted">${esc(b.uncertainty_note)}</p>` : `<h3>Not enough mocks yet</h3><p class="small muted">${esc(d.score_band_note)}</p>`}</div></div>
         <div class="criteria" style="margin-top:12px;">${r.checklist.map((c) => `<div class="criterion"><span>${esc(c.criterion)}<div class="small muted">${esc(c.detail)}</div></span>${badge(c.status.replace('_', ' ').toLowerCase(), CHECK_KIND[c.status] || 'neutral')}</div>`).join('')}</div>
-        <p class="small" style="margin-top:10px;">${esc(r.summary_recommendation)}</p></div>
+        <p class="small" style="margin-top:12px;">${esc(r.summary_recommendation)}</p></div>
     </div>`;
 }
 
@@ -101,7 +101,7 @@ function shortlist(d) {
       <div class="small">${esc(p.degree)} · ${esc(sampleName(p.specialisation))}</div>
       <div class="small muted" style="margin-top:4px;">Past closing range: ${esc(p.past_closing_range)}</div>
       <div class="small" style="margin-top:4px;">${esc(p.fit_reason)}</div>
-      <div class="pill-row" style="margin-top:6px;">${badge('sample data', 'warning')}${p.selection_mode ? `<span class="chip">${esc(p.selection_mode)}</span>` : ''}</div></div>`).join('')}</div>` : empty(`No ${name.toLowerCase()} programme for your band.`));
+      <div class="pill-row" style="margin-top:8px;">${badge('sample data', 'warning')}${p.selection_mode ? `<span class="chip">${esc(p.selection_mode)}</span>` : ''}</div></div>`).join('')}</div>` : empty(`No ${name.toLowerCase()} programme for your band.`));
   return `<div class="alert alert-warning small">Every programme and cut-off below is SAMPLE data (names are prefixed SAMPLE- in the seed). The tiers show how the rule works; they are not a real shortlist.</div>
     ${tier('Target', d.shortlist.target, 'info')}${tier('Safe', d.shortlist.safe, 'success')}${tier('Reach', d.shortlist.reach, 'warning')}${excludedNote(d)}`;
 }
@@ -180,7 +180,7 @@ export function renderMTechScreen(container, state) {
           out.innerHTML = `<div class="card" style="margin-top:8px;"><div class="ledger">${ring(r.total_score, 'rubric', 88)}<div>
             <div class="criteria">${[['Technical accuracy', b.technical_accuracy], ['Mathematical rigour', b.mathematical_rigor], ['Practical application', b.practical_application], ['Clarity', b.clarity_of_expression]]
               .map(([k, v]) => `<div class="criterion"><span>${k}</span><span>${esc(v)} / 25</span></div>`).join('')}</div></div></div>
-            ${(r.feedback || []).length ? `<ul style="margin:8px 0 0 18px;">${r.feedback.map((f) => `<li class="small">${esc(f)}</li>`).join('')}</ul>` : ''}</div>`;
+            ${(r.feedback || []).length ? `<ul style="margin:8px 0 0 20px;">${r.feedback.map((f) => `<li class="small">${esc(f)}</li>`).join('')}</ul>` : ''}</div>`;
         } catch (err) { out.innerHTML = errorBox(err); }
         ev.target.disabled = false;
       });
@@ -194,8 +194,8 @@ export function renderMTechScreen(container, state) {
           out.innerHTML = `${r.score_below_target_warning ? '<div class="alert alert-warning">This score is below every Target programme on record, so the options below matter.</div>' : '<div class="alert alert-success">At least one Target or Safe programme is within reach of this score.</div>'}
             ${section('Realistic options', (r.alternatives || []).map((a) => `<div class="card" style="margin-bottom:8px;"><strong>${esc(a.title || a.kind || 'Option')}</strong>
               <div class="small">${esc(a.description || '')}</div>
-              ${(a.programmes || []).length ? `<ul style="margin:6px 0 0 18px;">${a.programmes.map((x) => `<li class="small">${esc(String(x).replace(/SAMPLE-/g, ''))} ${badge('sample', 'warning')}</li>`).join('')}</ul>` : ''}</div>`).join('') || empty('No alternative listed.'))}
-            ${(r.trade_offs || []).length ? section('Trade-offs', `<ul style="margin-left:18px;">${r.trade_offs.map((t) => `<li class="small">${esc(typeof t === 'string' ? t : JSON.stringify(t))}</li>`).join('')}</ul>`) : ''}
+              ${(a.programmes || []).length ? `<ul style="margin:8px 0 0 20px;">${a.programmes.map((x) => `<li class="small">${esc(String(x).replace(/SAMPLE-/g, ''))} ${badge('sample', 'warning')}</li>`).join('')}</ul>` : ''}</div>`).join('') || empty('No alternative listed.'))}
+            ${(r.trade_offs || []).length ? section('Trade-offs', `<ul style="margin-left:20px;">${r.trade_offs.map((t) => `<li class="small">${esc(typeof t === 'string' ? t : JSON.stringify(t))}</li>`).join('')}</ul>`) : ''}
             ${(r.eligible_psus || []).length ? section('PSUs that recruit through GATE', `<div class="pill-row">${r.eligible_psus.map((p) => `<span class="chip" title="${esc(p.status || '')}">${esc(sampleName(p.name))}${p.past_cutoff ? ` · past cut-off ${p.past_cutoff}` : ''}</span>`).join('')}</div>`, 'sample data') : ''}`;
         } catch (err) { out.innerHTML = errorBox(err); }
         ev.target.disabled = false;

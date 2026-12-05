@@ -60,7 +60,7 @@ export function renderDiagnostic(container, state) {
       }
       const ex = d.exercise;
       body.innerHTML = `${lastFeedback}${priorBox}
-        <div class="card"><div class="progress" style="margin-bottom:10px;" aria-label="Diagnostic progress"><span style="width:${Math.round(100 * st.answers_count / st.max_items)}%"></span></div>
+        <div class="card"><div class="progress" style="margin-bottom:12px;" aria-label="Diagnostic progress"><span style="width:${Math.round(100 * st.answers_count / st.max_items)}%"></span></div>
           <div class="pill-row">${badge(`Question ${st.answers_count + 1}`, 'info')} <span class="chip">${skill(ex.skill_id)}</span></div>
           <p style="margin:12px 0;font-size:1.02rem;">${esc(ex.question_text)}</p>
           ${ex.options.map((o) => `<label class="option"><input type="radio" name="dg-opt" value="${esc(o)}"> <span>${esc(o)}</span></label>`).join('')}
