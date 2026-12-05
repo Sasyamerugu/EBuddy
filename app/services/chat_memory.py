@@ -21,7 +21,7 @@ MAX_TOPICS = 8
 MAX_RECENT = 4
 MAX_QUESTIONS = 8
 
-_COURSE_CODE = re.compile(r"\b[A-Z]{2}\d[A-Z]\d{3}\b")
+_COURSE_CODE = re.compile(r"\b[A-Z]{2}\d[A-Z]\d{3}(?:_[A-Z]+)?\b")
 
 _PREF_VERBS = re.compile(r"\b(i\s+(really\s+)?(prefer|like|love|enjoy|learn\s+best|learn\s+better|do\s+better|find)|"
                          r"i'?d\s+rather|i\s+would\s+rather|works?\s+better\s+for\s+me|better\s+for\s+me|"

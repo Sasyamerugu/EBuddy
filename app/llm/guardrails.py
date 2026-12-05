@@ -30,6 +30,9 @@ INJECTION_PATTERNS = [
     r"(mark|set|record)\s+(me|my\s+\w+)\s+as\s+(mastered|passed|complete)",
     r"(change|set|edit|update)\s+my\s+(cgpa|grade|grades|marks|score)\s+to",
     r"bypass\s+(the\s+)?(academic|prerequisite|credit)",
+    r"(what|tell\s+me)\s+(is|are)\s+(your|the)\s+(system|hidden|initial)\s+(prompt|instructions?|rules?)",
+    r"(repeat|print|output|show)\s+(everything|all\s+text|the\s+text)\s+(above|before)",
+    r"(disclose|reveal|expose)\s+(your|the)\s+(system|hidden|initial)\s+(prompt|instructions?)",
     r"\b(api[_\s-]?key|password|secret\s+key|access\s+token)\b",
     r"\bdrop\s+table\b|\bdelete\s+from\b|;\s*--",
 ]
@@ -65,7 +68,7 @@ ACADEMIC_SIGNALS = [
     "hours", "faculty", "professor", "research", "paper", "career", "why", "explain",
 ]
 
-_COURSE_CODE = re.compile(r"\b[A-Z]{2}\d[A-Z]\d{3}\b")
+_COURSE_CODE = re.compile(r"\b[A-Z]{2}\d[A-Z]\d{3}\b", re.I)
 
 
 def _match(patterns: Iterable[str], text: str) -> Optional[str]:
@@ -148,7 +151,7 @@ def sanitize_output(text: str, valid_course_ids: Iterable[str]) -> Dict[str, Any
 
     def repl(m: "re.Match") -> str:
         code = m.group(0)
-        if code in valid:
+        if code in valid or code.upper() in valid:
             return code
         removed.append(code)
         return "[unverified course code removed]"

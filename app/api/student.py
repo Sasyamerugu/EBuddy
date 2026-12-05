@@ -398,6 +398,12 @@ def get_mastery(student_id: str):
     except (ValueError, KeyError) as e:  # expected errors only; anything else is a logged 500
         raise HTTPException(status_code=400, detail=str(e))
 
+@router.get("/{student_id}/chat/history")
+def chat_history(student_id: str, limit: int = Query(100, ge=1, le=200)):
+    messages = roadmap_orchestrator.get_chat_history(student_id, limit=limit)
+    return {"student_id": student_id, "count": len(messages), "messages": messages}
+
+
 @router.post("/{student_id}/chat")
 def chat(student_id: str, req: ChatRequest):
     try:

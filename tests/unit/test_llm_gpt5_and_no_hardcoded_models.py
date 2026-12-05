@@ -37,9 +37,12 @@ def test_task_budgets_raised_for_gpt5():
 
 
 def test_gpt5_parameters_sent_in_generate_and_completion(monkeypatch):
+    from app.config import settings
+
     monkeypatch.setenv("LLM_MODEL", "openai/gpt-5.4-mini")
     monkeypatch.setenv("LLM_API_KEY", "sk-mock-valid-key")
     monkeypatch.delenv("LLM_REASONING_EFFORT", raising=False)
+    monkeypatch.setattr(settings, "LLM_REASONING_EFFORT", "none")
 
     client = LLMClient()
     captured = []

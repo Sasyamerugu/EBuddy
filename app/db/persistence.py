@@ -445,6 +445,44 @@ def save_memory_summary(student_id: str, text: str) -> bool:
     return bool(_run(q, False))
 
 
+def append_chat_turn(student_id: str, user_message: str, assistant_response: str) -> bool:
+    """Persists one user + assistant chat turn into ops.conversation and ops.message."""
+    def q(cur):
+        cur.execute("SELECT 1 FROM student.student WHERE student_id=%s", (student_id,))
+        if not cur.fetchone():
+            return False
+        conv_id = f"CONV_{student_id}"
+        cur.execute(
+            "INSERT INTO ops.conversation (conversation_id, student_id) VALUES (%s,%s) ON CONFLICT (conversation_id) DO NOTHING",
+            (conv_id, student_id),
+        )
+        cur.execute("INSERT INTO ops.message (conversation_id, role, content) VALUES (%s,'user',%s)", (conv_id, user_message))
+        cur.execute("INSERT INTO ops.message (conversation_id, role, content) VALUES (%s,'assistant',%s)", (conv_id, assistant_response))
+        return True
+    return bool(_run(q, False))
+
+
+def fetch_chat_history(student_id: str, limit: int = 100) -> List[Dict[str, Any]]:
+    """Returns persisted chat messages for a student in chronological order."""
+    def q(cur):
+        cur.execute(
+            """SELECT role, content, created_at FROM (
+                   SELECT m.message_id, m.role, m.content, m.created_at
+                   FROM ops.message m
+                   JOIN ops.conversation c ON c.conversation_id = m.conversation_id
+                   WHERE c.student_id = %s
+                   ORDER BY m.message_id DESC
+                   LIMIT %s
+               ) sub ORDER BY message_id ASC""",
+            (student_id, limit),
+        )
+        return [
+            {"role": r[0], "content": r[1], "created_at": r[2].isoformat() if r[2] else None}
+            for r in cur.fetchall()
+        ]
+    return _run(q, []) or []
+
+
 # ----------------------------------------------------------------------------- re-processing queue
 def claim_pending_events(limit: int = 50) -> List[Dict[str, Any]]:
     def q(cur):

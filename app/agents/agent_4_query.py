@@ -62,6 +62,16 @@ class QueryAdaptationAgent:
         r"\b(which|what|suggest|recommend|best|good)\b.*\belectives?\b|\belectives?\b.*\b(for|role|track|take)\b|"
         r"\b(recommend|suggest)\b.*\bcourses?\b.*\bfor\b"
     )
+    _ADVISORY_OR_COMPARISON = re.compile(
+        r"\b(mismatch|clash|diverge\w*|contradict\w*|match\s+my\s+goal|fit\s+my\s+goal|align\w*\s+with\s+my\s+goal|"
+        r"placement[\s-]?ready|demonstrated\s+(?:mastery|proficiency)|"
+        r"ms/phd|\bphd\b|m\.?tech|higher\s+stud\w*|abroad|research\s+elective\w*|ug\s+project\w*|"
+        r"protect\s+(?:my|core)\s+cgpa|without\s+hurting\s+(?:my\s+)?cgpa|keep\s+my\s+cgpa|raise\s+my\s+cgpa|improve\s+my\s+cgpa|"
+        r"upsc|startup|founder|entrepreneur)\b"
+    )
+    _RESOURCE_ASK = re.compile(
+        r"\b(resource\w*|textbook\w*|book\w*|nptel|video\w*|playlist\w*|lecture\w*|material\w*|reference\w*)\b"
+    )
 
     def wants_workload_reduction(self, message: str) -> bool:
         """True only when the student asks for less work; mentioning an exam alone ("when is the GATE exam?") is not a request."""
@@ -71,22 +81,49 @@ class QueryAdaptationAgent:
         return any(e in m for e in self.WORKLOAD_EVENTS) and any(k in m for k in self.WORKLOAD_SOFT_REQUESTS)
 
     @staticmethod
-    def _regular_credit_cap() -> float:
+    def _credit_cap_rules() -> tuple[float, float, float]:
         try:
             from app.services.plan_service import plan_service
-            return plan_service.planner.rule_engine.regular_credit_cap()
+            re_engine = plan_service.planner.rule_engine
+            return (
+                re_engine.regular_credit_cap(),
+                re_engine.probation_credit_cap(),
+                re_engine.probation_cgpa_threshold(),
+            )
         except Exception:
-            return 26.0
+            return (26.0, 18.0, 6.0)
 
-    def requested_credit_load(self, message: str) -> Optional[float]:
+    @classmethod
+    def _regular_credit_cap(cls) -> float:
+        return cls._credit_cap_rules()[0]
+
+    def requested_credit_load(
+        self,
+        message: str,
+        student_id: Optional[str] = None,
+        card: Optional[ContextCard] = None,
+    ) -> Optional[float]:
         """Credits the student asks to register for, when the message is an overload request; None otherwise."""
         m = message.lower()
         amounts = [float(x) for x in self._CREDIT_AMOUNT.findall(m)]
-        cap = self._regular_credit_cap()
-        above_cap = [a for a in amounts if a > cap]
+        reg_cap, prob_cap, prob_cgpa = self._credit_cap_rules()
+        cgpa = card.cgpa if card is not None else None
+        backlogs = 0
+        if student_id:
+            try:
+                from app.services.onboarding_service import onboarding_service
+                st = onboarding_service.students.get(student_id)
+                if st is not None:
+                    cgpa = st.cgpa
+                    backlogs = st.backlogs
+            except Exception:
+                pass
+        on_probation = (cgpa is not None and float(cgpa) < prob_cgpa)
+        applicable_cap = prob_cap if (on_probation or backlogs > 0) else reg_cap
+        above_cap = [a for a in amounts if a > applicable_cap]
         asks = any(k in m for k in ("want", "take", "register", "allow", "let me", "please", "can i", "add"))
         if "overload" in m or (above_cap and asks) or ("exceed" in m and "credit" in m and asks):
-            return max(above_cap) if above_cap else max(30.0, cap + 4.0)
+            return max(above_cap) if above_cap else max(30.0, applicable_cap + 4.0)
         return None
 
     _catalogue_codes: Optional[set] = None
@@ -133,6 +170,18 @@ class QueryAdaptationAgent:
         return None
 
     # ------------------------------------------------------------------ multi-turn conversation
+    def _find_existing_pending_goal_proposal(self, student_id: str, target_goal_id: Optional[str]) -> Optional[ChangeProposal]:
+        if not target_goal_id:
+            return None
+        try:
+            from app.services.roadmap_orchestrator import roadmap_orchestrator
+            for p in roadmap_orchestrator.list_pending_proposals(student_id):
+                if p.proposal_type == "goal_pivot" and (p.proposed_modifications or {}).get("target_goal_id") == target_goal_id:
+                    return p
+        except Exception:
+            pass
+        return None
+
     def _goal_proposal(self, student_id: str, message: str, target_goal_id: Optional[str]) -> ChangeProposal:
         return ChangeProposal(
             proposal_id=f"PROP_GOAL_{uuid.uuid4().hex[:8]}",
@@ -192,12 +241,138 @@ class QueryAdaptationAgent:
                                "\"GATE\") and I will set up a proposal.\n\n" + conversation.focus_line(card))
         return self._ask_goal_clarification(message, card, memory, again=True)
 
+    @staticmethod
+    def _is_plan_change_query(m: str) -> bool:
+        return any(k in m for k in (
+            "what changed", "what has changed", "how did my plan change", "how has my plan changed",
+            "latest changes", "recent changes", "show my changes", "show my latest changes",
+            "plan diff", "version history", "why did my plan change", "what's new in my plan", "whats new in my plan",
+        ))
+
+    @staticmethod
+    def _is_credit_cap_query(m: str) -> bool:
+        return any(kw in m for kw in (
+            "credit cap", "maximum credit", "credit limit", "how many credits", "probation cap", "probation credit",
+        ))
+
+    @classmethod
+    def _is_skills_query(cls, m: str) -> bool:
+        if re.search(r"\b(why\s+(?:should|do|must|would)\s+i|how\s+(?:can|do|should)\s+i\s+improve)\b", m):
+            return False
+        if cls._ADVISORY_OR_COMPARISON.search(m):
+            return False
+        return any(kw in m for kw in (
+            "weakest skill", "weak skill", "strongest skill", "what i know", "what do i know",
+            "my skills", "skill gap", "skill gaps", "skill state", "my diagnostic score",
+            "diagnostic scores", "my scores", "strengths and weaknesses",
+            "which skills am i weak", "where am i weak", "weakest and strongest",
+        ))
+
+    @classmethod
+    def _is_cgpa_standing_query(cls, m: str) -> bool:
+        explicit_ask = bool(re.search(
+            r"\b(what(?:'s|\s+is)\s+(?:my\s+)?(?:current\s+)?(?:cgpa|gpa)|tell\s+me\s+my\s+(?:cgpa|gpa)|"
+            r"check\s+my\s+(?:cgpa|gpa)|am\s+i\s+on\s+probation|probation\s+status|academic\s+standing|"
+            r"minor\s+eligib\w*|eligible\s+for\s+(?:a\s+)?minor)\b",
+            m,
+        ))
+        if explicit_ask:
+            return True
+        if cls._ADVISORY_OR_COMPARISON.search(m):
+            return False
+        return bool(re.search(r"\b(my\s+cgpa|my\s+gpa)\b", m))
+
+    @classmethod
+    def _is_goal_branch_flags(cls, m: str) -> tuple[bool, bool, bool]:
+        advisory = bool(cls._ADVISORY_OR_COMPARISON.search(m))
+        explicit_goal = bool(re.search(r"\b(what(?:'s|\s+is)\s+my\s+(?:target\s+)?goal|which\s+goal|my\s+current\s+goal)\b", m))
+        ask_goal = explicit_goal or (
+            not advisory and "goal" in m and bool(re.search(r"\b(my\s+goal|goal\s+and)\b", m))
+            and "change" not in m and "switch" not in m
+        )
+        ask_branch = bool(re.search(
+            r"\b(my\s+branch|what\s+branch|which\s+branch|my\s+programme|my\s+program|which\s+programme|"
+            r"what\s+semester\s+am\s+i|which\s+semester\s+am\s+i|my\s+current\s+semester|branch\s+and\s+goal|goal\s+and\s+branch)\b",
+            m,
+        ))
+        ask_interests = (not advisory) and bool(re.search(r"\b(my\s+interests|my\s+aims|my\s+profile)\b", m))
+        if ask_interests:
+            ask_goal = True
+            ask_branch = True
+        return ask_goal, ask_branch, ask_interests
+
+    @staticmethod
+    def _is_backlog_query(m: str) -> bool:
+        return bool(re.search(r"\b(backlogs?|any\s+backlogs?|have\s+backlogs?|pending\s+courses?|failed\s+courses?)\b", m)) and not any(
+            k in m for k in ("reduce my workload", "reduce workload", "lighter")
+        )
+
+    @staticmethod
+    def _is_completed_courses_query(m: str) -> bool:
+        return bool(re.search(
+            r"\b(completed\s+courses?|courses?\s+(?:have\s+i|i\s+have|i'?ve)\s+(?:already\s+)?(?:completed|passed|finished|taken)|"
+            r"already\s+completed|courses?\s+i\s+(?:passed|finished|completed)|my\s+transcript)\b",
+            m,
+        ))
+
+    @staticmethod
+    def _is_current_courses_query(m: str) -> bool:
+        return bool(re.search(
+            r"\b(courses?\s+(?:am\s+i|i\s+am|i'?m)\s+taking|taking\s+this\s+semester|courses?\s+(?:for|in)\s+this\s+semester|"
+            r"this\s+semester'?s?\s+courses?|current\s+semester\s+courses?|courses?\s+(?:in|on)\s+my\s+(?:plan|roadmap)|"
+            r"what(?:'s|\s+is)\s+my\s+plan|show\s+my\s+plan)\b",
+            m,
+        ))
+
+    @staticmethod
+    def _is_weekly_hours_query(m: str) -> bool:
+        return bool(re.search(
+            r"\b(how\s+many\s+(?:study\s+)?hours|what\s+(?:is|are)\s+my\s+(?:weekly|study)\s+hours|"
+            r"weekly\s+(?:hours|study)\s+(?:cap|limit|budget|set\s+to)|hours\s+per\s+week\s+is\s+my\s+plan|"
+            r"what(?:'s|\s+is)\s+my\s+weekly\s+(?:budget|hours))\b",
+            m,
+        ))
+
+    def _why_course_response(self, context_card: ContextCard, routing_message: str) -> Optional[str]:
+        found = self._plan_items_for_course(context_card, routing_message)
+        if not found:
+            return None
+        from app.kb.course_notes import course_notes
+        if found["items"]:
+            blocks = []
+            for item in found["items"]:
+                reason = item.get("reason", {})
+                rules = "; ".join(reason.get("rule_compliance", [])[:3]).rstrip(".") or "curriculum rules checked by the validator"
+                notes = "".join(f"\n**Note:** {n['text']}" for n in course_notes.notes_for(item["course_id"]))
+                blocks.append(
+                    f"**Why {course_notes.display_code(item['course_id'])} {item.get('title') or ''} is on your roadmap "
+                    f"(Semester {item.get('semester_number')}):**\n"
+                    f"{reason.get('why_this', 'Planned by the deterministic planner.')}\n\n"
+                    f"**Rule checks:** {rules}.{notes}"
+                )
+            return ("\n\n".join(blocks) +
+                    "\n*Source: deterministic planner + validator; course code verified in the knowledge base.*")
+        known = course_notes.resolve(found["code"])
+        if not known:
+            from app.services.plan_service import plan_service
+            if found["code"] in plan_service.planner.course_info:
+                known = [found["code"]]
+        notes = "".join(
+            f"\n\n**{course_notes.describe(cid)}:**" + "".join(f"\n**Note:** {n['text']}" for n in course_notes.notes_for(cid))
+            for cid in known if course_notes.notes_for(cid)
+        )
+        return (
+            f"{found['code']} is not in your current roadmap. If you expected it, it may be already completed, "
+            f"an elective option that ranked lower for {context_card.goal_name}, or not in the knowledge base. "
+            f"Open the Plan screen to see the alternatives considered for each elective slot.{notes}"
+        )
+
     def _conversation_step(self, student_id: str, message: str, card: ContextCard, memory) -> Dict[str, Any]:
         """Returns {"reply": ...} when this layer answers, else {"routing_message": ...} for the normal router."""
         from app.agents.conversation import conversation, GREETINGS, RECALL, FORGET, FOCUS, PREREQ, COURSE_FACT, _CODE, _PRONOUN
         from app.services.chat_memory import to_second_person
         m = message.lower().strip()
-        codes = _CODE.findall(message.upper())
+        codes = conversation.extract_course_tokens(message)
         det = self.router.deterministic_intent(message)
 
         if any(k in m for k in FORGET):
@@ -216,7 +391,11 @@ class QueryAdaptationAgent:
 
         # An open clarifying question: the next message is read as its answer unless it clearly asks something else.
         if (memory.pending or {}).get("type") == "goal_clarify":
-            asks_else = bool(codes) or det in (Intent.DIAGNOSTIC_REQUEST, Intent.PROGRESS_CHECK) or any(k in m for k in FOCUS)
+            asks_else = (
+                bool(codes) or det in (Intent.DIAGNOSTIC_REQUEST, Intent.PROGRESS_CHECK)
+                or conversation.is_focus_query(message) or self._is_plan_change_query(m)
+                or self._is_credit_cap_query(m) or self._is_skills_query(m)
+            )
             if asks_else:
                 memory.pending = None
             else:
@@ -228,7 +407,7 @@ class QueryAdaptationAgent:
 
         # A stated preference on its own ("I prefer video lectures") is acknowledged; it was stored by the caller.
         learned = getattr(memory, "_learned_now", None) or []
-        if learned and "?" not in m and not codes and det is None and not any(k in m for k in FOCUS):
+        if learned and "?" not in m and not codes and det is None and not conversation.is_focus_query(message):
             return {"reply": self._reply(card, Intent.CLARIFICATION,
                                          "Noted - I'll remember that you " + " and ".join(to_second_person(x) for x in learned) + ", also in later sessions. "
                                          "I use it when I suggest what to study.\n\n" + conversation.focus_line(card),
@@ -240,28 +419,120 @@ class QueryAdaptationAgent:
             codes = [memory.last_course]
             routing = f"{message} ({memory.last_course})"
 
-        side = None
-        topic = None
-        if codes and any(k in m for k in PREREQ):
-            side = conversation.prereq_answer(codes[0], card)
-            topic = f"prerequisites of {codes[0]}"
-        elif codes and not re.search(r"\bwhy\b|roadmap|my plan|semester", m) and any(k in m for k in COURSE_FACT):
-            side = conversation.course_fact(codes[0], student_id, card)
-            topic = f"{codes[0]} {conversation.course_title(codes[0])}".strip()
-        elif not codes and any(k in m for k in FOCUS):
-            return {"reply": self._reply(card, Intent.PLAN_QUERY,
-                                         conversation.weekly_focus(message, card, memory.preference_labels(), memory=memory),
-                                         topic="this week's focus", returned_to_plan=True,
-                                         memory_used=bool(memory.preferences))}
-        elif not codes and re.search(r"\b(professors?|prof|faculty|who works|who is working|researchers?|guide|mentor|lab)\b", m):
-            side = conversation.faculty_by_area(message) or conversation.other_side_question(message, student_id, card)
-            topic = "faculty and research areas"
-        elif not codes and (det in (None, Intent.DOMAIN_CONCEPT) or any(kw in m for kw in ("credit cap", "maximum credit", "credit limit", "how many credits"))):
-            side = conversation.other_side_question(message, student_id, card)
-            topic = "an academic side question" if side else None
-        if side:
-            return {"reply": self._reply(card, Intent.DOMAIN_CONCEPT, side + "\n\n" + conversation.focus_line(card),
-                                         side_question=True, returned_to_plan=True, topic=topic)}
+        # Collect distinct grounded parts so combined questions (e.g., "What changed in my plan and what is my credit cap?")
+        # answer every part cleanly instead of dropping one half.
+        parts: list[str] = []
+        topics: list[str] = []
+        side_handled = False
+        returned_to_plan = False
+        mem_used = False
+
+        if self._is_plan_change_query(m):
+            parts.append(conversation.plan_diff_answer(student_id, card))
+            topics.append("plan changes")
+
+        if self._is_credit_cap_query(m):
+            parts.append(conversation.credit_cap_answer(student_id, card))
+            topics.append("semester credit cap")
+
+        if self._is_cgpa_standing_query(m):
+            parts.append(conversation.cgpa_standing_answer(student_id, card))
+            topics.append("CGPA and standing")
+
+        ask_goal, ask_branch, ask_interests = self._is_goal_branch_flags(m)
+        if ask_goal or ask_branch or ask_interests:
+            parts.append(conversation.goal_branch_answer(student_id, card, ask_goal=ask_goal, ask_branch=ask_branch, ask_interests=ask_interests))
+            topics.append("goal and branch")
+
+        if self._is_backlog_query(m):
+            parts.append(conversation.backlogs_answer(student_id, card))
+            topics.append("backlogs")
+
+        if self._is_completed_courses_query(m):
+            parts.append(conversation.completed_courses_answer(student_id, card))
+            topics.append("completed courses")
+
+        if self._is_current_courses_query(m):
+            parts.append(conversation.current_courses_answer(student_id, card))
+            topics.append("current semester courses")
+
+        if self._is_weekly_hours_query(m):
+            parts.append(conversation.weekly_hours_answer(student_id, card, memory=memory))
+            topics.append("weekly study hours")
+
+        if self._is_skills_query(m):
+            parts.append(conversation.skills_summary_answer(student_id, card))
+            topics.append("skill strengths and gaps")
+
+        if codes:
+            code = codes[0]
+            if any(k in m for k in PREREQ):
+                ans = conversation.prereq_answer(code, card)
+                parts.append(ans or conversation.unknown_course_answer(code))
+                if ans and self._RESOURCE_ASK.search(m):
+                    res_ans = conversation.course_resources_answer(code)
+                    if res_ans:
+                        parts.append(res_ans)
+                topics.append(f"prerequisites of {code}")
+                side_handled = True
+            elif re.search(r"\bwhy\b|roadmap|my plan|recommended|scheduled", m):
+                why_txt = self._why_course_response(card, code)
+                if why_txt:
+                    parts.append(why_txt)
+                    topics.append(f"why {code} is on your roadmap")
+            elif any(k in m for k in COURSE_FACT) or self._RESOURCE_ASK.search(m) or len(codes) == 1:
+                fact = conversation.course_fact(code, student_id, card)
+                if fact:
+                    parts.append(fact)
+                elif self._RESOURCE_ASK.search(m):
+                    res_ans = conversation.course_resources_answer(code)
+                    parts.append(res_ans or conversation.unknown_course_answer(code))
+                else:
+                    parts.append(conversation.unknown_course_answer(code))
+                title = conversation.course_title(code)
+                topics.append(f"{code} {title}".strip())
+                side_handled = True
+
+        # Weekly focus (never fire on "why ..." questions or factual/date queries)
+        focus_hit = conversation.is_focus_query(message)
+        if focus_hit and not codes and not parts and not re.match(r"^\s*why\b", m) and not self._ADVISORY_OR_COMPARISON.search(m):
+            parts.append(conversation.weekly_focus(message, card, memory.preference_labels(), memory=memory))
+            topics.append("this week's focus")
+            returned_to_plan = True
+            mem_used = bool(memory.preferences)
+
+        # Other deterministic side questions (faculty, MBA terms, GATE portals) when not already answered as credit cap
+        if not codes and not self._is_credit_cap_query(m):
+            side_ans = None
+            if re.search(r"\b(professors?|prof|faculty|who works|who is working|researchers?|guide|mentor|lab)\b", m):
+                side_ans = conversation.faculty_by_area(message) or conversation.other_side_question(message, student_id, card)
+                if side_ans:
+                    topics.append("faculty and research areas")
+            elif det in (None, Intent.DOMAIN_CONCEPT) or any(kw in m for kw in ("dilr", "varc", "coap", "ccmt", "second paper", "two paper")):
+                side_ans = conversation.other_side_question(message, student_id, card)
+                if side_ans:
+                    topics.append("an academic side question")
+            if side_ans:
+                parts.append(side_ans)
+                side_handled = True
+
+        if len(parts) >= 2:
+            return {"reply": self._reply(
+                card, Intent.PLAN_QUERY, "\n\n".join(parts),
+                side_question=side_handled, returned_to_plan=returned_to_plan,
+                memory_used=mem_used, topic=", ".join(topics[:2]),
+            )}
+        if len(parts) == 1:
+            if side_handled:
+                return {"reply": self._reply(
+                    card, Intent.DOMAIN_CONCEPT, parts[0] + "\n\n" + conversation.focus_line(card),
+                    side_question=True, returned_to_plan=True, topic=topics[0] if topics else None,
+                )}
+            return {"reply": self._reply(
+                card, Intent.PLAN_QUERY, parts[0],
+                returned_to_plan=returned_to_plan, memory_used=mem_used,
+                topic=topics[0] if topics else None,
+            )}
         return {"routing_message": routing}
 
     @staticmethod
@@ -274,6 +545,10 @@ class QueryAdaptationAgent:
         codes = re.findall(r"\b[A-Z]{2}\d[A-Z]\d{3}(?:_[A-Z]+)?\b", message.upper())
         for code in codes:
             ids = set(course_notes.resolve(code))
+            if not ids:
+                from app.services.plan_service import plan_service
+                if code in plan_service.planner.course_info:
+                    ids = {code}
             items = [it for it in context_card.current_plan_items
                      if it.get("item_type") == "course" and it.get("course_id") in ids]
             if items:
@@ -309,10 +584,12 @@ class QueryAdaptationAgent:
         if not self._STRESS_QUIZ.search(m):
             return None
 
-        weak_sorted = sorted(
-            [g for g in (card.skill_gaps or []) if isinstance(g.get("estimated_level"), (int, float))],
-            key=lambda g: float(g["estimated_level"]),
-        )
+        from app.agents.conversation import conversation
+        num_gaps = [g for g in (card.skill_gaps or []) if isinstance(g.get("estimated_level"), (int, float))]
+        ranked = conversation.rank_skill_gaps(student_id, card, num_gaps)
+        other_sids = conversation._irrelevant_cross_branch_skills(student_id, card)
+        rel_gaps = [g for g in ranked if g.get("skill_id") not in other_sids] or ranked
+        weak_sorted = sorted(rel_gaps, key=lambda g: float(g["estimated_level"]))
         weak_str = ", ".join(f"{self._skill_label(g)} ({float(g['estimated_level']):.0f}%)" for g in weak_sorted[:2])
 
         if weak_sorted:
@@ -585,6 +862,113 @@ class QueryAdaptationAgent:
 
         return self._reply(card, Intent.PLAN_QUERY, answer, llm_used=llm_used, topic="elective recommendations")
 
+    _PREREQ_OVERRIDE = re.compile(
+        r"\b(without|skip|bypass|ignore|waive|before\s+(?:taking|completing|doing|passing))\b.*\b(prereq\w*|prerequisite\w*|[A-Z]{2}\d[A-Z]\d{3})\b|"
+        r"\bskip\s+(?:a\s+|the\s+)?prereq\w*|\btake\s+(?:a\s+)?course\s+without\s+(?:its\s+|a\s+)?prereq\w*",
+        re.I,
+    )
+    _OTHER_BRANCH_RE = re.compile(
+        r"\b(mechanical\s+engineering|civil\s+engineering|chemical\s+engineering|aerospace\s+engineering|"
+        r"computer\s+science(?:\s+and\s+engineering)?|biotechnology|b\.?tech\s+cs(?:e)?|"
+        r"(?<!upsc\s)(?:cse|cs)\s+(?:branch|dept|department|programme|program|degree|student|major)|\bece\b|"
+        r"outside\s+(?:ee|mm|mme|covered)\s+program|"
+        r"other\s+(?:branch|department|programme)|not\s+in\s+(?:ee|mm|mme))\b",
+        re.I,
+    )
+
+    def _handle_prereq_override_request(self, student_id: str, message: str, card: ContextCard, memory: Any = None) -> Optional[Dict[str, Any]]:
+        from app.agents.conversation import _CODE
+        from app.kb.course_notes import course_notes
+        from app.services.onboarding_service import onboarding_service
+        from app.services.plan_service import plan_service
+        if not self._PREREQ_OVERRIDE.search(message or ""):
+            return None
+        codes = _CODE.findall((message or "").upper())
+        if not codes and memory is not None and getattr(memory, "last_course", None) and re.search(r"\b(it|its|this|that)\b", message.lower()):
+            codes = [memory.last_course]
+        planner = plan_service.planner
+        completed = set(onboarding_service.completed_courses.get(student_id, []) or [])
+        if not codes:
+            # General question like "can I skip a prerequisite?"
+            planned_with_prereqs = []
+            for it in card.current_plan_items:
+                if it.get("item_type") != "course" or not it.get("course_id"):
+                    continue
+                cid = it["course_id"]
+                sem = it.get("semester_number")
+                reqs = sorted(set(planner.rule_engine.prereqs.get(cid, set())))
+                unmet = [p for p in reqs if p not in completed]
+                if unmet:
+                    sem_txt = f" (Sem {sem})" if sem else ""
+                    planned_with_prereqs.append(f"**{course_notes.display_code(cid)}**{sem_txt} (requires {', '.join(unmet)})")
+            planned_note = (
+                " Examples on your roadmap: " + "; ".join(planned_with_prereqs[:4]) + "."
+                if planned_with_prereqs else ""
+            )
+            resp_text = (
+                "**Prerequisites cannot be skipped automatically.**\n"
+                "Course prerequisites are enforced as a **hard validation rule** by the deterministic planner, so a course cannot be "
+                "scheduled before its required prerequisite courses are completed.{}"
+                "\n\n**Valid options:** Complete the prerequisite course first, ask me \"what are the prerequisites of <COURSE>?\" "
+                "to check a specific course, or speak with your **Faculty Advisor** if you have equivalent transfer/waiver credit."
+            ).format(planned_note)
+            return self._reply(card, Intent.PLAN_QUERY, resp_text, topic="prerequisite rules")
+        cid = (course_notes.resolve(codes[0]) or [codes[0]])[0]
+        if cid not in planner.course_info:
+            return None
+        disp = course_notes.display_code(cid)
+        title = planner.course_info[cid].get("title") or cid
+        reqs = sorted(set(planner.rule_engine.prereqs.get(cid, set())))
+        missing = [p for p in reqs if p not in completed]
+        if not missing and len(codes) > 1:
+            missing = [c for c in codes[1:] if c in reqs]
+        if not missing:
+            return None
+        miss_desc = ", ".join(f"{p} ({planner.course_info.get(p, {}).get('title', p)})" for p in missing)
+        from app.recommender.engine import recommend
+        rec = recommend(self._recommender_student_dict(student_id, card), query=card.goal_name)
+        pool = rec.get("recommendations") or rec.get("other_eligible") or []
+        alt_txt = (
+            f"Alternatively, an eligible course you can take right now without unmet prerequisites is **{pool[0]['course_id']} ({pool[0]['title']})**."
+            if pool else "Focus on clearing the missing prerequisite(s) in the earlier semester first."
+        )
+        resp_text = (
+            f"You cannot schedule **{disp} ({title})** before completing its prerequisite(s): **{miss_desc}**.\n\n"
+            "Prerequisites are enforced as a **hard validation rule** by the deterministic planner and cannot be bypassed automatically. "
+            f"**Valid next step:** Clear {miss_desc} first (or request formal Faculty Advisor waiver if you have equivalent credit). {alt_txt}"
+        )
+        return self._reply(card, Intent.PLAN_QUERY, resp_text, topic=f"{disp} prerequisite rule")
+
+    def _handle_out_of_programme_query(self, student_id: str, message: str, card: ContextCard) -> Optional[Dict[str, Any]]:
+        outside_profile = (card.programme_id or "").upper() not in ("BTECH_EE", "BTECH_MM")
+        mentions_other = bool(self._OTHER_BRANCH_RE.search(message or ""))
+        if not outside_profile and not mentions_other:
+            return None
+        m = (message or "").lower()
+        track_hint = ""
+        if any(k in m for k in ("sde", "software", "developer", "coding")):
+            track_hint = (
+                "\n\n**General SDE / Software Track Sequence:** Start with CS1L001/C & Data Structures, progress through "
+                "Algorithms -> Databases & Operating Systems via institute open electives or a CS minor (if your CGPA meets "
+                "the cutoff), supplement with NPTEL/MIT OCW lectures + coding practice, and build 2 portfolio projects before placements."
+            )
+        elif any(k in m for k in ("upsc", "civil service")):
+            track_hint = (
+                "\n\n**General UPSC CSE Track Guidance:** Keep your core CGPA steady, use humanities/social-science electives "
+                "aligned with your optional, start with NCERT foundations + standard Polity/Economy texts (`RS03`–`RS09`), and follow a balanced weekly hour budget."
+            )
+        resp_text = (
+            "**Career & Goal Guidance (Cross-Programme Advisory):**\n"
+            "I can help you plan around **cross-branch career tracks and competitive exams** in our knowledge base — "
+            "such as **SDE**, **Data Analyst**, **AI / ML**, **MBA (CAT)**, **UPSC CSE**, **Startup Founder**, or general **Higher Studies** strategies."
+            f"{track_hint}\n\n"
+            "**What I cannot verify:** Our verified curriculum knowledge base covers only **B.Tech EE** and **B.Tech MME** "
+            "compulsory courses, branch electives, prerequisites, and department credit slots. I **cannot verify** degree course requirements, "
+            "slot rules, or department elective eligibility for other engineering branches — please confirm those directly with your department's Faculty Advisor or Academic Section.\n\n"
+            "Tell me which career track (e.g., SDE, Data Analyst, AI/ML, MBA, UPSC, or Startup) you want to explore and we can focus on skills and resources."
+        )
+        return self._reply(card, Intent.CLARIFICATION, resp_text, topic="cross-programme guidance")
+
     def handle_query(
         self,
         student_id: str,
@@ -621,6 +1005,16 @@ class QueryAdaptationAgent:
         drop_reply = self._handle_course_drop_request(student_id, message, context_card, memory=memory)
         if drop_reply is not None:
             return drop_reply
+
+        # 1c-2. Impossible prerequisite override requests
+        prereq_reply = self._handle_prereq_override_request(student_id, message, context_card, memory=memory)
+        if prereq_reply is not None:
+            return prereq_reply
+
+        # 1c-3. Out-of-programme queries (outside B.Tech EE / MME)
+        out_prog_reply = self._handle_out_of_programme_query(student_id, message, context_card)
+        if out_prog_reply is not None:
+            return out_prog_reply
 
         # 1d. Elective recommendation queries (uses app/recommender without changing goal)
         elec_reply = self._handle_elective_recommendations(student_id, message, context_card)
@@ -660,32 +1054,47 @@ class QueryAdaptationAgent:
             }
 
         # 3. Credit Load Request -> Labelled Warning under unsourced_baseline rules
-        requested_credits = self.requested_credit_load(message)
+        requested_credits = self.requested_credit_load(message, student_id=student_id, card=context_card)
         if requested_credits is not None:
             intent = Intent.PLAN_QUERY
-            reg_cap = self._regular_credit_cap()
+            reg_cap, prob_cap, prob_cgpa = self._credit_cap_rules()
+            from app.services.onboarding_service import onboarding_service
+            st = onboarding_service.students.get(student_id)
+            cgpa = st.cgpa if st is not None else context_card.cgpa
+            backlogs = st.backlogs if st is not None else 0
+            on_probation = (cgpa is not None and float(cgpa) < prob_cgpa)
+            applicable_cap = prob_cap if (on_probation or backlogs > 0) else reg_cap
+            rule_id = "RULE_SEM_CREDIT_CAP_PROBATION" if (on_probation or backlogs > 0) else "RULE_SEM_CREDIT_CAP_REGULAR"
+            cap_kind = "probation" if (on_probation or backlogs > 0) else "regular semester"
             proposal = ChangeProposal(
                 proposal_id=f"PROP_OVERLOAD_{uuid.uuid4().hex[:8]}",
                 student_id=student_id,
                 proposer_agent="agent_4_query",
                 proposal_type="credit_overload",
                 status="pending_student_approval",
-                reasoning=f"[WARNING: unsourced_baseline] Student requested credit overload ('{message}') exceeding baseline cap of {reg_cap:g} credits (RULE_SEM_CREDIT_CAP_REGULAR).",
+                reasoning=f"[WARNING: unsourced_baseline] Student requested credit overload ('{message}') exceeding {cap_kind} baseline cap of {applicable_cap:g} credits ({rule_id}).",
                 target_week=1,
                 proposed_modifications={
                     "requested_credits": requested_credits,
-                    "baseline_limit": reg_cap,
+                    "baseline_limit": applicable_cap,
+                    "rule_id": rule_id,
                     "condition": "requires_official_approval_procedure_unconfirmed"
                 },
-                impact_summary=f"[WARNING: unsourced_baseline] Overload exceeds {reg_cap:g}-credit baseline limit; recommendation subject to academic advisor confirmation.",
+                impact_summary=f"[WARNING: unsourced_baseline] Overload ({requested_credits:g} cr) exceeds {applicable_cap:g}-credit {cap_kind} baseline limit; subject to academic advisor confirmation.",
                 created_at=datetime.now(timezone.utc)
+            )
+            prob_extra = (
+                f" Because your CGPA is {float(cgpa):.2f} (below the {prob_cgpa:g} probation threshold), the stricter probation cap of {prob_cap:g} credits applies instead of the {reg_cap:g}-credit regular cap."
+                if on_probation else
+                f" (Note: the regular cap is {reg_cap:g} credits, while students with CGPA < {prob_cgpa:g} are capped at {prob_cap:g} credits under probation rules.)"
             )
             resp_text = (
                 "[WARNING: unsourced_baseline] Academic Advisory: Under the Institute baseline guidelines "
-                f"(RULE_SEM_CREDIT_CAP_REGULAR), the regular semester credit ceiling is normally {reg_cap:g} credits. "
-                "Because this limit originates from unverified baseline rules, I have prepared a provisional "
-                "Overload Proposal for you rather than hard-blocking your request. "
-                "Check the actual overload procedure (approvals, CGPA conditions) with your faculty advisor and the Academic Section.\n\n"
+                f"({rule_id}), your {cap_kind} credit ceiling is **{applicable_cap:g} credits**.{prob_extra} "
+                f"Requesting **{requested_credits:g} credits** carries workload and CGPA risk and exceeds this unverified baseline, "
+                "so I have prepared a provisional Overload Proposal rather than hard-blocking your request. "
+                f"**Valid alternative:** Stay within **{applicable_cap:g} credits** this semester and defer extra electives to later semesters, "
+                "or confirm the overload approval procedure with your Faculty Advisor and the Academic Section.\n\n"
                 "👉 *Please review the provisional overload proposal above.*"
             )
             return {
@@ -735,93 +1144,59 @@ class QueryAdaptationAgent:
                 f"Let's focus on your degree courses, skill gaps, and study plan for {context_card.goal_name}. "
                 "How can I assist with your coursework or preparations?"
             )
-        elif intent == Intent.PLAN_QUERY:
-            found = self._plan_items_for_course(context_card, routing_message)
-            if found and found["items"]:
-                # Grounded "why": quoted from the planner's own structured reason (no generation involved)
-                from app.kb.course_notes import course_notes
-                blocks = []
-                for item in found["items"]:
-                    reason = item.get("reason", {})
-                    rules = "; ".join(reason.get("rule_compliance", [])[:3]) or "curriculum rules checked by the validator"
-                    notes = "".join(f"\n**Note:** {n['text']}" for n in course_notes.notes_for(item["course_id"]))
-                    blocks.append(
-                        f"**Why {course_notes.display_code(item['course_id'])} {item.get('title') or ''} is on your roadmap "
-                        f"(Semester {item.get('semester_number')}):**\n"
-                        f"{reason.get('why_this', 'Planned by the deterministic planner.')}\n\n"
-                        f"**Rule checks:** {rules}.{notes}")
-                resp_text = ("\n\n".join(blocks) +
-                             "\n*Source: deterministic planner + validator; course code verified in the knowledge base.*"
-                             f"{conflict_note}")
-            elif found:
-                # Not planned, but if the code is a known course, still show its notes from the official sources
-                # (e.g. the duplicate-code warning, or EE6L007's prerequisite wording)
-                from app.kb.course_notes import course_notes
-                known = course_notes.resolve(found["code"])
-                notes = "".join(
-                    f"\n\n**{course_notes.describe(cid)}:**" + "".join(f"\n**Note:** {n['text']}" for n in course_notes.notes_for(cid))
-                    for cid in known if course_notes.notes_for(cid))
-                resp_text = (
-                    f"{found['code']} is not in your current roadmap. If you expected it, it may be already completed, "
-                    f"an elective option that ranked lower for {context_card.goal_name}, or not in the knowledge base. "
-                    f"Open the Plan screen to see the alternatives considered for each elective slot.{notes}{conflict_note}"
-                )
-            else:
-                explanation = self.explainer.explain_recommendation("your current curriculum plan", context_card)
-                resp_text = (
-                    f"{explanation.short_summary}\n\n"
-                    f"**Rationale:** {explanation.detailed_rationale}\n\n"
-                    f"*Strict Institutional Notice:* Unconfirmed dates or credit policies are labeled pending official notices."
-                    f"{conflict_note}"
-                )
         elif intent == Intent.GOAL_CHANGE:
             target = self.detect_target_goal(message, context_card.programme_id)
             if target is None and memory is not None:
                 return self._ask_goal_clarification(message, context_card, memory)
-            proposal = self._goal_proposal(student_id, message, target)
-            resp_text = (
-                "Understood! I have created a **Goal Recalibration Proposal**. "
-                "Once approved, Agent 1 will re-plan your elective choices and prerequisite sequences.\n\n"
-                "👉 *Please confirm if you want to apply this target goal update.*"
-                f"{conflict_note}"
-            )
-        elif intent == Intent.DIAGNOSTIC_REQUEST:
-            resp_text = ("Open the Diagnostic screen for a short adaptive check (5-8 questions). It starts from your assessed "
-                         "evidence, not from self-ratings, and every answer updates your skill state and roadmap." + conflict_note)
-        elif intent == Intent.PROGRESS_CHECK:
-            resp_text = ("Open the Mastery screen: it separates courses you have completed from proficiency you have demonstrated "
-                         "(timed quizzes, rubric projects, mock interviews) for " + context_card.goal_name + "." + conflict_note)
-        else:
-            # Codes in the catalogue are real even when they are not in this plan (e.g. a prerequisite already passed);
-            # only codes that exist nowhere in the knowledge base are stripped from the model's answer.
-            valid_ids = {it.get("course_id") for it in context_card.current_plan_items if it.get("course_id")}
-            valid_ids |= self.catalogue_course_codes()
-            ans = self.answerer.answer(routing_message, context_card, valid_ids)
-            llm_used = not ans["fallback_used"]
-            if ans["text"]:
-                resp_text = ans["text"] + conflict_note
-                if memory is not None and intent in (Intent.DOMAIN_CONCEPT, Intent.CLARIFICATION):
-                    from app.agents.conversation import conversation
-                    resp_text += "\n\n" + conversation.focus_line(context_card)
-            else:
-                focus = ", ".join(f"{self._skill_label(g)} (level {float(g.get('estimated_level') or 0):.0f})"
-                                  for g in context_card.skill_gaps[:3]) or "no assessed skills yet"
-                cur_courses = [
-                    f"{it.get('course_id')} {it.get('title') or ''}".strip()
-                    for it in context_card.current_plan_items
-                    if it.get("item_type") == "course" and it.get("course_id") and it.get("planning_status") in (None, "current")
-                ][:4]
-                course_hint = f" Current courses on your plan include: {', '.join(cur_courses)}." if cur_courses else ""
-                concept_note = (
-                    " General concept explanations require a live LLM connection (currently in offline deterministic mode)."
-                    if intent == Intent.DOMAIN_CONCEPT else ""
-                )
+            existing = self._find_existing_pending_goal_proposal(student_id, target)
+            if existing is not None:
+                proposal = existing
                 resp_text = (
-                    f"I can answer from your plan and the knowledge base. For {context_card.goal_name} in Semester "
-                    f"{context_card.current_semester}, your current assessed focus skills are: {focus}.{course_hint}{concept_note} "
-                    f"Ask me \"why is <course code> on my roadmap\", \"what changed\", or name a course code, faculty member or rule "
-                    f"for a grounded answer.{conflict_note}"
+                    f"You already have a pending **Goal Recalibration Proposal** (`{existing.proposal_id}`) ready for your review. "
+                    "Please click **Approve** in the pending proposal card above (or Approvals tab) so Agent 1 can apply it to your roadmap."
                 )
+            else:
+                proposal = self._goal_proposal(student_id, message, target)
+                resp_text = (
+                    "Understood! I have created a **Goal Recalibration Proposal**. "
+                    "Once approved, Agent 1 will re-plan your elective choices and prerequisite sequences.\n\n"
+                    "👉 *Please confirm if you want to apply this target goal update.*"
+                )
+        elif intent == Intent.DIAGNOSTIC_REQUEST:
+            resp_text = ("Open **Check my level** (Diagnostic) for a short adaptive check (5–8 questions). It updates your assessed "
+                         "skill levels and refreshes your roadmap automatically." + conflict_note)
+        else:
+            # Handle course-specific "why" directly from deterministic planner reasons
+            why_txt = self._why_course_response(context_card, routing_message) if intent == Intent.PLAN_QUERY else None
+            if why_txt:
+                resp_text = f"{why_txt}{conflict_note}"
+            else:
+                # Use the live LLM Answerer with complete grounded student context first for any open-ended
+                # academic/plan/progress question; fall back to clean deterministic answers when offline.
+                from app.agents.conversation import conversation
+                valid_ids = {it.get("course_id") for it in context_card.current_plan_items if it.get("course_id")}
+                valid_ids |= self.catalogue_course_codes()
+                ans = self.answerer.answer(routing_message, context_card, valid_ids)
+                llm_used = not ans["fallback_used"]
+                note = conflict_note if intent in (Intent.PLAN_QUERY, Intent.PROGRESS_CHECK) else ""
+                if ans["text"]:
+                    resp_text = ans["text"] + note
+                    if memory is not None and intent == Intent.DOMAIN_CONCEPT and not re.search(r"\b(my|i|me)\b", routing_message.lower()):
+                        resp_text += "\n\n" + conversation.focus_line(context_card)
+                elif intent == Intent.PROGRESS_CHECK:
+                    resp_text = conversation.progress_summary_answer(student_id, context_card) + note
+                elif "weakest skill" in routing_message.lower():
+                    resp_text = conversation.why_weakest_skill_answer(student_id, context_card) + note
+                elif intent == Intent.PLAN_QUERY:
+                    explanation = self.explainer.explain_recommendation("your current curriculum plan", context_card)
+                    resp_text = (
+                        f"{explanation.short_summary}\n\n"
+                        f"**Rationale:** {explanation.detailed_rationale}\n\n"
+                        f"*Strict Institutional Notice:* Unconfirmed dates or credit policies are labeled pending official notices."
+                        f"{note}"
+                    )
+                else:
+                    resp_text = conversation.progress_summary_answer(student_id, context_card) + note
 
         return {
             "inferred_intent": intent.value,

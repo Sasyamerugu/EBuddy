@@ -69,13 +69,18 @@ class ChatService:
         ]
 
         reg_cap = plan_service.planner.rule_engine.regular_credit_cap()
+        prob_cap = plan_service.planner.rule_engine.probation_credit_cap()
+        prob_cgpa = plan_service.planner.rule_engine.probation_cgpa_threshold()
+        cgpa = student.cgpa if student else 7.5
+        on_probation = (cgpa is not None and float(cgpa) < prob_cgpa)
         return {
             "student_id": student_id,
             "name": student.name if student else "Student",
             "programme_id": dept,
             "current_semester": student.current_semester if student else 5,
-            "cgpa": student.cgpa if student else 7.5,
+            "cgpa": cgpa,
             "backlogs": student.backlogs if student else 0,
+            "on_probation": on_probation,
             "goal_id": goal.goal_id if goal else "GOAL_EE_CORE_POWER",
             "goal_name": goal.name if goal else "Core Higher Studies & GATE Track",
             "plan_version": plan.version if plan else 1,
@@ -93,6 +98,7 @@ class ChatService:
             "next_deadlines": verified_deadlines,
             "institutional_rules": [
                 f"RULE_SEM_CREDIT_CAP_REGULAR: {reg_cap:g} credits per regular semester (unsourced baseline, warning only)",
+                f"RULE_SEM_CREDIT_CAP_PROBATION: {prob_cap:g} credits when CGPA < {prob_cgpa:g} (unsourced baseline, warning only)",
                 "RULE_CGPA_PROTECTION: Priority review when score < 75% or during exam weeks"
             ]
         }
@@ -109,9 +115,13 @@ class ChatService:
             for s in states
         ]
 
+        re_engine = plan_service.planner.rule_engine
+        reg_cap = re_engine.regular_credit_cap()
+        prob_cap = re_engine.probation_credit_cap()
+        prob_cgpa = re_engine.probation_cgpa_threshold()
         verified_facts = [
             {"fact": "Programme Curriculum", "value": f"B.Tech {student.programme_id if student else 'EE'} the Institute Official Sheet", "verified": True},
-            {"fact": "Credit Cap Rule", "value": "Regular Semester Credit Cap: 26 credits (unsourced baseline)", "verified": False}
+            {"fact": "Credit Cap Rule", "value": f"Regular cap: {reg_cap:g} credits; Probation cap (CGPA < {prob_cgpa:g}): {prob_cap:g} credits (unsourced baseline)", "verified": False}
         ]
         unverified_advisories = [
             {"advisory": "Examination Schedule", "value": "Subject to formal Academic Section notification", "verified": False}
@@ -156,17 +166,37 @@ class ChatService:
                     found.append(cid)
         if found:
             blocks = []
+            planner = plan_service.planner
+            agent_courses = plan_service.agent_1.course_repo._courses
             for cid in found:
-                cinfo = self.course_repo._courses.get(cid)
+                cinfo = self.course_repo._courses.get(cid) or agent_courses.get(cid)
+                raw_i = p_info.get(cid, {})
                 if cinfo is not None:
                     lines = [f"**Course Information ({cinfo.display_code} - {cinfo.title}):**",
-                             f"- **Credits:** {cinfo.credits} | **L-T-P:** {cinfo.ltp or 'not recorded'}",
-                             f"- **Level:** {cinfo.level} | **Mode:** {cinfo.mode.capitalize()}",
+                             f"- **Credits:** {raw_i.get('credits', cinfo.credits)} | **L-T-P:** {cinfo.ltp or 'not recorded'}",
+                             f"- **Level:** {cinfo.level} | **Mode:** {cinfo.mode.capitalize()} | **Status:** {raw_i.get('status', cinfo.status)}",
                              f"- **Citation:** {cinfo.student_citation()}"]
                 else:
-                    raw_i = p_info[cid]
                     lines = [f"**Course Information ({raw_i.get('display_code') or cid} - {raw_i.get('title', cid)}):**",
                              f"- **Credits:** {raw_i.get('credits', 3.0)} | **Status:** {raw_i.get('status', 'admin_added')}"]
+                prereqs = sorted(set(planner.rule_engine.prereqs.get(cid, set())))
+                if prereqs:
+                    lines.append(f"- **Prerequisites:** {', '.join(prereqs)}")
+                skill_ids = planner.course_skills.get(cid, [])
+                if skill_ids:
+                    skill_labels = [planner.skill_names.get(sid, sid) for sid in skill_ids[:4]]
+                    lines.append(f"- **Skills covered:** {', '.join(skill_labels)}")
+                syl = (raw_i.get("syllabus_text") or "").strip()
+                if syl:
+                    lines.append(f"- **Syllabus:** {syl[:220]}{'...' if len(syl) > 220 else ''}")
+                try:
+                    from app.kb.repositories import ResourceRepo
+                    c_res = ResourceRepo().get_resources_for_course(cid)
+                    if c_res:
+                        res_labels = [f"{r.title} [{getattr(r, 'provider', 'NPTEL')}]" for r in c_res[:2]]
+                        lines.append(f"- **Open / NPTEL Resources:** {'; '.join(res_labels)}")
+                except Exception:
+                    pass
                 lines += [f"- **Note:** {n['text']}" for n in course_notes.notes_for(cid)]
                 blocks.append("\n".join(lines))
             return ("\n\n".join(blocks) +
@@ -188,16 +218,10 @@ class ChatService:
                     f"*(Your current study roadmap remains active. Would you like to check readiness criteria to approach this faculty?)*"
                 )
 
-        # 3. Academic rule side question (e.g., "credit limit", "backlogs")
-        if any(kw in msg_lower for kw in ["credit cap", "maximum credit", "credit limit", "how many credits"]):
-            reg_cap = plan_service.planner.rule_engine.regular_credit_cap()
-            return (
-                "**Credit cap (RULE_SEM_CREDIT_CAP_REGULAR) [WARNING: unsourced_baseline]:**\n"
-                f"The planner uses a baseline of {reg_cap:g} credits per regular semester. This value has not been confirmed "
-                "against the official Institute UG regulations, so plans that exceed it get a labelled warning, not a hard block. "
-                "Check the current limit and the overload procedure with the Academic Section.\n\n"
-                f"*(Any credit limit you set yourself is enforced as a hard limit in your plan for {pinned['goal_name']}.)*"
-            )
+        # 3. Academic rule side question (e.g., "credit limit", "probation cap", "backlogs")
+        if any(kw in msg_lower for kw in ["credit cap", "maximum credit", "credit limit", "how many credits", "probation cap"]):
+            from app.agents.conversation import conversation
+            return conversation.credit_cap_answer(student_id, self._build_context_card(student_id))
 
         # 4. MBA Section & Exam Side Questions (e.g. "What is DILR?", "What is VARC?", "Explain CAT")
         if re.search(r"\bDILR\b", msg_upper) or "DATA INTERPRETATION" in msg_upper or "LOGICAL REASONING" in msg_upper:
