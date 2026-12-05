@@ -56,6 +56,8 @@ def validate_video_test_seed(seed_dir: str = DEFAULT_SEED_DIR) -> Dict[str, Any]
         hashes.add(ch)
         if q.get("difficulty") not in ("easy", "medium", "hard"):
             errors.append(f"Invalid difficulty on {qid}: {q.get('difficulty')}")
+        if q.get("question_type") not in ("conceptual", "applied", "unknown"):
+            errors.append(f"Invalid or missing question_type on {qid}: {q.get('question_type')}")
         opts = q.get("options", [])
         if len(opts) != 4:
             errors.append(f"Question {qid} has {len(opts)} options (expected 4)")
@@ -149,9 +151,9 @@ def load_video_tests(conn, base_dir: str = BASE_DIR, seed_dir: Optional[str] = N
                     question_id, domain, stem, code_snippet, difficulty,
                     explanation, explanation_generated, source_name, source_url,
                     licence, content_hash, generated, generation_model, generated_at,
-                    verification_method, sub_topic, language_tag, is_active
+                    verification_method, sub_topic, language_tag, question_type, is_active
                 )
-                VALUES (%s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s)
+                VALUES (%s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s)
                 ON CONFLICT (question_id) DO UPDATE SET
                     domain = EXCLUDED.domain,
                     stem = EXCLUDED.stem,
@@ -169,6 +171,7 @@ def load_video_tests(conn, base_dir: str = BASE_DIR, seed_dir: Optional[str] = N
                     verification_method = EXCLUDED.verification_method,
                     sub_topic = EXCLUDED.sub_topic,
                     language_tag = EXCLUDED.language_tag,
+                    question_type = EXCLUDED.question_type,
                     is_active = EXCLUDED.is_active
                 """,
                 (
@@ -189,6 +192,7 @@ def load_video_tests(conn, base_dir: str = BASE_DIR, seed_dir: Optional[str] = N
                     q.get("verification_method"),
                     q.get("sub_topic"),
                     q.get("language_tag") or "agnostic",
+                    q.get("question_type") or "unknown",
                     bool(q.get("is_active", True)),
                 ),
             )

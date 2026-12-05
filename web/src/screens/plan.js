@@ -1,6 +1,6 @@
 import { api } from '../api/client.js';
 import { celebrateClearedCatchUps } from '../buddy.js';
-import { codeLabel, skillName, plainText, intentLabel, plural, proposalLabel, proposalWhy, esc, badge, skill, needStudent, errorBox, md, link, codeWarning, courseNotes, pageHeader, section, stat, stackBar, tabs, wireTabs, empty, doneBtn, doneScope, itemTitle, repeatLabels, wsPart } from '../ui.js';
+import { codeLabel, skillName, plainText, intentLabel, plural, proposalLabel, proposalWhy, esc, badge, skill, needStudent, errorBox, md, link, codeWarning, courseNotes, pageHeader, section, stat, stackBar, tabs, wireTabs, empty, doneBtn, doneScope, itemTitle, repeatLabels, wsPart, renderAdaptiveTierBadge, renderAdaptiveOfferCard, renderActiveRevisionBanner, wireAdaptiveActions } from '../ui.js';
 import { registerPlanTwins } from '../tracker.js';
 import { revealWs, pathwayLink } from '../workspace.js';
 
@@ -123,7 +123,7 @@ export function renderPlan(container, state) {
   container.innerHTML = `<div class="screen-card"><div id="plan-body" class="loading-state">Loading validated roadmap…</div></div>`;
   load();
 
-  async function load() {
+  async function load(flash = '') {
     const body = document.getElementById('plan-body');
     try {
       const [p, props] = await Promise.all([api.getPlanV2(state.studentId), api.getProposals(state.studentId).catch(() => ({ proposals: [] }))]);
@@ -136,7 +136,8 @@ export function renderPlan(container, state) {
 
       const trackHtml = tr ? `<div style="overflow-x:auto;"><table class="table"><thead><tr><th>Step</th><th>Status</th><th>Hours</th><th>When</th><th>Skills needed</th></tr></thead><tbody>
           ${tr.phase_status.map((ph) => { const sc = (tr.schedule || []).find((x) => x.phase_id === ph.phase_id);
-            return `<tr class="${doneScope(`track:${ph.phase_id}`)}"><td><div class="done-row"><span class="done-title">${ph.order}. ${esc(ph.name)}</span>${doneBtn(`track:${ph.phase_id}`, ph.name)}</div></td><td>${badge(ph.status.replace('_', ' '), ph.status === 'demonstrated' ? 'success' : (ph.status === 'in_progress' ? 'info' : 'neutral'))}</td>
+            const adBadge = ph.adaptive_status === 'revision' ? badge('Revision', 'warning') : (ph.adaptive_status === 'on_hold' ? badge('On hold', 'neutral') : '');
+            return `<tr class="${doneScope(`track:${ph.phase_id}`)}"><td><div class="done-row"><span class="done-title">${ph.order}. ${esc(ph.name)}</span>${doneBtn(`track:${ph.phase_id}`, ph.name)}</div></td><td>${badge(ph.status.replace('_', ' '), ph.status === 'demonstrated' ? 'success' : (ph.status === 'in_progress' ? 'info' : 'neutral'))} ${adBadge}</td>
               <td>${sc ? sc.est_hours : '-'}</td><td>${sc ? (sc.status === 'beyond_horizon' ? badge('does not fit by Sem 8', 'error') : `Sem ${sc.start_semester}${sc.end_semester !== sc.start_semester ? '-' + sc.end_semester : ''}`) : 'tested out'}</td>
               <td class="small">${ph.skills.map((s) => `${skill(s.skill_id)} ≥ ${s.required_level} (you: ${s.assessed_level != null ? Math.round(s.assessed_level) : 'not tested'})`).join('; ')}</td></tr>`; }).join('')}
           </tbody></table></div>` : '';
@@ -155,12 +156,16 @@ export function renderPlan(container, state) {
       const proposalsHtml = (p.proposals || []).map((x) => `<div class="alert ${x.status.includes('explanation') ? 'alert-info' : 'alert-warning'}"><strong>${esc(x.course_id || x.title || (x.status === 'ineligible_explanation' ? 'Minor in Computer Science' : 'Note'))}</strong> ${x.title && x.course_id ? esc(x.title) : ''} ${badge(PROPOSAL_STATUS[x.status] || x.status.replace(/_/g, ' '))}<br/>${esc(x.reason)}
         ${String(x.proposal_id || '').startsWith('PROP_OPTIONAL_') && x.course_id ? `<div class="filters" style="margin-top:6px;"><button class="btn btn-outline btn-sm" data-optin="${esc(x.course_id)}">Add it anyway</button></div>` : ''}</div>`).join('');
 
+      const adaptive = p.adaptive_state || null;
+      const adaptiveHtml = adaptive ? `<div class="pill-row" style="margin-top:6px;">${renderAdaptiveTierBadge(adaptive)}${adaptive.tier !== 'A' ? `<span class="chip">Return streak: ${adaptive.streak_count}/${adaptive.streak_target} at 60%+</span>` : ''}</div>${adaptive.pending_offer ? renderAdaptiveOfferCard(adaptive.pending_offer) : ''}${adaptive.active_revision ? renderActiveRevisionBanner(adaptive.active_revision) : ''}` : '';
+
       // Career goal view: the goal and where to work on it
       const goalHtml = section('Your career goal', `
         <div class="card ws-goal"><div class="eyebrow">${esc(p.goal_family)}</div><h3 style="margin:2px 0 6px;">${esc(p.goal_name)}</h3>
           <p class="small">${tr ? `Your plan follows the <strong>${esc(tr.track_name)}</strong> track: ${plural(tr.phase_status.length, 'step')}, ${plural(tr.phase_status.filter((x) => x.status === 'demonstrated').length, 'step')} proven so far.`
             : 'Your goal has no step-by-step track in the plan. Its full roadmap is on your career pathway page.'}</p>
           ${wb.goal_prep_hours ? `<div class="pill-row"><span class="chip">${wb.goal_prep_hours} h a week for your goal</span></div>` : ''}
+          ${adaptiveHtml}
           <div class="filters" style="margin-top:8px;"><a class="btn btn-primary btn-sm" href="#learn">Work on it in Learn &amp; practise →</a>${pathwayLink(p.goal_family)}</div></div>`, 'what you are working towards');
 
       body.className = '';
@@ -171,6 +176,7 @@ export function renderPlan(container, state) {
           subtitle: 'Your courses for every semester left, built from your transcript and results. Tap any item to see why it is there.',
           actions: `<a class="btn btn-primary" href="#learn">Start learning →</a>`
         })}
+        ${flash ? `<div class="alert alert-info" style="margin-bottom:12px;">${esc(flash)}</div>` : ''}
         ${wsPart('academic', 'Overview', `<div class="stat-row" style="margin-top:0;">
           ${stat('This semester', `${cur ? cur.courses.length : 0} courses`, `${cur ? cur.credits : 0} credits`)}
           ${stat('Study time per week', `${wb.allocated_hours ?? '—'} h`, wb.cap_hours ? `you have ${wb.cap_hours} h${wb.compressed ? ' · squeezed to fit' : ''}` : 'no limit set')}
@@ -205,7 +211,8 @@ export function renderPlan(container, state) {
         ])}</div></details>`)}`;
 
       wireTabs(body);
-      if (tr) wireHoursTry(body, state, h, load);
+      wireAdaptiveActions(body, api, state.studentId, (res) => load(res && res.message ? res.message : ''));
+      if (tr) wireHoursTry(body, state, h, () => load());
       celebrateClearedCatchUps(state.studentId, p, skillName);
       body.querySelectorAll('[data-jump-hours]').forEach((x) => x.addEventListener('click', (e) => {
         e.preventDefault();

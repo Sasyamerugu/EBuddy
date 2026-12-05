@@ -764,10 +764,25 @@ python scripts/map_videos_to_concepts.py --min-pool 12 --target-pool 20 --draw-c
   - `PUT /api/v2/students/{student_id}/video-test-attempts/{attempt_id}/answer`
   - `POST /api/v2/students/{student_id}/video-test-attempts/{attempt_id}/submit`
   - `GET /api/v2/students/{student_id}/video-test-attempts/{attempt_id}/review`
+  - `GET /api/v2/students/{student_id}/adaptive-state`
+  - `GET /api/v2/students/{student_id}/offers`
+  - `POST /api/v2/students/{student_id}/offers/{offer_id}/accept`
+  - `POST /api/v2/students/{student_id}/offers/{offer_id}/decline`
+  - `POST /api/v2/students/{student_id}/revision/complete`
+
+### Adaptive Routing Flow (`SDE`, deterministic)
+- Each MCQ in `data/seed/video_tests/questions.json` is rule-tagged via `scripts/audit_items.py` (`conceptual`, `applied`, or `unknown`), stored in `kb.mcq_question.question_type` (Migration `004`). `_draw_balanced_from_pool` draws up to `4` conceptual and `4` applied items per test alongside sub-topic and difficulty balance, falling back cleanly on pools with fewer items of a type.
+- Submitted attempts store `conceptual_pct`, `applied_pct` (`NULL` when `< MIN_TYPE_QUESTIONS`), `conceptual_n`, and `applied_n`. Student tier (`A` | `B` | `C`, default `A`), pending/resolved offers (`student.student_offer`), and active step revisions (`student.student_revision`) persist in PostgreSQL.
+- Post-submit offer rules (strictly excluding Step `27` mixed and Step `35` no-test) evaluate in priority order **`SWITCH -> RETURN -> RELEARN`** (at most one active pending offer, no duplicate `(student, kind)`, higher priority expires older lower-priority pending offers; resolving any offer resets the streak):
+  - **SWITCH:** `STREAK_LEN` consecutive qualifying step tests below `SWITCH_BELOW` (`conceptual_pct < SWITCH_BELOW` -> Tier `B` *Conceptual / alternative explanation*, `applied_pct < SWITCH_BELOW` -> Tier `C` *Practice-oriented*, or overall `< SWITCH_BELOW` fallback if a type has `< MIN_TYPE_QUESTIONS` questions; never offers the active tier).
+  - **RETURN:** On Tier `B` or `C` with `STREAK_LEN` consecutive qualifying step tests `>= RETURN_AT_OR_ABOVE` since the last offer resolution -> Tier `A`.
+  - **RELEARN:** Overall score strictly below `RELEARN_BELOW` -> marks that step for `Revision` with weak sub-topics and places later steps `On hold` until re-attempt or `Done revising, continue` / `Move ahead`.
+- Central thresholds configured in `app/config.py`: `RELEARN_BELOW=30`, `SWITCH_BELOW=50`, `STREAK_LEN=2`, `RETURN_AT_OR_ABOVE=60`, `MIN_TYPE_QUESTIONS=3`.
+
 - Run the feature unit & API test suite:
 
 ```bash
-python -m pytest tests/unit/test_video_mcq_scraper_and_mapping.py tests/unit/test_video_test_scoring.py tests/api/test_video_tests_api.py -v
+python -m pytest tests/unit/test_video_mcq_scraper_and_mapping.py tests/unit/test_video_test_scoring.py tests/unit/test_adaptive_routing.py tests/api/test_video_tests_api.py tests/api/test_adaptive_routing_api.py -v
 ```
 
 

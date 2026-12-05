@@ -12,6 +12,13 @@ from fastapi import APIRouter, Depends, HTTPException, Query
 from pydantic import BaseModel, Field
 
 from app.api.deps import require_existing_student
+from app.services.adaptive_routing_service import (
+    OfferConflictError,
+    OfferForbiddenError,
+    OfferNotFoundError,
+    RevisionNotFoundError,
+    adaptive_routing_service,
+)
 from app.services.video_test_service import (
     AttemptConflictError,
     AttemptForbiddenError,
@@ -63,12 +70,17 @@ class SubmitAttemptRequest(BaseModel):
     answers_snapshot: Optional[Dict[str, Optional[str]]] = Field(default=None)
 
 
+class CompleteRevisionRequest(BaseModel):
+    step_number: Optional[int] = Field(default=None, ge=1, le=50)
+    action: str = Field(default="done_revising", max_length=30)
+
+
 def _handle_service_error(exc: Exception) -> HTTPException:
-    if isinstance(exc, AttemptForbiddenError):
+    if isinstance(exc, (AttemptForbiddenError, OfferForbiddenError)):
         return HTTPException(status_code=403, detail=str(exc))
-    if isinstance(exc, (VideoTestNotFoundError, AttemptNotFoundError)):
+    if isinstance(exc, (VideoTestNotFoundError, AttemptNotFoundError, OfferNotFoundError, RevisionNotFoundError)):
         return HTTPException(status_code=404, detail=str(exc))
-    if isinstance(exc, AttemptConflictError):
+    if isinstance(exc, (AttemptConflictError, OfferConflictError)):
         return HTTPException(status_code=409, detail=str(exc))
     if isinstance(exc, InvalidQuestionOrOptionError):
         return HTTPException(status_code=422, detail=str(exc))
@@ -159,5 +171,65 @@ async def get_video_test_attempt_review(student_id: str, attempt_id: str):
     """Retrieve complete post-submission review with explanations, concept breakdown, and citations."""
     try:
         return video_test_service.get_attempt_review(student_id, attempt_id)
+    except Exception as exc:
+        raise _handle_service_error(exc)
+
+
+@router.get("/students/{student_id}/adaptive-state")
+async def get_student_adaptive_state(student_id: str):
+    """Return current SDE adaptive routing tier, active revision, pending offers, and streak."""
+    try:
+        atts = video_test_service.get_student_attempts_snapshot(student_id)
+        return adaptive_routing_service.get_adaptive_state(student_id, submitted_attempts=atts)
+    except Exception as exc:
+        raise _handle_service_error(exc)
+
+
+@router.get("/students/{student_id}/offers")
+async def list_student_offers(student_id: str):
+    """List pending and historical SDE adaptive routing offers for a student."""
+    try:
+        offers = adaptive_routing_service.list_offers(student_id)
+        pending = [o for o in offers if o.get("status") == "pending"]
+        return {"student_id": student_id, "offers": offers, "pending_offers": pending}
+    except Exception as exc:
+        raise _handle_service_error(exc)
+
+
+@router.post("/students/{student_id}/offers/{offer_id}/accept")
+async def accept_student_offer(student_id: str, offer_id: str):
+    """Accept a pending SWITCH, RETURN, or RELEARN offer and update tier/revision/roadmap."""
+    try:
+        atts = video_test_service.get_student_attempts_snapshot(student_id)
+        return adaptive_routing_service.accept_offer(student_id, offer_id, submitted_attempts=atts)
+    except Exception as exc:
+        raise _handle_service_error(exc)
+
+
+@router.post("/students/{student_id}/offers/{offer_id}/decline")
+async def decline_student_offer(student_id: str, offer_id: str):
+    """Decline a pending offer, reset streak, and stay on the current roadmap."""
+    try:
+        atts = video_test_service.get_student_attempts_snapshot(student_id)
+        return adaptive_routing_service.decline_offer(student_id, offer_id, submitted_attempts=atts)
+    except Exception as exc:
+        raise _handle_service_error(exc)
+
+
+@router.post("/students/{student_id}/revision/complete")
+async def complete_student_revision(
+    student_id: str,
+    body: Optional[CompleteRevisionRequest] = None,
+):
+    """Lift active step revision ('Done revising, continue' or 'Move ahead') and unhold later steps."""
+    try:
+        req = body or CompleteRevisionRequest()
+        atts = video_test_service.get_student_attempts_snapshot(student_id)
+        return adaptive_routing_service.complete_revision(
+            student_id,
+            step_number=req.step_number,
+            action=req.action,
+            submitted_attempts=atts,
+        )
     except Exception as exc:
         raise _handle_service_error(exc)

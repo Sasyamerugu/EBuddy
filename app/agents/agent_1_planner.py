@@ -36,7 +36,8 @@ class RoadmapPlannerAgent:
     def build_roadmap(self, student: StudentProfile, goal: Goal, gaps: List[Dict[str, Any]], constraints: List[Constraint],
                       preferences: List[Preference], completed_course_ids: Optional[List[str]] = None,
                       skill_states: Optional[List[SkillState]] = None, aims_text: Optional[str] = None, version: int = 1,
-                      horizon: str = "degree", evidence: Optional[list] = None, interests: Optional[list] = None) -> Plan:
+                      horizon: str = "degree", evidence: Optional[list] = None, interests: Optional[list] = None,
+                      adaptive_state: Optional[Dict[str, Any]] = None) -> Plan:
         """
         Builds a candidate roadmap version with the deterministic planner (multi-semester by default).
         Agent 1 is the only component allowed to produce roadmap versions; validation, diffing and storage
@@ -45,7 +46,7 @@ class RoadmapPlannerAgent:
         return self.planner_engine.generate_plan(
             student=student, goal=goal, gaps=gaps, constraints=constraints, preferences=preferences,
             completed_course_ids=completed_course_ids, skill_states=skill_states, aims_text=aims_text,
-            version=version, horizon=horizon, evidence=evidence, interests=interests)
+            version=version, horizon=horizon, evidence=evidence, interests=interests, adaptive_state=adaptive_state)
 
     def create_initial_roadmap(
         self,
