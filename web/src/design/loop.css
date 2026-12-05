@@ -420,10 +420,6 @@ details[open] > :not(summary) { animation: lp-rise .45s var(--ease-snap) backwar
 .table tr.clickable:hover { background: var(--stage-soft); }
 
 /* ------------------------------------------------------------------ sign-up steps take the loop colours in turn */
-.signup-steps li .n { background: var(--bg-subtle); color: var(--text-main); border: 0; border-radius: 9px; font-family: var(--font-display); font-weight: 900; }
-.signup-steps li.active .n { background: var(--s-assess); color: var(--ink); }
-.signup-steps li.done .n { background: var(--s-mastery); color: var(--ink); }
-.signup-steps li.active { border-color: var(--text-main); }
 
 /* ------------------------------------------------------------------ the quiz palette */
 .vt-pal-btn { border-radius: 10px; transition: transform var(--t-press); }
@@ -532,21 +528,32 @@ body[data-stage] { --pop: var(--stage); }
 .home-card:hover { color: var(--text-main); box-shadow: 4px 4px 0 var(--hc); border-color: var(--text-main); }
 .ring-card .ring circle:last-child { stroke: var(--s-mastery); }
 
-/* ------------------------------------------------------------------ sign-up: five colour-coded steps */
-.signup-steps { gap: 8px; }
-.signup-steps li { --c: var(--s-assess); --soft: var(--t-assess); --on: var(--ink);
-  background: var(--soft); border: 2px solid transparent; border-radius: 16px; padding: 12px 12px;
-  transition: transform var(--t-state) var(--ease-spring), background var(--t-state), box-shadow var(--t-state); }
-.signup-steps li:nth-child(2) { --c: var(--s-personalise); --soft: var(--t-personalise); --on: var(--cream); }
-.signup-steps li:nth-child(3) { --c: var(--s-learn); --soft: var(--t-learn); }
-.signup-steps li:nth-child(4) { --c: var(--s-practise); --soft: var(--t-practise); }
-.signup-steps li:nth-child(5) { --c: var(--s-mastery); --soft: var(--t-mastery); }
-.signup-steps li .n { background: var(--c); color: var(--on); }
-.signup-steps li.active { background: var(--c); color: var(--on); border-color: var(--ink); box-shadow: 4px 4px 0 var(--ink); transform: translate(-2px, -2px); }
-.signup-steps li.active strong, .signup-steps li.active small { color: inherit; }
-.signup-steps li.active .n { background: var(--ink); color: var(--cream); }
-.signup-steps li.done { background: var(--soft); border-color: transparent; }
+/* ------------------------------------------------------------------ sign-up: five steps under curved brackets
+ * No boxes: each step hangs from an open bracket that curves down at both ends. Upcoming brackets are a quiet rule,
+ * finished ones take their loop colour, and the current one draws itself in once, left to right. */
+.signup-steps { gap: 12px; }
+.signup-steps li { --c: var(--s-assess); --on: var(--ink);
+  position: relative; background: none; border: 0; border-top: 3px solid var(--border-color); border-radius: 20px 20px 0 0;
+  padding: 16px 8px 4px; color: var(--text-muted); box-shadow: none; transform: none;
+  transition: border-color var(--t-state) var(--ease-snap), color var(--t-state); }
+.signup-steps li:nth-child(2) { --c: var(--s-personalise); --on: var(--cream); }
+.signup-steps li:nth-child(3) { --c: var(--s-learn); }
+.signup-steps li:nth-child(4) { --c: var(--s-practise); }
+.signup-steps li:nth-child(5) { --c: var(--s-mastery); }
+.signup-steps li .n { width: 26px; height: 26px; border-radius: 999px; background: transparent; border: 2px solid var(--c); color: var(--text-main);
+  font-family: var(--font-mono); font-weight: 800; font-size: 0.75rem; }
+.signup-steps li strong { color: var(--text-main); font-weight: 800; }
+.signup-steps li small { color: var(--text-muted); }
+.signup-steps li.done { border-top-color: var(--c); }
 .signup-steps li.done .n { background: var(--c); color: var(--on); animation: lp-pop .35s var(--ease-spring); }
+.signup-steps li.active { color: var(--text-main); }
+.signup-steps li.active::before {
+  content: ''; position: absolute; left: 0; right: 0; top: -4px; height: 20px; pointer-events: none;
+  border-top: 5px solid var(--c); border-radius: 20px 20px 0 0; animation: su-draw .6s var(--ease-snap) both;
+}
+.signup-steps li.active .n { background: var(--c); color: var(--on); border-color: var(--c); }
+@keyframes su-draw { from { clip-path: inset(0 100% 0 0); } to { clip-path: inset(0 0 0 0); } }
+
 .signup-card { border: 1.5px solid var(--border-strong); border-radius: 24px; box-shadow: none; padding: 32px; }
 .signup-card h3 { font-family: var(--font-display); font-weight: 900; text-transform: uppercase; letter-spacing: -0.015em; font-size: 1.5rem; }
 
@@ -1264,52 +1271,48 @@ html[data-calm="on"] .ld-caret { display: none; }
  * Four stops with their real status. The stop "Your next step" points at is solid; finished stops carry a tick.
  * It is a map, so it stays quieter than the next-step card below it: no offset block, no looping motion.
  * =================================================================== */
-.home-loop { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 12px; margin: 20px 0 24px; }
+.home-loop { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 16px; margin: 24px 0 28px; }
+/* each stop hangs from a curved bracket, like the sign-up steps: no box, the bracket carries the colour */
 .hl-step {
   --hl: var(--s-assess); --hl-on: var(--ink);
-  position: relative; display: flex; align-items: center; gap: 12px; min-width: 0;
-  padding: 12px 16px; border: 1.5px solid var(--border-strong); border-radius: var(--radius-md);
-  background: var(--bg-surface); color: var(--text-main); text-decoration: none;
-  transition: border-color var(--t-state) var(--ease-snap), transform var(--t-state) var(--ease-spring);
+  position: relative; display: flex; align-items: flex-start; gap: 12px; min-width: 0;
+  padding: 16px 8px 4px; border: 0; border-top: 3px solid var(--border-color); border-radius: 20px 20px 0 0;
+  background: none; color: var(--text-main); text-decoration: none;
+  transition: border-color var(--t-state) var(--ease-snap);
 }
 .hl-plan { --hl: var(--s-personalise); --hl-on: var(--cream); }
 .hl-learn { --hl: var(--s-learn); }
 .hl-prove { --hl: var(--s-mastery); }
-.hl-step:hover { border-color: var(--text-main); color: var(--text-main); transform: translateY(-2px); }
-.hl-step:active { transform: scale(.98); transition-duration: var(--t-press); }
-.hl-step:focus-visible { outline: 2px solid var(--text-main); outline-offset: 2px; }
-/* the thread between stops: ink once the stop before it is finished */
-.hl-step + .hl-step::before {
-  content: ''; position: absolute; left: -14px; top: 50%; width: 12px; height: 2px; border-radius: 2px; background: var(--border-strong);
-}
-.hl-step.is-done + .hl-step::before { background: var(--text-main); }
+.hl-step:hover { color: var(--text-main); border-top-color: var(--hl); }
+.hl-step:hover .hl-t { text-decoration: underline; text-underline-offset: 3px; text-decoration-thickness: 2px; text-decoration-color: var(--hl); }
+.hl-step:focus-visible { outline: 2px solid var(--text-main); outline-offset: 4px; }
 .hl-n {
-  flex: none; display: grid; place-items: center; width: 32px; height: 32px; border-radius: 999px;
-  border: 1.5px solid var(--hl); font-family: var(--font-mono); font-size: 0.8rem; font-weight: 800; color: var(--text-main);
+  flex: none; display: grid; place-items: center; width: 30px; height: 30px; border-radius: 999px;
+  border: 2px solid var(--hl); font-family: var(--font-mono); font-size: 0.78rem; font-weight: 800; color: var(--text-main);
 }
-.hl-body { display: grid; gap: 2px; min-width: 0; }
-.hl-t { font-weight: 800; font-size: 0.9rem; line-height: 1.25; }
-.hl-s { font-size: 0.76rem; line-height: 1.3; color: var(--text-muted); }
+.hl-body { display: grid; gap: 2px; min-width: 0; padding-top: 2px; }
+.hl-t { font-weight: 800; font-size: 0.92rem; line-height: 1.25; }
+.hl-s { font-size: 0.78rem; line-height: 1.35; color: var(--text-muted); }
+.hl-step.is-done { border-top-color: var(--hl); }
 .hl-step.is-done .hl-n { background: var(--hl); border-color: var(--hl); color: var(--hl-on); animation: hl-tick .42s var(--ease-spring) backwards; }
 .hl-step:nth-child(2) .hl-n { animation-delay: 80ms; }
 .hl-step:nth-child(3) .hl-n { animation-delay: 160ms; }
 .hl-step:nth-child(4) .hl-n { animation-delay: 240ms; }
-/* selected = solid fill */
-.hl-step.is-now { background: var(--hl); border-color: var(--hl); color: var(--hl-on); }
-.hl-step.is-now:hover { border-color: var(--text-main); color: var(--hl-on); }
-.hl-step.is-now .hl-n { background: var(--hl-on); border-color: var(--hl-on); color: var(--hl); }
-.hl-step.is-now .hl-s { color: inherit; opacity: .85; }
+/* the next stop: its bracket draws in thick, its number is solid, a small tag names it */
+.hl-step.is-now::before {
+  content: ''; position: absolute; left: 0; right: 0; top: -4px; height: 20px; pointer-events: none;
+  border-top: 5px solid var(--hl); border-radius: 20px 20px 0 0; animation: su-draw .7s var(--ease-snap) .15s both;
+}
+.hl-step.is-now .hl-n { background: var(--hl); border-color: var(--hl); color: var(--hl-on); }
 .hl-tag {
   display: inline-block; margin-left: 4px; padding: 2px 6px; border-radius: 6px; vertical-align: 2px;
-  background: var(--hl-on); color: var(--hl); font-family: var(--font-mono); font-style: normal;
+  background: var(--hl); color: var(--hl-on); font-family: var(--font-mono); font-style: normal;
   font-size: 0.56rem; font-weight: 800; letter-spacing: 0.12em; text-transform: uppercase;
 }
 @keyframes hl-tick { from { transform: scale(.6); opacity: 0; } to { transform: none; opacity: 1; } }
-@media (max-width: 1100px) and (min-width: 861px) { .hl-step { padding: 12px; gap: 8px; } .hl-n { width: 28px; height: 28px; } }
 @media (max-width: 860px) {
-  .home-loop { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; margin: 16px 0 20px; }
-  .hl-step { padding: 12px; gap: 8px; }
-  .hl-step + .hl-step::before { display: none; }
+  .home-loop { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 20px 12px; margin: 20px 0 24px; }
+  .hl-step { gap: 8px; padding: 12px 4px 4px; }
 }
 /* phones: the screen name stays one word on one line; the student pill gives way instead */
 @media (max-width: 640px) {
@@ -1328,16 +1331,26 @@ html[data-calm="on"] .ld-caret { display: none; }
 .alt-res ul { list-style: none; margin: 0; padding: 0; display: grid; gap: 4px; font-size: 0.82rem; line-height: 1.35; }
 .alt-res details { margin-top: 4px; }
 .alt-res details ul { margin-top: 4px; }
-.sr-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(340px, 100%), 1fr)); gap: 16px; }
+.sr-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(360px, 100%), 1fr)); gap: 32px 24px; }
 .sr-card { display: flex; flex-direction: column; gap: 12px; padding: 20px; }
-.sr-card.is-proven { opacity: .85; }
+/* a skill group hangs from a curved bracket in its status colour, not a box */
+.card.sr-card { --sk: var(--border-strong); background: none; border: 0; border-top: 3px solid var(--sk); border-radius: 20px 20px 0 0; box-shadow: none; padding: 16px 4px 0; }
+.card.sr-card:hover { box-shadow: none; transform: none; }
+.card.sr-card.st-in_progress { --sk: var(--s-learn); }
+.card.sr-card.st-course_completed_only { --sk: var(--s-assess); }
+.card.sr-card.st-self_declared_only { --sk: var(--s-adapt); }
+.card.sr-card.st-demonstrated { --sk: var(--s-mastery); }
+.sr-card.is-proven { opacity: .9; }
 .sr-head { display: flex; align-items: flex-start; justify-content: space-between; gap: 8px; }
 .sr-head h4 { margin: 0; font-size: 1rem; line-height: 1.3; }
 .sr-head .badge { flex: none; white-space: nowrap; }
 .sr-level { display: grid; gap: 4px; }
 .sr-level .progress { height: 8px; }
 .sr-list { list-style: none; margin: 0; padding: 0; display: grid; gap: 8px; }
-.sr-row { display: flex; align-items: flex-start; justify-content: space-between; gap: 12px; padding: 8px 12px; border: 1px solid var(--border-color); border-radius: var(--radius-sm, 10px); background: var(--bg-page); }
+.sr-list { gap: 0 !important; }
+/* rows are lines on the page, divided by a hairline: no box per link */
+.sr-row { display: flex; align-items: flex-start; justify-content: space-between; gap: 12px; padding: 12px 0; border: 0; border-top: 1px solid var(--border-color); border-radius: 0; background: none; }
+.sr-list > .sr-row:first-child { border-top: 0; padding-top: 4px; }
 .sr-main { min-width: 0; font-size: 0.86rem; line-height: 1.35; overflow-wrap: anywhere; }
 .sr-main .small { margin-top: 2px; }
 .sr-plan { color: var(--text-main); font-weight: 700; }
@@ -1351,5 +1364,6 @@ html[data-calm="on"] .ld-caret { display: none; }
 .sr-block h4 { margin: 0 0 8px; font-size: 0.95rem; }
 .sr-block > p { margin: 0 0 8px; }
 .sr-block.is-current h4 { color: var(--text-main); }
-.sr-block.is-current .sr-list { padding-left: 12px; border-left: 3px solid var(--stage); }
+.sr-block.is-current .sr-list { padding-left: 16px; border-left: 3px solid var(--stage); border-radius: 0 0 0 12px; }
 .sr-tags .chip { display: inline-flex; width: auto; max-width: 100%; }
+.sr-plan { white-space: nowrap; }

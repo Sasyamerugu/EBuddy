@@ -63,7 +63,7 @@ const skillResCard = (g) => {
         <div class="small muted">${esc(r.provider || '')}${r.via_course_id ? ` · from ${esc(r.via_display_code || r.via_course_id)} ${esc(r.via_course_title || '')}` : ''}${r.via_track_phase ? ` · ${esc(r.via_track_phase)}` : ''}${r.tier ? ` · ${['A', 'B', 'C'].includes(r.tier) ? `Tier ${esc(r.tier)}` : esc(codeLabel(r.tier))}` : ''}${r.in_your_plan && r.plan_semester ? ` · <span class="sr-plan">in your plan, Sem ${r.plan_semester}</span>` : ''}</div>
         ${(r.also_for || []).length ? `<div class="sr-tags">${r.also_for.map((n) => `<span class="chip chip-long">also ${esc(n)}</span>`).join('')}</div>` : ''}</div>
       ${doneBtn(`res:${r.url || r.title}`, r.title)}</li>`;
-  return `<article class="card sr-card${g.status === 'demonstrated' ? ' is-proven' : ''}">
+  return `<article class="card sr-card st-${esc(g.status || 'no_evidence')}${g.status === 'demonstrated' ? ' is-proven' : ''}">
     <div class="sr-head"><h4>${esc(g.skill_name)}</h4>${badge(label, tone)}</div>
     ${req ? `<div class="sr-level"><div class="progress" role="progressbar" aria-valuemin="0" aria-valuemax="100" aria-valuenow="${pct}" aria-label="${esc(g.skill_name)}: level ${lvl} of ${req} needed"><span style="width:${pct}%"></span></div>
       <span class="small muted">level ${lvl} of ${req} needed</span></div>` : ''}

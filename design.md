@@ -157,8 +157,12 @@ These are built and agreed. Keep them unless the PS requires otherwise.
 **Mood**
 - Mood is decoration only: it changes the companion's face and nothing else. No scores or meters, no claims about pacing, CGPA or stress, and it never switches calm mode on. Calm mode is its own explicit switch.
 
+**Shapes: not everything is a box**
+- Step sequences and groups hang from an open curved bracket (a top rule that curves down at both ends) instead of sitting in a box: the sign-up steps, Home's four-stop rail, and the goal-skill groups in Learn. Upcoming = quiet rule; finished = the step's loop colour; current = a thicker bracket that draws in once, left to right.
+- Lists of links are lines divided by a hairline, not a box per row. Boxes are kept for things that are one object (a course, a form, the next-step card).
+
 **Home (the dashboard)**
-- Under the greeting, a quiet four-stop loop rail (Check my level, My plan, Learn & practise, Prove it) shows each stop's real status. The stop that "Your next step" points at is filled solid; finished stops carry a tick. It stays quieter than the next-step card, which remains the one loud section.
+- Under the greeting, a quiet four-stop loop rail (Check my level, My plan, Learn & practise, Prove it) shows each stop's real status under curved brackets. The stop that "Your next step" points at gets the thick bracket and a solid number; finished stops carry a tick. It stays quieter than the next-step card, which remains the one loud section.
 - Rings draw to their value and numbers count up once on load. A tick anywhere moves the trackers from their old value to the new one. Calm mode and reduced motion show the final state at once.
 
 **App shell (every app screen)**
