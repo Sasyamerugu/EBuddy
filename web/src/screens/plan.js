@@ -15,11 +15,12 @@ const itemRow = (it, rep = {}) => {
   const rules = (r.rule_compliance || []).map((x) => `<li>${esc(plainText(x))}</li>`).join('');
   const warn = (r.rule_compliance || []).some((x) => x.includes('WARNING'));
   const dk = `plan:${it.item_id}`;
+  const movedUp = String(it.item_id || '').startsWith('ITEM_TRACKRES_PF_') || r.intent === 'Pulled forward from next week';
   return `<details class="item-row${doneScope(dk)}"><summary>
       <span class="lhs"><span class="type-dot ${esc(it.item_type)}" aria-hidden="true"></span>
         ${it.item_type === 'course' && code ? `<span class="code">${esc(code)}</span>` : `<span class="chip">${esc(TYPE_LABEL[it.item_type] || it.item_type)}</span>`}
         <strong>${esc(title)}</strong>
-        ${warn ? badge('check this', 'warning') : ''} ${it.planning_status === 'beyond_horizon' ? badge('does not fit before Semester 8', 'error') : ''}</span>
+        ${movedUp ? badge('moved up', 'info') : ''} ${warn ? badge('check this', 'warning') : ''} ${it.planning_status === 'beyond_horizon' ? badge('does not fit before Semester 8', 'error') : ''}</span>
       <span class="rhs">${it.credits ? `<span>${it.credits} cr</span>` : ''}${it.prep_hours_weekly != null && it.planning_status === 'current' ? `<span>${it.prep_hours_weekly} h/wk</span>` : ''}${doneBtn(dk, title)}<span class="chev" aria-hidden="true">▾</span></span>
       ${it.item_type === 'course' ? codeWarning(it.course_notes) : ''}</summary>
     <div class="why">${it.item_type === 'course' ? courseNotes(it.course_notes) : ''}
@@ -231,12 +232,18 @@ export function renderPlan(container, state) {
       const retMark = Math.round((adaptive && adaptive.thresholds && adaptive.thresholds.return_at_or_above) ?? 60);
       const adaptiveHtml = adaptive ? `<div class="pill-row" style="margin-top:6px;">${renderAdaptiveTierBadge(adaptive)}${adaptive.tier !== 'A' ? `<span class="chip">Return streak: ${adaptive.streak_count}/${adaptive.streak_target} at ${retMark}%+</span>` : ''}</div>${adaptive.pending_offer ? renderAdaptiveOfferCard(adaptive.pending_offer) : ''}${adaptive.active_revision ? renderActiveRevisionBanner(adaptive.active_revision) : ''}` : '';
 
+      const pf = tr && tr.weekly_plan && tr.weekly_plan.pull_forward;
+      const pfNote = pf && pf.active
+        ? `<div class="alert alert-success" style="margin-top:8px;">You finished this week's videos early. We moved ${pf.pulled_count} item${pf.pulled_count === 1 ? '' : 's'} up from next week.</div>`
+        : '';
+
       // Career goal view: the goal and where to work on it
       const goalHtml = section('Your career goal', `
         <div class="card ws-goal"><div class="eyebrow">${esc(p.goal_family)}</div><h3 style="margin:4px 0 8px;">${esc(p.goal_name)}</h3>
           <p class="small">${tr ? `Your plan follows the <strong>${esc(tr.track_name)}</strong> track: ${plural(tr.phase_status.length, 'step')}, ${plural(tr.phase_status.filter((x) => x.status === 'demonstrated').length, 'step')} proven so far.`
             : 'Your goal has no step-by-step track in the plan. Its full roadmap is on your career pathway page.'}</p>
           ${wb.goal_prep_hours ? `<div class="pill-row"><span class="chip">${wb.goal_prep_hours} h a week for your goal</span></div>` : ''}
+          ${pfNote}
           ${adaptiveHtml}
           <div class="filters" style="margin-top:8px;"><a class="btn btn-primary btn-sm" href="#learn">Work on it in Learn &amp; practise →</a>${pathwayLink(p.goal_family)}</div></div>`, 'what you are working towards');
 

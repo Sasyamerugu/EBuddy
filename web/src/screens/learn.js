@@ -195,17 +195,26 @@ function trackSection(t, quizzes, videoTests = []) {
         })
     : videoTests.filter((vt) => vt.phase_id === ph.phase_id);
   const doneResSet = new Set(t.done_resource_ids || []);
-  const resources = ph.resources.map((r) => {
+  const wp = t.weekly_plan || null;
+  const pulledList = (wp && Array.isArray(wp.this_week)) ? wp.this_week.filter((x) => x.pulled_forward) : [];
+  const pulledSet = new Set(pulledList.map((x) => x.resource_id));
+  const extraPulled = pulledList.filter((x) => !phaseResIds.has(x.resource_id));
+  const renderResCard = (r, isMovedUp = false) => {
     const vt = r.resource_id ? vtByVid[r.resource_id] : null;
     const isResDone = !!(r.resource_id && doneResSet.has(r.resource_id));
+    const movedBadge = (isMovedUp || (r.resource_id && pulledSet.has(r.resource_id))) ? badge('moved up', 'info') : '';
     const revWeak = r.revision_active && Array.isArray(r.weak_subtopics) && r.weak_subtopics.length
       ? `<div class="small" style="margin-top:4px;color:var(--color-warning);">Revise: ${esc(r.weak_subtopics.join(', '))}</div>`
       : '';
     return `<div class="card res-card${doneScope(`res:${r.url || r.title}`)}"><div class="done-row"><strong class="done-title">${esc(r.title)}</strong>${doneBtn(`res:${r.url || r.title}`, r.title)}</div>
-      <div class="small muted">${esc(r.provider || 'provider not stated')}${r.topic ? ` · ${esc(r.topic)}` : ''} ${r.tier ? badge(`Tier ${r.tier}`) : ''} ${r.revision_active ? badge('Revision', 'warning') : ''} ${r.on_hold ? badge('On hold', 'neutral') : ''}</div>
+      <div class="small muted">${esc(r.provider || 'provider not stated')}${r.topic ? ` · ${esc(r.topic)}` : ''} ${r.tier ? badge(`Tier ${r.tier}`) : ''} ${movedBadge} ${r.revision_active ? badge('Revision', 'warning') : ''} ${r.on_hold ? badge('On hold', 'neutral') : ''}</div>
       ${revWeak}
       <div class="vt-res-links">${link(r.url, vt ? 'Watch video' : 'Open')}${r.resource_id ? ` <button type="button" class="btn btn-sm ${isResDone ? 'btn-success' : 'btn-outline'}" data-res-done="${esc(r.resource_id)}" data-done="${isResDone ? '1' : '0'}">${isResDone ? 'Done ✓' : 'Mark as done'}</button>` : ''}</div>${quizLink(r, quizzes)}${renderVideoTestAction(vt, r.resource_id)}${r.usage_guidance ? more(`<span class="small">${esc(plainText(r.usage_guidance))}</span>`, 'How to use it') : ''}</div>`;
-  }).join('');
+  };
+  const resources = ph.resources.map((r) => renderResCard(r, false)).join('');
+  const pulledHtml = extraPulled.length
+    ? `<div class="sr-block" style="margin-top:14px;"><h4>Moved up from next week (${extraPulled.length})</h4><div class="grid-2">${extraPulled.map((r) => renderResCard(r, true)).join('')}</div></div>`
+    : '';
   // the rest of this phase (other levels of the same steps), then a look at the next phase: links only, no tests
   const others = ph.other_resources || [];
   const tiered = others.some((r) => ['A', 'B', 'C'].includes(r.tier));
@@ -242,7 +251,7 @@ function trackSection(t, quizzes, videoTests = []) {
     </div>
     ${adaptiveBanners}
     <div style="margin-top:16px;">${tabs('track', [
-      { id: 'res', label: `Resources (${ph.resources.length + others.length})`, html: (ph.resources.length ? `<div class="grid-2">${resources}</div>` : empty('No resources for this phase.')) + moreRes },
+      { id: 'res', label: `Resources (${ph.resources.length + others.length})`, html: (ph.resources.length ? `<div class="grid-2">${resources}</div>` : empty('No resources for this phase.')) + pulledHtml + moreRes },
       ...(libCount ? [{ id: 'lib', label: `Whole track (${libCount})`, html: `<p class="small muted" style="margin-bottom:12px;">Every resource in the ${esc(t.track_name)} track, phase by phase.</p>${library}` }] : []),
       ...(phaseTests.length ? [{ id: 'vtests', label: `Video Quizzes (${phaseTests.length})`, html: videoQuizGrid }] : []),
       { id: 'chk', label: 'Checkpoints & projects', html: checkpoints },
