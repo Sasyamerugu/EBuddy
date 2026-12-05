@@ -64,6 +64,18 @@ STREAK_LEN = settings.ADAPTIVE_STREAK_LEN
 RETURN_AT_OR_ABOVE = settings.ADAPTIVE_RETURN_AT_OR_ABOVE
 MIN_TYPE_QUESTIONS = settings.ADAPTIVE_MIN_TYPE_QUESTIONS
 
+# Single source of truth for weekly plan pull-forward when this week's videos are finished early
+PULL_FORWARD_ENABLED: bool = True
+PULL_FORWARD_TRACK_OVERRIDES: dict[str, bool] = {}
+PULL_FORWARD_DEFAULT_ITEM_HOURS: float = 2.0
+
+
+def is_pull_forward_enabled(track_id: str) -> bool:
+    tid = (track_id or "").strip().lower()
+    if tid in PULL_FORWARD_TRACK_OVERRIDES:
+        return bool(PULL_FORWARD_TRACK_OVERRIDES[tid])
+    return bool(PULL_FORWARD_ENABLED)
+
 # Enforce LiteLLM offline safety flags immediately
 os.environ["LITELLM_LOCAL_MODEL_COST_MAP"] = str(settings.LITELLM_LOCAL_MODEL_COST_MAP)
 os.environ["LITELLM_TELEMETRY"] = str(settings.LITELLM_TELEMETRY)

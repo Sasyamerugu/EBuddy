@@ -1,12 +1,10 @@
 # Plan Pull-Forward — Status
 
-## Phase 1 Discovery Findings
-- **Plan storage & scheduling:** `Planner._plan_track` (`app/engine/planner.py`) via `PlanService.create_or_update_plan` stores `plan.horizon["track"]` and emits current-semester `PlanItem`s; `Planner._fit_weekly_budget` scales `prep_hours_weekly` to `weekly_cap` (`DEFAULT_WEEKLY_HOURS = 20.0`), checked by `Validator.validate_plan` (`student_weekly_hours`, `resource_existence`, etc.).
-- **Tracks on branch:** `TrackRepo` has 3 career tracks — `sde` (8 phases, 105 resources, tiered A/B/C), `da` (5 phases, 60 resources, tiered A/B/C), and `aiml` (6 phases, 55 resources, non-tiered). All 3 have `weekly_goal_hours_by_semester` / `weekly_cap`, phase `est_hours`, and resource cards in `learn.js`. Other goals (core, MBA, M.Tech, UPSC, startup) have no `TrackRepo` weekly schedule and are left unchanged.
-- **Mark-done mechanism:** `doneBtn`/`doneScope` in `web/src/ui.js` was client-side `localStorage` only; no backend per-student, per-resource `done` table or API existed.
+## Phase 1–2 Completed
+- Phase 1 discovery completed (`sde`, `da`, `aiml` tracks have weekly caps and resource cards; other goals unchanged).
+- Phase 2 committed (`150b540`): Migration `006`, `docker/init.sql`, `resource_done_service`, `/resources/done` API, and `learn.js` toggle.
 
-## Phase 2 Completed
-- Added `migrations/006_student_resource_done_{up,down}.sql` and mirrored `student.student_resource_done` in `docker/init.sql`.
-- Added `app/db/persistence.py` helpers (`list_resource_done_rows`, `mark_resource_done`, `unmark_resource_done`) and `app/services/resource_done_service.py` (strictly isolated from `skill_evidence` and `adaptive_routing_service`).
-- Added `GET /api/v2/students/{student_id}/resources/done`, `POST /api/v2/students/{student_id}/resources/{resource_id}/done`, `done_resource_ids` in `/learn`, and the `"Mark as done"` / `"Done ✓"` toggle on track resource cards in `web/src/screens/learn.js`.
-- **Next:** Phase 3 — implement the weekly schedule + early-finish pull-forward rule in `app/config.py`, `app/engine/planner.py`, and `app/services/plan_service.py`.
+## Phase 3 Completed
+- Added central config in `app/config.py`: `PULL_FORWARD_ENABLED = True`, `PULL_FORWARD_TRACK_OVERRIDES = {}`, `PULL_FORWARD_DEFAULT_ITEM_HOURS = 2.0`, `is_pull_forward_enabled(track_id)`.
+- Implemented deterministic weekly schedule & early-finish pull-forward in `Planner._plan_track` (`app/engine/planner.py`) and `PlanService._build_candidate` (`app/services/plan_service.py`), exposed `weekly_plan` in `plan.horizon["track"]` and `/learn`, and recorded pull-forward reasons in `PlanVersion.reasons`.
+- **Next:** Phase 4 — minimal UI updates in `web/src/screens/plan.js` and `web/src/screens/learn.js`.

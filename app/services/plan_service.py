@@ -371,6 +371,7 @@ class PlanService:
         gaps = self.gap_analyzer.analyze_gaps(goal, reqs, states, evidence=evidence)
 
         from app.services.adaptive_routing_service import adaptive_routing_service
+        from app.services.resource_done_service import resource_done_service
         from app.services.video_test_service import video_test_service
         from app.kb.track_repo import track_repo
         tid = track_repo.track_id_for_goal(goal.goal_id)
@@ -380,6 +381,8 @@ class PlanService:
             tests_summary=track_tests,
             track_id=tid if tid in ("sde", "da") else "sde",
         )
+        if tid:
+            adaptive_ctx["done_resource_ids"] = resource_done_service.get_done_ids(student_id, tid)
 
         candidate = self.agent_1.build_roadmap(
             student=student, goal=goal, gaps=gaps, constraints=constraints, preferences=preferences,
@@ -395,7 +398,9 @@ class PlanService:
             auto_reasons = self._explain_input_changes(self.input_snapshots.get(student_id), new_snap)
         else:
             new_snap, auto_reasons = None, []
-        all_reasons = list(dict.fromkeys(list(reasons or []) + auto_reasons))
+        pf_reason = ((((candidate.horizon or {}).get("track") or {}).get("weekly_plan") or {}).get("pull_forward") or {}).get("reason")
+        extra_reasons = [pf_reason] if pf_reason else []
+        all_reasons = list(dict.fromkeys(list(reasons or []) + auto_reasons + extra_reasons))
         diff = self._compute_plan_diff(old_plan, candidate, trigger=trigger, reasons=all_reasons)
         what_changed = self._generate_explanation(old_plan, candidate, diff, candidate.mismatch_warning)
         report = self.validator.validate_plan(candidate, student, completed_course_ids=completed, constraints=constraints)

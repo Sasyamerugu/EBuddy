@@ -613,6 +613,7 @@ def learn(student_id: str):
         track_block = {
             "track_id": tid, "track_name": track_repo.get(tid)["name"], "phase_status": statuses,
             "schedule": tr.get("schedule", []),
+            "weekly_plan": tr.get("weekly_plan"),
             "done_resource_ids": resource_done_service.get_done_ids(student_id, tid),
 
             "next_phase": nxt,
