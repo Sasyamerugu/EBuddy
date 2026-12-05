@@ -27,15 +27,22 @@ _STOP = {"the", "and", "for", "with", "who", "what", "which", "are", "is", "on",
 
 GREETINGS = re.compile(r"^\s*(hi|hello|hey|hii+|good\s+(morning|afternoon|evening)|namaste|yo)\b[\s!.,]*(there|buddy)?[\s!.]*$")
 RECALL = ("what do you remember", "what do you know about me", "do you remember", "what did we talk", "what did we discuss",
-          "last time we", "my preferences", "what have i told you", "remember me")
+          "last time we", "my preferences", "what have i told you", "remember me",
+          "what did i ask", "what have i asked", "asked you before", "asked before",
+          "earlier question", "previous question", "last question", "chat history", "conversation history")
 FORGET = ("forget my preferences", "forget what i told you", "clear my preferences", "delete my preferences", "forget everything")
-FOCUS = ("this week", "focus on", "what should i do", "what should i study", "what next", "what's next", "whats next",
-         "where were we", "back to my plan", "back to the plan", "continue my plan", "continue with my plan", "next step",
-         "what do i do now", "today's plan", "todays plan", "study today")
+FOCUS = ("this week", "focus on", "what should i do", "what should i study", "how should i study", "how do i study",
+         "study plan", "what next", "what's next", "whats next", "where were we", "back to my plan",
+         "back to the plan", "continue my plan", "continue with my plan", "next step",
+         "what do i do now", "today's plan", "todays plan", "study today",
+         "mid-sem", "midsem", "end-sem", "endsem")
 VAGUE_GOAL = ("not sure what i want", "don't know what i want", "dont know what i want", "confused about my career",
               "which career", "what career", "not sure about my goal", "unsure about my goal", "don't know my goal",
               "help me choose a goal", "help me pick a goal", "change my goal", "change goal", "new goal", "different goal",
-              "rethink my goal", "reconsider my goal")
+              "rethink my goal", "reconsider my goal", "something good in future", "something in future",
+              "do something good", "good future", "good career", "do in future", "career in future",
+              "future career", "what should i do in future", "what can i do in future", "help me decide",
+              "confused about future", "not sure about future", "explore career", "career options")
 PREREQ = ("prerequisite", "prereq", "pre-requisite", "before taking", "need before", "required before", "requirements for")
 COURSE_FACT = ("what is", "tell me about", "details of", "details about", "how many credits", "credits does", "who teaches",
                "syllabus of", "what does", "info on", "information on", "about")
@@ -194,13 +201,79 @@ class ConversationLayer:
         title = (it.get("title") or it.get("item_type") or "").strip()
         return f"{code} {title}".strip() if code and code not in title else title
 
-    def weekly_focus(self, message: str, card: ContextCard, prefs: List[str]) -> str:
+    @staticmethod
+    def _study_hours_budget(message: str, memory: Any = None) -> Optional[float]:
+        """Extract a weekly study-hours limit from the message or stored memory preferences."""
+        m = (message or "").lower()
+        hm = re.search(r"\b(\d{1,2})(?:\s*-\s*\d{1,2})?\s*(?:hours?|hrs?|h)\s*(?:(?:a|per|each|every)\s*(week|day)|/\s*(week|day)|(weekly|daily))?\b", m)
+        if hm and any(k in m for k in ("i have", "i've got", "i got", "only", "about", "around", "limit", "budget", "week", "daily")):
+            n = float(hm.group(1))
+            unit = hm.group(2) or hm.group(3) or ("week" if hm.group(4) == "weekly" else ("day" if hm.group(4) == "daily" else "week"))
+            return n * 7.0 if unit == "day" else n
+        if memory is not None:
+            st = (getattr(memory, "preferences", {}) or {}).get("study_time") or {}
+            val = str(st.get("value") or "")
+            if "/" in val:
+                num_s, unit = val.split("/", 1)
+                try:
+                    n = float(num_s)
+                    return n * 7.0 if unit == "day" else n
+                except ValueError:
+                    pass
+        return None
+
+    def weekly_focus(self, message: str, card: ContextCard, prefs: List[str], memory: Any = None) -> str:
         items = self.current_items(card)
         if not items:
             return ("Your plan has no items for this semester yet. Open My plan and press Rebuild, or take the diagnostic "
                     "so the planner knows where to start.")
         practice = [it for it in items if it.get("item_type") != "course"]
         courses = [it for it in items if it.get("item_type") == "course"]
+        is_exam = any(k in message.lower() for k in ("exam", "mid-sem", "midsem", "end-sem", "endsem"))
+        budget_h = self._study_hours_budget(message, memory=memory)
+
+        if budget_h is not None and budget_h > 0:
+            # Allocate inside the stated weekly hours limit without creating a rigid timetable.
+            core_courses = [it for it in courses if str(it.get("item_id", "")).startswith(("ITEM_CORE_", "ITEM_BACKLOG_", "ITEM_PREREQ_"))]
+            other_courses = [it for it in courses if it not in core_courses]
+            ordered = (core_courses + practice + other_courses) if is_exam else (core_courses[:3] + practice[:2] + other_courses)
+            # Deduplicate by label while keeping order
+            seen_labels = set()
+            unique_items = []
+            for it in ordered:
+                lbl = self._label(it)
+                if lbl and lbl not in seen_labels:
+                    seen_labels.add(lbl)
+                    unique_items.append(it)
+            max_slots = max(2, min(len(unique_items), int(budget_h // 1.0) or 2, 4))
+            chosen = unique_items[:max_slots]
+            deferred = unique_items[max_slots:]
+
+            # Split budget_h in 0.5h increments summing exactly to budget_h
+            half_units = max(len(chosen), int(round(budget_h * 2)))
+            base, rem = divmod(half_units, len(chosen))
+            allocs = [(base + (1 if idx < rem else 0)) / 2.0 for idx in range(len(chosen))]
+
+            head = (f"**Focused {'exam-week ' if is_exam else ''}study plan within your {budget_h:g}-hour/week limit "
+                    f"(Semester {card.current_semester}, {card.goal_name}):**")
+            lines = [head]
+            if is_exam:
+                lines.append("CGPA protection: prioritizing core semester courses and weak-skill revision first; you pick when to do each block.")
+            for it, alloc in zip(chosen, allocs):
+                lines.append(f"- {self._label(it)}: **{alloc:g} h/week**")
+            if deferred:
+                lines.append("Kept light / deferred to stay under your "
+                             f"{budget_h:g} h/week cap: " + ", ".join(self._label(it) for it in deferred[:3]) + ".")
+            weak = sorted([g for g in card.skill_gaps if isinstance(g.get("estimated_level"), (int, float))],
+                          key=lambda g: g["estimated_level"])[:2]
+            if weak:
+                lines.append("Weakest assessed skills right now: " + ", ".join(f"{g['skill_id']} ({g['estimated_level']:.0f}%)" for g in weak) + ".")
+            style = next((p for p in prefs if p.startswith("prefers ")), None)
+            if style:
+                lines.append(f"You told me you {to_second_person(style)}, so in Learn & practise start with resources of that kind.")
+            lines.append("*Source: your current roadmap (deterministic planner) and your stored study-time limit.*")
+            return "\n".join(lines)
+
         lines = [f"**Your focus for Semester {card.current_semester} ({card.goal_name}):**"]
         for it in practice[:3]:
             hrs = it.get("estimated_hours")
@@ -212,7 +285,7 @@ class ConversationLayer:
                       key=lambda g: g["estimated_level"])[:2]
         if weak:
             lines.append("Weakest assessed skills right now: " + ", ".join(f"{g['skill_id']} ({g['estimated_level']:.0f}%)" for g in weak) + ".")
-        if "exam" in message.lower():
+        if is_exam:
             lines.append("In an exam week, keep only the course items and short revision; ask me to \"reduce my workload\" "
                          "and I will propose a lighter week for you to approve.")
         style = next((p for p in prefs if p.startswith("prefers ")), None)
@@ -280,7 +353,9 @@ class ConversationLayer:
     @staticmethod
     def is_vague_goal_request(message: str) -> bool:
         m = message.lower()
-        return any(k in m for k in VAGUE_GOAL)
+        if any(k in m for k in VAGUE_GOAL):
+            return True
+        return bool(re.search(r"\b(do something|something good|good career|what to do|not sure|figure out)\b.*\b(future|career|life|ahead)\b", m))
 
     # ------------------------------------------------------------------ memory replies
     @staticmethod
@@ -291,6 +366,14 @@ class ConversationLayer:
         lines = ["**What I remember from our earlier chats:**"]
         prefs = mem.preferences_for_you()
         lines.append("- You " + "; you ".join(prefs) + "." if prefs else "- No study preferences yet.")
+        questions = list(getattr(mem, "questions", []) or [])
+        if not questions and getattr(mem, "recent", None):
+            for entry in mem.recent:
+                qm = re.search(r"User asked '([^']+)'", entry)
+                if qm:
+                    questions.append(qm.group(1))
+        if questions:
+            lines.append("- Earlier questions you asked: " + "; ".join(f'"{q}"' for q in questions[-5:]) + ".")
         if mem.topics:
             lines.append("- We talked about: " + ", ".join(mem.topics[-5:]) + ".")
         if mem.last_course:

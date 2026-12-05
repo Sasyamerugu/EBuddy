@@ -19,6 +19,7 @@ from typing import Any, Dict, List, Optional
 TAG = "EBUDDY_MEMORY_V2 "
 MAX_TOPICS = 8
 MAX_RECENT = 4
+MAX_QUESTIONS = 8
 
 _COURSE_CODE = re.compile(r"\b[A-Z]{2}\d[A-Z]\d{3}\b")
 
@@ -31,7 +32,7 @@ _STYLES = [
     ("reading", ("reading", "read ", "books", "textbook", "notes", "articles")),
     ("practice", ("hands-on", "hands on", "practice problems", "solving problems", "projects", "coding practice", "by doing")),
 ]
-_HOURS = re.compile(r"\b(\d{1,2})(?:\s*-\s*\d{1,2})?\s*(?:hours?|hrs?|h)\s*(?:a|per|each|every)\s*(week|day)\b")
+_HOURS = re.compile(r"\b(\d{1,2})(?:\s*-\s*\d{1,2})?\s*(?:hours?|hrs?|h)\s*(?:(?:a|per|each|every)\s*(week|day)|/\s*(week|day)|(weekly|daily))\b")
 _SLOT = re.compile(r"\b(morning|mornings|evening|evenings|night|nights|late\s+night|weekend|weekends)\b")
 _INTEREST = re.compile(r"\b(?:i\s+am|i'm)\s+(?:really\s+)?interested\s+in\s+([a-z0-9 &/+\-]{3,40})")
 _REMEMBER = re.compile(r"\b(?:please\s+)?remember\s+that\s+(.{3,120})", re.I)
@@ -60,6 +61,7 @@ class StudentMemory:
         self.pending: Optional[Dict[str, Any]] = d.get("pending")
         self.topics: List[str] = list(d.get("topics") or [])
         self.recent: List[str] = list(d.get("recent") or [])
+        self.questions: List[str] = list(d.get("questions") or [])
         self.turns: int = int(d.get("turns") or 0)
         self.sessions: int = int(d.get("sessions") or 0)
         self.updated_at: Optional[str] = d.get("updated_at")
@@ -81,12 +83,13 @@ class StudentMemory:
     def dump(self) -> str:
         return TAG + json.dumps({
             "preferences": self.preferences, "last_course": self.last_course, "pending": self.pending,
-            "topics": self.topics[-MAX_TOPICS:], "recent": self.recent[-MAX_RECENT:], "turns": self.turns,
+            "topics": self.topics[-MAX_TOPICS:], "recent": self.recent[-MAX_RECENT:],
+            "questions": self.questions[-MAX_QUESTIONS:], "turns": self.turns,
             "sessions": self.sessions, "updated_at": self.updated_at, "legacy": self.legacy[-400:],
         }, ensure_ascii=False)
 
     def is_empty(self) -> bool:
-        return not (self.preferences or self.topics or self.recent or self.legacy)
+        return not (self.preferences or self.topics or self.recent or self.questions or self.legacy)
 
     # ------------------------------------------------------------------ what the model / answers see
     def render(self) -> str:
@@ -125,9 +128,18 @@ class StudentMemory:
         self.topics = self.topics[-MAX_TOPICS:]
 
     def record_turn(self, message: str, intent: str, response: str):
-        brief = f"Turn: User asked '{message[:40]}' -> Intent: {intent}. Replied: '{(response or '')[:50]}'."
+        clean_msg = (message or "").strip()
+        brief = f"Turn: User asked '{clean_msg[:100]}' -> Intent: {intent}. Replied: '{(response or '')[:50]}'."
         self.recent.append(brief)
         self.recent = self.recent[-MAX_RECENT:]
+        low = clean_msg.lower()
+        is_recall_cmd = any(k in low for k in (
+            "what do you remember", "what did i ask", "what have i asked", "asked you before",
+            "what did we talk", "what did we discuss", "what have i told you",
+        ))
+        if clean_msg and not is_recall_cmd:
+            self.questions.append(clean_msg[:160])
+            self.questions = self.questions[-MAX_QUESTIONS:]
         self.turns += 1
         self.updated_at = _now()
         codes = _COURSE_CODE.findall((message or "").upper())
@@ -159,9 +171,10 @@ class StudentMemory:
                                                   "reading": "prefers reading (books, notes)",
                                                   "practice": "prefers hands-on practice and projects"}[style])
         h = _HOURS.search(m)
-        if h and any(k in m for k in ("i have", "i can", "i get", "only", "about", "around", "i study", "available", "spare")):
-            n, per = int(h.group(1)), h.group(2)
-            put("study_time", f"{n}/{per}", f"has about {n} hours per {per} for study")
+        if h and any(k in m for k in ("i have", "i've got", "i got", "i can", "i get", "only", "about", "around", "i study", "available", "spare")):
+            n = int(h.group(1))
+            unit = h.group(2) or h.group(3) or ("week" if h.group(4) == "weekly" else "day")
+            put("study_time", f"{n}/{unit}", f"has about {n} hours per {unit} for study")
         s = _SLOT.search(m)
         if s and any(k in m for k in ("study", "focus", "learn", "work")) and (
                 _PREF_VERBS.search(m) or re.search(r"\bi\s+(usually\s+|mostly\s+)?(study|work)\b", m)):

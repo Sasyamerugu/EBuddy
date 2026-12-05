@@ -461,10 +461,14 @@ def get_admin_status(db: Session = Depends(get_db)):
         db_healthy = False
         logger.error(f"DB count error: {e}")
 
+    from app.llm.client import llm_client
+    llm_status = llm_client.status()
     return {
         "db_healthy": db_healthy,
         "llm_configured": _is_llm_configured(),
-        "configured_llm_model": settings.LLM_MODEL,
+        "configured_llm_model": llm_client.model,
+        "llm": llm_status,
+        "last_call": llm_status.get("last_call", {}),
         "adminer_port": settings.ADMINER_PORT,
         "counts": counts
     }

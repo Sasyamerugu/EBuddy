@@ -31,42 +31,20 @@ logger = logging.getLogger("ebuddy.llm")
 
 # Per-task budgets (tokens). Context is enforced by truncating the prompt before sending; output via max_tokens.
 TASK_BUDGETS: Dict[str, Dict[str, int]] = {
-    "intent_router": {"context_tokens": 400, "max_output_tokens": 40},
-    "explainer":     {"context_tokens": 1200, "max_output_tokens": 300},
-    "answerer":      {"context_tokens": 1500, "max_output_tokens": 350},
-    "grader":        {"context_tokens": 900, "max_output_tokens": 200},
-    "clarifier":     {"context_tokens": 500, "max_output_tokens": 120},
-    "question_gen":  {"context_tokens": 500, "max_output_tokens": 350},
+    "intent_router": {"context_tokens": 400, "max_output_tokens": 250},
+    "explainer":     {"context_tokens": 1200, "max_output_tokens": 800},
+    "answerer":      {"context_tokens": 1500, "max_output_tokens": 900},
+    "grader":        {"context_tokens": 900, "max_output_tokens": 800},
+    "clarifier":     {"context_tokens": 500, "max_output_tokens": 800},
+    "question_gen":  {"context_tokens": 500, "max_output_tokens": 800},
     "mcq_verify":    {"context_tokens": 4500, "max_output_tokens": 1800},
     "mcq_batch_gen": {"context_tokens": 2500, "max_output_tokens": 4500},
-    "general":       {"context_tokens": 1000, "max_output_tokens": 300},
+    "general":       {"context_tokens": 1000, "max_output_tokens": 800},
 }
 CHARS_PER_TOKEN = 4  # conservative estimate used for budgeting (exact usage is logged from the provider)
 _PROMPT_DIR = os.path.join(os.path.dirname(__file__), "prompts")
 _FAKE_NAMES = {"fake", "test", "mock", ""}
 _PLACEHOLDER_KEYS = {"", "placeholder", "your-api-key-here", "your_key", "sk-placeholder", "changeme"}
-DEFAULT_MCQ_HAIKU_MODEL = "anthropic/claude-haiku-4-5-20251001"
-_FORBIDDEN_MODEL_MARKERS = ("opus", "sonnet", "gemini", "gpt", "llama", "mistral", "qwen", "deepseek", "fake", "mock")
-
-
-def validate_haiku_model(model_name: Optional[str]) -> str:
-    """
-    Hard guard ensuring MCQ curation scripts use ONLY Claude Haiku.
-    Fails loudly if empty or set to Opus/Sonnet/Gemini/GPT/fake/any other model.
-    """
-    m = (model_name or "").strip()
-    ml = m.lower()
-    if not m:
-        raise RuntimeError("MCQ script LLM model is empty; expected Claude Haiku (e.g. anthropic/claude-haiku-4-5-20251001).")
-    if any(bad in ml for bad in _FORBIDDEN_MODEL_MARKERS):
-        raise RuntimeError(
-            f"Forbidden LLM model '{m}' configured for MCQ scripts. Only Claude Haiku is permitted (no Opus/other models or silent fallback)."
-        )
-    if "claude" not in ml or "haiku" not in ml:
-        raise RuntimeError(
-            f"Unsupported LLM model '{m}' for MCQ scripts. Must explicitly specify Claude Haiku (contains 'claude' and 'haiku')."
-        )
-    return m
 
 
 def _env(name: str, default: Optional[str] = None) -> Optional[str]:
@@ -227,6 +205,11 @@ class LLMClient:
         return (_env("LLM_API_BASE", "") or "").strip() or None
 
     @property
+    def reasoning_effort(self) -> Optional[str]:
+        val = (_env("LLM_REASONING_EFFORT", "none") or "").strip()
+        return val or None
+
+    @property
     def embedding_model(self) -> str:
         return (_env("EMBEDDING_MODEL", "") or "").strip()
 
@@ -253,83 +236,55 @@ class LLMClient:
         return {
             "mode": "live" if self.is_live() else "deterministic_offline",
             "model": self.model, "embedding_model": self.embedding_model or None,
+            "reasoning_effort": self.reasoning_effort,
             "api_base_set": bool(self.api_base), "api_key_set": key_is_configured(self.api_key),
             "timeout_seconds": self.timeout_s, "max_retries": self.max_retries,
             "circuit_breaker_open": time.time() < self._open_until, "consecutive_failures": self._failures,
-            "task_budgets": TASK_BUDGETS, "last_call": self.last_call,
+            "task_budgets": TASK_BUDGETS, "last_call": self.last_call, "last_error": self.last_error,
         }
 
-    def script_haiku_config(self) -> tuple[str, str]:
+    def script_llm_config(self) -> tuple[str, str, Optional[str]]:
         """
-        Resolve and validate model & API key for batch/MCQ scripts.
-        By default strictly requires Claude Haiku + an Anthropic key; when MCQ_ALLOW_NON_HAIKU=true,
-        permits the configured LLM_MODEL / LLM_API_KEY while still rejecting 'fake' or missing credentials.
+        Resolve and validate model, API key, and optional api_base for batch/MCQ scripts.
+        Uses the same LLM_MODEL / LLM_API_KEY / LLM_API_BASE environment variables as the app
+        and fails loudly when unconfigured or set to 'fake' (never silently falls back to FakeLLM).
         """
-        allow_non_haiku = (_env("MCQ_ALLOW_NON_HAIKU", "false") or "false").strip().lower() in ("1", "true", "yes", "on")
-        raw_mcq = (_env("MCQ_LLM_MODEL", "") or "").strip()
-        raw_env_llm = os.getenv("LLM_MODEL", "").strip()
-
-        if allow_non_haiku:
-            script_key = (_env("MCQ_LLM_API_KEY", "") or "").strip() or (os.getenv("ANTHROPIC_API_KEY", "") or "").strip()
-            if key_is_configured(script_key) and not script_key.startswith(("AQ.", "AIza")):
-                model = raw_mcq or DEFAULT_MCQ_HAIKU_MODEL
-                return model, script_key
-            model = (_env("LLM_MODEL", "") or "").strip()
-            key = (_env("LLM_API_KEY", "") or "").strip()
-            if not model or model.lower() in _FAKE_NAMES:
-                raise RuntimeError(
-                    "MCQ_ALLOW_NON_HAIKU=true requires a live non-fake LLM_MODEL (cannot fall back to FakeLLM)."
-                )
-            if not key_is_configured(key) and not self.api_base:
-                raise RuntimeError(
-                    "MCQ_ALLOW_NON_HAIKU=true requires LLM_API_KEY (or LLM_API_BASE) to be configured."
-                )
-            return model, key
-
-        chosen = raw_mcq or (
-            raw_env_llm if raw_env_llm and raw_env_llm.lower() not in _FAKE_NAMES else DEFAULT_MCQ_HAIKU_MODEL
-        )
-        if raw_env_llm and raw_env_llm.lower() not in _FAKE_NAMES and "haiku" not in raw_env_llm.lower() and not raw_mcq:
+        model = (_env("LLM_MODEL", "") or "").strip()
+        key = (_env("LLM_API_KEY", "") or "").strip()
+        base = (_env("LLM_API_BASE", "") or "").strip() or None
+        if not model or model.lower() in _FAKE_NAMES or model.lower() == "none":
             raise RuntimeError(
-                f"LLM_MODEL env var is set to non-Haiku model '{raw_env_llm}'. "
-                f"Set MCQ_LLM_MODEL / LLM_MODEL to Claude Haiku (default: {DEFAULT_MCQ_HAIKU_MODEL}), or set MCQ_ALLOW_NON_HAIKU=true."
+                "Live LLM_MODEL is required for script calls (cannot be empty or 'fake')."
             )
-        model = validate_haiku_model(chosen)
-
-        key = (
-            (_env("MCQ_LLM_API_KEY", "") or "").strip()
-            or (os.getenv("ANTHROPIC_API_KEY", "") or "").strip()
-            or (_env("LLM_API_KEY", "") or "").strip()
-        )
-        if not key_is_configured(key) or key.startswith(("AQ.", "AIza")):
+        if not key_is_configured(key) and not base:
             raise RuntimeError(
-                "Claude Haiku API key missing or belongs to a non-Anthropic provider. "
-                "Set ANTHROPIC_API_KEY / MCQ_LLM_API_KEY, or set MCQ_ALLOW_NON_HAIKU=true to use LLM_MODEL / LLM_API_KEY."
+                "LLM_API_KEY (or LLM_API_BASE) must be configured for live script calls."
             )
-        return model, key
+        return model, key, base
 
-    def is_haiku_ready(self) -> bool:
+    def is_script_ready(self) -> bool:
         try:
-            self.script_haiku_config()
+            self.script_llm_config()
             return True
         except RuntimeError:
             return False
 
-    def generate_strict_haiku(
+    def generate_strict(
         self,
         prompt: str,
         schema: Optional[Dict[str, Any]] = None,
         timeout: Optional[float] = 60.0,
         purpose: str = "general",
     ) -> Dict[str, Any]:
-        """Execute a live script completion for MCQ scripts; fail loudly on invalid model/key/quota."""
-        model, api_key = self.script_haiku_config()
+        """Execute a live script completion through LiteLLM; fail loudly on invalid config, empty/truncated reply, or quota."""
+        model, api_key, api_base = self.script_llm_config()
         budget = TASK_BUDGETS.get(purpose, TASK_BUDGETS["general"])
         max_chars = budget["context_tokens"] * CHARS_PER_TOKEN
         if len(prompt) > max_chars:
             prompt = prompt[:max_chars] + "\n[context truncated to the task budget]"
 
         litellm.telemetry = False
+        litellm.drop_params = True
         litellm.suppress_debug_info = True
         kwargs: Dict[str, Any] = {
             "model": model,
@@ -342,10 +297,12 @@ class LLMClient:
             "max_tokens": budget["max_output_tokens"],
             "num_retries": 0,
         }
+        if self.reasoning_effort:
+            kwargs["reasoning_effort"] = self.reasoning_effort
         if key_is_configured(api_key):
             kwargs["api_key"] = api_key
-        if self.api_base:
-            kwargs["api_base"] = self.api_base
+        if api_base:
+            kwargs["api_base"] = api_base
         if schema:
             kwargs["response_format"] = {"type": "json_object"}
 
@@ -364,19 +321,24 @@ class LLMClient:
                     time.sleep(wait_s)
                     continue
                 raise
-        raw_text = response.choices[0].message.content or ""
+        choice = response.choices[0]
+        raw_text = getattr(choice.message, "content", None) or ""
+        finish_reason = getattr(choice, "finish_reason", None)
         cleaned = raw_text.strip()
         if cleaned.startswith("```"):
             cleaned = re.sub(r"^```[a-zA-Z0-9_-]*\s*|\s*```$", "", cleaned, flags=re.DOTALL).strip()
+        unusable = self._check_unusable_output(cleaned, finish_reason, expect_json=bool(schema))
+        if unusable:
+            raise RuntimeError(f"{model} returned unusable output ({unusable}).")
         if schema:
             parsed = json.loads(cleaned)
             if isinstance(parsed, list) and purpose == "mcq_batch_gen":
                 parsed = {"questions": parsed}
             elif not isinstance(parsed, dict):
                 raise RuntimeError(f"{model} returned non-object JSON payload.")
-            parsed["_meta"] = {"purpose": purpose, "model": model, "fallback_used": False}
+            parsed["_meta"] = {"purpose": purpose, "model": model, "fallback_used": False, "finish_reason": finish_reason}
             return parsed
-        return {"content": cleaned, "_meta": {"purpose": purpose, "model": model, "fallback_used": False}}
+        return {"content": cleaned, "_meta": {"purpose": purpose, "model": model, "fallback_used": False, "finish_reason": finish_reason}}
 
     # ------------------------------------------------------------------ helpers
     def _system_prompt(self, purpose: str) -> str:
@@ -415,6 +377,25 @@ class LLMClient:
         return any(k in name or k in text for k in ("ratelimit", "rate limit", "429", "timeout", "timed out", "overloaded",
                                                     "503", "502", "connection", "temporarily"))
 
+    @staticmethod
+    def _check_unusable_output(raw_text: Optional[str], finish_reason: Optional[str], expect_json: bool) -> Optional[str]:
+        """Return a clear failure reason if output is empty, invalid JSON, or unusable after length truncation."""
+        text = (raw_text or "").strip()
+        if not text:
+            return "length_truncated_empty_content" if finish_reason == "length" else "empty_content_from_model"
+        if expect_json:
+            try:
+                parsed = json.loads(text)
+                if not isinstance(parsed, dict):
+                    raise ValueError("not a JSON object")
+            except Exception:
+                return "length_truncated_invalid_json" if finish_reason == "length" else "invalid_json_from_model"
+            return None
+        if finish_reason == "length":
+            if len(text) < 20 or text[-1] not in ".!?\"')]}*":
+                return "length_truncated_output"
+        return None
+
     # ------------------------------------------------------------------ completion
     def generate(self, prompt: str, schema: Optional[Dict[str, Any]] = None, timeout: Optional[float] = None,
                  purpose: str = "general", student_id: Optional[str] = None) -> Dict[str, Any]:
@@ -436,6 +417,7 @@ class LLMClient:
             try:
                 import litellm
                 litellm.telemetry = False
+                litellm.drop_params = True
                 litellm.suppress_debug_info = True
                 kwargs: Dict[str, Any] = {
                     "model": model,
@@ -446,6 +428,8 @@ class LLMClient:
                     "max_tokens": budget["max_output_tokens"],
                     "num_retries": 0,
                 }
+                if self.reasoning_effort:
+                    kwargs["reasoning_effort"] = self.reasoning_effort
                 if self.api_base:
                     kwargs["api_base"] = self.api_base
                 if key_is_configured(self.api_key):
@@ -454,23 +438,31 @@ class LLMClient:
                     kwargs["response_format"] = {"type": "json_object"}
 
                 response = litellm.completion(**kwargs)
-                raw_text = response.choices[0].message.content or ""
+                choice = response.choices[0]
+                raw_text = getattr(choice.message, "content", None) or ""
+                finish_reason = getattr(choice, "finish_reason", None)
                 duration_ms = int((time.time() - start_t) * 1000)
                 usage = getattr(response, "usage", None)
                 p_tok = getattr(usage, "prompt_tokens", None) or estimate_tokens(prompt)
                 c_tok = getattr(usage, "completion_tokens", None) or estimate_tokens(raw_text)
+
+                unusable_reason = self._check_unusable_output(raw_text, finish_reason, expect_json=bool(schema))
+                if unusable_reason:
+                    self.last_error = unusable_reason
+                    return self._fallback(prompt, schema, purpose, unusable_reason, start_t, student_id, f"{model}-fallback")
+
                 with self._lock:
                     self._failures = 0
-                self.last_call = {"purpose": purpose, "model": model, "fallback_used": False, "reason": None, "duration_ms": duration_ms,
-                                  "prompt_tokens": p_tok, "completion_tokens": c_tok, "context_truncated": truncated, "attempts": attempt + 1}
+                self.last_error = None
+                self.last_call = {
+                    "purpose": purpose, "model": model, "fallback_used": False, "reason": None,
+                    "finish_reason": finish_reason, "duration_ms": duration_ms,
+                    "prompt_tokens": p_tok, "completion_tokens": c_tok, "context_truncated": truncated,
+                    "attempts": attempt + 1,
+                }
                 self._log_call(model, purpose, p_tok, c_tok, duration_ms, student_id)
                 if schema:
-                    try:
-                        parsed = json.loads(raw_text)
-                        if not isinstance(parsed, dict):
-                            raise ValueError("not a JSON object")
-                    except Exception:
-                        return self._fallback(prompt, schema, purpose, "invalid_json_from_model", start_t, student_id, f"{model}-fallback")
+                    parsed = json.loads(raw_text)
                     parsed["_meta"] = dict(self.last_call)
                     return parsed
                 return {"content": raw_text, "_meta": dict(self.last_call)}
@@ -488,6 +480,7 @@ class LLMClient:
             if self._failures >= self.breaker_threshold:
                 self._open_until = time.time() + self.breaker_cooldown_s
                 logger.warning("LLM circuit breaker opened for %.0fs after %s consecutive failures", self.breaker_cooldown_s, self._failures)
+        self.last_error = last_error
         return self._fallback(prompt, schema, purpose, f"provider_error: {last_error}", start_t, student_id, f"{model}-fallback")
 
 
@@ -502,16 +495,32 @@ class LLMClient:
         """Direct chat completion through LiteLLM reading config dynamically from env vars with transient retry."""
         start_t = time.time()
         self.last_error = None
-        model = os.getenv("LLM_MODEL", self.model)
-        api_key = os.getenv("LLM_API_KEY", self.api_key or "")
-        api_base = os.getenv("LLM_API_BASE", self.api_base or "")
+        model = (os.getenv("LLM_MODEL", self.model) or "").strip()
+        api_key = (os.getenv("LLM_API_KEY", self.api_key or "") or "").strip()
+        api_base = (os.getenv("LLM_API_BASE", self.api_base or "") or "").strip()
+        effort = self.reasoning_effort
+        prompt_toks_est = estimate_tokens(str(messages))
+
+        def _record_fallback(reason: str, model_label: str, finish_reason: Optional[str] = None) -> None:
+            self.last_call = {
+                "purpose": purpose,
+                "model": model_label,
+                "fallback_used": True,
+                "reason": reason,
+                "finish_reason": finish_reason,
+                "duration_ms": int((time.time() - start_t) * 1000),
+                "prompt_tokens": prompt_toks_est,
+                "completion_tokens": 0,
+            }
 
         if not model or model.lower() in ["fake", "test", "mock", "none", ""]:
             self.last_error = "LLM_MODEL not configured"
+            _record_fallback(self.last_error, "fake-deterministic")
             return None
 
-        if not api_key or api_key.startswith("your_api_key"):
+        if not key_is_configured(api_key) and not api_base:
             self.last_error = "LLM_API_KEY not configured"
+            _record_fallback(self.last_error, f"{model}-fallback")
             return None
 
         # Retry transient errors (503, 429, timeout) up to 2 times with backoff 1s then 3s,
@@ -525,34 +534,53 @@ class LLMClient:
             if remaining_time <= 0:
                 self.last_error = "Timeout"
                 logger.warning(f"LiteLLM call timed out after {elapsed:.1f}s (budget: {timeout}s)")
+                _record_fallback("Timeout", f"{model}-fallback")
                 return None
 
             try:
+                litellm.telemetry = False
+                litellm.drop_params = True
                 kwargs: Dict[str, Any] = {
                     "model": model,
                     "messages": messages,
                     "temperature": temperature,
                     "timeout": max(1, int(remaining_time)),
                 }
+                if effort:
+                    kwargs["reasoning_effort"] = effort
                 if api_base:
                     kwargs["api_base"] = api_base
-                if api_key:
+                if key_is_configured(api_key):
                     kwargs["api_key"] = api_key
 
                 response = litellm.completion(**kwargs)
                 duration_ms = int((time.time() - start_t) * 1000)
 
                 choice = response.choices[0]
-                raw_text = choice.message.content
+                raw_text = getattr(choice.message, "content", None) or ""
                 finish_reason = getattr(choice, "finish_reason", "unknown")
 
-                if not raw_text or not raw_text.strip():
-                    self.last_error = f"empty_content finish_reason={finish_reason}"
-                    logger.warning(f"LiteLLM returned empty content with finish_reason={finish_reason}")
+                unusable_reason = self._check_unusable_output(raw_text, finish_reason, expect_json=False)
+                if unusable_reason:
+                    self.last_error = f"{unusable_reason} finish_reason={finish_reason}"
+                    logger.warning(f"LiteLLM returned unusable content: {self.last_error}")
+                    _record_fallback(unusable_reason, f"{model}-fallback", finish_reason=finish_reason)
                     return None
 
-                prompt_toks = getattr(response.usage, "prompt_tokens", 50)
-                comp_toks = getattr(response.usage, "completion_tokens", len(raw_text) // 4)
+                usage = getattr(response, "usage", None)
+                prompt_toks = getattr(usage, "prompt_tokens", None) or prompt_toks_est
+                comp_toks = getattr(usage, "completion_tokens", None) or estimate_tokens(raw_text)
+                self.last_call = {
+                    "purpose": purpose,
+                    "model": model,
+                    "fallback_used": False,
+                    "reason": None,
+                    "finish_reason": finish_reason,
+                    "duration_ms": duration_ms,
+                    "prompt_tokens": prompt_toks,
+                    "completion_tokens": comp_toks,
+                    "attempts": attempt + 1,
+                }
                 self._log_call(model, purpose, prompt_toks, comp_toks, duration_ms)
                 return raw_text
 
@@ -569,13 +597,16 @@ class LLMClient:
                     if (time.time() - start_t) + sleep_time >= timeout:
                         self.last_error = "Timeout"
                         logger.warning(f"Cannot retry; backoff sleep ({sleep_time}s) would exceed timeout ({timeout}s)")
+                        _record_fallback("Timeout", f"{model}-fallback")
                         return None
                     time.sleep(sleep_time)
                     continue
 
                 # Non-transient error (e.g. auth, 404) or exhausted retries
+                _record_fallback(f"provider_error: {self.last_error}", f"{model}-fallback")
                 return None
 
+        _record_fallback(f"provider_error: {self.last_error or 'unknown'}", f"{model}-fallback")
         return None
 
 

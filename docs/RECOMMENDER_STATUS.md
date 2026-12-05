@@ -87,8 +87,8 @@ Last Updated: 2026-11-15 (Polish Complete: other_eligible Partition, Neutral Hea
 ### 1. `app/config.py` (Pydantic BaseSettings)
 - Class `Settings(BaseSettings)` reads configuration with `env_file=".env", env_file_encoding="utf-8"`.
 - Loading order / precedence:
-  1. **Shell Environment Variables** (highest precedence, e.g. `$env:LLM_MODEL = "openai/gpt-4o-mini"`).
-  2. **`.env` file in the project root** (`LLM_MODEL=openai/gpt-4o-mini`, `LLM_API_KEY=your_key_here`).
+  1. **Shell Environment Variables** (highest precedence, e.g. `$env:LLM_MODEL = "openai/gpt-5.4-mini"`).
+  2. **`.env` file in the project root** (`LLM_MODEL=openai/gpt-5.4-mini`, `LLM_API_KEY=your_key_here`).
   3. Default values declared in `Settings`.
 
 ### 2. `app/llm/client.py` (LLM Client Gateway)
@@ -101,12 +101,12 @@ Last Updated: 2026-11-15 (Polish Complete: other_eligible Partition, Neutral Hea
 - To configure live LLM access:
   - Add to `.env`:
     ```ini
-    LLM_MODEL=openai/gpt-4o-mini
+    LLM_MODEL=openai/gpt-5.4-mini
     LLM_API_KEY=sk-...
     ```
   - Or set in PowerShell:
     ```powershell
-    $env:LLM_MODEL = "openai/gpt-4o-mini"
+    $env:LLM_MODEL = "openai/gpt-5.4-mini"
     $env:LLM_API_KEY = "sk-..."
     ```
 

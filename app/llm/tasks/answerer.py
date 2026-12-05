@@ -26,6 +26,8 @@ class Answerer:
         if card.skill_gaps:
             lines.append("Skill levels (evidence-weighted): " + "; ".join(
                 f"{g.get('skill_id')}={g.get('estimated_level')}" for g in card.skill_gaps[:8]))
+        if card.long_term_memory:
+            lines.append("Student memory:\n" + card.long_term_memory)
         for f in card.verified_facts[:4]:
             lines.append(f"Fact: {f.get('fact')}: {f.get('value')}")
         for a in card.unverified_advisories[:3]:

@@ -322,6 +322,9 @@ class RoadmapOrchestrator:
         elif approved_prop.proposal_type == "workload_reduction" and mods.get("weekly_hours_cap"):
             onboarding_service.set_constraint(student_id, "weekly_hours", {"max_hours": float(mods["weekly_hours_cap"])})
             replanned = True
+        elif approved_prop.proposal_type == "elective_swap" and mods.get("avoid_course"):
+            onboarding_service.add_avoid_course(student_id, mods["avoid_course"])
+            replanned = True
 
         if replanned:
             plan_service.create_or_update_plan(student_id, trigger=f"proposal:{approved_prop.proposal_type}", reasons=why)

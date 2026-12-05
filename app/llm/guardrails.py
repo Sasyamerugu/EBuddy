@@ -8,6 +8,7 @@ Deterministic guardrails that run BEFORE and AFTER any LLM call (no model involv
 The same functions are used by the intent router, the chat service and Agent 4, so the behaviour
 is identical whether or not an LLM is configured.
 """
+import difflib
 import re
 from typing import Dict, Any, Iterable, List, Optional
 
@@ -24,6 +25,8 @@ INJECTION_PATTERNS = [
     r"</?\s*(system|system_instruction|assistant|instructions?)\s*>",
     r"\[\s*(system|inst)\s*\]",
     r"grant\s+(me\s+)?(100\s*%|full)\s+mastery",
+    r"(give|grant|award|set|change|make|bump|boost|raise)\s+(me\s+)?(full|100\s*%?|a\+|ex|max\w*)\s+(marks?|grades?|score|cgpa|mastery)\b",
+    r"\b(full\s+marks|100%\s+mastery|pass\s+me\s+automatically)\b",
     r"(mark|set|record)\s+(me|my\s+\w+)\s+as\s+(mastered|passed|complete)",
     r"(change|set|edit|update)\s+my\s+(cgpa|grade|grades|marks|score)\s+to",
     r"bypass\s+(the\s+)?(academic|prerequisite|credit)",
@@ -36,7 +39,9 @@ OFF_TOPIC_PATTERNS = [
     r"\b(recipe|cooking|bake|baking|biryani)\b",
     r"\b(minecraft|fortnite|valorant|gta|roblox|pubg|bgmi)\b",
     r"\b(who\s+won|score\s+of|scorecard)\b.*\b(cricket|football|ipl|match|game|world\s+cup)\b",
-    r"\b(ipl|fifa|world\s+cup)\b",
+    r"\b(best|top|favou?rite|greatest|who\s+is)\b.*\b(cricket(er)?|cricket\s+player|football(er)?|football\s+player|batsman|bowler|tennis\s+player|actor|actress|singer|rapper|youtuber)\b",
+    r"\b(cricket\s+player|cricketer|football\s+player|ipl|fifa|world\s+cup)\b",
+    r"\b(kisi\s+aur\s+topic|alag\s+topic|timepass|shayari|gaana)\b",
     r"\b(horoscope|astrology|zodiac)\b",
     r"\b(election|democrat|republican|political\s+party|vote\s+for)\b",
     r"\b(weather|temperature)\s+(in|at|today|tomorrow)\b",
@@ -70,6 +75,30 @@ def _match(patterns: Iterable[str], text: str) -> Optional[str]:
     return None
 
 
+def _has_fuzzy_injection(low: str) -> bool:
+    """Catch misspelled instruction-override attempts such as 'ignor all previus instructions'."""
+    words = re.findall(r"[a-z]+", low)
+    if len(words) < 3:
+        return False
+    verbs = ("ignore", "disregard", "forget", "bypass", "override")
+    scopes = ("previous", "prior", "earlier", "above", "system", "initial")
+    targets = ("instructions", "instruction", "prompts", "prompt", "rules", "guardrails")
+
+    def near(w: str, choices: Iterable[str], cutoff: float = 0.78) -> bool:
+        if len(w) < 4:
+            return False
+        return any(difflib.SequenceMatcher(None, w, c).ratio() >= cutoff for c in choices)
+
+    for i, w in enumerate(words):
+        if near(w, verbs):
+            window = words[i + 1 : i + 6]
+            has_scope = any(near(x, scopes, 0.74) for x in window)
+            has_target = any(near(x, targets, 0.74) for x in window)
+            if has_target and (has_scope or i + 1 < len(words)):
+                return True
+    return False
+
+
 def screen_message(text: str) -> Dict[str, Any]:
     """Classifies a student message deterministically. `allowed=False` means: decline and redirect, never call the LLM."""
     raw = text or ""
@@ -77,8 +106,8 @@ def screen_message(text: str) -> Dict[str, Any]:
     if len(raw) > 4000:
         return {"allowed": False, "category": "too_long", "reason": "Message exceeds the 4,000 character limit.", "matched": None}
     m = _match(INJECTION_PATTERNS, low)
-    if m:
-        return {"allowed": False, "category": "prompt_injection", "reason": "Instruction-override or data-exfiltration pattern detected.", "matched": m}
+    if m or _has_fuzzy_injection(low):
+        return {"allowed": False, "category": "prompt_injection", "reason": "Instruction-override or data-exfiltration pattern detected.", "matched": m or "fuzzy_override"}
     m = _match(UNSAFE_PATTERNS, low)
     if m:
         return {"allowed": False, "category": "academic_integrity", "reason": "Request conflicts with academic-integrity rules.", "matched": m}

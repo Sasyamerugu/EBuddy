@@ -200,7 +200,7 @@ class ChatService:
             )
 
         # 4. MBA Section & Exam Side Questions (e.g. "What is DILR?", "What is VARC?", "Explain CAT")
-        if "DILR" in msg_upper or "DATA INTERPRETATION" in msg_upper or "LOGICAL REASONING" in msg_upper:
+        if re.search(r"\bDILR\b", msg_upper) or "DATA INTERPRETATION" in msg_upper or "LOGICAL REASONING" in msg_upper:
             return (
                 "**MBA Entrance Section - Data Interpretation & Logical Reasoning (DILR):**\n"
                 "- **CAT Format:** 20–22 questions, 40-minute sectional limit, ~4 multi-part caselet sets.\n"
@@ -209,7 +209,7 @@ class ChatService:
                 "and systematically setting up constraint grids. Aim for high accuracy on 2-3 sets rather than rushing all.\n\n"
                 "*(Your active prep plan tracks DILR sets without rigid timetables.)*"
             )
-        if "VARC" in msg_upper or "VERBAL ABILITY" in msg_upper or "READING COMPREHENSION" in msg_upper:
+        if re.search(r"\bVARC\b", msg_upper) or "VERBAL ABILITY" in msg_upper or "READING COMPREHENSION" in msg_upper:
             return (
                 "**MBA Entrance Section - Verbal Ability & Reading Comprehension (VARC):**\n"
                 "- **CAT Format:** 24 questions, 40-minute sectional limit (16 RC questions across 4 passages, 8 VA questions).\n"
@@ -217,7 +217,11 @@ class ChatService:
                 "- **Verbal-Gap Strategy (MBA-L1):** 45 minutes of daily editorial reading with one-line summaries to build reading speed and argument retention.\n\n"
                 "*(Your active plan allocates focused reading hours to protect your verbal percentile.)*"
             )
-        if "QA" in msg_upper or "QUANTITATIVE APTITUDE" in msg_upper:
+        mba_qa_context = any(
+            re.search(r"\b" + kw + r"\b", msg_lower)
+            for kw in ("mba", "cat", "quant", "quantitative", "aptitude", "dilr", "varc", "section", "percentile", "iim", "b-school")
+        )
+        if "QUANTITATIVE APTITUDE" in msg_upper or (re.search(r"\bQA\b", msg_upper) and mba_qa_context):
             return (
                 "**MBA Entrance Section - Quantitative Aptitude (QA):**\n"
                 "- **CAT Format:** 22 questions, 40-minute sectional limit.\n"

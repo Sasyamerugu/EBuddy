@@ -4,6 +4,7 @@ Ingestion and structuring script for:
 2. Higher Studies Database -> data/raw/higher_studies/ & data/seed/higher_studies/
 """
 
+import argparse
 import os
 import re
 import csv
@@ -11,13 +12,12 @@ import html
 import zipfile
 import xml.etree.ElementTree as ET
 
-# Paths
-SRC_LIB_XLS = "C:/Users/SUSHEEL SAGAR/.gemini/antigravity/brain/8a3159a0-6f9f-46f9-b7aa-060120871c03/.user_uploaded/media_1794647707354_f8b30e84.xls"
-SRC_HS_XLSX = "C:/Users/SUSHEEL SAGAR/.gemini/antigravity/brain/8a3159a0-6f9f-46f9-b7aa-060120871c03/.user_uploaded/media_1794647743389_24fb1e07.xlsx"
-
+# Repo-relative / env-configurable source paths (never hard-code personal local folders)
 DATA_RAW_LIB = os.path.join("data", "raw", "library")
 DATA_RAW_HS = os.path.join("data", "raw", "higher_studies")
 DATA_SEED_HS = os.path.join("data", "seed", "higher_studies")
+SRC_LIB_XLS = os.getenv("EBUDDY_RAW_LIB_XLS", os.path.join(DATA_RAW_LIB, "source_publications.xls"))
+SRC_HS_XLSX = os.getenv("EBUDDY_RAW_HS_XLSX", os.path.join(DATA_RAW_HS, "source_higher_studies.xlsx"))
 
 os.makedirs(DATA_RAW_LIB, exist_ok=True)
 os.makedirs(DATA_RAW_HS, exist_ok=True)

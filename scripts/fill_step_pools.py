@@ -298,12 +298,10 @@ def main() -> int:
         return 0
 
     print(f"Loaded {len(questions)} questions from {QUESTIONS_PATH}")
-    haiku_ready = llm_client.is_haiku_ready()
-    allow_non_haiku = os.getenv("MCQ_ALLOW_NON_HAIKU", "false").lower() in ("1", "true", "yes", "on")
+    script_ready = llm_client.is_script_ready()
     print(
-        f"MCQ script LLM guard ready: {haiku_ready} "
-        f"(MCQ_ALLOW_NON_HAIKU={allow_non_haiku}, "
-        f"configured MCQ_LLM_MODEL={os.getenv('MCQ_LLM_MODEL', 'anthropic/claude-haiku-4-5-20251001')})"
+        f"MCQ script LLM guard ready: {script_ready} "
+        f"(configured LLM_MODEL={llm_client.model})"
     )
 
     # 1. Batched cached sub-topic + language tagging + off-topic filter
@@ -318,7 +316,7 @@ def main() -> int:
         questions = active_questions
 
     if not args.tag_only:
-        llm_client.script_haiku_config()
+        llm_client.script_llm_config()
         seen_hashes: Set[str] = {q["content_hash"] for q in questions if q.get("content_hash")}
         used_qids: Set[str] = {q["question_id"] for q in questions}
         existing_tok_by_cid: Dict[str, List[Set[str]]] = defaultdict(list)

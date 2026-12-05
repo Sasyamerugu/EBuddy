@@ -54,16 +54,16 @@ _LEGACY_CACHE_MODELS = (
 
 
 def _paced_llm_generate(prompt: str, *, purpose: str, timeout: float = 60.0) -> Dict[str, Any]:
-    """Thread-safe paced wrapper calling strictly Claude Haiku with no silent fallback and no 429 retry loops."""
+    """Thread-safe paced wrapper calling the configured LLM_MODEL strictly with no silent fallback."""
     global _LAST_LLM_CALL_T
-    llm_client.script_haiku_config()  # Fail fast if model is non-Haiku or Anthropic key missing
+    llm_client.script_llm_config()  # Fail fast if LLM_MODEL is fake/empty or credentials missing
     with _RATE_LOCK:
         now = time.monotonic()
         wait = MIN_LLM_INTERVAL_S - (now - _LAST_LLM_CALL_T)
         if wait > 0:
             time.sleep(wait)
         _LAST_LLM_CALL_T = time.monotonic()
-    return llm_client.generate_strict_haiku(prompt, schema={"type": "object"}, purpose=purpose, timeout=timeout)
+    return llm_client.generate_strict(prompt, schema={"type": "object"}, purpose=purpose, timeout=timeout)
 
 
 def _cache_get(namespace: str, payload: str) -> Optional[Dict[str, Any]]:
@@ -115,7 +115,7 @@ def _verify_one_batch(batch_items: List[Dict[str, Any]]) -> Dict[Tuple[int, str]
 
     if not uncached:
         return results
-    llm_client.script_haiku_config()
+    llm_client.script_llm_config()
 
     prompt_rows = []
     for pos, it in enumerate(uncached):
@@ -376,7 +376,7 @@ def _generate_raw_batch_for_concept(
     cached = _cache_get("gen", cache_key)
     if cached is not None:
         return cached.get("questions") or []
-    llm_client.script_haiku_config()
+    llm_client.script_llm_config()
 
     avoid_note = ""
     if existing_stems_hint:
@@ -497,7 +497,7 @@ def generate_verified_mcqs_for_concept(
             "explanation": q["explanation"],
             "explanation_generated": False,
             "generated": True,
-            "generation_model": (llm_client.script_haiku_config()[0] if llm_client.is_haiku_ready() else "anthropic/claude-haiku-4-5-20251001"),
+            "generation_model": (llm_client.script_llm_config()[0] if llm_client.is_script_ready() else llm_client.model),
             "generated_at": now_iso,
             "verification_method": vmethod,
             "verified_by": vmethod,
@@ -589,7 +589,7 @@ def tag_subtopics_batched(
 
     if not pending:
         return stats
-    llm_client.script_haiku_config()
+    llm_client.script_llm_config()
 
     for start in range(0, len(pending), batch_size):
         chunk = pending[start : start + batch_size]
@@ -676,7 +676,7 @@ def generate_targeted_gap_mcqs(
     if cached is not None:
         raw_items = cached.get("questions") or []
     else:
-        llm_client.script_haiku_config()
+        llm_client.script_llm_config()
         avoid_note = ""
         if existing_stems_hint:
             avoid_note = "Do NOT duplicate these existing stems:\n- " + "\n- ".join(s[:85] for s in existing_stems_hint[:10]) + "\n"
@@ -788,7 +788,7 @@ def generate_targeted_gap_mcqs(
             "sub_topic": q["sub_topic"],
             "language_tag": q["language_tag"],
             "generated": True,
-            "generation_model": (llm_client.script_haiku_config()[0] if llm_client.is_haiku_ready() else "anthropic/claude-haiku-4-5-20251001"),
+            "generation_model": (llm_client.script_llm_config()[0] if llm_client.is_script_ready() else llm_client.model),
             "generated_at": now_iso,
             "verification_method": vmethod,
             "verified_by": vmethod,

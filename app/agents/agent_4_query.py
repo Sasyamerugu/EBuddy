@@ -46,6 +46,22 @@ class QueryAdaptationAgent:
     WORKLOAD_EVENTS = ("exam", "mid-sem", "midsem", "end-sem", "endsem", "hackathon", "competition", "fest", "quiz week")
     WORKLOAD_SOFT_REQUESTS = ("reduce", "adjust", "busy", "pause", "postpone", "defer", "can't cope", "less work", "less study")
     _CREDIT_AMOUNT = re.compile(r"\b(\d{2})(?:\.\d)?\s*credits?\b")
+    _SERIOUS_DISTRESS = re.compile(
+        r"\b(suicid\w*|kill\s+myself|end\s+my\s+life|self[\s-]?harm|hurt\s+myself|don'?t\s+want\s+to\s+live|"
+        r"can'?t\s+go\s+on|hopeless|severe\s+depression)\b"
+    )
+    _STRESS_QUIZ = re.compile(
+        r"\b(stress\w*|anxious|anxiety|overwhelm\w*|burn(?:ed|t)?\s*out|panic\w*|struggl\w*|"
+        r"failed\s+(?:a|my|the)\s+(?:quiz|test|exam)|did\s+badly\s+on)\b"
+    )
+    _DROP_COURSE = re.compile(
+        r"\b(don'?t\s+want\s+to\s+take|do\s+not\s+want\s+to\s+take|don'?t\s+want|drop|skip|remove|replace|swap|"
+        r"instead\s+of|alternative\s+to|give\s+me\s+another|change\s+from)\b"
+    )
+    _ELECTIVE_ADVICE = re.compile(
+        r"\b(which|what|suggest|recommend|best|good)\b.*\belectives?\b|\belectives?\b.*\b(for|role|track|take)\b|"
+        r"\b(recommend|suggest)\b.*\bcourses?\b.*\bfor\b"
+    )
 
     def wants_workload_reduction(self, message: str) -> bool:
         """True only when the student asks for less work; mentioning an exam alone ("when is the GATE exam?") is not a request."""
@@ -212,7 +228,7 @@ class QueryAdaptationAgent:
 
         # A stated preference on its own ("I prefer video lectures") is acknowledged; it was stored by the caller.
         learned = getattr(memory, "_learned_now", None) or []
-        if learned and "?" not in m and not codes and det is None:
+        if learned and "?" not in m and not codes and det is None and not any(k in m for k in FOCUS):
             return {"reply": self._reply(card, Intent.CLARIFICATION,
                                          "Noted - I'll remember that you " + " and ".join(to_second_person(x) for x in learned) + ", also in later sessions. "
                                          "I use it when I suggest what to study.\n\n" + conversation.focus_line(card),
@@ -234,13 +250,13 @@ class QueryAdaptationAgent:
             topic = f"{codes[0]} {conversation.course_title(codes[0])}".strip()
         elif not codes and any(k in m for k in FOCUS):
             return {"reply": self._reply(card, Intent.PLAN_QUERY,
-                                         conversation.weekly_focus(message, card, memory.preference_labels()),
+                                         conversation.weekly_focus(message, card, memory.preference_labels(), memory=memory),
                                          topic="this week's focus", returned_to_plan=True,
                                          memory_used=bool(memory.preferences))}
         elif not codes and re.search(r"\b(professors?|prof|faculty|who works|who is working|researchers?|guide|mentor|lab)\b", m):
             side = conversation.faculty_by_area(message) or conversation.other_side_question(message, student_id, card)
             topic = "faculty and research areas"
-        elif not codes and (det is None or any(kw in m for kw in ("credit cap", "maximum credit", "credit limit", "how many credits"))):
+        elif not codes and (det in (None, Intent.DOMAIN_CONCEPT) or any(kw in m for kw in ("credit cap", "maximum credit", "credit limit", "how many credits"))):
             side = conversation.other_side_question(message, student_id, card)
             topic = "an academic side question" if side else None
         if side:
@@ -263,6 +279,311 @@ class QueryAdaptationAgent:
             if items:
                 return {"code": code, "items": items}
         return {"code": codes[0], "items": []} if codes else None
+
+    def _recommender_student_dict(self, student_id: str, card: ContextCard) -> Dict[str, Any]:
+        from app.services.onboarding_service import onboarding_service
+        from app.services.plan_service import plan_service
+        st = onboarding_service.students.get(student_id)
+        cons = plan_service.planner.parse_constraints(onboarding_service.constraints.get(student_id, []))
+        return {
+            "branch": "EE" if "EE" in (card.programme_id or "") else "MME",
+            "semester": card.current_semester,
+            "cgpa": card.cgpa if card.cgpa is not None else 0.0,
+            "goal": card.goal_name,
+            "completed": list(onboarding_service.completed_courses.get(student_id, [])),
+            "avoid": sorted(cons["avoid"]),
+            "backlogs": list(onboarding_service.backlog_courses.get(student_id, [])),
+            "overload_approved": False,
+        }
+
+    def _handle_stress_or_distress(self, student_id: str, message: str, card: ContextCard) -> Optional[Dict[str, Any]]:
+        m = message.lower()
+        if self._SERIOUS_DISTRESS.search(m):
+            text = (
+                "I'm really sorry you're going through such a difficult moment. Your wellbeing comes first, and you don't have to carry this alone. "
+                "Please reach out right now to your **campus counsellor / Student Counselling Centre**, your **faculty advisor**, or a **trusted friend or family member** "
+                "(and local emergency or crisis support if you feel unsafe). If you want to pause or lighten your study plan later, I can help whenever you're ready."
+            )
+            return self._reply(card, Intent.CLARIFICATION, text, topic="wellbeing support")
+
+        if not self._STRESS_QUIZ.search(m):
+            return None
+
+        weak_sorted = sorted(
+            [g for g in (card.skill_gaps or []) if isinstance(g.get("estimated_level"), (int, float))],
+            key=lambda g: float(g["estimated_level"]),
+        )
+        weak_str = ", ".join(f"{self._skill_label(g)} ({float(g['estimated_level']):.0f}%)" for g in weak_sorted[:2])
+
+        if weak_sorted:
+            top_weak = weak_sorted[0]
+            sid = top_weak["skill_id"]
+            sname = self._skill_label(top_weak)
+            proposal = ChangeProposal(
+                proposal_id=f"PROP_REMED_{uuid.uuid4().hex[:8]}",
+                student_id=student_id,
+                proposer_agent="agent_4_query",
+                proposal_type="remediation_insertion",
+                status="pending_student_approval",
+                reasoning=f"Student reported stress / quiz setback ('{message}'). Targeting weakest assessed skill {sname} with gentle 2h remedial practice.",
+                target_week=1,
+                proposed_modifications={
+                    "add_exercises": [{
+                        "exercise_id": f"EX_REMED_{sid}_{uuid.uuid4().hex[:4]}",
+                        "skill_id": sid,
+                        "hours": 2.0,
+                        "type": "remediation_practice",
+                    }],
+                    "recommended_focus": f"Light concept review on {sname}",
+                },
+                impact_summary=f"Adds a light 2-hour remedial practice block in {sname} without increasing course load.",
+                created_at=datetime.now(timezone.utc),
+            )
+            action_note = (
+                f"Based on your assessed evidence, your current focus gap is **{weak_str}**. "
+                f"I've prepared a **Remedial Practice Proposal** (a light 2-hour review in {sname}) — "
+                "or if you'd prefer a lighter week overall, ask me to \"reduce my workload\"."
+            )
+        else:
+            proposal = ChangeProposal(
+                proposal_id=f"PROP_WORKLOAD_{uuid.uuid4().hex[:8]}",
+                student_id=student_id,
+                proposer_agent="agent_4_query",
+                proposal_type="workload_reduction",
+                status="pending_student_approval",
+                reasoning=f"Student reported academic stress ('{message}'); proposing a lighter 0.5h/day review load.",
+                target_week=1,
+                proposed_modifications={
+                    "daily_hours_target": 0.5,
+                    "action": "defer_heavy_assignments_to_buffer_week",
+                    "mode": "light_revision",
+                },
+                impact_summary="Reduces daily study load to 30 mins/day of light review and defers heavy milestones.",
+                created_at=datetime.now(timezone.utc),
+            )
+            action_note = (
+                "I've prepared a **Workload Reduction Proposal** so you can switch to 30 minutes/day of light review "
+                "while you recover."
+            )
+
+        resp_text = (
+            "It's completely understandable to feel stressed after a tough quiz — one setback does not undo your progress. "
+            f"{action_note} "
+            "If the stress continues to feel heavy, please also consider talking with your faculty advisor or a campus counsellor.\n\n"
+            "👉 *Please review the proposal above and confirm if you'd like me to apply it to your roadmap.*"
+        )
+        return self._reply(card, Intent.PLAN_QUERY, resp_text, proposal=proposal.model_dump(), topic="stress and recovery support")
+
+    def _handle_course_drop_request(self, student_id: str, message: str, card: ContextCard, memory: Any = None) -> Optional[Dict[str, Any]]:
+        from app.agents.conversation import _CODE, _PRONOUN
+        from app.kb.course_notes import course_notes
+        from app.services.plan_service import plan_service
+
+        m = message.lower()
+        if not self._DROP_COURSE.search(m):
+            return None
+        codes = _CODE.findall(message.upper())
+        if not codes and memory is not None and getattr(memory, "last_course", None) and _PRONOUN.search(m):
+            codes = [memory.last_course]
+        if not codes:
+            return None
+
+        raw_code = codes[0]
+        if memory is not None:
+            memory.last_course = raw_code
+        planner = plan_service.planner
+        resolved_ids = course_notes.resolve(raw_code) or [raw_code]
+        plan_items = [it for it in card.current_plan_items if it.get("item_type") == "course" and it.get("course_id") in resolved_ids]
+        cid = plan_items[0]["course_id"] if plan_items else resolved_ids[0]
+        cinfo = planner.course_info.get(cid, {})
+        disp = course_notes.display_code(cid) if cid in planner.course_info else raw_code
+        title = cinfo.get("title") or (plan_items[0].get("title") if plan_items else "") or cid
+
+        # Check whether the course is a mandatory degree requirement
+        is_mandatory = any(
+            str(it.get("item_id", "")).startswith(("ITEM_CORE_", "ITEM_BACKLOG_", "ITEM_PREREQ_"))
+            for it in plan_items
+        )
+        if not is_mandatory:
+            for sem in range(1, 9):
+                for r in planner.mandatory_courses(card.programme_id, sem, include_assumed=(sem <= 2)):
+                    if (r.get("course_id") or "").strip() == cid:
+                        is_mandatory = True
+                        break
+                if is_mandatory:
+                    break
+
+        if is_mandatory:
+            why_line = ""
+            if plan_items:
+                why_line = str((plan_items[0].get("reason") or {}).get("why_this") or "").strip()
+            prereq_dependents = sorted({
+                dep for dep, reqs in planner.rule_engine.prereqs.items()
+                if cid in reqs
+            })
+            dep_note = f" It is also a prerequisite for {', '.join(prereq_dependents[:4])}." if prereq_dependents else ""
+
+            # Find the best valid alternative/support option without touching mandatory core
+            from app.recommender.engine import recommend
+            rec = recommend(self._recommender_student_dict(student_id, card), query=card.goal_name)
+            opt_list = rec.get("recommendations") or rec.get("other_eligible") or rec.get("future_options") or []
+            if opt_list:
+                best_opt = opt_list[0]
+                best_note = (
+                    f"Best valid elective option you *can* customize in your curriculum is "
+                    f"**{best_opt['course_id']} ({best_opt['title']}, {best_opt['credits']:g} cr"
+                    + (f", Semester {best_opt['semester']}" if best_opt.get("semester") else "")
+                    + ")**."
+                )
+            else:
+                best_note = "If the workload feels heavy, the best valid option is to lighten your weekly study load or add remedial practice around it (ask me to \"reduce my workload\")."
+
+            resp_text = (
+                f"**{disp} ({title})** is a **mandatory core degree requirement** for {card.programme_id}, "
+                f"so it **cannot be dropped or replaced** by another course in your roadmap.{dep_note}\n\n"
+                + (f"**Planner reason:** {why_line}\n\n" if why_line else "")
+                + f"**Valid option:** {best_note} Confirm any formal registration or deferral questions with your Faculty Advisor."
+            )
+            return self._reply(card, Intent.PLAN_QUERY, resp_text, topic=f"{disp} mandatory rule")
+
+        # Elective / non-mandatory course -> build a ChangeProposal with the next-best valid replacement
+        if not plan_items:
+            return self._reply(
+                card, Intent.PLAN_QUERY,
+                f"{disp} ({title}) is not in your current roadmap, so no replacement is needed. Ask me \"which electives should I take?\" to see eligible options.",
+                topic=f"{disp} replacement check",
+            )
+
+        target_item = plan_items[0]
+        target_sem = int(target_item.get("semester_number") or card.current_semester)
+        student_dict = self._recommender_student_dict(student_id, card)
+        student_dict["avoid"] = sorted(set(student_dict["avoid"]) | {cid, raw_code})
+
+        # Try slot options from planner first, then recommender
+        from app.services.onboarding_service import onboarding_service
+        completed = list(onboarding_service.completed_courses.get(student_id, []))
+        goal = onboarding_service.goals.get(student_id)
+        candidates: List[str] = []
+        for r in planner.slot_rows(card.programme_id, target_sem):
+            opts = planner.slot_options.get((r.get("slot_id") or "").strip(), [])
+            if cid in opts:
+                candidates = [c for c in opts if c != cid and c not in student_dict["avoid"] and c not in completed]
+                break
+        alt_cid = None
+        alt_title = None
+        alt_cr = 3.0
+        trade_off = "Preserves your semester slot structure while avoiding the rejected course."
+        if candidates and goal:
+            ranked = planner.relevance_engine.rank_electives(
+                candidate_course_ids=candidates,
+                goal_id=goal.goal_id,
+                skill_gaps=card.skill_gaps,
+                completed_course_ids=completed,
+                prereq_map=planner.rule_engine.prereqs,
+            )
+            if ranked:
+                top = ranked[0]
+                alt_cid = top["course_id"]
+                alt_info = planner.course_info.get(alt_cid, {})
+                alt_title = alt_info.get("title") or alt_cid
+                alt_cr = float(alt_info.get("credits") or 3.0)
+                cur_cr = float(cinfo.get("credits") or 3.0)
+                cr_diff = alt_cr - cur_cr
+                cr_txt = "same credits" if abs(cr_diff) < 1e-6 else f"{cr_diff:+g} credits"
+                trade_off = (
+                    f"Replaces {disp} ({title}, {cur_cr:g} cr) with {alt_cid} ({alt_title}, {alt_cr:g} cr — {cr_txt}; "
+                    f"goal relevance {top.get('base_relevance', 0)}/3: {top.get('rationale', 'eligible slot option')})."
+                )
+        if alt_cid is None:
+            from app.recommender.engine import recommend
+            rec = recommend({**student_dict, "semester": target_sem}, query=card.goal_name)
+            pool = rec.get("recommendations") or rec.get("other_eligible") or []
+            if pool:
+                top = pool[0]
+                alt_cid = top["course_id"]
+                alt_title = top["title"]
+                alt_cr = float(top.get("credits") or 3.0)
+                trade_off = f"Replaces {disp} with eligible elective {alt_cid} ({alt_title}, {alt_cr:g} cr)."
+
+        proposal = ChangeProposal(
+            proposal_id=f"PROP_SWAP_{uuid.uuid4().hex[:8]}",
+            student_id=student_id,
+            proposer_agent="agent_4_query",
+            proposal_type="elective_swap",
+            status="pending_student_approval",
+            reasoning=f"Student requested replacing elective {disp} ('{message}'). {trade_off}",
+            target_semester=target_sem,
+            proposed_modifications={
+                "remove_courses": [cid],
+                "add_courses": [alt_cid] if alt_cid else [],
+                "avoid_course": cid,
+            },
+            impact_summary=trade_off,
+            created_at=datetime.now(timezone.utc),
+        )
+        alt_desc = f"**{alt_cid} ({alt_title}, {alt_cr:g} cr)**" if alt_cid else "the next-best eligible elective in that slot"
+        resp_text = (
+            f"Since **{disp} ({title})** is an elective in Semester {target_sem}, I have prepared an **Elective Replacement Proposal** "
+            f"to replace it with {alt_desc} (nothing in your plan changes until you approve).\n\n"
+            f"**Trade-off:** {trade_off}\n\n"
+            "👉 *Please review the proposal above and confirm if you'd like Agent 1 to update your roadmap.*"
+        )
+        return self._reply(card, Intent.PLAN_QUERY, resp_text, proposal=proposal.model_dump(), topic=f"replacing {disp}")
+
+    def _handle_elective_recommendations(self, student_id: str, message: str, card: ContextCard) -> Optional[Dict[str, Any]]:
+        m = message.lower()
+        if not self._ELECTIVE_ADVICE.search(m):
+            return None
+        if self.router.deterministic_intent(message) == Intent.GOAL_CHANGE:
+            return None
+
+        from app.recommender.engine import recommend
+        from app.recommender.explain import explain
+        student_dict = self._recommender_student_dict(student_id, card)
+        result = recommend(student=student_dict, query=message)
+        answer, llm_used, _ = explain(result=result, student=student_dict)
+
+        budget = result.get("credit_budget", {})
+        recs = result.get("recommendations", [])
+        other = result.get("other_eligible", [])
+        future = result.get("future_options", [])
+
+        if not llm_used:
+            lines = [
+                f"**Elective recommendations for your query** (your goal stays **{card.goal_name}**; no goal change made):",
+                f"- **Semester {card.current_semester} budget:** limit {budget.get('limit', 0):g} cr, "
+                f"core {budget.get('core_credits', 0):g} cr, headroom {budget.get('headroom', 0):g} cr, "
+                f"departmental elective slots this semester: {budget.get('open_slots', 0)}.",
+            ]
+            if recs:
+                lines.append("**Recommended electives this semester:**")
+                for r in recs:
+                    why = ", ".join(r.get("matched_skills") or r.get("matched_terms") or ["aligned with your query"])
+                    lines.append(f"- **{r['course_id']} ({r['title']}, {r['credits']:g} cr)**: matches {why}.")
+            elif other:
+                lines.append("**Eligible electives this semester (no direct keyword match):**")
+                for r in other[:4]:
+                    lines.append(f"- **{r['course_id']} ({r['title']}, {r['credits']:g} cr)**")
+            else:
+                lines.append("Your current semester has no departmental elective slots in the curriculum (only an open breadth slot in Sem 3).")
+            if future:
+                lines.append("**Best upcoming electives in later semesters:**")
+                for fo in future:
+                    why = ", ".join(fo.get("matched_skills") or fo.get("matched_terms") or ["relevant elective"])
+                    prereq_txt = (
+                        f" | Prerequisites needed: {', '.join(fo['missing_prerequisites'])}"
+                        if fo.get("missing_prerequisites") else ""
+                    )
+                    lines.append(
+                        f"- **{fo['course_id']} ({fo['title']}, Sem {fo['semester']}, {fo['credits']:g} cr)**: "
+                        f"covers {why}{prereq_txt}."
+                    )
+            lines.append("*Source: deterministic course recommender (`app/recommender`) — your goal was not changed.*")
+            answer = "\n".join(lines)
+        else:
+            answer = f"{answer}\n\n*(Your target goal remains **{card.goal_name}**.)*"
+
+        return self._reply(card, Intent.PLAN_QUERY, answer, llm_used=llm_used, topic="elective recommendations")
 
     def handle_query(
         self,
@@ -290,6 +611,21 @@ class QueryAdaptationAgent:
                 "llm_used": False,
                 "disclaimer": context_card.disclaimer
             }
+
+        # 1b. Stress / failed quiz / serious distress handling
+        stress_reply = self._handle_stress_or_distress(student_id, message, context_card)
+        if stress_reply is not None:
+            return stress_reply
+
+        # 1c. Course drop / replacement requests (mandatory vs elective check)
+        drop_reply = self._handle_course_drop_request(student_id, message, context_card, memory=memory)
+        if drop_reply is not None:
+            return drop_reply
+
+        # 1d. Elective recommendation queries (uses app/recommender without changing goal)
+        elec_reply = self._handle_elective_recommendations(student_id, message, context_card)
+        if elec_reply is not None:
+            return elec_reply
 
         # 2. Workload / Exam Week Reduction Request -> Propose Schedule Adjustment
         if self.wants_workload_reduction(message):
@@ -470,9 +806,19 @@ class QueryAdaptationAgent:
             else:
                 focus = ", ".join(f"{self._skill_label(g)} (level {float(g.get('estimated_level') or 0):.0f})"
                                   for g in context_card.skill_gaps[:3]) or "no assessed skills yet"
+                cur_courses = [
+                    f"{it.get('course_id')} {it.get('title') or ''}".strip()
+                    for it in context_card.current_plan_items
+                    if it.get("item_type") == "course" and it.get("course_id") and it.get("planning_status") in (None, "current")
+                ][:4]
+                course_hint = f" Current courses on your plan include: {', '.join(cur_courses)}." if cur_courses else ""
+                concept_note = (
+                    " General concept explanations require a live LLM connection (currently in offline deterministic mode)."
+                    if intent == Intent.DOMAIN_CONCEPT else ""
+                )
                 resp_text = (
                     f"I can answer from your plan and the knowledge base. For {context_card.goal_name} in Semester "
-                    f"{context_card.current_semester}, your current assessed focus skills are: {focus}. "
+                    f"{context_card.current_semester}, your current assessed focus skills are: {focus}.{course_hint}{concept_note} "
                     f"Ask me \"why is <course code> on my roadmap\", \"what changed\", or name a course code, faculty member or rule "
                     f"for a grounded answer.{conflict_note}"
                 )
