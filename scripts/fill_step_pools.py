@@ -83,6 +83,8 @@ def _append_verified_items(
     seen_hashes: Set[str],
     existing_tok_by_cid: Dict[str, List[Set[str]]],
     used_qids: Set[str],
+    *,
+    id_prefix: str = "MCQ_SDE_G_",
 ) -> int:
     added = 0
     for raw in verified_raw:
@@ -96,15 +98,17 @@ def _append_verified_items(
         if is_near_duplicate(norm["stem"], existing_tok_by_cid[cid], threshold=0.78):
             continue
 
-        qid = f"MCQ_SDE_G_{chash[:8].upper()}"
+        qid = f"{id_prefix}{chash[:8].upper()}"
         suffix = 1
         while qid in used_qids:
             suffix += 1
-            qid = f"MCQ_SDE_G_{chash[:7].upper()}{suffix}"
+            qid = f"{id_prefix}{chash[:7].upper()}{suffix}"
 
         norm["question_id"] = qid
         norm["sub_topic"] = raw.get("sub_topic")
         norm["language_tag"] = raw.get("language_tag") or "agnostic"
+        if raw.get("question_type") in ("conceptual", "applied", "unknown"):
+            norm["question_type"] = raw["question_type"]
         norm["is_active"] = True
         for idx, opt in enumerate(norm["options"], start=1):
             opt["option_id"] = f"{qid}__OPT_{idx}"
@@ -243,15 +247,16 @@ def write_ingestion_report(questions: List[Dict[str, Any]], out_path: Optional[s
             by_c[cid].append(q)
     gen_n = sum(1 for q in questions if q.get("generated"))
     exp_gen = sum(1 for q in questions if q.get("explanation_generated"))
+    from scripts.da_concepts import DA_CONCEPTS
     from scripts.sde_concepts import SDE_CONCEPTS
 
     lines = [
-        "# SDE Video MCQ Ingestion & Verification Report",
+        "# Video MCQ Ingestion & Verification Report (SDE & Data Analyst)",
         "",
         f"*Updated at {datetime.now(timezone.utc).isoformat(timespec='seconds')} by `scripts/fill_step_pools.py`.*",
         "",
         "## 1. Question Bank Summary",
-        f"- **Total active SDE MCQs stored:** {len(questions)} (sourced: {len(questions) - gen_n}, verified generated: {gen_n}, `explanation_generated=true`: {exp_gen})",
+        f"- **Total active MCQs stored:** {len(questions)} (sourced: {len(questions) - gen_n}, verified generated: {gen_n}, `explanation_generated=true`: {exp_gen})",
         "",
         "## 2. Counts by Source & Licence",
         "| Source (Licence) | Count |",
@@ -259,20 +264,25 @@ def write_ingestion_report(questions: List[Dict[str, Any]], out_path: Optional[s
     ]
     for k, v in src_lic.most_common():
         lines.append(f"| {k} | {v} |")
-    lines.extend([
-        "",
-        "## 3. Counts per Concept, Difficulty & Provenance",
-        "| Concept ID | Concept Name | Easy | Medium | Hard | Sourced | Generated | Total |",
-        "|---|---|---|---|---|---|---|---|",
-    ])
-    for c in SDE_CONCEPTS:
-        qs_c = by_c.get(c["concept_id"], [])
-        e_n = sum(1 for x in qs_c if x["difficulty"] == "easy")
-        m_n = sum(1 for x in qs_c if x["difficulty"] == "medium")
-        h_n = sum(1 for x in qs_c if x["difficulty"] == "hard")
-        s_n = sum(1 for x in qs_c if not x.get("generated"))
-        g_n = sum(1 for x in qs_c if x.get("generated"))
-        lines.append(f"| `{c['concept_id']}` | {c['name']} | {e_n} | {m_n} | {h_n} | {s_n} | {g_n} | **{len(qs_c)}** |")
+
+    for title, clist in (("3. SDE Counts per Concept", SDE_CONCEPTS), ("4. Data Analyst (DA) Counts per Concept", DA_CONCEPTS)):
+        has_any = any(by_c.get(c["concept_id"]) for c in clist)
+        if not has_any and clist is DA_CONCEPTS:
+            continue
+        lines.extend([
+            "",
+            f"## {title}",
+            "| Concept ID | Concept Name | Easy | Medium | Hard | Sourced | Generated | Total |",
+            "|---|---|---|---|---|---|---|---|",
+        ])
+        for c in clist:
+            qs_c = by_c.get(c["concept_id"], [])
+            e_n = sum(1 for x in qs_c if x["difficulty"] == "easy")
+            m_n = sum(1 for x in qs_c if x["difficulty"] == "medium")
+            h_n = sum(1 for x in qs_c if x["difficulty"] == "hard")
+            s_n = sum(1 for x in qs_c if not x.get("generated"))
+            g_n = sum(1 for x in qs_c if x.get("generated"))
+            lines.append(f"| `{c['concept_id']}` | {c['name']} | {e_n} | {m_n} | {h_n} | {s_n} | {g_n} | **{len(qs_c)}** |")
     os.makedirs(os.path.dirname(target), exist_ok=True)
     with open(target, "w", encoding="utf-8") as f:
         f.write("\n".join(lines) + "\n")

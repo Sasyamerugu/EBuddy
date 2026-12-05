@@ -149,6 +149,21 @@ class VideoTestRepository:
     def get_question(self, question_id: str) -> Optional[Dict[str, Any]]:
         return self.questions_by_id.get(question_id)
 
+    @staticmethod
+    def resolve_subtopic(q: Optional[Dict[str, Any]], valid_subtopics: Optional[List[str]] = None) -> str:
+        """Resolve a question's sub-topic for the target test (supporting multi-track reused items)."""
+        if not q:
+            return "General"
+        st = q.get("sub_topic") or ""
+        if valid_subtopics:
+            if st in valid_subtopics:
+                return st
+            by_c = q.get("sub_topics_by_concept") or {}
+            for cand in by_c.values():
+                if cand in valid_subtopics:
+                    return cand
+        return st or "General"
+
     def get_questions_for_test(self, test_id: str) -> List[Dict[str, Any]]:
         test = self.tests_by_id.get(test_id)
         if not test:

@@ -46,14 +46,18 @@ def main():
 
 
 applied_kw_re = re.compile(
-    r"```|`[^`\n]+`|\b(output|trace|what is printed|what is returned|what does (the|this) (following |code |function |program )|find the output|given the (input|array|tree|graph|matrix|list|string)|consider the following|step-by-step|sequence)\b|"
-    r"(def\s+\w+\s*\(|class\s+\w+\s*:|for\s*\([^)]+\)|while\s*\([^)]+\)|int\s+main\s*\(|public\s+static\s+|System\.out\.|print\s*\()",
+    r"```|`[^`\n]+`|\b(output|trace|what is printed|what is returned|what does (the|this) (following |code |function |program |query |formula |dax )|find the output|given the (input|array|tree|graph|matrix|list|string|table|dataset|sample|data)|consider the following|step-by-step|sequence|calculate|compute|what is the (mean|median|mode|variance|standard deviation|p-value|lift|conversion|churn|result of))\b|"
+    r"(def\s+\w+\s*\(|class\s+\w+\s*:|for\s*\([^)]+\)|while\s*\([^)]+\)|int\s+main\s*\(|public\s+static\s+|System\.out\.|print\s*\(|"
+    r"SELECT\s+.+\s+FROM\b|GROUP\s+BY\b|OVER\s*\(|CALCULATE\s*\(|TOTALYTD\s*\(|"
+    r"=\s*(?:SUM|SUMIFS|COUNTIF|COUNTIFS|VLOOKUP|XLOOKUP|INDEX|IF)\s*\(|"
+    r"\b(?:df|np|pd|sns|plt)\.\w+)",
     re.I,
 )
 
 
 def is_applied(q):
-    blob = (q.get("stem") or "") + "\n" + " ".join(o.get("text") or "" for o in q.get("options") or [])
+    opts_text = " ".join((o.get("text") if isinstance(o, dict) else str(o)) or "" for o in q.get("options") or [])
+    blob = (q.get("stem") or "") + "\n" + opts_text
     return bool(applied_kw_re.search(blob))
 
 

@@ -313,5 +313,185 @@
     "description": "Software engineering lifecycle, testing, debugging, agile collaboration, code quality, and technical interview communication.",
     "kb_skill_id": "SKILL_PROGRAMMING_DS",
     "status": "draft_for_review"
+  },
+  {
+    "concept_id": "CONCEPT_DA_CAREER_OVERVIEW",
+    "name": "Data Analyst Role, Tools & Career Overview",
+    "domain": "da",
+    "category": "Foundations",
+    "description": "What data analysts do, core analytics tools, career paths, and distinctions across Data Analyst, Data Scientist, and Data Engineer roles.",
+    "kb_skill_id": "SKILL_DATA_ANALYTICS",
+    "status": "draft_for_review"
+  },
+  {
+    "concept_id": "CONCEPT_DA_EXCEL_FUNDAMENTALS",
+    "name": "Excel Fundamentals (Formulas, Lookups, Pivots & Charts)",
+    "domain": "da",
+    "category": "Spreadsheets",
+    "description": "Spreadsheet cell referencing, core formulas (SUMIFS/COUNTIFS/IF), XLOOKUP/VLOOKUP, pivot tables, charts, and conditional formatting.",
+    "kb_skill_id": "SKILL_DATA_ANALYTICS",
+    "status": "draft_for_review"
+  },
+  {
+    "concept_id": "CONCEPT_DA_POWER_QUERY_EXCEL",
+    "name": "Advanced Excel & Power Query",
+    "domain": "da",
+    "category": "Spreadsheets",
+    "description": "Power Query M/ETL transformations, unpivoting and data cleaning in Excel, Power Pivot data models, and interactive Excel dashboards.",
+    "kb_skill_id": "SKILL_DATA_ANALYTICS",
+    "status": "draft_for_review"
+  },
+  {
+    "concept_id": "CONCEPT_DA_SQL_BASICS",
+    "name": "SQL Basics (SELECT, Filtering, Aggregation & DDL/DML)",
+    "domain": "da",
+    "category": "SQL & Databases",
+    "description": "SELECT, WHERE, ORDER BY, DISTINCT, GROUP BY, aggregate functions (COUNT/SUM/AVG/MIN/MAX), CREATE TABLE, and INSERT statements.",
+    "kb_skill_id": "SKILL_DATABASES_SQL",
+    "status": "draft_for_review"
+  },
+  {
+    "concept_id": "CONCEPT_DA_SQL_ADVANCED",
+    "name": "Advanced SQL (Joins, Subqueries, Window Functions & CTEs)",
+    "domain": "da",
+    "category": "SQL & Databases",
+    "description": "INNER/LEFT/RIGHT/FULL joins, HAVING, correlated subqueries, Common Table Expressions (WITH CTE), recursive CTEs, and window functions (ROW_NUMBER/RANK/SUM OVER).",
+    "kb_skill_id": "SKILL_DATABASES_SQL",
+    "status": "draft_for_review"
+  },
+  {
+    "concept_id": "CONCEPT_DA_SQL_INTERVIEW",
+    "name": "SQL Interview-Style Problem Solving",
+    "domain": "da",
+    "category": "SQL & Databases",
+    "description": "Analytical SQL interview patterns: Nth/second highest salary, finding/removing duplicates, running totals, retention/cohort SQL, and self/multi-table joins.",
+    "kb_skill_id": "SKILL_DATABASES_SQL",
+    "status": "draft_for_review"
+  },
+  {
+    "concept_id": "CONCEPT_DA_STATISTICS",
+    "name": "Statistics for Data Analysts",
+    "domain": "da",
+    "category": "Statistics",
+    "description": "Mean, median, mode, variance and standard deviation, normal/skewed distributions, sampling & CLT, confidence intervals, p-values, hypothesis tests, and correlation.",
+    "kb_skill_id": "SKILL_PROBABILITY_STATS",
+    "status": "draft_for_review"
+  },
+  {
+    "concept_id": "CONCEPT_DA_PYTHON_BASICS",
+    "name": "Python Basics for Data Analysis",
+    "domain": "da",
+    "category": "Python & EDA",
+    "description": "Python variables, loops, conditionals, functions, lists/dicts/tuples/sets, file handling (with open), and reading CSV files with csv module.",
+    "kb_skill_id": "SKILL_PROGRAMMING_DS",
+    "status": "draft_for_review"
+  },
+  {
+    "concept_id": "CONCEPT_DA_NUMPY",
+    "name": "NumPy Arrays, Broadcasting & Vectorisation",
+    "domain": "da",
+    "category": "Python & EDA",
+    "description": "NumPy ndarray shapes/dtypes, indexing & boolean masking, broadcasting rules, vectorised arithmetic, and array aggregations (mean/std/axis).",
+    "kb_skill_id": "SKILL_PROGRAMMING_DS",
+    "status": "draft_for_review"
+  },
+  {
+    "concept_id": "CONCEPT_DA_PANDAS",
+    "name": "Pandas DataFrames, GroupBy, Merge & Time Series",
+    "domain": "da",
+    "category": "Python & EDA",
+    "description": "Pandas Series/DataFrame selection (loc/iloc/boolean filters), groupby/agg, pd.merge/join/concat, pivot_table/melt, and datetime/resample time series operations.",
+    "kb_skill_id": "SKILL_DATA_ANALYTICS",
+    "status": "draft_for_review"
+  },
+  {
+    "concept_id": "CONCEPT_DA_CLEANING_EDA",
+    "name": "Data Cleaning & Exploratory Data Analysis (Python)",
+    "domain": "da",
+    "category": "Python & EDA",
+    "description": "Handling missing values (dropna/fillna), deduplication, outlier detection (IQR/z-score), dtype casting, feature engineering, summary stats, and EDA hypotheses.",
+    "kb_skill_id": "SKILL_DATA_ANALYTICS",
+    "status": "draft_for_review"
+  },
+  {
+    "concept_id": "CONCEPT_DA_PYTHON_VIZ",
+    "name": "Data Visualisation in Python (Matplotlib & Seaborn)",
+    "domain": "da",
+    "category": "Visualisation & BI",
+    "description": "Selecting and customising Matplotlib & Seaborn charts: line/bar plots, scatter/regplot, histograms/KDE, box/violin plots, correlation heatmaps, and figure styling.",
+    "kb_skill_id": "SKILL_DATA_ANALYTICS",
+    "status": "draft_for_review"
+  },
+  {
+    "concept_id": "CONCEPT_DA_POWER_BI_BASICS",
+    "name": "Power BI Basics (Import, Power Query, Visuals & Slicers)",
+    "domain": "da",
+    "category": "Visualisation & BI",
+    "description": "Power BI Desktop workflow: connecting/importing data, Power Query transforms, building visuals, page/report filters vs slicers, and publishing to Power BI Service.",
+    "kb_skill_id": "SKILL_DATA_ANALYTICS",
+    "status": "draft_for_review"
+  },
+  {
+    "concept_id": "CONCEPT_DA_DAX_MODELLING",
+    "name": "Data Modelling & DAX in Power BI",
+    "domain": "da",
+    "category": "Visualisation & BI",
+    "description": "Star schema fact/dimension tables, cardinality & filter propagation, measures vs calculated columns, CALCULATE/ALL/FILTER context transitions, and YTD/YoY time intelligence.",
+    "kb_skill_id": "SKILL_DATABASES_SQL",
+    "status": "draft_for_review"
+  },
+  {
+    "concept_id": "CONCEPT_DA_TABLEAU",
+    "name": "Tableau Dashboards & Calculated Fields",
+    "domain": "da",
+    "category": "Visualisation & BI",
+    "description": "Tableau data connections, continuous vs discrete dimensions and measures, calculated fields & FIXED/INCLUDE/EXCLUDE LOD expressions, dashboards, and filter/highlight actions.",
+    "kb_skill_id": "SKILL_DATA_ANALYTICS",
+    "status": "draft_for_review"
+  },
+  {
+    "concept_id": "CONCEPT_DA_STORYTELLING",
+    "name": "Data Storytelling & Dashboard Design",
+    "domain": "da",
+    "category": "Visualisation & BI",
+    "description": "Choosing effective chart types, zero-baseline rules, visual hierarchy and layout, accessible colour palettes, removing chartjunk, and executive narrative framing.",
+    "kb_skill_id": "SKILL_DATA_ANALYTICS",
+    "status": "draft_for_review"
+  },
+  {
+    "concept_id": "CONCEPT_DA_METRICS_AB_TEST",
+    "name": "Business Metrics, Funnels, Retention & A/B Testing",
+    "domain": "da",
+    "category": "Business & Experimentation",
+    "description": "KPI trees, conversion/churn/DAU-MAU, funnel drop-off and cohort retention analysis, A/B experiment hypothesis/randomisation, sample size, p-value, MDE, and peeking pitfalls.",
+    "kb_skill_id": "SKILL_PROBABILITY_STATS",
+    "status": "draft_for_review"
+  },
+  {
+    "concept_id": "CONCEPT_DA_GIT_GITHUB",
+    "name": "Git & GitHub for Data Analytics Portfolios",
+    "domain": "da",
+    "category": "Portfolio & Engineering",
+    "description": "Git repositories, staging/commits, branching and pull requests, writing project READMEs, .gitignore for credentials/data, and publishing notebooks/reports on GitHub.",
+    "kb_skill_id": "SKILL_PROGRAMMING_DS",
+    "status": "draft_for_review"
+  },
+  {
+    "concept_id": "CONCEPT_DA_PORTFOLIO_PROJECTS",
+    "name": "End-to-End Analytics Portfolio Projects",
+    "domain": "da",
+    "category": "Portfolio & Engineering",
+    "description": "End-to-end SQL, Python EDA, and Power BI/Tableau portfolio projects driven by clear business questions.",
+    "kb_skill_id": "SKILL_DATA_ANALYTICS",
+    "status": "draft_for_review"
+  },
+  {
+    "concept_id": "CONCEPT_DA_INTERVIEW_PREP",
+    "name": "Data Analyst Interview & Case Preparation",
+    "domain": "da",
+    "category": "Interview Readiness",
+    "description": "Technical SQL/Excel/Python rounds, analytics metric/root-cause case interviews, project storytelling, and resume presentation.",
+    "kb_skill_id": "SKILL_DATA_ANALYTICS",
+    "status": "draft_for_review"
   }
 ]

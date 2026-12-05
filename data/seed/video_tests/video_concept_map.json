@@ -8,7 +8,7 @@
     "confidence": 1.0,
     "verified": true,
     "mapping_method": "excel_step_roadmap",
-    "notes": "Excel Step 1: Programming language (pick ONE: Python, C++ or Java) (Tier A)"
+    "notes": "Excel SDE Step 1: Programming language (pick ONE: Python, C++ or Java) (Tier A)"
   },
   {
     "video_id": "SDE-R01B",
@@ -19,7 +19,7 @@
     "confidence": 1.0,
     "verified": true,
     "mapping_method": "excel_step_roadmap",
-    "notes": "Excel Step 1: Programming language (pick ONE: Python, C++ or Java) (Tier B)"
+    "notes": "Excel SDE Step 1: Programming language (pick ONE: Python, C++ or Java) (Tier B)"
   },
   {
     "video_id": "SDE-R01C",
@@ -30,7 +30,7 @@
     "confidence": 1.0,
     "verified": true,
     "mapping_method": "excel_step_roadmap",
-    "notes": "Excel Step 1: Programming language (pick ONE: Python, C++ or Java) (Tier C)"
+    "notes": "Excel SDE Step 1: Programming language (pick ONE: Python, C++ or Java) (Tier C)"
   },
   {
     "video_id": "SDE-R02A",
@@ -41,7 +41,7 @@
     "confidence": 1.0,
     "verified": true,
     "mapping_method": "excel_step_roadmap",
-    "notes": "Excel Step 2: Git & GitHub (Tier A)"
+    "notes": "Excel SDE Step 2: Git & GitHub (Tier A)"
   },
   {
     "video_id": "SDE-R02B",
@@ -52,7 +52,7 @@
     "confidence": 1.0,
     "verified": true,
     "mapping_method": "excel_step_roadmap",
-    "notes": "Excel Step 2: Git & GitHub (Tier B)"
+    "notes": "Excel SDE Step 2: Git & GitHub (Tier B)"
   },
   {
     "video_id": "SDE-R02C",
@@ -63,7 +63,7 @@
     "confidence": 1.0,
     "verified": true,
     "mapping_method": "excel_step_roadmap",
-    "notes": "Excel Step 2: Git & GitHub (Tier C)"
+    "notes": "Excel SDE Step 2: Git & GitHub (Tier C)"
   },
   {
     "video_id": "SDE-R03A",
@@ -74,7 +74,7 @@
     "confidence": 1.0,
     "verified": true,
     "mapping_method": "excel_step_roadmap",
-    "notes": "Excel Step 3: DSA 1 – Complexity analysis (Big-O) (Tier A)"
+    "notes": "Excel SDE Step 3: DSA 1 – Complexity analysis (Big-O) (Tier A)"
   },
   {
     "video_id": "SDE-R03B",
@@ -85,7 +85,7 @@
     "confidence": 1.0,
     "verified": true,
     "mapping_method": "excel_step_roadmap",
-    "notes": "Excel Step 3: DSA 1 – Complexity analysis (Big-O) (Tier B)"
+    "notes": "Excel SDE Step 3: DSA 1 – Complexity analysis (Big-O) (Tier B)"
   },
   {
     "video_id": "SDE-R03C",
@@ -96,7 +96,7 @@
     "confidence": 1.0,
     "verified": true,
     "mapping_method": "excel_step_roadmap",
-    "notes": "Excel Step 3: DSA 1 – Complexity analysis (Big-O) (Tier C)"
+    "notes": "Excel SDE Step 3: DSA 1 – Complexity analysis (Big-O) (Tier C)"
   },
   {
     "video_id": "SDE-R04A",
@@ -107,7 +107,7 @@
     "confidence": 1.0,
     "verified": true,
     "mapping_method": "excel_step_roadmap",
-    "notes": "Excel Step 4: DSA 2 – Arrays (Tier A)"
+    "notes": "Excel SDE Step 4: DSA 2 – Arrays (Tier A)"
   },
   {
     "video_id": "SDE-R04B",
@@ -118,7 +118,7 @@
     "confidence": 1.0,
     "verified": true,
     "mapping_method": "excel_step_roadmap",
-    "notes": "Excel Step 4: DSA 2 – Arrays (Tier B)"
+    "notes": "Excel SDE Step 4: DSA 2 – Arrays (Tier B)"
   },
   {
     "video_id": "SDE-R04C",
@@ -129,7 +129,7 @@
     "confidence": 1.0,
     "verified": true,
     "mapping_method": "excel_step_roadmap",
-    "notes": "Excel Step 4: DSA 2 – Arrays (Tier C)"
+    "notes": "Excel SDE Step 4: DSA 2 – Arrays (Tier C)"
   },
   {
     "video_id": "SDE-R05A",
@@ -140,7 +140,7 @@
     "confidence": 1.0,
     "verified": true,
     "mapping_method": "excel_step_roadmap",
-    "notes": "Excel Step 5: DSA 3 – Strings (Tier A)"
+    "notes": "Excel SDE Step 5: DSA 3 – Strings (Tier A)"
   },
   {
     "video_id": "SDE-R05B",
@@ -151,7 +151,7 @@
     "confidence": 1.0,
     "verified": true,
     "mapping_method": "excel_step_roadmap",
-    "notes": "Excel Step 5: DSA 3 – Strings (Tier B)"
+    "notes": "Excel SDE Step 5: DSA 3 – Strings (Tier B)"
   },
   {
     "video_id": "SDE-R05C",
@@ -162,7 +162,7 @@
     "confidence": 1.0,
     "verified": true,
     "mapping_method": "excel_step_roadmap",
-    "notes": "Excel Step 5: DSA 3 – Strings (Tier C)"
+    "notes": "Excel SDE Step 5: DSA 3 – Strings (Tier C)"
   },
   {
     "video_id": "SDE-R06A",
@@ -173,7 +173,7 @@
     "confidence": 1.0,
     "verified": true,
     "mapping_method": "excel_step_roadmap",
-    "notes": "Excel Step 6: DSA 4 – Hashing (hash maps & sets) (Tier A)"
+    "notes": "Excel SDE Step 6: DSA 4 – Hashing (hash maps & sets) (Tier A)"
   },
   {
     "video_id": "SDE-R06B",
@@ -184,7 +184,7 @@
     "confidence": 1.0,
     "verified": true,
     "mapping_method": "excel_step_roadmap",
-    "notes": "Excel Step 6: DSA 4 – Hashing (hash maps & sets) (Tier B)"
+    "notes": "Excel SDE Step 6: DSA 4 – Hashing (hash maps & sets) (Tier B)"
   },
   {
     "video_id": "SDE-R06C",
@@ -195,7 +195,7 @@
     "confidence": 1.0,
     "verified": true,
     "mapping_method": "excel_step_roadmap",
-    "notes": "Excel Step 6: DSA 4 – Hashing (hash maps & sets) (Tier C)"
+    "notes": "Excel SDE Step 6: DSA 4 – Hashing (hash maps & sets) (Tier C)"
   },
   {
     "video_id": "SDE-R07A",
@@ -206,7 +206,7 @@
     "confidence": 1.0,
     "verified": true,
     "mapping_method": "excel_step_roadmap",
-    "notes": "Excel Step 7: DSA 5 – Sorting (Tier A)"
+    "notes": "Excel SDE Step 7: DSA 5 – Sorting (Tier A)"
   },
   {
     "video_id": "SDE-R07B",
@@ -217,7 +217,7 @@
     "confidence": 1.0,
     "verified": true,
     "mapping_method": "excel_step_roadmap",
-    "notes": "Excel Step 7: DSA 5 – Sorting (Tier B)"
+    "notes": "Excel SDE Step 7: DSA 5 – Sorting (Tier B)"
   },
   {
     "video_id": "SDE-R07C",
@@ -228,7 +228,7 @@
     "confidence": 1.0,
     "verified": true,
     "mapping_method": "excel_step_roadmap",
-    "notes": "Excel Step 7: DSA 5 – Sorting (Tier C)"
+    "notes": "Excel SDE Step 7: DSA 5 – Sorting (Tier C)"
   },
   {
     "video_id": "SDE-R08A",
@@ -239,7 +239,7 @@
     "confidence": 1.0,
     "verified": true,
     "mapping_method": "excel_step_roadmap",
-    "notes": "Excel Step 8: DSA 6 – Binary search (Tier A)"
+    "notes": "Excel SDE Step 8: DSA 6 – Binary search (Tier A)"
   },
   {
     "video_id": "SDE-R08B",
@@ -250,7 +250,7 @@
     "confidence": 1.0,
     "verified": true,
     "mapping_method": "excel_step_roadmap",
-    "notes": "Excel Step 8: DSA 6 – Binary search (Tier B)"
+    "notes": "Excel SDE Step 8: DSA 6 – Binary search (Tier B)"
   },
   {
     "video_id": "SDE-R08C",
@@ -261,7 +261,7 @@
     "confidence": 1.0,
     "verified": true,
     "mapping_method": "excel_step_roadmap",
-    "notes": "Excel Step 8: DSA 6 – Binary search (Tier C)"
+    "notes": "Excel SDE Step 8: DSA 6 – Binary search (Tier C)"
   },
   {
     "video_id": "SDE-R09A",
@@ -272,7 +272,7 @@
     "confidence": 1.0,
     "verified": true,
     "mapping_method": "excel_step_roadmap",
-    "notes": "Excel Step 9: DSA 7 – Two pointers (Tier A)"
+    "notes": "Excel SDE Step 9: DSA 7 – Two pointers (Tier A)"
   },
   {
     "video_id": "SDE-R09B",
@@ -283,7 +283,7 @@
     "confidence": 1.0,
     "verified": true,
     "mapping_method": "excel_step_roadmap",
-    "notes": "Excel Step 9: DSA 7 – Two pointers (Tier B)"
+    "notes": "Excel SDE Step 9: DSA 7 – Two pointers (Tier B)"
   },
   {
     "video_id": "SDE-R09C",
@@ -294,7 +294,7 @@
     "confidence": 1.0,
     "verified": true,
     "mapping_method": "excel_step_roadmap",
-    "notes": "Excel Step 9: DSA 7 – Two pointers (Tier C)"
+    "notes": "Excel SDE Step 9: DSA 7 – Two pointers (Tier C)"
   },
   {
     "video_id": "SDE-R10A",
@@ -305,7 +305,7 @@
     "confidence": 1.0,
     "verified": true,
     "mapping_method": "excel_step_roadmap",
-    "notes": "Excel Step 10: DSA 8 – Sliding window (Tier A)"
+    "notes": "Excel SDE Step 10: DSA 8 – Sliding window (Tier A)"
   },
   {
     "video_id": "SDE-R10B",
@@ -316,7 +316,7 @@
     "confidence": 1.0,
     "verified": true,
     "mapping_method": "excel_step_roadmap",
-    "notes": "Excel Step 10: DSA 8 – Sliding window (Tier B)"
+    "notes": "Excel SDE Step 10: DSA 8 – Sliding window (Tier B)"
   },
   {
     "video_id": "SDE-R10C",
@@ -327,7 +327,7 @@
     "confidence": 1.0,
     "verified": true,
     "mapping_method": "excel_step_roadmap",
-    "notes": "Excel Step 10: DSA 8 – Sliding window (Tier C)"
+    "notes": "Excel SDE Step 10: DSA 8 – Sliding window (Tier C)"
   },
   {
     "video_id": "SDE-R11A",
@@ -338,7 +338,7 @@
     "confidence": 1.0,
     "verified": true,
     "mapping_method": "excel_step_roadmap",
-    "notes": "Excel Step 11: DSA 9 – Linked lists (Tier A)"
+    "notes": "Excel SDE Step 11: DSA 9 – Linked lists (Tier A)"
   },
   {
     "video_id": "SDE-R11B",
@@ -349,7 +349,7 @@
     "confidence": 1.0,
     "verified": true,
     "mapping_method": "excel_step_roadmap",
-    "notes": "Excel Step 11: DSA 9 – Linked lists (Tier B)"
+    "notes": "Excel SDE Step 11: DSA 9 – Linked lists (Tier B)"
   },
   {
     "video_id": "SDE-R11C",
@@ -360,7 +360,7 @@
     "confidence": 1.0,
     "verified": true,
     "mapping_method": "excel_step_roadmap",
-    "notes": "Excel Step 11: DSA 9 – Linked lists (Tier C)"
+    "notes": "Excel SDE Step 11: DSA 9 – Linked lists (Tier C)"
   },
   {
     "video_id": "SDE-R12A",
@@ -371,7 +371,7 @@
     "confidence": 1.0,
     "verified": true,
     "mapping_method": "excel_step_roadmap",
-    "notes": "Excel Step 12: DSA 10 – Stack (Tier A)"
+    "notes": "Excel SDE Step 12: DSA 10 – Stack (Tier A)"
   },
   {
     "video_id": "SDE-R12B",
@@ -382,7 +382,7 @@
     "confidence": 1.0,
     "verified": true,
     "mapping_method": "excel_step_roadmap",
-    "notes": "Excel Step 12: DSA 10 – Stack (Tier B)"
+    "notes": "Excel SDE Step 12: DSA 10 – Stack (Tier B)"
   },
   {
     "video_id": "SDE-R12C",
@@ -393,7 +393,7 @@
     "confidence": 1.0,
     "verified": true,
     "mapping_method": "excel_step_roadmap",
-    "notes": "Excel Step 12: DSA 10 – Stack (Tier C)"
+    "notes": "Excel SDE Step 12: DSA 10 – Stack (Tier C)"
   },
   {
     "video_id": "SDE-R13A",
@@ -404,7 +404,7 @@
     "confidence": 1.0,
     "verified": true,
     "mapping_method": "excel_step_roadmap",
-    "notes": "Excel Step 13: DSA 11 – Queue & deque (Tier A)"
+    "notes": "Excel SDE Step 13: DSA 11 – Queue & deque (Tier A)"
   },
   {
     "video_id": "SDE-R13B",
@@ -415,7 +415,7 @@
     "confidence": 1.0,
     "verified": true,
     "mapping_method": "excel_step_roadmap",
-    "notes": "Excel Step 13: DSA 11 – Queue & deque (Tier B)"
+    "notes": "Excel SDE Step 13: DSA 11 – Queue & deque (Tier B)"
   },
   {
     "video_id": "SDE-R13C",
@@ -426,7 +426,7 @@
     "confidence": 1.0,
     "verified": true,
     "mapping_method": "excel_step_roadmap",
-    "notes": "Excel Step 13: DSA 11 – Queue & deque (Tier C)"
+    "notes": "Excel SDE Step 13: DSA 11 – Queue & deque (Tier C)"
   },
   {
     "video_id": "SDE-R14A",
@@ -437,7 +437,7 @@
     "confidence": 1.0,
     "verified": true,
     "mapping_method": "excel_step_roadmap",
-    "notes": "Excel Step 14: DSA 12 – Recursion (Tier A)"
+    "notes": "Excel SDE Step 14: DSA 12 – Recursion (Tier A)"
   },
   {
     "video_id": "SDE-R14B",
@@ -448,7 +448,7 @@
     "confidence": 1.0,
     "verified": true,
     "mapping_method": "excel_step_roadmap",
-    "notes": "Excel Step 14: DSA 12 – Recursion (Tier B)"
+    "notes": "Excel SDE Step 14: DSA 12 – Recursion (Tier B)"
   },
   {
     "video_id": "SDE-R14C",
@@ -459,7 +459,7 @@
     "confidence": 1.0,
     "verified": true,
     "mapping_method": "excel_step_roadmap",
-    "notes": "Excel Step 14: DSA 12 – Recursion (Tier C)"
+    "notes": "Excel SDE Step 14: DSA 12 – Recursion (Tier C)"
   },
   {
     "video_id": "SDE-R15A",
@@ -470,7 +470,7 @@
     "confidence": 1.0,
     "verified": true,
     "mapping_method": "excel_step_roadmap",
-    "notes": "Excel Step 15: DSA 13 – Backtracking (Tier A)"
+    "notes": "Excel SDE Step 15: DSA 13 – Backtracking (Tier A)"
   },
   {
     "video_id": "SDE-R15B",
@@ -481,7 +481,7 @@
     "confidence": 1.0,
     "verified": true,
     "mapping_method": "excel_step_roadmap",
-    "notes": "Excel Step 15: DSA 13 – Backtracking (Tier B)"
+    "notes": "Excel SDE Step 15: DSA 13 – Backtracking (Tier B)"
   },
   {
     "video_id": "SDE-R15C",
@@ -492,7 +492,7 @@
     "confidence": 1.0,
     "verified": true,
     "mapping_method": "excel_step_roadmap",
-    "notes": "Excel Step 15: DSA 13 – Backtracking (Tier C)"
+    "notes": "Excel SDE Step 15: DSA 13 – Backtracking (Tier C)"
   },
   {
     "video_id": "SDE-R16A",
@@ -503,7 +503,7 @@
     "confidence": 1.0,
     "verified": true,
     "mapping_method": "excel_step_roadmap",
-    "notes": "Excel Step 16: DSA 14 – Bit manipulation (Tier A)"
+    "notes": "Excel SDE Step 16: DSA 14 – Bit manipulation (Tier A)"
   },
   {
     "video_id": "SDE-R16B",
@@ -514,7 +514,7 @@
     "confidence": 1.0,
     "verified": true,
     "mapping_method": "excel_step_roadmap",
-    "notes": "Excel Step 16: DSA 14 – Bit manipulation (Tier B)"
+    "notes": "Excel SDE Step 16: DSA 14 – Bit manipulation (Tier B)"
   },
   {
     "video_id": "SDE-R16C",
@@ -525,7 +525,7 @@
     "confidence": 1.0,
     "verified": true,
     "mapping_method": "excel_step_roadmap",
-    "notes": "Excel Step 16: DSA 14 – Bit manipulation (Tier C)"
+    "notes": "Excel SDE Step 16: DSA 14 – Bit manipulation (Tier C)"
   },
   {
     "video_id": "SDE-R17A",
@@ -536,7 +536,7 @@
     "confidence": 1.0,
     "verified": true,
     "mapping_method": "excel_step_roadmap",
-    "notes": "Excel Step 17: DSA 15 – Greedy algorithms (Tier A)"
+    "notes": "Excel SDE Step 17: DSA 15 – Greedy algorithms (Tier A)"
   },
   {
     "video_id": "SDE-R17B",
@@ -547,7 +547,7 @@
     "confidence": 1.0,
     "verified": true,
     "mapping_method": "excel_step_roadmap",
-    "notes": "Excel Step 17: DSA 15 – Greedy algorithms (Tier B)"
+    "notes": "Excel SDE Step 17: DSA 15 – Greedy algorithms (Tier B)"
   },
   {
     "video_id": "SDE-R17C",
@@ -558,7 +558,7 @@
     "confidence": 1.0,
     "verified": true,
     "mapping_method": "excel_step_roadmap",
-    "notes": "Excel Step 17: DSA 15 – Greedy algorithms (Tier C)"
+    "notes": "Excel SDE Step 17: DSA 15 – Greedy algorithms (Tier C)"
   },
   {
     "video_id": "SDE-R18A",
@@ -569,7 +569,7 @@
     "confidence": 1.0,
     "verified": true,
     "mapping_method": "excel_step_roadmap",
-    "notes": "Excel Step 18: DSA 16 – Binary trees (Tier A)"
+    "notes": "Excel SDE Step 18: DSA 16 – Binary trees (Tier A)"
   },
   {
     "video_id": "SDE-R18B",
@@ -580,7 +580,7 @@
     "confidence": 1.0,
     "verified": true,
     "mapping_method": "excel_step_roadmap",
-    "notes": "Excel Step 18: DSA 16 – Binary trees (Tier B)"
+    "notes": "Excel SDE Step 18: DSA 16 – Binary trees (Tier B)"
   },
   {
     "video_id": "SDE-R18C",
@@ -591,7 +591,7 @@
     "confidence": 1.0,
     "verified": true,
     "mapping_method": "excel_step_roadmap",
-    "notes": "Excel Step 18: DSA 16 – Binary trees (Tier C)"
+    "notes": "Excel SDE Step 18: DSA 16 – Binary trees (Tier C)"
   },
   {
     "video_id": "SDE-R19A",
@@ -602,7 +602,7 @@
     "confidence": 1.0,
     "verified": true,
     "mapping_method": "excel_step_roadmap",
-    "notes": "Excel Step 19: DSA 17 – Binary search trees (BST) (Tier A)"
+    "notes": "Excel SDE Step 19: DSA 17 – Binary search trees (BST) (Tier A)"
   },
   {
     "video_id": "SDE-R19B",
@@ -613,7 +613,7 @@
     "confidence": 1.0,
     "verified": true,
     "mapping_method": "excel_step_roadmap",
-    "notes": "Excel Step 19: DSA 17 – Binary search trees (BST) (Tier B)"
+    "notes": "Excel SDE Step 19: DSA 17 – Binary search trees (BST) (Tier B)"
   },
   {
     "video_id": "SDE-R19C",
@@ -624,7 +624,7 @@
     "confidence": 1.0,
     "verified": true,
     "mapping_method": "excel_step_roadmap",
-    "notes": "Excel Step 19: DSA 17 – Binary search trees (BST) (Tier C)"
+    "notes": "Excel SDE Step 19: DSA 17 – Binary search trees (BST) (Tier C)"
   },
   {
     "video_id": "SDE-R20A",
@@ -635,7 +635,7 @@
     "confidence": 1.0,
     "verified": true,
     "mapping_method": "excel_step_roadmap",
-    "notes": "Excel Step 20: DSA 18 – Heaps / priority queues (Tier A)"
+    "notes": "Excel SDE Step 20: DSA 18 – Heaps / priority queues (Tier A)"
   },
   {
     "video_id": "SDE-R20B",
@@ -646,7 +646,7 @@
     "confidence": 1.0,
     "verified": true,
     "mapping_method": "excel_step_roadmap",
-    "notes": "Excel Step 20: DSA 18 – Heaps / priority queues (Tier B)"
+    "notes": "Excel SDE Step 20: DSA 18 – Heaps / priority queues (Tier B)"
   },
   {
     "video_id": "SDE-R20C",
@@ -657,7 +657,7 @@
     "confidence": 1.0,
     "verified": true,
     "mapping_method": "excel_step_roadmap",
-    "notes": "Excel Step 20: DSA 18 – Heaps / priority queues (Tier C)"
+    "notes": "Excel SDE Step 20: DSA 18 – Heaps / priority queues (Tier C)"
   },
   {
     "video_id": "SDE-R21A",
@@ -668,7 +668,7 @@
     "confidence": 1.0,
     "verified": true,
     "mapping_method": "excel_step_roadmap",
-    "notes": "Excel Step 21: DSA 19 – Tries (Tier A)"
+    "notes": "Excel SDE Step 21: DSA 19 – Tries (Tier A)"
   },
   {
     "video_id": "SDE-R21B",
@@ -679,7 +679,7 @@
     "confidence": 1.0,
     "verified": true,
     "mapping_method": "excel_step_roadmap",
-    "notes": "Excel Step 21: DSA 19 – Tries (Tier B)"
+    "notes": "Excel SDE Step 21: DSA 19 – Tries (Tier B)"
   },
   {
     "video_id": "SDE-R21C",
@@ -690,7 +690,7 @@
     "confidence": 1.0,
     "verified": true,
     "mapping_method": "excel_step_roadmap",
-    "notes": "Excel Step 21: DSA 19 – Tries (Tier C)"
+    "notes": "Excel SDE Step 21: DSA 19 – Tries (Tier C)"
   },
   {
     "video_id": "SDE-R22A",
@@ -701,7 +701,7 @@
     "confidence": 1.0,
     "verified": true,
     "mapping_method": "excel_step_roadmap",
-    "notes": "Excel Step 22: DSA 20 – Graphs: basics & traversal (Tier A)"
+    "notes": "Excel SDE Step 22: DSA 20 – Graphs: basics & traversal (Tier A)"
   },
   {
     "video_id": "SDE-R22B",
@@ -712,7 +712,7 @@
     "confidence": 1.0,
     "verified": true,
     "mapping_method": "excel_step_roadmap",
-    "notes": "Excel Step 22: DSA 20 – Graphs: basics & traversal (Tier B)"
+    "notes": "Excel SDE Step 22: DSA 20 – Graphs: basics & traversal (Tier B)"
   },
   {
     "video_id": "SDE-R22C",
@@ -723,7 +723,7 @@
     "confidence": 1.0,
     "verified": true,
     "mapping_method": "excel_step_roadmap",
-    "notes": "Excel Step 22: DSA 20 – Graphs: basics & traversal (Tier C)"
+    "notes": "Excel SDE Step 22: DSA 20 – Graphs: basics & traversal (Tier C)"
   },
   {
     "video_id": "SDE-R23A",
@@ -734,7 +734,7 @@
     "confidence": 1.0,
     "verified": true,
     "mapping_method": "excel_step_roadmap",
-    "notes": "Excel Step 23: DSA 21 – Graphs: shortest paths & MST (Tier A)"
+    "notes": "Excel SDE Step 23: DSA 21 – Graphs: shortest paths & MST (Tier A)"
   },
   {
     "video_id": "SDE-R23B",
@@ -745,7 +745,7 @@
     "confidence": 1.0,
     "verified": true,
     "mapping_method": "excel_step_roadmap",
-    "notes": "Excel Step 23: DSA 21 – Graphs: shortest paths & MST (Tier B)"
+    "notes": "Excel SDE Step 23: DSA 21 – Graphs: shortest paths & MST (Tier B)"
   },
   {
     "video_id": "SDE-R23C",
@@ -756,7 +756,7 @@
     "confidence": 1.0,
     "verified": true,
     "mapping_method": "excel_step_roadmap",
-    "notes": "Excel Step 23: DSA 21 – Graphs: shortest paths & MST (Tier C)"
+    "notes": "Excel SDE Step 23: DSA 21 – Graphs: shortest paths & MST (Tier C)"
   },
   {
     "video_id": "SDE-R24A",
@@ -767,7 +767,7 @@
     "confidence": 1.0,
     "verified": true,
     "mapping_method": "excel_step_roadmap",
-    "notes": "Excel Step 24: DSA 22 – Union-Find (disjoint set) (Tier A)"
+    "notes": "Excel SDE Step 24: DSA 22 – Union-Find (disjoint set) (Tier A)"
   },
   {
     "video_id": "SDE-R24B",
@@ -778,7 +778,7 @@
     "confidence": 1.0,
     "verified": true,
     "mapping_method": "excel_step_roadmap",
-    "notes": "Excel Step 24: DSA 22 – Union-Find (disjoint set) (Tier B)"
+    "notes": "Excel SDE Step 24: DSA 22 – Union-Find (disjoint set) (Tier B)"
   },
   {
     "video_id": "SDE-R24C",
@@ -789,7 +789,7 @@
     "confidence": 1.0,
     "verified": true,
     "mapping_method": "excel_step_roadmap",
-    "notes": "Excel Step 24: DSA 22 – Union-Find (disjoint set) (Tier C)"
+    "notes": "Excel SDE Step 24: DSA 22 – Union-Find (disjoint set) (Tier C)"
   },
   {
     "video_id": "SDE-R25A",
@@ -800,7 +800,7 @@
     "confidence": 1.0,
     "verified": true,
     "mapping_method": "excel_step_roadmap",
-    "notes": "Excel Step 25: DSA 23 – Dynamic programming: fundamentals (Tier A)"
+    "notes": "Excel SDE Step 25: DSA 23 – Dynamic programming: fundamentals (Tier A)"
   },
   {
     "video_id": "SDE-R25B",
@@ -811,7 +811,7 @@
     "confidence": 1.0,
     "verified": true,
     "mapping_method": "excel_step_roadmap",
-    "notes": "Excel Step 25: DSA 23 – Dynamic programming: fundamentals (Tier B)"
+    "notes": "Excel SDE Step 25: DSA 23 – Dynamic programming: fundamentals (Tier B)"
   },
   {
     "video_id": "SDE-R25C",
@@ -822,7 +822,7 @@
     "confidence": 1.0,
     "verified": true,
     "mapping_method": "excel_step_roadmap",
-    "notes": "Excel Step 25: DSA 23 – Dynamic programming: fundamentals (Tier C)"
+    "notes": "Excel SDE Step 25: DSA 23 – Dynamic programming: fundamentals (Tier C)"
   },
   {
     "video_id": "SDE-R26A",
@@ -833,7 +833,7 @@
     "confidence": 1.0,
     "verified": true,
     "mapping_method": "excel_step_roadmap",
-    "notes": "Excel Step 26: DSA 24 – Dynamic programming: 2D, grids, strings, partitions (Tier A)"
+    "notes": "Excel SDE Step 26: DSA 24 – Dynamic programming: 2D, grids, strings, partitions (Tier A)"
   },
   {
     "video_id": "SDE-R26B",
@@ -844,7 +844,7 @@
     "confidence": 1.0,
     "verified": true,
     "mapping_method": "excel_step_roadmap",
-    "notes": "Excel Step 26: DSA 24 – Dynamic programming: 2D, grids, strings, partitions (Tier B)"
+    "notes": "Excel SDE Step 26: DSA 24 – Dynamic programming: 2D, grids, strings, partitions (Tier B)"
   },
   {
     "video_id": "SDE-R26C",
@@ -855,7 +855,7 @@
     "confidence": 1.0,
     "verified": true,
     "mapping_method": "excel_step_roadmap",
-    "notes": "Excel Step 26: DSA 24 – Dynamic programming: 2D, grids, strings, partitions (Tier C)"
+    "notes": "Excel SDE Step 26: DSA 24 – Dynamic programming: 2D, grids, strings, partitions (Tier C)"
   },
   {
     "video_id": "SDE-R27A",
@@ -866,7 +866,7 @@
     "confidence": 1.0,
     "verified": true,
     "mapping_method": "excel_step_roadmap",
-    "notes": "Excel Step 27: DSA 25 – Mixed interview pattern practice (Tier A)"
+    "notes": "Excel SDE Step 27: DSA 25 – Mixed interview pattern practice (Tier A)"
   },
   {
     "video_id": "SDE-R27B",
@@ -877,7 +877,7 @@
     "confidence": 1.0,
     "verified": true,
     "mapping_method": "excel_step_roadmap",
-    "notes": "Excel Step 27: DSA 25 – Mixed interview pattern practice (Tier B)"
+    "notes": "Excel SDE Step 27: DSA 25 – Mixed interview pattern practice (Tier B)"
   },
   {
     "video_id": "SDE-R27C",
@@ -888,7 +888,7 @@
     "confidence": 1.0,
     "verified": true,
     "mapping_method": "excel_step_roadmap",
-    "notes": "Excel Step 27: DSA 25 – Mixed interview pattern practice (Tier C)"
+    "notes": "Excel SDE Step 27: DSA 25 – Mixed interview pattern practice (Tier C)"
   },
   {
     "video_id": "SDE-R28A",
@@ -899,7 +899,7 @@
     "confidence": 1.0,
     "verified": true,
     "mapping_method": "excel_step_roadmap",
-    "notes": "Excel Step 28: OOP & Low-Level Design (Tier A)"
+    "notes": "Excel SDE Step 28: OOP & Low-Level Design (Tier A)"
   },
   {
     "video_id": "SDE-R28B",
@@ -910,7 +910,7 @@
     "confidence": 1.0,
     "verified": true,
     "mapping_method": "excel_step_roadmap",
-    "notes": "Excel Step 28: OOP & Low-Level Design (Tier B)"
+    "notes": "Excel SDE Step 28: OOP & Low-Level Design (Tier B)"
   },
   {
     "video_id": "SDE-R28C",
@@ -921,7 +921,7 @@
     "confidence": 1.0,
     "verified": true,
     "mapping_method": "excel_step_roadmap",
-    "notes": "Excel Step 28: OOP & Low-Level Design (Tier C)"
+    "notes": "Excel SDE Step 28: OOP & Low-Level Design (Tier C)"
   },
   {
     "video_id": "SDE-R29A",
@@ -932,7 +932,7 @@
     "confidence": 1.0,
     "verified": true,
     "mapping_method": "excel_step_roadmap",
-    "notes": "Excel Step 29: DBMS concepts (Tier A)"
+    "notes": "Excel SDE Step 29: DBMS concepts (Tier A)"
   },
   {
     "video_id": "SDE-R29B",
@@ -943,7 +943,7 @@
     "confidence": 1.0,
     "verified": true,
     "mapping_method": "excel_step_roadmap",
-    "notes": "Excel Step 29: DBMS concepts (Tier B)"
+    "notes": "Excel SDE Step 29: DBMS concepts (Tier B)"
   },
   {
     "video_id": "SDE-R29C",
@@ -954,7 +954,7 @@
     "confidence": 1.0,
     "verified": true,
     "mapping_method": "excel_step_roadmap",
-    "notes": "Excel Step 29: DBMS concepts (Tier C)"
+    "notes": "Excel SDE Step 29: DBMS concepts (Tier C)"
   },
   {
     "video_id": "SDE-R30A",
@@ -965,7 +965,7 @@
     "confidence": 1.0,
     "verified": true,
     "mapping_method": "excel_step_roadmap",
-    "notes": "Excel Step 30: SQL (Tier A)"
+    "notes": "Excel SDE Step 30: SQL (Tier A)"
   },
   {
     "video_id": "SDE-R30B",
@@ -976,7 +976,7 @@
     "confidence": 1.0,
     "verified": true,
     "mapping_method": "excel_step_roadmap",
-    "notes": "Excel Step 30: SQL (Tier B)"
+    "notes": "Excel SDE Step 30: SQL (Tier B)"
   },
   {
     "video_id": "SDE-R30C",
@@ -987,7 +987,7 @@
     "confidence": 1.0,
     "verified": true,
     "mapping_method": "excel_step_roadmap",
-    "notes": "Excel Step 30: SQL (Tier C)"
+    "notes": "Excel SDE Step 30: SQL (Tier C)"
   },
   {
     "video_id": "SDE-R31A",
@@ -998,7 +998,7 @@
     "confidence": 1.0,
     "verified": true,
     "mapping_method": "excel_step_roadmap",
-    "notes": "Excel Step 31: Operating systems (Tier A)"
+    "notes": "Excel SDE Step 31: Operating systems (Tier A)"
   },
   {
     "video_id": "SDE-R31B",
@@ -1009,7 +1009,7 @@
     "confidence": 1.0,
     "verified": true,
     "mapping_method": "excel_step_roadmap",
-    "notes": "Excel Step 31: Operating systems (Tier B)"
+    "notes": "Excel SDE Step 31: Operating systems (Tier B)"
   },
   {
     "video_id": "SDE-R31C",
@@ -1020,7 +1020,7 @@
     "confidence": 1.0,
     "verified": true,
     "mapping_method": "excel_step_roadmap",
-    "notes": "Excel Step 31: Operating systems (Tier C)"
+    "notes": "Excel SDE Step 31: Operating systems (Tier C)"
   },
   {
     "video_id": "SDE-R32A",
@@ -1031,7 +1031,7 @@
     "confidence": 1.0,
     "verified": true,
     "mapping_method": "excel_step_roadmap",
-    "notes": "Excel Step 32: Computer networks (Tier A)"
+    "notes": "Excel SDE Step 32: Computer networks (Tier A)"
   },
   {
     "video_id": "SDE-R32B",
@@ -1042,7 +1042,7 @@
     "confidence": 1.0,
     "verified": true,
     "mapping_method": "excel_step_roadmap",
-    "notes": "Excel Step 32: Computer networks (Tier B)"
+    "notes": "Excel SDE Step 32: Computer networks (Tier B)"
   },
   {
     "video_id": "SDE-R32C",
@@ -1053,7 +1053,7 @@
     "confidence": 1.0,
     "verified": true,
     "mapping_method": "excel_step_roadmap",
-    "notes": "Excel Step 32: Computer networks (Tier C)"
+    "notes": "Excel SDE Step 32: Computer networks (Tier C)"
   },
   {
     "video_id": "SDE-R33A",
@@ -1064,7 +1064,7 @@
     "confidence": 1.0,
     "verified": true,
     "mapping_method": "excel_step_roadmap",
-    "notes": "Excel Step 33: System design (HLD) (Tier A)"
+    "notes": "Excel SDE Step 33: System design (HLD) (Tier A)"
   },
   {
     "video_id": "SDE-R33B",
@@ -1075,7 +1075,7 @@
     "confidence": 1.0,
     "verified": true,
     "mapping_method": "excel_step_roadmap",
-    "notes": "Excel Step 33: System design (HLD) (Tier B)"
+    "notes": "Excel SDE Step 33: System design (HLD) (Tier B)"
   },
   {
     "video_id": "SDE-R33C",
@@ -1086,7 +1086,7 @@
     "confidence": 1.0,
     "verified": true,
     "mapping_method": "excel_step_roadmap",
-    "notes": "Excel Step 33: System design (HLD) (Tier C)"
+    "notes": "Excel SDE Step 33: System design (HLD) (Tier C)"
   },
   {
     "video_id": "SDE-R34A",
@@ -1097,7 +1097,7 @@
     "confidence": 1.0,
     "verified": true,
     "mapping_method": "excel_step_roadmap",
-    "notes": "Excel Step 34: Backend development & Docker (Tier A)"
+    "notes": "Excel SDE Step 34: Backend development & Docker (Tier A)"
   },
   {
     "video_id": "SDE-R34B",
@@ -1108,7 +1108,7 @@
     "confidence": 1.0,
     "verified": true,
     "mapping_method": "excel_step_roadmap",
-    "notes": "Excel Step 34: Backend development & Docker (Tier B)"
+    "notes": "Excel SDE Step 34: Backend development & Docker (Tier B)"
   },
   {
     "video_id": "SDE-R34C",
@@ -1119,6 +1119,600 @@
     "confidence": 1.0,
     "verified": true,
     "mapping_method": "excel_step_roadmap",
-    "notes": "Excel Step 34: Backend development & Docker (Tier C)"
+    "notes": "Excel SDE Step 34: Backend development & Docker (Tier C)"
+  },
+  {
+    "video_id": "DA-R01A",
+    "video_source": "track_resource",
+    "step_number": 1,
+    "tier": "A",
+    "concept_id": "CONCEPT_DA_CAREER_OVERVIEW",
+    "confidence": 1.0,
+    "verified": true,
+    "mapping_method": "excel_step_roadmap",
+    "notes": "Excel DA Step 1: Data analyst role & career overview (Tier A)"
+  },
+  {
+    "video_id": "DA-R01B",
+    "video_source": "track_resource",
+    "step_number": 1,
+    "tier": "B",
+    "concept_id": "CONCEPT_DA_CAREER_OVERVIEW",
+    "confidence": 1.0,
+    "verified": true,
+    "mapping_method": "excel_step_roadmap",
+    "notes": "Excel DA Step 1: Data analyst role & career overview (Tier B)"
+  },
+  {
+    "video_id": "DA-R01C",
+    "video_source": "track_resource",
+    "step_number": 1,
+    "tier": "C",
+    "concept_id": "CONCEPT_DA_CAREER_OVERVIEW",
+    "confidence": 1.0,
+    "verified": true,
+    "mapping_method": "excel_step_roadmap",
+    "notes": "Excel DA Step 1: Data analyst role & career overview (Tier C)"
+  },
+  {
+    "video_id": "DA-R02A",
+    "video_source": "track_resource",
+    "step_number": 2,
+    "tier": "A",
+    "concept_id": "CONCEPT_DA_EXCEL_FUNDAMENTALS",
+    "confidence": 1.0,
+    "verified": true,
+    "mapping_method": "excel_step_roadmap",
+    "notes": "Excel DA Step 2: Excel fundamentals (Tier A)"
+  },
+  {
+    "video_id": "DA-R02B",
+    "video_source": "track_resource",
+    "step_number": 2,
+    "tier": "B",
+    "concept_id": "CONCEPT_DA_EXCEL_FUNDAMENTALS",
+    "confidence": 1.0,
+    "verified": true,
+    "mapping_method": "excel_step_roadmap",
+    "notes": "Excel DA Step 2: Excel fundamentals (Tier B)"
+  },
+  {
+    "video_id": "DA-R02C",
+    "video_source": "track_resource",
+    "step_number": 2,
+    "tier": "C",
+    "concept_id": "CONCEPT_DA_EXCEL_FUNDAMENTALS",
+    "confidence": 1.0,
+    "verified": true,
+    "mapping_method": "excel_step_roadmap",
+    "notes": "Excel DA Step 2: Excel fundamentals (Tier C)"
+  },
+  {
+    "video_id": "DA-R03A",
+    "video_source": "track_resource",
+    "step_number": 3,
+    "tier": "A",
+    "concept_id": "CONCEPT_DA_POWER_QUERY_EXCEL",
+    "confidence": 1.0,
+    "verified": true,
+    "mapping_method": "excel_step_roadmap",
+    "notes": "Excel DA Step 3: Advanced Excel & Power Query (Tier A)"
+  },
+  {
+    "video_id": "DA-R03B",
+    "video_source": "track_resource",
+    "step_number": 3,
+    "tier": "B",
+    "concept_id": "CONCEPT_DA_POWER_QUERY_EXCEL",
+    "confidence": 1.0,
+    "verified": true,
+    "mapping_method": "excel_step_roadmap",
+    "notes": "Excel DA Step 3: Advanced Excel & Power Query (Tier B)"
+  },
+  {
+    "video_id": "DA-R03C",
+    "video_source": "track_resource",
+    "step_number": 3,
+    "tier": "C",
+    "concept_id": "CONCEPT_DA_POWER_QUERY_EXCEL",
+    "confidence": 1.0,
+    "verified": true,
+    "mapping_method": "excel_step_roadmap",
+    "notes": "Excel DA Step 3: Advanced Excel & Power Query (Tier C)"
+  },
+  {
+    "video_id": "DA-R04A",
+    "video_source": "track_resource",
+    "step_number": 4,
+    "tier": "A",
+    "concept_id": "CONCEPT_DA_SQL_BASICS",
+    "confidence": 1.0,
+    "verified": true,
+    "mapping_method": "excel_step_roadmap",
+    "notes": "Excel DA Step 4: SQL basics (Tier A)"
+  },
+  {
+    "video_id": "DA-R04B",
+    "video_source": "track_resource",
+    "step_number": 4,
+    "tier": "B",
+    "concept_id": "CONCEPT_DA_SQL_BASICS",
+    "confidence": 1.0,
+    "verified": true,
+    "mapping_method": "excel_step_roadmap",
+    "notes": "Excel DA Step 4: SQL basics (Tier B)"
+  },
+  {
+    "video_id": "DA-R04C",
+    "video_source": "track_resource",
+    "step_number": 4,
+    "tier": "C",
+    "concept_id": "CONCEPT_DA_SQL_BASICS",
+    "confidence": 1.0,
+    "verified": true,
+    "mapping_method": "excel_step_roadmap",
+    "notes": "Excel DA Step 4: SQL basics (Tier C)"
+  },
+  {
+    "video_id": "DA-R05A",
+    "video_source": "track_resource",
+    "step_number": 5,
+    "tier": "A",
+    "concept_id": "CONCEPT_DA_SQL_ADVANCED",
+    "confidence": 1.0,
+    "verified": true,
+    "mapping_method": "excel_step_roadmap",
+    "notes": "Excel DA Step 5: SQL advanced (joins, window functions, CTEs) (Tier A)"
+  },
+  {
+    "video_id": "DA-R05B",
+    "video_source": "track_resource",
+    "step_number": 5,
+    "tier": "B",
+    "concept_id": "CONCEPT_DA_SQL_ADVANCED",
+    "confidence": 1.0,
+    "verified": true,
+    "mapping_method": "excel_step_roadmap",
+    "notes": "Excel DA Step 5: SQL advanced (joins, window functions, CTEs) (Tier B)"
+  },
+  {
+    "video_id": "DA-R05C",
+    "video_source": "track_resource",
+    "step_number": 5,
+    "tier": "C",
+    "concept_id": "CONCEPT_DA_SQL_ADVANCED",
+    "confidence": 1.0,
+    "verified": true,
+    "mapping_method": "excel_step_roadmap",
+    "notes": "Excel DA Step 5: SQL advanced (joins, window functions, CTEs) (Tier C)"
+  },
+  {
+    "video_id": "DA-R06A",
+    "video_source": "track_resource",
+    "step_number": 6,
+    "tier": "A",
+    "concept_id": "CONCEPT_DA_SQL_INTERVIEW",
+    "confidence": 1.0,
+    "verified": true,
+    "mapping_method": "excel_step_roadmap",
+    "notes": "Excel DA Step 6: SQL interview-style practice (Tier A)"
+  },
+  {
+    "video_id": "DA-R06B",
+    "video_source": "track_resource",
+    "step_number": 6,
+    "tier": "B",
+    "concept_id": "CONCEPT_DA_SQL_INTERVIEW",
+    "confidence": 1.0,
+    "verified": true,
+    "mapping_method": "excel_step_roadmap",
+    "notes": "Excel DA Step 6: SQL interview-style practice (Tier B)"
+  },
+  {
+    "video_id": "DA-R06C",
+    "video_source": "track_resource",
+    "step_number": 6,
+    "tier": "C",
+    "concept_id": "CONCEPT_DA_SQL_INTERVIEW",
+    "confidence": 1.0,
+    "verified": true,
+    "mapping_method": "excel_step_roadmap",
+    "notes": "Excel DA Step 6: SQL interview-style practice (Tier C)"
+  },
+  {
+    "video_id": "DA-R07A",
+    "video_source": "track_resource",
+    "step_number": 7,
+    "tier": "A",
+    "concept_id": "CONCEPT_DA_STATISTICS",
+    "confidence": 1.0,
+    "verified": true,
+    "mapping_method": "excel_step_roadmap",
+    "notes": "Excel DA Step 7: Statistics for analysts (Tier A)"
+  },
+  {
+    "video_id": "DA-R07B",
+    "video_source": "track_resource",
+    "step_number": 7,
+    "tier": "B",
+    "concept_id": "CONCEPT_DA_STATISTICS",
+    "confidence": 1.0,
+    "verified": true,
+    "mapping_method": "excel_step_roadmap",
+    "notes": "Excel DA Step 7: Statistics for analysts (Tier B)"
+  },
+  {
+    "video_id": "DA-R07C",
+    "video_source": "track_resource",
+    "step_number": 7,
+    "tier": "C",
+    "concept_id": "CONCEPT_DA_STATISTICS",
+    "confidence": 1.0,
+    "verified": true,
+    "mapping_method": "excel_step_roadmap",
+    "notes": "Excel DA Step 7: Statistics for analysts (Tier C)"
+  },
+  {
+    "video_id": "DA-R08A",
+    "video_source": "track_resource",
+    "step_number": 8,
+    "tier": "A",
+    "concept_id": "CONCEPT_DA_PYTHON_BASICS",
+    "confidence": 1.0,
+    "verified": true,
+    "mapping_method": "excel_step_roadmap",
+    "notes": "Excel DA Step 8: Python basics (Tier A)"
+  },
+  {
+    "video_id": "DA-R08B",
+    "video_source": "track_resource",
+    "step_number": 8,
+    "tier": "B",
+    "concept_id": "CONCEPT_DA_PYTHON_BASICS",
+    "confidence": 1.0,
+    "verified": true,
+    "mapping_method": "excel_step_roadmap",
+    "notes": "Excel DA Step 8: Python basics (Tier B)"
+  },
+  {
+    "video_id": "DA-R08C",
+    "video_source": "track_resource",
+    "step_number": 8,
+    "tier": "C",
+    "concept_id": "CONCEPT_DA_PYTHON_BASICS",
+    "confidence": 1.0,
+    "verified": true,
+    "mapping_method": "excel_step_roadmap",
+    "notes": "Excel DA Step 8: Python basics (Tier C)"
+  },
+  {
+    "video_id": "DA-R09A",
+    "video_source": "track_resource",
+    "step_number": 9,
+    "tier": "A",
+    "concept_id": "CONCEPT_DA_NUMPY",
+    "confidence": 1.0,
+    "verified": true,
+    "mapping_method": "excel_step_roadmap",
+    "notes": "Excel DA Step 9: NumPy (Tier A)"
+  },
+  {
+    "video_id": "DA-R09B",
+    "video_source": "track_resource",
+    "step_number": 9,
+    "tier": "B",
+    "concept_id": "CONCEPT_DA_NUMPY",
+    "confidence": 1.0,
+    "verified": true,
+    "mapping_method": "excel_step_roadmap",
+    "notes": "Excel DA Step 9: NumPy (Tier B)"
+  },
+  {
+    "video_id": "DA-R09C",
+    "video_source": "track_resource",
+    "step_number": 9,
+    "tier": "C",
+    "concept_id": "CONCEPT_DA_NUMPY",
+    "confidence": 1.0,
+    "verified": true,
+    "mapping_method": "excel_step_roadmap",
+    "notes": "Excel DA Step 9: NumPy (Tier C)"
+  },
+  {
+    "video_id": "DA-R10A",
+    "video_source": "track_resource",
+    "step_number": 10,
+    "tier": "A",
+    "concept_id": "CONCEPT_DA_PANDAS",
+    "confidence": 1.0,
+    "verified": true,
+    "mapping_method": "excel_step_roadmap",
+    "notes": "Excel DA Step 10: Pandas (Tier A)"
+  },
+  {
+    "video_id": "DA-R10B",
+    "video_source": "track_resource",
+    "step_number": 10,
+    "tier": "B",
+    "concept_id": "CONCEPT_DA_PANDAS",
+    "confidence": 1.0,
+    "verified": true,
+    "mapping_method": "excel_step_roadmap",
+    "notes": "Excel DA Step 10: Pandas (Tier B)"
+  },
+  {
+    "video_id": "DA-R10C",
+    "video_source": "track_resource",
+    "step_number": 10,
+    "tier": "C",
+    "concept_id": "CONCEPT_DA_PANDAS",
+    "confidence": 1.0,
+    "verified": true,
+    "mapping_method": "excel_step_roadmap",
+    "notes": "Excel DA Step 10: Pandas (Tier C)"
+  },
+  {
+    "video_id": "DA-R11A",
+    "video_source": "track_resource",
+    "step_number": 11,
+    "tier": "A",
+    "concept_id": "CONCEPT_DA_CLEANING_EDA",
+    "confidence": 1.0,
+    "verified": true,
+    "mapping_method": "excel_step_roadmap",
+    "notes": "Excel DA Step 11: Data cleaning & EDA (Python) (Tier A)"
+  },
+  {
+    "video_id": "DA-R11B",
+    "video_source": "track_resource",
+    "step_number": 11,
+    "tier": "B",
+    "concept_id": "CONCEPT_DA_CLEANING_EDA",
+    "confidence": 1.0,
+    "verified": true,
+    "mapping_method": "excel_step_roadmap",
+    "notes": "Excel DA Step 11: Data cleaning & EDA (Python) (Tier B)"
+  },
+  {
+    "video_id": "DA-R11C",
+    "video_source": "track_resource",
+    "step_number": 11,
+    "tier": "C",
+    "concept_id": "CONCEPT_DA_CLEANING_EDA",
+    "confidence": 1.0,
+    "verified": true,
+    "mapping_method": "excel_step_roadmap",
+    "notes": "Excel DA Step 11: Data cleaning & EDA (Python) (Tier C)"
+  },
+  {
+    "video_id": "DA-R12A",
+    "video_source": "track_resource",
+    "step_number": 12,
+    "tier": "A",
+    "concept_id": "CONCEPT_DA_PYTHON_VIZ",
+    "confidence": 1.0,
+    "verified": true,
+    "mapping_method": "excel_step_roadmap",
+    "notes": "Excel DA Step 12: Data visualisation in Python (Matplotlib & Seaborn) (Tier A)"
+  },
+  {
+    "video_id": "DA-R12B",
+    "video_source": "track_resource",
+    "step_number": 12,
+    "tier": "B",
+    "concept_id": "CONCEPT_DA_PYTHON_VIZ",
+    "confidence": 1.0,
+    "verified": true,
+    "mapping_method": "excel_step_roadmap",
+    "notes": "Excel DA Step 12: Data visualisation in Python (Matplotlib & Seaborn) (Tier B)"
+  },
+  {
+    "video_id": "DA-R12C",
+    "video_source": "track_resource",
+    "step_number": 12,
+    "tier": "C",
+    "concept_id": "CONCEPT_DA_PYTHON_VIZ",
+    "confidence": 1.0,
+    "verified": true,
+    "mapping_method": "excel_step_roadmap",
+    "notes": "Excel DA Step 12: Data visualisation in Python (Matplotlib & Seaborn) (Tier C)"
+  },
+  {
+    "video_id": "DA-R13A",
+    "video_source": "track_resource",
+    "step_number": 13,
+    "tier": "A",
+    "concept_id": "CONCEPT_DA_POWER_BI_BASICS",
+    "confidence": 1.0,
+    "verified": true,
+    "mapping_method": "excel_step_roadmap",
+    "notes": "Excel DA Step 13: Power BI basics (Tier A)"
+  },
+  {
+    "video_id": "DA-R13B",
+    "video_source": "track_resource",
+    "step_number": 13,
+    "tier": "B",
+    "concept_id": "CONCEPT_DA_POWER_BI_BASICS",
+    "confidence": 1.0,
+    "verified": true,
+    "mapping_method": "excel_step_roadmap",
+    "notes": "Excel DA Step 13: Power BI basics (Tier B)"
+  },
+  {
+    "video_id": "DA-R13C",
+    "video_source": "track_resource",
+    "step_number": 13,
+    "tier": "C",
+    "concept_id": "CONCEPT_DA_POWER_BI_BASICS",
+    "confidence": 1.0,
+    "verified": true,
+    "mapping_method": "excel_step_roadmap",
+    "notes": "Excel DA Step 13: Power BI basics (Tier C)"
+  },
+  {
+    "video_id": "DA-R14A",
+    "video_source": "track_resource",
+    "step_number": 14,
+    "tier": "A",
+    "concept_id": "CONCEPT_DA_DAX_MODELLING",
+    "confidence": 1.0,
+    "verified": true,
+    "mapping_method": "excel_step_roadmap",
+    "notes": "Excel DA Step 14: Data modelling & DAX (Power BI) (Tier A)"
+  },
+  {
+    "video_id": "DA-R14B",
+    "video_source": "track_resource",
+    "step_number": 14,
+    "tier": "B",
+    "concept_id": "CONCEPT_DA_DAX_MODELLING",
+    "confidence": 1.0,
+    "verified": true,
+    "mapping_method": "excel_step_roadmap",
+    "notes": "Excel DA Step 14: Data modelling & DAX (Power BI) (Tier B)"
+  },
+  {
+    "video_id": "DA-R14C",
+    "video_source": "track_resource",
+    "step_number": 14,
+    "tier": "C",
+    "concept_id": "CONCEPT_DA_DAX_MODELLING",
+    "confidence": 1.0,
+    "verified": true,
+    "mapping_method": "excel_step_roadmap",
+    "notes": "Excel DA Step 14: Data modelling & DAX (Power BI) (Tier C)"
+  },
+  {
+    "video_id": "DA-R15A",
+    "video_source": "track_resource",
+    "step_number": 15,
+    "tier": "A",
+    "concept_id": "CONCEPT_DA_TABLEAU",
+    "confidence": 1.0,
+    "verified": true,
+    "mapping_method": "excel_step_roadmap",
+    "notes": "Excel DA Step 15: Tableau (Tier A)"
+  },
+  {
+    "video_id": "DA-R15B",
+    "video_source": "track_resource",
+    "step_number": 15,
+    "tier": "B",
+    "concept_id": "CONCEPT_DA_TABLEAU",
+    "confidence": 1.0,
+    "verified": true,
+    "mapping_method": "excel_step_roadmap",
+    "notes": "Excel DA Step 15: Tableau (Tier B)"
+  },
+  {
+    "video_id": "DA-R15C",
+    "video_source": "track_resource",
+    "step_number": 15,
+    "tier": "C",
+    "concept_id": "CONCEPT_DA_TABLEAU",
+    "confidence": 1.0,
+    "verified": true,
+    "mapping_method": "excel_step_roadmap",
+    "notes": "Excel DA Step 15: Tableau (Tier C)"
+  },
+  {
+    "video_id": "DA-R16A",
+    "video_source": "track_resource",
+    "step_number": 16,
+    "tier": "A",
+    "concept_id": "CONCEPT_DA_STORYTELLING",
+    "confidence": 1.0,
+    "verified": true,
+    "mapping_method": "excel_step_roadmap",
+    "notes": "Excel DA Step 16: Data storytelling & dashboard design (Tier A)"
+  },
+  {
+    "video_id": "DA-R16B",
+    "video_source": "track_resource",
+    "step_number": 16,
+    "tier": "B",
+    "concept_id": "CONCEPT_DA_STORYTELLING",
+    "confidence": 1.0,
+    "verified": true,
+    "mapping_method": "excel_step_roadmap",
+    "notes": "Excel DA Step 16: Data storytelling & dashboard design (Tier B)"
+  },
+  {
+    "video_id": "DA-R16C",
+    "video_source": "track_resource",
+    "step_number": 16,
+    "tier": "C",
+    "concept_id": "CONCEPT_DA_STORYTELLING",
+    "confidence": 1.0,
+    "verified": true,
+    "mapping_method": "excel_step_roadmap",
+    "notes": "Excel DA Step 16: Data storytelling & dashboard design (Tier C)"
+  },
+  {
+    "video_id": "DA-R17A",
+    "video_source": "track_resource",
+    "step_number": 17,
+    "tier": "A",
+    "concept_id": "CONCEPT_DA_METRICS_AB_TEST",
+    "confidence": 1.0,
+    "verified": true,
+    "mapping_method": "excel_step_roadmap",
+    "notes": "Excel DA Step 17: Business metrics & A/B testing (Tier A)"
+  },
+  {
+    "video_id": "DA-R17B",
+    "video_source": "track_resource",
+    "step_number": 17,
+    "tier": "B",
+    "concept_id": "CONCEPT_DA_METRICS_AB_TEST",
+    "confidence": 1.0,
+    "verified": true,
+    "mapping_method": "excel_step_roadmap",
+    "notes": "Excel DA Step 17: Business metrics & A/B testing (Tier B)"
+  },
+  {
+    "video_id": "DA-R17C",
+    "video_source": "track_resource",
+    "step_number": 17,
+    "tier": "C",
+    "concept_id": "CONCEPT_DA_METRICS_AB_TEST",
+    "confidence": 1.0,
+    "verified": true,
+    "mapping_method": "excel_step_roadmap",
+    "notes": "Excel DA Step 17: Business metrics & A/B testing (Tier C)"
+  },
+  {
+    "video_id": "DA-R18A",
+    "video_source": "track_resource",
+    "step_number": 18,
+    "tier": "A",
+    "concept_id": "CONCEPT_DA_GIT_GITHUB",
+    "confidence": 1.0,
+    "verified": true,
+    "mapping_method": "excel_step_roadmap",
+    "notes": "Excel DA Step 18: Git & GitHub for portfolio (Tier A)"
+  },
+  {
+    "video_id": "DA-R18B",
+    "video_source": "track_resource",
+    "step_number": 18,
+    "tier": "B",
+    "concept_id": "CONCEPT_DA_GIT_GITHUB",
+    "confidence": 1.0,
+    "verified": true,
+    "mapping_method": "excel_step_roadmap",
+    "notes": "Excel DA Step 18: Git & GitHub for portfolio (Tier B)"
+  },
+  {
+    "video_id": "DA-R18C",
+    "video_source": "track_resource",
+    "step_number": 18,
+    "tier": "C",
+    "concept_id": "CONCEPT_DA_GIT_GITHUB",
+    "confidence": 1.0,
+    "verified": true,
+    "mapping_method": "excel_step_roadmap",
+    "notes": "Excel DA Step 18: Git & GitHub for portfolio (Tier C)"
   }
 ]
