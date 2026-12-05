@@ -342,7 +342,7 @@ CONSULTANCY_PROJECTS = [
     (11, "Dr. Rama Krushna Sabat", "₹ 4.2 Lakhs", "—", "—"),
     (12, "Dr. Partha Sarathi De", "₹ 0.6 Lakhs", "2020–21", "Indian Oil Corporation Ltd"),
     (13, "Prof. Brahma Deo", "₹ 44.1 Lakhs", "2019", "Deem Roll Tech. Ltd., Ahmedabad"),
-    (14, "Prof. Brahma Deo", "₹ 44 Lakhs", "2018–19", "Jindal Stainless Steel Ltd., Jajpur, Orissa"),
+    (14, "Prof. Brahma Deo", "₹ 44 Lakhs", "2018–19", "Jindal Stainless Steel Ltd."),
     (15, "Prof. Brahma Deo", "₹ 35.7 Lakhs", "2019–20", "TATA Steel Long Products Limited, Joda (Pradeep Phosphates Ltd)"),
     (16, "Prof. Brahma Deo", "₹ 13 Lakhs", "2017–18", "Tata Sponge Iron Ltd"),
     (17, "Dr. Soobhankar Pati", "₹ 0.3 Lakh", "2015", "Ganesh Sponge (P) Ltd")

@@ -29,6 +29,7 @@ Usage
 from __future__ import annotations
 
 import argparse
+import base64
 import getpass
 import os
 import re
@@ -46,10 +47,13 @@ DEFAULT_OUT = ROOT.parent / f"{TOP}.zip"   # outside the repo, so the archive ne
 DEMO = "demo/0000_demo.mp4"
 REQUIRED = ["report/0000_endterm_report.pdf", "product/0000_ux_design.pdf", "data/survey_summary.pdf"]
 
-INSTITUTE = re.compile(rb"bhubaneswar|bhubaneshwar|iit[ _-]?bbs|iitbbs|odisha|\bbbsr\b", re.I)
+# The institute's name, short forms and identifying place names, kept encoded so this script does not spell
+# out the very name it hides. tests/unit/test_no_institute_name.py holds the same value.
+_NAME_PATTERN = "Ymh1YmFuZXN3YXJ8Ymh1YmFuZXNod2FyfGJodWJuZXN3YXJ8aWl0WyBfLi1dKmJic3xpaXRiYnN8b2Rpc2hhfG9yaXNzYXxcYmJic3JcYnxcYmphdG5pXGJ8XGJhcmd1bFxi"
+INSTITUTE = re.compile(base64.b64decode(_NAME_PATTERN), re.I)
 SECRET = re.compile(rb"(?m)sk-[A-Za-z0-9]{20,}|AIza[0-9A-Za-z_-]{30,}|^\s*LLM_API_KEY\s*=\s*(?!your_|<)[^\s#]{8,}")
 EXCLUDED = re.compile(r"(^|/)(\.git|backups|\.claude|__pycache__|\.pytest_cache)(/|$)|(^|/)\.env$|(^|/)[^/]*\.env$")
-NAME_SCAN_SKIP = {"tests/unit/test_no_institute_name.py", "scripts/package_submission.py"}  # they hold the pattern itself
+NAME_SCAN_SKIP: set[str] = set()  # the pattern is encoded, so no file needs skipping
 
 
 def tracked_files(root: Path = ROOT) -> list[str]:
