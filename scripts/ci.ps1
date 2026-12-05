@@ -1,4 +1,4 @@
-﻿# ==============================================================================
+# ==============================================================================
 # CI Pipeline Script for Personalised Learning Buddy (PowerShell)
 # ==============================================================================
 $ErrorActionPreference = "Stop"
@@ -79,7 +79,7 @@ $network_violators = @()
 Get-ChildItem -Path "app" -Recurse -Filter "*.py" | ForEach-Object {
     if ($_.FullName -notmatch "client\.py") {
         $content = Get-Content $_.FullName -Raw
-        if ($content -match "import requests" -or $content -match "from requests" -or $content -match "urllib\.request" -or $content -match "import socket") {
+        if ($content -match "\bimport requests\b" -or $content -match "\bfrom requests\b" -or $content -match "urllib\.request" -or $content -match "\bimport socket\b") {
             $network_violators += $_.FullName
         }
     }

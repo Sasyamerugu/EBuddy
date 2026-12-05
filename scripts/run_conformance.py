@@ -193,13 +193,15 @@ def run_conformance_and_report():
             # Check 9: Profile-Specific Edge Assertions
             c9 = True
             if stu_id == "CONF_STU_EE_EDGE_BACKLOG":
-                backlog_items = [it for it in plan.items if "Backlog" in (it.reason.intent or "") or "BACKLOG" in it.item_id]
+                deg_plan = planner.generate_plan(student, goal, gaps, [], [], completed_course_ids=completed, horizon="degree")
+                backlog_items = [it for it in deg_plan.items if "Backlog" in (it.reason.intent or "") or "BACKLOG" in it.item_id]
                 c9 = len(backlog_items) > 0 and "EE2L003" in [it.course_id for it in backlog_items]
             elif stu_id == "CONF_STU_EE_EDGE_CGPA_CUTOFF":
                 minor_items = [it for it in plan.items if "Minor" in (it.reason.intent or "")]
                 explanation = [p for p in (plan.optional_overload_proposals or []) if "ineligible" in (p.get("status") or "") or "cutoff" in (p.get("reason") or "")]
                 c9 = (len(minor_items) == 0) and (len(explanation) > 0)
             elif stu_id == "CONF_STU_EE_EDGE_GOAL_PIVOT":
+                plan_power = planner.generate_plan(student, goal, gaps, [], [], completed_course_ids=completed, horizon="degree")
                 goal_sde = Goal(goal_id="GOAL_CROSS_SDE_DATA", name="SDE Goal", category="career", description="SDE", source_id="TEST")
                 reqs_sde = [
                     GoalRequirement(goal_id=goal_sde.goal_id, skill_id="SKILL_PROGRAMMING_DS", required_level=85.0, source_id="TEST"),
@@ -208,8 +210,8 @@ def run_conformance_and_report():
                     GoalRequirement(goal_id=goal_sde.goal_id, skill_id="SKILL_AI_ML", required_level=80.0, source_id="TEST")
                 ]
                 gaps_sde = gap_analyzer.analyze_gaps(goal_sde, reqs_sde, [])
-                plan_sde = planner.generate_plan(student, goal_sde, gaps_sde, [], [], completed_course_ids=completed)
-                power_courses = [it.course_id for it in plan.items if it.item_type == "course"]
+                plan_sde = planner.generate_plan(student, goal_sde, gaps_sde, [], [], completed_course_ids=completed, horizon="degree")
+                power_courses = [it.course_id for it in plan_power.items if it.item_type == "course"]
                 sde_courses = [it.course_id for it in plan_sde.items if it.item_type == "course"]
                 c9 = (power_courses != sde_courses)
             elif stu_id == "CONF_STU_EE_EDGE_CONFLICT":
