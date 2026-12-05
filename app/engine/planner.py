@@ -131,7 +131,14 @@ class Planner(IPlanner):
         for r in rows("minor_course.csv"):
             self.minor_courses.setdefault(r["minor_id"].strip(), []).append(r["course_id"].strip())
 
-        self._derive_first_year_requirements(rows("course_offering.csv"))
+        offerings = rows("course_offering.csv")
+        self._derive_first_year_requirements(offerings)
+        # odd / even semesters each course runs in (a course is only ever placed in a semester it is offered)
+        self.offering_parity: Dict[str, Set[str]] = {}
+        for o in offerings:
+            parity = (o.get("parity") or "").strip().lower()
+            if parity in ("odd", "even"):
+                self.offering_parity.setdefault((o.get("course_id") or "").strip(), set()).add(parity)
 
     def _derive_first_year_requirements(self, offerings: List[Dict[str, str]]):
         """
@@ -227,6 +234,11 @@ class Planner(IPlanner):
         if status == "verified":
             return True
         return include_assumed and status == "assumed_common_first_year"
+
+    def offered_in(self, course_id: str, sem: int) -> bool:
+        """True if the course runs in this semester's parity; a course with no recorded offering is not restricted."""
+        parity = self.offering_parity.get(course_id)
+        return not parity or ("odd" if sem % 2 else "even") in parity
 
     def mandatory_courses(self, prog_id: str, sem: int, fy_track: str = "A", include_assumed: bool = False) -> List[Dict[str, Any]]:
         return [r for r in self.requirement_rows(prog_id, sem, fy_track) if self._is_mandatory_row(r, include_assumed)]
@@ -677,6 +689,7 @@ class Planner(IPlanner):
         semesters = list(range(current_sem, FINAL_SEMESTER + 1)) if multi else [current_sem]
         sem_credits: Dict[int, float] = {}
         carry_over: List[str] = []          # mandatory courses deferred by the student's hard credit cap
+        term_wait: Dict[str, int] = {}      # backlog courses not offered in the term they fell due: course -> that term
         deferred_log: List[Dict[str, Any]] = []
         prog_ids_all = self.programme_course_ids(prog_id)
         future_mandatory: Set[str] = set()
@@ -745,8 +758,19 @@ class Planner(IPlanner):
             def fits_student_cap(cr: float) -> bool:
                 return student_cap is None or (credits + cr) <= student_cap + 1e-9
 
-            def schedule_missing_prereqs(dependent_cid: str):
-                """Uncleared prerequisites of a mandatory course are cleared first (deepest first)."""
+            def parity_word(cid: str) -> str:
+                return "/".join(sorted(self.offering_parity.get(cid, set()))) or "some"
+
+            def schedule_missing_prereqs(dependent_cid: str) -> List[str]:
+                """Uncleared prerequisites of a mandatory course are cleared first (deepest first).
+
+                If one of them does not run this semester, nothing is scheduled for this course and the
+                prerequisites that must wait are returned: the course cannot be taken ahead of them.
+                """
+                waiting = [pid for pid in self._get_prereq_chain(dependent_cid)
+                           if pid not in assigned and not self.offered_in(pid, sem)]
+                if waiting:
+                    return waiting
                 for pid in self._get_prereq_chain(dependent_cid):
                     if pid in assigned:
                         continue
@@ -755,6 +779,19 @@ class Planner(IPlanner):
                         pid, "PREREQ", f"Prerequisite Clearance for {dependent_cid}",
                         f"PREREQUISITE NOT CLEARED: {pid} ({p_title}) is required before {dependent_cid} and has not been completed. Scheduled ahead of {dependent_cid}.",
                         ["Satisfies prerequisite chain"], ph_core, prereq_for=[dependent_cid])
+                return []
+
+            def wait_for_term(cid: str, waiting: List[str]):
+                """Hold a course (and the prerequisites it is waiting for) until a semester they run in."""
+                for x in waiting + [cid]:
+                    term_wait.setdefault(x, sem)
+                    if multi and sem < FINAL_SEMESTER and x not in carry_over:
+                        carry_over.append(x)
+                if not (multi and sem < FINAL_SEMESTER):
+                    first = waiting[0]
+                    advisories.append(
+                        f"{cid} ({title_of(cid) or cid}) needs {first} ({title_of(first) or first}) first, which runs only in "
+                        f"{parity_word(first)} semesters, so neither is placed in Semester {sem}; clear {first} in Semester {sem + 1}.")
 
             # ---------------- PHASE 0: backlog clearance (current semester only) ----------------
             if is_current and current_sem > 1 and student.backlogs > 0:
@@ -765,7 +802,20 @@ class Planner(IPlanner):
                             continue
                         if any(alt in completed_set for alt in self.first_year_alternates.get(c, ())):
                             continue
-                        schedule_missing_prereqs(c)
+                        if not self.offered_in(c, sem):
+                            nxt = sem + 1
+                            term_wait[c] = sem
+                            if multi and nxt <= FINAL_SEMESTER:
+                                carry_over.append(c)
+                            else:
+                                advisories.append(
+                                    f"Backlog {c} ({title_of(c) or c}) runs only in {'odd' if nxt % 2 else 'even'} semesters, "
+                                    f"so it cannot be cleared in Semester {sem}; register for it in Semester {nxt}.")
+                            continue
+                        waiting = schedule_missing_prereqs(c)
+                        if waiting:
+                            wait_for_term(c, waiting)
+                            continue
                         if c in assigned:
                             continue
                         deps = self._dependents_of(c, future_mandatory)
@@ -780,8 +830,8 @@ class Planner(IPlanner):
 
             # ---------------- PHASE A: mandatory courses (+ carry-over from capped semesters) ----------------
             include_assumed = (sem <= 2)
-            raw_core: List[str] = list(carry_over)
-            carry_over = []
+            raw_core: List[str] = [c for c in carry_over if self.offered_in(c, sem)]
+            carry_over = [c for c in carry_over if not self.offered_in(c, sem)]
             core_rows: Dict[str, Dict[str, Any]] = {}
             for r in self.mandatory_courses(prog_id, sem, fy_track, include_assumed=include_assumed):
                 cid = (r.get("course_id") or "").strip()
@@ -801,9 +851,15 @@ class Planner(IPlanner):
                 if multi and (blocked or not fits_student_cap(cr)) and sem < FINAL_SEMESTER:
                     # Student's own credit cap is HARD: defer the mandatory course instead of breaching it.
                     carry_over.append(cid)
-                    deferred_log.append({"course_id": cid, "from_semester": sem, "credits": cr})
+                    if blocked and any(pq in term_wait for pq in self._get_prereq_chain(cid) if pq in carry_over):
+                        term_wait.setdefault(cid, sem)   # waiting for a prerequisite's term, not for credit room
+                    else:
+                        deferred_log.append({"course_id": cid, "from_semester": sem, "credits": cr})
                     continue
-                schedule_missing_prereqs(cid)
+                waiting = schedule_missing_prereqs(cid)
+                if waiting:
+                    wait_for_term(cid, waiting)
+                    continue
                 if cid in assigned:
                     continue
                 req_row = core_rows.get(cid, {})
@@ -818,14 +874,27 @@ class Planner(IPlanner):
                     why += (" [ASSUMED: institute common first-year core taken from the EE curriculum document; the MME document "
                             "omits Sem I-II - confirm with the Academic Section.]")
                     compliance.append("[WARNING: draft_for_review] First-year common core assumed for MME (source gap)")
-                if any(d["course_id"] == cid for d in deferred_log):
+                if cid in term_wait and cid not in core_rows:
+                    if not self.offered_in(cid, term_wait[cid]):
+                        why = (f"{cid} ({c_title}) runs only in {parity_word(cid)} semesters, so it moved from Semester "
+                               f"{term_wait[cid]} to Semester {sem}, the next semester it is offered.")
+                    else:
+                        why = (f"{cid} ({c_title}) moved from Semester {term_wait[cid]} to Semester {sem}: a course it needs first "
+                               f"was not offered in Semester {term_wait[cid]}, and it is never taken before that course.")
+                    compliance = ["Mandatory course kept in the plan", "Semester offering (odd / even) respected"]
+                elif any(d["course_id"] == cid for d in deferred_log):
                     origin = next(d["from_semester"] for d in deferred_log if d["course_id"] == cid)
                     why += f" Deferred from Semester {origin} to respect your stated credit limit of {student_cap:.1f}."
                     compliance.append("Deferred to honour student-stated credit cap (hard constraint)")
                 c_skills = self.course_skills.get(cid, [])
                 if any(s in conflicted_skills for s in c_skills):
                     why += " [CONFLICT: Interest vs Evidence] Student has high interest/aspiration, but diagnostic evidence indicates foundational gaps (<40). Scheduled foundational bridge before advanced coursework."
-                add_course(cid, "CORE", f"Branch Core Degree Requirement ({prog_id})", why, compliance, ph_core)
+                if cid in term_wait and cid not in core_rows:
+                    # an uncleared earlier course placed in the next semester it runs: still a backlog for the student
+                    add_course(cid, "BACKLOG", "Backlog Core Clearance Prioritized", why, compliance, ph_core,
+                               prereq_for=self._dependents_of(cid, future_mandatory))
+                else:
+                    add_course(cid, "CORE", f"Branch Core Degree Requirement ({prog_id})", why, compliance, ph_core)
 
             # ---------------- PHASE B: elective slots ----------------
             for r in self.slot_rows(prog_id, sem):
@@ -852,6 +921,8 @@ class Planner(IPlanner):
 
                 allowed: List[str] = []
                 for c in candidates:
+                    if not self.offered_in(c, sem):
+                        continue
                     if c in avoid_courses:
                         note_proposal("AVOID", c, "Matches student-stated avoid constraint. Placed in optional proposal requiring student approval.")
                         continue
@@ -928,7 +999,7 @@ class Planner(IPlanner):
 
             # ---------------- PHASE C: minor (optional, eligibility gated) ----------------
             if sem >= 5:
-                minor_candidates = [c for c in self.minor_courses.get(minor_id, []) if c not in assigned]
+                minor_candidates = [c for c in self.minor_courses.get(minor_id, []) if c not in assigned and self.offered_in(c, sem)]
                 for c in list(minor_candidates):
                     if c in avoid_courses:
                         note_proposal("AVOID", c, "Matches student-stated avoid constraint. Placed in optional proposal requiring student approval.")
@@ -989,11 +1060,13 @@ class Planner(IPlanner):
             sem_credits[sem] = round(credits, 1)
             if multi and sem == FINAL_SEMESTER and carry_over:
                 for cid in carry_over:
-                    note_proposal(
-                        "BEYOND_HORIZON", cid,
-                        (f"Mandatory course {cid} cannot be placed by Semester {FINAL_SEMESTER} within your stated credit limit of {student_cap:.1f}. "
-                         f"Raise the cap for one semester or discuss an extended timeline with your Faculty Advisor."),
-                        status="unachievable_explanation")
+                    if cid in term_wait or student_cap is None:
+                        msg = (f"Mandatory course {cid} runs only in {'/'.join(sorted(self.offering_parity.get(cid, set())))} semesters and "
+                               f"cannot be placed by Semester {FINAL_SEMESTER}. Discuss an extended timeline with your Faculty Advisor.")
+                    else:
+                        msg = (f"Mandatory course {cid} cannot be placed by Semester {FINAL_SEMESTER} within your stated credit limit of {student_cap:.1f}. "
+                               f"Raise the cap for one semester or discuss an extended timeline with your Faculty Advisor.")
+                    note_proposal("BEYOND_HORIZON", cid, msg, status="unachievable_explanation")
 
         # Fallback for programmes with no curriculum rows at all: plan from skill gaps
         if not any(self.prog_requirements.get((prog_id, s)) for s in range(1, FINAL_SEMESTER + 1)):

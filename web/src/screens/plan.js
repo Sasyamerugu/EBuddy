@@ -125,6 +125,7 @@ const CHECK_NAMES = {
   course_existence: 'Every course is in the catalogue', resource_existence: 'Every resource exists',
   prerequisites: 'Prerequisites in order', no_duplicate_mastery: 'Nothing you have mastered repeats',
   student_credit_cap: 'Your own credit cap', student_weekly_hours: 'Fits your weekly hours',
+  semester_offering: 'Offered in that semester', student_not_together: 'Kept apart as you asked',
   RULE_SEM_CREDIT_CAP_REGULAR: 'Semester credit cap', RULE_SEM_CREDIT_CAP_PROBATION: 'Probation credit cap',
   RULE_MINOR_ELIGIBILITY: 'Minor eligibility', RULE_ONLINE_CREDIT_NPTEL: 'Online (NPTEL) credit limit',
 };
