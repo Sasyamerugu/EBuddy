@@ -137,11 +137,12 @@ These are built and agreed. Keep them unless the PS requires otherwise.
 **Welcome page (`#welcome`)**
 - **Top bar:** logo, two page links (How it works, Career paths), Calm, and light/dark. Its "Open my plan" button appears only after the hero's own button has scrolled away.
 - **Hero:** the headline's second line types itself and cycles through "Your pace.", "Your goal." and "Your mood.". Under the buttons, a loop strip (Assess, Plan, Learn, Practise, Adapt, Prove) lights the step being shown.
-- **Mochi's stage:** a solid cobalt panel frames Mochi, placed from Mochi's resting position every frame. On its corners sit the four steps a new student goes through: 1 Check my level, 2 Your plan, 3 Adapt, 4 Prove it. Dashed lines run from Mochi to the cards. The steps take turns; Mochi types what the current step does in a message card, after a short "thinking" pause.
+- **Mochi's stage:** a solid cobalt panel frames Mochi, placed from Mochi's resting position every frame. Only Mochi's own message card sits beside the figure: it types what each step of the loop does, after a short "thinking" pause, while the loop strip under the buttons lights the same step. No step cards or lines around the figure: the page below explains the steps.
 - **The stage travels with Mochi:** cobalt in the hero, the lit step's colour in How it works, dark in the career deck (where the page takes each path's colour and the path number slides in), mint at the end. Colour changes are flat cross-fades.
 - **Mochi's controls** (Say hi, Colour, Personalise) sit in one toolbar docked under the figure. The figure itself stays exactly as designed.
 - **How it works:** the four rows light up in turn, each in its own colour, with a bar running along the lit row. After the last one the page moves on to the career paths, under the rule in §4.
-- **Career deck:** one pinned, stacked deck of the eight paths. Scrolling, the arrow keys or the index brings the next card forward.
+- **Career deck:** one pinned, stacked deck of the eight paths. Scrolling, the arrow keys or the index brings the next card forward. Each card stays light: title, one line, three points, a single "N goals you can pick" line that opens on a tap, Start on this path, and a star to pin it.
+- **Closing section:** no frame around Mochi; the page itself turns mint and the figure stands on it.
 - **Phones:** Mochi above the words; no panel, cards or loop strip.
 
 **Flow into the app**
@@ -152,7 +153,7 @@ These are built and agreed. Keep them unless the PS requires otherwise.
 
 **Resources (Learn & practise)**
 - Show every resource the curated knowledge base holds; never cap or trim a list. Grouping is allowed only with explicit tags (skill, track phase, tier, course, "also for" another skill), never by dropping rows.
-- Course tiles list the main lecture link and every alternative. Track students see their level's picks, the same steps at other levels, and a "Whole track" tab with every phase's resources. Every student gets "Resources for your goal skills": each goal skill, weakest first, with its track, roadmap and course resources.
+- Course tiles list the main lecture link and every alternative. Track students see their level's picks, the same steps at other levels, and a "Whole track" tab with every phase's resources. Every student gets "Resources for your goal skills": each goal skill, weakest first, with its track, roadmap and course resources, grouped by source (track phase or course) under a small heading with a count, so each row is just a title and a provider with a compact tick.
 
 **Mood**
 - Mood is decoration only: it changes the companion's face and nothing else. No scores or meters, no claims about pacing, CGPA or stress, and it never switches calm mode on. Calm mode is its own explicit switch.

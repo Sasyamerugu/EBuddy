@@ -1420,3 +1420,54 @@ html[data-calm="on"] .ld-caret { display: none; }
 .choice-row .choice:not(.sem):not(.goal).on::before { border-color: var(--on-ink); background: var(--ink-block); box-shadow: inset 0 0 0 4px var(--ink-block), inset 0 0 0 10px var(--on-ink); }
 .choice-row .choice:not(.sem):not(.goal) strong { font-size: 1rem; line-height: 1.2; }
 .choice-row .choice:not(.sem):not(.goal) span { font-size: 0.84rem; line-height: 1.3; }
+
+/* ===================================================================
+ * RESOURCE LISTS THAT BREATHE
+ * Each skill's links are grouped by where they come from (a track phase, a course); the source is said once as a
+ * small heading with a count, so a row is just a title and a provider. "Mark as done" is a compact tick here.
+ * =================================================================== */
+.sr-group { margin-top: 12px; }
+.sr-group + .sr-group { margin-top: 20px; }
+.sr-src { display: flex; align-items: baseline; flex-wrap: wrap; gap: 4px 8px; padding-bottom: 8px; margin-bottom: 4px; border-bottom: 1.5px solid var(--text-main); }
+.sr-src-name { font-family: var(--font-mono); font-size: 0.66rem; font-weight: 800; letter-spacing: 0.08em; text-transform: uppercase; color: var(--text-main); line-height: 1.4; }
+.sr-src .sr-plan { font-size: 0.72rem; font-weight: 700; padding: 1px 8px; border-radius: 999px; background: color-mix(in oklab, var(--sk, var(--s-personalise)) 30%, var(--bg-surface)); color: var(--text-main); }
+.sr-src-n { margin-left: auto; font-family: var(--font-mono); font-size: 0.66rem; font-weight: 800; color: var(--text-muted); }
+.sr-row { padding: 12px 0; align-items: center; }
+.sr-list > .sr-row:first-child { padding-top: 8px; }
+.sr-title { font-size: 0.9rem; line-height: 1.35; }
+.sr-meta { margin-top: 2px; font-size: 0.76rem; color: var(--text-muted); }
+/* the tick alone inside resource lists; the label stays for screen readers through the title */
+.sr-row .done-btn { width: 34px; height: 34px; min-height: 0; padding: 0; justify-content: center; border-radius: 999px; }
+.sr-row .done-btn .done-txt { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+.sr-row .done-btn .done-tick { margin: 0; }
+.sr-row .done-btn { position: relative; }
+
+/* ===================================================================
+ * CAREER CARD, LIGHTER
+ * The card leads with the path: title, one line, three points, then a single quiet line for the goals that opens on
+ * a tap, the start button and a star to pin it. No extra panels.
+ * =================================================================== */
+.ld-goals { display: block; margin: 4px 0 12px; }
+.ld-goals-dd { border-top: 1.5px solid var(--ld-line, var(--border-color)); }
+.ld-goals-dd > summary { list-style: none; display: flex; align-items: center; justify-content: space-between; gap: 8px; padding: 12px 0 4px; cursor: pointer;
+  font-family: var(--font-mono); font-size: 0.7rem; font-weight: 800; letter-spacing: 0.1em; text-transform: uppercase; color: var(--ld-mute, var(--text-muted)); }
+.ld-goals-dd > summary::-webkit-details-marker { display: none; }
+.ld-goals-dd > summary i { font-style: normal; transition: transform var(--t-state) var(--ease-snap); }
+.ld-goals-dd[open] > summary i { transform: scaleY(-1); }
+.ld-goals-dd > summary:hover { color: var(--ld-ink, var(--text-main)); }
+.ld-goals-list { display: flex; flex-wrap: wrap; gap: 8px; padding-top: 8px; }
+.ld-pin-btn { width: 44px; height: 44px; min-height: 0; padding: 0; display: grid; place-items: center; border-radius: 999px; font-size: 1.1rem; line-height: 1; }
+.ld-pin-btn.on { background: var(--ld-ink, var(--ink)); color: var(--pc, var(--s-assess)); border-color: var(--ld-ink, var(--ink)); }
+.ld-deck-body > p { margin-bottom: 8px; }
+.ld-points li { padding: 8px 0; }
+.ld-points li:hover { background: none; transform: none; }
+/* compact tick: a faint tick says what it does; done = solid mastery fill */
+.sr-row .done-btn .done-tick { width: auto; height: auto; border: 0; background: none; color: var(--text-muted); font-size: 0.9rem; font-weight: 900; }
+.sr-row .done-btn:hover { border-color: var(--text-main); }
+.sr-row .done-btn:hover .done-tick { color: var(--text-main); }
+.sr-row .done-btn.on { background: var(--s-mastery); border-color: var(--s-mastery); }
+.sr-row .done-btn.on .done-tick { background: none; color: var(--ink); }
+
+/* the closing section: no frame around the companion; the whole page has turned mint, so it stands on the page */
+.landing[data-sec="end"] .ld-hero-panel { opacity: 0; box-shadow: none; }
+.landing[data-sec="end"] .ld-stage { background-color: color-mix(in oklab, var(--s-mastery) 22%, var(--bg-page)); }

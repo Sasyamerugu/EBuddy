@@ -58,16 +58,26 @@ const skillResCard = (g) => {
   const [label, tone] = SKILL_STATUS[g.status] || ['Not started', 'neutral'];
   const req = Math.round(g.required_level || 0); const lvl = Math.round(g.estimated_level || 0);
   const pct = req ? Math.min(100, Math.round((100 * lvl) / req)) : 0;
+  // rows carry only what differs from row to row; where they come from is said once, as the group's heading
   const row = (r) => `<li class="sr-row${doneScope(`res:${r.url || r.title}`)}">
-      <div class="sr-main"><div>${r.url ? link(r.url, r.title) : `<strong>${esc(r.title)}</strong> ${badge('not confirmed yet', 'warning')}`}</div>
-        <div class="small muted">${esc(r.provider || '')}${r.via_course_id ? ` · from ${esc(r.via_display_code || r.via_course_id)} ${esc(r.via_course_title || '')}` : ''}${r.via_track_phase ? ` · ${esc(r.via_track_phase)}` : ''}${r.tier ? ` · ${['A', 'B', 'C'].includes(r.tier) ? `Tier ${esc(r.tier)}` : esc(codeLabel(r.tier))}` : ''}${r.in_your_plan && r.plan_semester ? ` · <span class="sr-plan">in your plan, Sem ${r.plan_semester}</span>` : ''}</div>
+      <div class="sr-main"><div class="sr-title">${r.url ? link(r.url, r.title) : `<strong>${esc(r.title)}</strong> ${badge('not confirmed yet', 'warning')}`}</div>
+        <div class="sr-meta">${esc(r.provider || '')}${r.tier ? ` · ${['A', 'B', 'C'].includes(r.tier) ? `Tier ${esc(r.tier)}` : esc(codeLabel(r.tier))}` : ''}</div>
         ${(r.also_for || []).length ? `<div class="sr-tags">${r.also_for.map((n) => `<span class="chip chip-long">also ${esc(n)}</span>`).join('')}</div>` : ''}</div>
       ${doneBtn(`res:${r.url || r.title}`, r.title)}</li>`;
+  const groups = [];
+  g.resources.forEach((r) => {
+    const key = r.via_track_phase || (r.via_course_id ? `${r.via_display_code || r.via_course_id} ${r.via_course_title || ''}`.trim() : 'Tagged with this skill');
+    let grp = groups.find((x) => x.key === key);
+    if (!grp) { grp = { key, plan: r.in_your_plan && r.plan_semester ? r.plan_semester : null, rows: [] }; groups.push(grp); }
+    grp.rows.push(r);
+  });
+  const groupHtml = (grp) => `<div class="sr-group"><div class="sr-src"><span class="sr-src-name">${esc(grp.key)}</span>${grp.plan ? `<span class="sr-plan">in your plan · Sem ${grp.plan}</span>` : ''}<span class="sr-src-n">${grp.rows.length}</span></div>
+    <ul class="sr-list">${grp.rows.map(row).join('')}</ul></div>`;
   return `<article class="card sr-card st-${esc(g.status || 'no_evidence')}${g.status === 'demonstrated' ? ' is-proven' : ''}">
     <div class="sr-head"><h4>${esc(g.skill_name)}</h4>${badge(label, tone)}</div>
     ${req ? `<div class="sr-level"><div class="progress" role="progressbar" aria-valuemin="0" aria-valuemax="100" aria-valuenow="${pct}" aria-label="${esc(g.skill_name)}: level ${lvl} of ${req} needed"><span style="width:${pct}%"></span></div>
       <span class="small muted">level ${lvl} of ${req} needed</span></div>` : ''}
-    ${g.resources.length ? `<div class="small muted">${plural(g.resources.length, 'resource')}</div><ul class="sr-list">${g.resources.map(row).join('')}</ul>`
+    ${g.resources.length ? `<div class="small muted">${plural(g.resources.length, 'resource')} from ${plural(groups.length, 'source')}</div>${groups.map(groupHtml).join('')}`
       : '<p class="small muted">No resource in the knowledge base teaches this skill yet.</p>'}
   </article>`;
 };

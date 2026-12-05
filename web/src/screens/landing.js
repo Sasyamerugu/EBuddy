@@ -63,7 +63,7 @@ const LOOK_NAMES = Object.fromEntries(LOOKS.map((k) => [k, BUDDY_PALETTES[k].nam
 // the six stages of the loop, in the colours the app uses for them
 const LOOP_STRIP = [['assess', 'Assess'], ['personalise', 'Plan'], ['learn', 'Learn'], ['practise', 'Practise'], ['adapt', 'Adapt'], ['mastery', 'Prove']];
 // which proof card in the hero shows which stage, in the order the loop runs
-const PROOF_ORDER = ['assess', 'personalise', 'adapt', 'mastery'];
+const PROOF_ORDER = ['assess', 'personalise', 'adapt', 'mastery'];   // the order Mochi talks through the loop
 
 let active = null;
 
@@ -94,7 +94,6 @@ export function renderLanding(container, state, navigate) {
         <i class="ld-spark" style="--x:62%;--y:7%;--d:2.2s"></i><i class="ld-spark small" style="--x:30%;--y:80%;--d:.6s"></i>
         <b class="ld-panel-num" id="ld-panel-num">01</b>
       </div>
-      <svg class="ld-wires" id="ld-wires" aria-hidden="true"></svg>
       <div class="ld-bubble" id="ld-bubble" hidden>Hi, I'm ${esc(prefs.name)}!</div>
       <div class="ld-load" id="ld-load">Waking up ${esc(prefs.name)}…</div>
     </div>
@@ -125,31 +124,8 @@ export function renderLanding(container, state, navigate) {
       </div>
     </div>
 
-    <!-- the hero's corners: the four steps a new student goes through, in loop order -->
+    <!-- the hero: only the companion's own message sits by the figure; the steps are explained further down -->
     <div class="ld-proof" id="ld-proof" aria-hidden="true">
-      <div class="ld-pf" data-pf="assess" style="--c:var(--s-assess)">
-        <span class="ld-pf-tab">1 · Check my level</span>
-        <b>See where you stand</b>
-        <span class="ld-pf-bar"><i style="width:58%"></i><em style="left:80%"></em></span>
-        <small>A short quiz: your level, and the level your goal needs</small>
-      </div>
-      <div class="ld-pf" data-pf="personalise" style="--c:var(--s-personalise);--on:var(--cream)">
-        <span class="ld-pf-tab">2 · Your plan</span>
-        <b>Every semester, to graduation</b>
-        <small class="ld-pf-ok">✓ Prerequisites in order</small>
-        <small class="ld-pf-ok">✓ Offered in that semester</small>
-        <small class="ld-pf-ok">✓ Within your credit cap</small>
-      </div>
-      <div class="ld-pf" data-pf="adapt" style="--c:var(--s-adapt)">
-        <span class="ld-pf-tab">3 · Adapt</span>
-        <b>A quiz goes badly?</b>
-        <small>Your plan changes, and tells you why</small>
-      </div>
-      <div class="ld-pf" data-pf="mastery" style="--c:var(--s-mastery)">
-        <span class="ld-pf-tab">4 · Prove it</span>
-        <b>Learning → Proven</b>
-        <small>A timed test turns a skill into proof</small>
-      </div>
       <div class="ld-say" id="ld-say">
         <p><b id="ld-say-name">${esc(prefs.name)}:</b> <span id="ld-say-text"></span><span class="ld-caret" aria-hidden="true"></span></p>
         <span class="ld-say-dots" aria-hidden="true"><i></i><i></i><i></i></span>
@@ -284,7 +260,7 @@ export function renderLanding(container, state, navigate) {
                             <div class="ld-goals" data-goals="${esc(p.family)}"></div>
               <div class="ld-card-foot">
                 <button type="button" class="ld-btn solid small" data-path-start="${esc(p.family)}">Start on this path →</button>
-                <button type="button" class="ld-pin-btn ${prefs.pinnedPath === p.family ? 'on' : ''}" data-pin-family="${esc(p.family)}">${prefs.pinnedPath === p.family ? `★ ${esc(prefs.name)}'s Pick` : `☆ Pin to ${esc(prefs.name)}`}</button>
+                <button type="button" class="ld-pin-btn ${prefs.pinnedPath === p.family ? 'on' : ''}" data-pin-family="${esc(p.family)}" aria-pressed="${prefs.pinnedPath === p.family}" title="${prefs.pinnedPath === p.family ? `${esc(prefs.name)}'s pick` : `Pin to ${esc(prefs.name)}`}" aria-label="${prefs.pinnedPath === p.family ? `${esc(prefs.name)}'s pick` : `Pin to ${esc(prefs.name)}`}">${prefs.pinnedPath === p.family ? '★' : '☆'}</button>
               </div>
             </div>
           </article>`).join('')}
@@ -409,21 +385,9 @@ export function renderLanding(container, state, navigate) {
       const fam = el.dataset.goals;
       const list = [...goalsCache.values()].filter((g) => g.family === fam);
       if (!list.length) { el.innerHTML = ''; return; }
-      const visible = list.slice(0, 3);
-      const extra = list.slice(3);
-      el.innerHTML = `
-        <span class="ld-goals-cap">${list.length === 1 ? 'Goal' : 'Goals'} you can pick</span>
-        ${visible.map((g) => `<span class="ld-chip" title="${esc(g.description || '')}">${esc(g.name)}${g.branches.length === 1 ? ` <small>${g.branches[0]}</small>` : ''}</span>`).join('')}
-        ${extra.length ? `<button type="button" class="ld-chip ld-chip-more" title="${esc(extra.map((x) => x.name).join(', '))}">+${extra.length} more</button>` : ''}
-      `;
-      const moreBtn = el.querySelector('.ld-chip-more');
-      if (moreBtn) {
-        moreBtn.addEventListener('click', (e) => {
-          e.stopPropagation();
-          el.innerHTML = `<span class="ld-goals-cap">Goals you can pick</span>` +
-            list.map((g) => `<span class="ld-chip" title="${esc(g.description || '')}">${esc(g.name)}${g.branches.length === 1 ? ` <small>${g.branches[0]}</small>` : ''}</span>`).join('');
-        });
-      }
+      // one quiet line; the goals open on a tap, so the card leads with the path, not a list
+      el.innerHTML = `<details class="ld-goals-dd"><summary><span>${list.length} ${list.length === 1 ? 'goal' : 'goals'} you can pick</span><i aria-hidden="true">▾</i></summary>
+        <div class="ld-goals-list">${list.map((g) => `<span class="ld-chip" title="${esc(g.description || '')}">${esc(g.name)}${g.branches.length === 1 ? ` <small>${g.branches[0]}</small>` : ''}</span>`).join('')}</div></details>`;
     });
   }
 
@@ -446,7 +410,10 @@ export function renderLanding(container, state, navigate) {
       const fam = btn.dataset.pinFamily;
       const on = prefs.pinnedPath === fam;
       btn.classList.toggle('on', on);
-      btn.textContent = on ? `★ ${prefs.name}'s Pick` : `☆ Pin to ${prefs.name}`;
+      btn.textContent = on ? '★' : '☆';
+      btn.setAttribute('aria-pressed', String(on));
+      btn.title = on ? `${prefs.name}'s pick` : `Pin to ${prefs.name}`;
+      btn.setAttribute('aria-label', btn.title);
     });
 
     if (sections[0]) sections[0].dataset.look = prefs.look;
@@ -734,12 +701,10 @@ export function renderLanding(container, state, navigate) {
   }
 
   // the hero's colour panel frames the companion (it follows the figure's resting place, not its float),
-  // and the four proof cards sit on the panel's corners, outside the figure's round body
+  // and the companion's message sits beside it, clear of the words and the figure's round body
   const heroPanel = root.querySelector('#ld-hero-panel');
   const proof = root.querySelector('#ld-proof');
-  const proofCards = PROOF_ORDER.map((k) => proof.querySelector(`[data-pf="${k}"]`));
   const say = root.querySelector('#ld-say');
-  const wires = root.querySelector('#ld-wires');
   let lastFrame = '', copyRight = 0;
   // the right edge of the hero's words, so the panel and cards never sit on them
   function measureCopy() {
@@ -780,8 +745,7 @@ export function renderLanding(container, state, navigate) {
     heroPanel.classList.toggle('placed', !narrow() && right - left > 160);
     const showCards = atHero && !narrow() && r > 150;
     proof.classList.toggle('placed', showCards);
-    wires.classList.toggle('placed', showCards);
-    if (!showCards) { wires.innerHTML = ''; return; }
+    if (!showCards) return;
     // the figure's outline (body and ears), as an ellipse a little wider than it is tall
     const cy = c.y - r * 0.02;
     const clearOfFigure = (x0, y0, x1, y1) => {
@@ -805,24 +769,12 @@ export function renderLanding(container, state, navigate) {
       taken.push([at[0], at[1], at[0] + w, at[1] + h]);
       return [at[0] + w / 2, at[1] + h / 2];
     };
-    const [assess, plan, adapt, prove] = proofCards;
+    // one speech card, beside the head first (it reads as the companion talking), else under the figure
     const outward = (k) => (w) => right - w * k;
-    const atTop = (h) => Math.max(76, top - h * 0.45), atFoot = (h) => barY - 16 - h;
-    const ends = [
-      place(assess, [[() => left + 20, atTop]]),
-      place(plan, [[outward(0.62), atTop], [outward(0.4), atTop], [outward(0.2), atTop]]),
-      place(prove, [[outward(0.62), atFoot], [outward(0.4), atFoot], [outward(0.2), atFoot]]),
-      place(adapt, [[() => left + 20, atFoot]])
-    ];
+    const atTop = (h) => Math.max(76, top - h * 0.3), atFoot = (h) => barY - 16 - h;
     const mid = (k) => (w) => c.x - w / 2 + k;
-    // between the two bottom cards when both are there, else under the figure
-    const foot = taken.filter(([, b0]) => b0 > c.y);
-    const gapL = foot.length === 2 ? Math.min(foot[0][2], foot[1][2]) : 0, gapR = foot.length === 2 ? Math.max(foot[0][0], foot[1][0]) : 0;
-    say.style.width = `${gapR - gapL >= 196 ? Math.min(232, gapR - gapL - 16) : 216}px`;
-    const gap = gapR - gapL >= 196 ? [(gapL + gapR) / 2] : [];
-    place(say, [...gap.map((g) => [(w) => g - w / 2, atFoot]), [mid(0), atFoot], [mid(80), atFoot], [mid(-80), atFoot], [mid(150), atFoot], [() => left + 20, atFoot], [outward(0.62), atFoot]]);
-    // dashed lines from the figure to each card it talks about (drawn under the figure, so they start at its edge)
-    wires.innerHTML = ends.filter(Boolean).map(([x, y]) => `<path d="M${Math.round(c.x)} ${Math.round(cy)} L${Math.round(x)} ${Math.round(y)}"/>`).join('');
+    say.style.width = '248px';
+    place(say, [[outward(0.7), atTop], [outward(0.45), atTop], [mid(0), atFoot], [mid(80), atFoot], [mid(-80), atFoot], [() => left + 20, atFoot]]);
   }
 
   // the loop runs in the hero: each step card takes its turn, the strip under the buttons follows it,
@@ -858,7 +810,6 @@ export function renderLanding(container, state, navigate) {
   let loopStep = 0;
   function stepLoop() {
     const k = PROOF_ORDER[loopStep % PROOF_ORDER.length];
-    proofCards.forEach((el) => el.classList.toggle('on', el.dataset.pf === k));
     loopItems.forEach((li) => li.classList.toggle('on', li.dataset.loop === k));
     clearTimeout(sayWait);
     if (still()) { say.classList.remove('thinking'); sayText.set(SAY[k]); return; }
