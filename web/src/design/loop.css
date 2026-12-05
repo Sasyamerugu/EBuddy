@@ -922,7 +922,8 @@ html[data-calm="on"] *, html[data-calm="on"] *::before, html[data-calm="on"] *::
   animation-duration: 1ms !important; animation-iteration-count: 1 !important; animation-delay: 0ms !important;
   transition-duration: 1ms !important; transition-delay: 0ms !important; scroll-behavior: auto !important;
 }
-html[data-calm="on"] .ld-ticker > div { animation: none !important; }
+/* the banner keeps drifting in calm mode, at half speed: slow, steady motion, no jumps */
+html[data-calm="on"] .ld-ticker > div { animation: ld-ticker 64s linear infinite !important; animation-duration: 64s !important; animation-iteration-count: infinite !important; }
 #ld-calm[aria-pressed="true"] { background: var(--s-mastery); color: var(--ink); border-color: var(--ink); }
 /* phones: the bottom sheet sits on a hard ink rule instead of an offset that would fall off screen */
 @media (max-width: 860px) { .landing .ld-custom-popover { box-shadow: 0 -4px 0 var(--ld-ink); } }
@@ -1471,3 +1472,20 @@ html[data-calm="on"] .ld-caret { display: none; }
 /* the closing section: no frame around the companion; the whole page has turned mint, so it stands on the page */
 .landing[data-sec="end"] .ld-hero-panel { opacity: 0; box-shadow: none; }
 .landing[data-sec="end"] .ld-stage { background-color: color-mix(in oklab, var(--s-mastery) 22%, var(--bg-page)); }
+
+/* ===================================================================
+ * LOGO: BUBBLE E
+ * The mark is an image (web/assets/logo-mark.svg), so no fill, border or letter styling applies to it; the
+ * wordmark's E takes the mark's red. Hover lifts it slightly, never turns it.
+ * =================================================================== */
+.brand-mark.brand-logo { display: block; flex: none; width: 40px; height: 40px; padding: 0; background: none; border: 0; border-radius: 0; box-shadow: none; object-fit: contain; }
+.ld-brand .brand-mark.brand-logo { width: 34px; height: 34px; }
+.wm-e { color: #E8140A; }
+:root[data-theme="dark"] .wm-e { color: #FF4A3D; }
+
+/* the colour panel frames the companion in the opening hero only; further down it stands on the page itself,
+   and the page takes the colour instead (the step's colour in How it works, the path's in the deck, mint at the end) */
+.landing:not([data-sec="hero"]) .ld-hero-panel { background: none !important; border-color: transparent !important; box-shadow: none !important; }
+.landing:not([data-sec="hero"]) .ld-hero-panel .ld-spark { opacity: 0; }
+.landing[data-sec="end"] .ld-hero-panel { opacity: 1; }
+.landing[data-sec="how"] .ld-stage { background-color: color-mix(in oklab, var(--step-c, var(--s-assess)) 18%, var(--bg-page)); transition: background-color 600ms ease; }

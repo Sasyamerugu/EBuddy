@@ -100,8 +100,8 @@ export function renderLanding(container, state, navigate) {
 
     <header class="ld-top">
       <a class="ld-brand" href="#welcome" aria-label="Ebuddy home">
-        <span class="brand-mark" aria-hidden="true">E</span>
-        <span>Ebuddy</span>
+        <img class="brand-mark brand-logo" src="./assets/logo-mark.svg" alt="" aria-hidden="true">
+        <span><span class="wm-e">E</span>buddy</span>
         <span class="ld-buddy-tag" id="ld-top-buddy-name">${esc(prefs.name)}</span>
       </a>
       <nav class="ld-links" aria-label="On this page">

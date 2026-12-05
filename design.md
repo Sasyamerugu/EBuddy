@@ -134,6 +134,9 @@ A short summary: what changed (screens and files), which PS requirements it cove
 
 These are built and agreed. Keep them unless the PS requires otherwise.
 
+**Logo**
+- Bubble E: a red chat bubble holding a white E, with an ink dot for the goal (`web/assets/logo-mark.svg`, also the tab icon). The wordmark is "Ebuddy" with the E in the same red. The logo never turns or tilts on hover.
+
 **Welcome page (`#welcome`)**
 - **Top bar:** logo, two page links (How it works, Career paths), Calm, and light/dark. Its "Open my plan" button appears only after the hero's own button has scrolled away.
 - **Hero:** the headline's second line types itself and cycles through "Your pace.", "Your goal." and "Your mood.". Under the buttons, a loop strip (Assess, Plan, Learn, Practise, Adapt, Prove) lights the step being shown.
@@ -142,7 +145,8 @@ These are built and agreed. Keep them unless the PS requires otherwise.
 - **Mochi's controls** (Say hi, Colour, Personalise) sit in one toolbar docked under the figure. The figure itself stays exactly as designed.
 - **How it works:** the four rows light up in turn, each in its own colour, with a bar running along the lit row. After the last one the page moves on to the career paths, under the rule in §4.
 - **Career deck:** one pinned, stacked deck of the eight paths. Scrolling, the arrow keys or the index brings the next card forward. Each card stays light: title, one line, three points, a single "N goals you can pick" line that opens on a tap, Start on this path, and a star to pin it.
-- **Closing section:** no frame around Mochi; the page itself turns mint and the figure stands on it.
+- **Below the hero there is no frame around Mochi.** In How it works, the career deck and the closing section the figure stands on the page, and the page takes the colour: the lit step's colour, the path's colour (with the big path number), mint at the end.
+- **The scrolling banner** keeps moving in calm mode, at half speed; only a system reduced-motion setting stops it.
 - **Phones:** Mochi above the words; no panel, cards or loop strip.
 
 **Flow into the app**
