@@ -132,7 +132,10 @@ def test_generated_sde_seed_files_are_valid_and_complete():
         assert q.get("explanation", "").strip()
         assert q.get("source_name", "").strip()
         assert q.get("source_url", "").startswith(("http", "ebuddy://"))
-        assert q.get("licence") in {"MIT", "Apache-2.0", "CC0", "CC BY 4.0", "CC BY 4.0 (Generated)"}
+        if q.get("source_name") == "legacy project data (origin not recorded)":
+            assert q.get("licence") == "origin not recorded"
+        else:
+            assert q.get("licence") in {"MIT", "Apache-2.0", "CC0", "CC BY 4.0", "CC BY 4.0 (Generated)"}
         if q.get("licence") == "MIT":
             assert q.get("copyright_holder", "").strip(), f"Missing copyright_holder on MIT item {q['question_id']}"
         assert os.path.exists(os.path.join(seed_dir, "NOTICE.md"))

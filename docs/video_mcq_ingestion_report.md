@@ -1,6 +1,6 @@
 # Video MCQ Ingestion & Verification Report (SDE & Data Analyst)
 
-*Updated at 2026-12-05T19:09:42+00:00 by `scripts/fill_step_pools.py`.*
+*Updated at 2026-12-05T19:49:16+00:00 by `scripts/fill_step_pools.py`.*
 
 ## 1. Question Bank Summary
 - **Total active MCQs stored:** 758 (sourced: 350, verified generated: 408, `explanation_generated=true`: 5)
@@ -11,7 +11,7 @@
 | EBuddy Concept Assessment Bank (CC BY 4.0 (Generated)) | 408 |
 | coding-mcq-reasoning (HuggingFace) (MIT) | 218 |
 | OpenDSA (Virginia Tech) (MIT) | 99 |
-| EBuddy Legacy DA Seed Bank (CC BY 4.0) | 28 |
+| legacy project data (origin not recorded) (origin not recorded) | 28 |
 | anu1436/Python_MCQ_Quiz (GitHub) (MIT) | 5 |
 
 ## 3. SDE Counts per Concept

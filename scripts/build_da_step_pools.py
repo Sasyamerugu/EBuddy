@@ -230,9 +230,9 @@ def ingest_legacy_da_mcqs(
             "generated": False,
             "verified_by": "legacy_da_bank+dual_llm_consensus",
             "verification_method": "dual_llm_consensus",
-            "source_name": "EBuddy Legacy DA Seed Bank",
+            "source_name": "legacy project data (origin not recorded)",
             "source_url": "ebuddy://da/legacy_quiz_bank",
-            "licence": "CC BY 4.0",
+            "licence": "origin not recorded",
             "concept_ids": [cid],
             "concept_scores": {cid: 1.0},
         }
