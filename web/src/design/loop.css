@@ -1004,3 +1004,71 @@ html.booting body { visibility: hidden; }
 .landing .ld-steps li.active { background: var(--c); border-color: var(--ink); }
 .landing .ld-steps li.active b, .landing .ld-steps li.active span, .landing .ld-steps li.active .ld-step-tip { color: var(--on); }
 .landing .ld-steps li.active::before { background: var(--ink); color: var(--cream); }
+
+/* ===================================================================
+ * PLAN: rule checks in view, and the same plan's two futures (PS 2.3 verifiable plan, PS "Demonstrating adaptation")
+ * =================================================================== */
+.rule-strip { margin-top: 16px; padding: 20px 24px; border: 1.5px solid var(--border-strong); border-radius: 20px; background: var(--bg-surface); }
+.rs-head { display: flex; flex-wrap: wrap; align-items: baseline; gap: 4px 12px; margin: 0 0 12px; }
+.rs-head strong { font-family: var(--font-display); font-weight: 900; font-size: 1.15rem; letter-spacing: -.02em; }
+.rs-list { list-style: none; margin: 0; padding: 0; display: flex; flex-wrap: wrap; gap: 8px; }
+.rs-chip { display: inline-flex; align-items: center; gap: 8px; min-height: 36px; padding: 4px 12px 4px 4px; border-radius: 999px;
+  border: 1.5px solid var(--ink); font: 600 .82rem/1.2 var(--font-sans); cursor: pointer;
+  transition: transform var(--t-press) ease; }
+.rs-chip:active { transform: scale(.95); }
+.rs-chip:focus-visible { outline: 3px solid var(--s-personalise); outline-offset: 2px; }
+.rs-mark { display: grid; place-items: center; width: 28px; height: 28px; border-radius: 50%; background: var(--ink); color: var(--cream); font-weight: 800; }
+.rs-chip.pass { background: var(--s-mastery); color: var(--ink); }
+.rs-chip.warn { background: var(--s-assess); color: var(--ink); }
+.rs-chip.fail { background: var(--limit); color: var(--cream); border-color: var(--limit); }
+.rs-chip.fail .rs-mark { background: var(--cream); color: var(--limit); }
+
+.adapt-ask { display: grid; grid-template-columns: minmax(0, 1fr) 112px 112px auto; gap: 12px; align-items: end;
+  padding: 20px 24px; border: 1.5px solid var(--border-strong); border-radius: 20px; background: var(--bg-surface); }
+.adapt-field { display: grid; gap: 8px; margin: 0; }
+.adapt-field select, .adapt-field input { width: 100%; min-height: 44px; }
+.adapt-ask .btn { min-height: 44px; }
+.adapt-empty { margin: 16px 0 0; color: var(--text-muted); }
+.fut-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 16px; margin-top: 16px; align-items: start; }
+.fut { display: grid; gap: 12px; padding: 0 0 20px; border: 2px solid var(--ink); border-radius: 24px; background: var(--bg-surface); overflow: hidden;
+  box-shadow: 4px 4px 0 var(--ink); }
+:root[data-theme="dark"] .fut { border-color: var(--border-strong); box-shadow: 4px 4px 0 var(--border-strong); }
+.fut > :not(.fut-head) { margin-left: 20px; margin-right: 20px; }
+.fut-head { display: grid; gap: 4px; padding: 16px 20px; background: var(--bg-sunken); color: var(--text-main); }
+.fut.weak .fut-head { background: var(--s-practise); color: var(--ink); }
+.fut.strong .fut-head { background: var(--s-mastery); color: var(--ink); }
+.fut.weak .fut-head .muted, .fut.strong .fut-head .muted { color: inherit; opacity: .75; }
+.fut-tag { font: 700 .68rem/1 var(--font-mono); letter-spacing: .14em; text-transform: uppercase; }
+.fut-score { font-family: var(--font-display); font-weight: 900; font-size: 2.6rem; line-height: 1; letter-spacing: -.045em; }
+.fut-level { font-size: .88rem; font-weight: 600; }
+.fut-flags { display: flex; flex-wrap: wrap; gap: 8px; }
+.fut-flag { padding: 4px 8px; border-radius: 8px; font: 700 .72rem/1.3 var(--font-sans); border: 1.5px solid var(--ink); background: var(--bg-surface); color: var(--text-main); }
+.fut-flag.ok { background: var(--s-mastery); color: var(--ink); }
+.fut-flag.cu { background: var(--s-practise); color: var(--ink); }
+.fut-flag.bad { background: var(--limit); color: var(--cream); border-color: var(--limit); }
+.fut-rows { list-style: none; padding: 0; display: grid; gap: 12px; }
+.fut-row { display: grid; grid-template-columns: 28px 1fr; gap: 12px; align-items: start; }
+.fut-row strong { font-size: .92rem; }
+.fut-row p { margin: 4px 0 0; font-size: .84rem; color: var(--text-muted); }
+.fut-sign { display: grid; place-items: center; width: 28px; height: 28px; border-radius: 8px; font-weight: 800; border: 1.5px solid var(--ink); }
+.fut-row.add .fut-sign { background: var(--ink-block); color: var(--on-ink); border-color: var(--ink-block); }
+.fut-row.drop .fut-sign { background: var(--bg-surface); color: var(--text-main); }
+.fut-row.drop strong { text-decoration: line-through; text-decoration-thickness: 1.5px; }
+.fut-sem { font: 700 .66rem/1 var(--font-mono); letter-spacing: .1em; text-transform: uppercase; color: var(--text-muted); }
+.fut-because { font: 700 .66rem/1 var(--font-mono); letter-spacing: .1em; text-transform: uppercase; color: var(--text-main); margin-right: 4px; }
+.fut-none, .fut-note { margin-top: 0; margin-bottom: 0; color: var(--text-muted); font-size: .88rem; }
+.fut-load { margin-top: 0; margin-bottom: 0; padding-top: 12px; border-top: 1.5px dashed var(--border-strong); font-size: .84rem; font-weight: 600; }
+.fut-apply { justify-self: start; }
+.fut-sum { margin: 16px 0 0; padding: 16px 20px; border-radius: 16px; background: var(--bg-sunken); font-size: .92rem; }
+.fut-grid.is-loading .fut { height: 280px; background: var(--bg-sunken); border-color: var(--border-color); box-shadow: none; }
+@media (max-width: 1100px) { .fut-grid { grid-template-columns: 1fr; } }
+@media (max-width: 720px) {
+  .adapt-ask { grid-template-columns: 1fr 1fr; padding: 16px; }
+  .adapt-ask .adapt-field:first-child, .adapt-ask .btn { grid-column: 1 / -1; }
+  .rule-strip { padding: 16px; }
+}
+.fut-score.small { font-size: 1.6rem; }
+.fut-more { margin-top: 4px; font-size: .8rem; color: var(--text-muted); }
+.fut-more summary { cursor: pointer; font-weight: 600; color: var(--text-main); }
+.fut-more p { margin: 4px 0 0; }
+.stat-row:has(> .stat:nth-child(2):last-child) { grid-template-columns: repeat(2, minmax(0, 1fr)); }

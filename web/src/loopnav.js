@@ -10,7 +10,7 @@ const LOOP = [
   { id: 'personalise', label: 'Plan', href: '#plan', c: 'var(--s-personalise)', on: 'var(--cream)' },
   { id: 'learn', label: 'Learn', href: '#learn', c: 'var(--s-learn)', on: 'var(--ink)' },
   { id: 'practise', label: 'Practise', href: '#learn', c: 'var(--s-practise)', on: 'var(--ink)' },
-  { id: 'adapt', label: 'Adapt', href: '#pathways', c: 'var(--s-adapt)', on: 'var(--ink)' },
+  { id: 'adapt', label: 'Adapt', href: '#plan?focus=adapt', c: 'var(--s-adapt)', on: 'var(--ink)' },
   { id: 'mastery', label: 'Prove', href: '#progress', c: 'var(--s-mastery)', on: 'var(--ink)' },
 ];
 
@@ -18,6 +18,7 @@ const PAGES = [
   ['#home', 'Home', 'Your next step, this week, trackers', 'home'],
   ['#diagnostic', 'Check my level', 'Short adaptive questions', 'assess'],
   ['#plan', 'My plan', 'Every semester, built for your goal', 'personalise'],
+  ['#plan?focus=adapt', 'If a quiz goes well or badly', 'See both futures before anything changes', 'adapt'],
   ['#electives', 'Choose electives', 'Compare and pick', 'personalise'],
   ['#learn', 'Learn & practise', 'What to study now, quick checks', 'learn'],
   ['#progress', 'My progress', 'Courses passed, skills proven', 'mastery'],

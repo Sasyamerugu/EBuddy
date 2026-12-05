@@ -118,6 +118,77 @@ function wireHoursTry(body, state, h, reload) {
   range.dispatchEvent(new Event('input'));
 }
 
+// ------------------------------------------------------------------ rule checks, always in view
+// PS 2.3: every plan must be verifiable against every constraint. One chip per check, so the student (and a reviewer)
+// sees in a glance what the plan was checked against; a chip opens the full message under Plan details.
+const CHECK_NAMES = {
+  course_existence: 'Every course is in the catalogue', resource_existence: 'Every resource exists',
+  prerequisites: 'Prerequisites in order', no_duplicate_mastery: 'Nothing you have mastered repeats',
+  student_credit_cap: 'Your own credit cap', student_weekly_hours: 'Fits your weekly hours',
+  RULE_SEM_CREDIT_CAP_REGULAR: 'Semester credit cap', RULE_SEM_CREDIT_CAP_PROBATION: 'Probation credit cap',
+  RULE_MINOR_ELIGIBILITY: 'Minor eligibility', RULE_ONLINE_CREDIT_NPTEL: 'Online (NPTEL) credit limit',
+};
+const checkName = (n) => CHECK_NAMES[n] || codeLabel(n);
+
+function ruleStrip(v) {
+  const checks = v.checks || [];
+  if (!checks.length) return '';
+  const failed = checks.filter((c) => !c.passed && c.severity === 'error').length;
+  const kind = (c) => (c.passed ? 'pass' : (c.severity === 'error' ? 'fail' : 'warn'));
+  const mark = { pass: '✓', warn: '!', fail: '✕' };
+  return `<div class="rule-strip">
+    <p class="rs-head"><strong>${failed ? `${plural(failed, 'rule')} broken` : 'Every rule checked'}</strong>
+      <span class="small muted">${plural(checks.length, 'check')} run on this plan · tap one for the detail</span></p>
+    <ul class="rs-list">${checks.map((c) => `<li><button type="button" class="rs-chip ${kind(c)}" data-chk="${esc(c.check_name)}" title="${esc(plainText(c.message))}">
+      <span class="rs-mark" aria-hidden="true">${mark[kind(c)]}</span>${esc(checkName(c.check_name))}<span class="sr-only">: ${c.passed ? 'passed' : 'not passed'}</span></button></li>`).join('')}</ul>
+  </div>`;
+}
+
+// ------------------------------------------------------------------ adapt: the same student, two quiz outcomes
+// PS "Demonstrating adaptation": the same persona's plan after a strong versus a weak mid-semester quiz.
+// The comparison is a preview (nothing saved); applying one stores the score as evidence and makes a new plan version.
+function adaptHtml(es) {
+  const skills = (es.skills || []).filter((x) => x.skill_id);
+  return `<div class="adapt" id="adapt-sec">
+    <form class="adapt-ask" id="adapt-form">
+      <label class="adapt-field"><span class="eyebrow">Quiz on</span>
+        <select id="adapt-skill">${skills.length ? '' : '<option value="">A skill your goal needs</option>'}${skills.map((x) => `<option value="${esc(x.skill_id)}">${esc(x.skill_name)}${x.estimated_level != null ? ` · you ${Math.round(x.estimated_level)} / needs ${x.target_level ?? '?'}` : ' · not tested yet'}</option>`).join('')}</select></label>
+      <label class="adapt-field adapt-num"><span class="eyebrow">Weak score</span><input id="adapt-weak" type="number" min="0" max="39" value="28" inputmode="numeric"></label>
+      <label class="adapt-field adapt-num"><span class="eyebrow">Strong score</span><input id="adapt-strong" type="number" min="85" max="100" value="92" inputmode="numeric"></label>
+      <button class="btn btn-primary" type="submit">Show both futures</button>
+    </form>
+    <div id="adapt-out" aria-live="polite"><p class="adapt-empty">Pick a skill and see how your plan would change after a weak or a strong mid-semester quiz. Nothing is saved until you choose one.</p></div>
+  </div>`;
+}
+
+function because(why) {
+  // lead with the first sentence, minus any bracketed scoring; the whole reason stays one tap away
+  const cut = why.search(/\.(\s|$)/);
+  let lead = cut > 0 ? why.slice(0, cut + 1) : why;
+  const br = lead.indexOf(' (');
+  if (br > 24) lead = `${lead.slice(0, br)}.`;
+  return `<p><span class="fut-because">Because</span> ${esc(lead)}</p>${lead !== why ? `<details class="fut-more"><summary>Full reason</summary><p>${esc(why)}</p></details>` : ''}`;
+}
+
+function futureCol(c, b) {
+  const tone = b.kind === 'weak' ? 'weak' : 'strong';
+  const rows = (list, sign) => (list || []).map((x) => `<li class="fut-row ${sign === '+' ? 'add' : 'drop'}">
+      <span class="fut-sign" aria-label="${sign === '+' ? 'added' : 'removed'}">${sign === '+' ? '+' : '−'}</span>
+      <div><strong>${esc(plainText(x.item))}</strong>${x.semester ? ` <span class="fut-sem">Sem ${esc(x.semester)}</span>` : ''}
+      ${x.why ? because(plainText(x.why)) : ''}</div></li>`).join('');
+  const changes = (b.added || []).length + (b.removed || []).length;
+  const t = b.this_semester;
+  return `<article class="fut ${tone}">
+    <header class="fut-head"><span class="fut-tag">${tone === 'weak' ? 'If it goes badly' : 'If it goes well'}</span>
+      <strong class="fut-score">${esc(b.score)}%</strong>
+      <span class="fut-level">${esc(c.skill_name)} level → ${esc(b.level_after ?? 'not assessed')}${c.target_level ? ` <span class="muted">(goal needs ${esc(c.target_level)})</span>` : ''}</span></header>
+    <div class="fut-flags">${b.meets_target ? '<span class="fut-flag ok">✓ Meets the goal</span>' : ''}${b.needs_remediation ? '<span class="fut-flag cu">+ Catch-up added</span>' : ''}${b.validation_passed === false ? '<span class="fut-flag bad">✕ Breaks a rule</span>' : '<span class="fut-flag ok">✓ Every rule still holds</span>'}</div>
+    ${changes ? `<ul class="fut-rows">${rows(b.added, '+')}${rows(b.removed, '-')}</ul>` : '<p class="fut-none">Nothing in your plan changes.</p>'}
+    <p class="fut-load">This semester: ${esc(t.credits)} course credits · ${esc(t.practice_items)} practice items · ${esc(t.extra_study_hours)} h practice and catch-up</p>
+    <button class="btn btn-outline btn-sm fut-apply" type="button" data-apply="${esc(b.kind)}">This happened: update my plan</button>
+  </article>`;
+}
+
 export function renderPlan(container, state) {
   if (!state.studentId) return needStudent(container);
   container.innerHTML = `<div class="screen-card"><div id="plan-body" class="loading-state">Loading validated roadmap…</div></div>`;
@@ -132,7 +203,6 @@ export function renderPlan(container, state) {
       const h = p.horizon || {}; const wb = h.weekly_budget || {}; const tr = h.track;
       const es = p.evidence_summary || { skills: [] };
       const cur = p.semesters.find((s) => s.is_current) || p.semesters[0];
-      const warnings = (v.checks || []).filter((c) => c.severity === 'warning').length;
 
       const trackHtml = tr ? `<div style="overflow-x:auto;"><table class="table"><thead><tr><th>Step</th><th>Status</th><th>Hours</th><th>When</th><th>Skills needed</th></tr></thead><tbody>
           ${tr.phase_status.map((ph) => { const sc = (tr.schedule || []).find((x) => x.phase_id === ph.phase_id);
@@ -174,17 +244,18 @@ export function renderPlan(container, state) {
         ${wsPart('academic', 'Overview', `<div class="stat-row" style="margin-top:0;">
           ${stat('This semester', `${cur ? cur.courses.length : 0} courses`, `${cur ? cur.credits : 0} credits`)}
           ${stat('Study time per week', `${wb.allocated_hours ?? '—'} h`, wb.cap_hours ? `you have ${wb.cap_hours} h${wb.compressed ? ' · squeezed to fit' : ''}` : 'no limit set')}
-          ${stat('Plan check', !v.passed ? 'Needs attention' : (warnings ? 'OK' : 'All good'), !v.passed ? 'see Show details below' : (warnings ? `${plural(warnings, 'note')} under Show details` : 'every rule satisfied'))}
         </div>
         ${wb.allocated_hours != null ? `<div class="card" style="margin-top:12px;"><div class="small muted">How your weekly study time is split</div>
           ${stackBar([{ label: 'Courses', value: wb.academic_hours, cls: 's1' }, { label: 'Practice', value: wb.practice_hours, cls: 's2' },
                       { label: 'Catch-up', value: wb.remediation_hours, cls: 's3' }, { label: 'Your goal', value: wb.goal_prep_hours, cls: 's4' }])}</div>` : ''}
+        ${ruleStrip(v)}
 
         ${p.mismatch_warning ? `<div class="alert alert-warning"><strong>Basics first.</strong> Your interests and your results so far point in different directions, so the plan builds the missing basics before the advanced topics.
           <details style="margin-top:8px;"><summary class="small">Why?</summary><p class="small" style="margin-top:4px;">${esc(p.mismatch_warning.explanation)}</p><p class="small"><strong>Trade-off:</strong> ${esc(p.mismatch_warning.tradeoff)}</p></details></div>` : ''}
         ${(p.advisories || []).length ? `<details class="alert alert-info"><summary><strong>${plural(p.advisories.length, 'note')} about your plan</strong>${p.advisories.some((a) => /do not fit|does not fit/.test(a)) ? ' <span class="small">· some steps do not fit before you graduate</span>' : ''} <span class="chev" aria-hidden="true">▾</span></summary>${p.advisories.map((a) => `<p class="small" style="margin-top:8px;">${esc(plainText(a.replace(/^Honest pacing note:\s*(.)/, (m, c) => c.toUpperCase())))}</p>`).join('')}${tr && p.advisories.some((a) => /do not fit|does not fit/.test(a)) ? '<p style="margin-top:8px;"><a href="#plan" class="btn btn-outline btn-sm" data-jump-hours>Try more hours a week →</a></p>' : ''}</details>` : ''}
         ${p.version > 1 && p.what_changed_and_why ? `<details class="alert alert-success"><summary><strong>What changed last time, and why</strong> <span class="small">· version ${p.version}</span> <span class="chev" aria-hidden="true">▾</span></summary><div style="margin-top:8px;">${md(p.what_changed_and_why)}</div></details>` : ''}`)}
         <div id="prop-box"></div>
+        ${wsPart('academic', 'If a quiz goes well or badly', section('If your next quiz goes well, or badly', adaptHtml(es), 'the same plan, two futures'))}
         ${wsPart('career', 'Your goal', goalHtml)}
         ${wsPart('career', 'Goal steps by semester', goalSemestersHtml(p))}
 
@@ -205,6 +276,21 @@ export function renderPlan(container, state) {
         ])}</div></details>`)}`;
 
       wireTabs(body);
+      wireAdapt(body, p);
+      body.querySelectorAll('[data-chk]').forEach((b) => b.addEventListener('click', () => {
+        const dt = body.querySelector('.details-card');
+        if (!dt) return;
+        dt.open = true;
+        const tab = dt.querySelector('[data-tab="chk"]');
+        if (tab) tab.click();
+        revealWs(dt);
+        dt.scrollIntoView({ behavior: 'smooth', block: 'start' });
+      }));
+      if (state.routeParams && state.routeParams.get('focus') === 'adapt') {
+        const box = document.getElementById('adapt-sec');
+        revealWs(box);
+        if (box) { box.style.scrollMarginTop = '88px'; box.scrollIntoView({ block: 'start' }); }
+      }
       if (tr) wireHoursTry(body, state, h, load);
       celebrateClearedCatchUps(state.studentId, p, skillName);
       body.querySelectorAll('[data-jump-hours]').forEach((x) => x.addEventListener('click', (e) => {
@@ -240,5 +326,51 @@ export function renderPlan(container, state) {
         if (focus === 'changes') { pb.style.scrollMarginTop = '72px'; pb.scrollIntoView({ behavior: 'smooth', block: 'start' }); }
       }
     } catch (err) { body.className = ''; body.innerHTML = errorBox(err); }
+  }
+
+  function wireAdapt(body, p) {
+    const form = body.querySelector('#adapt-form');
+    if (!form) return;
+    const out = body.querySelector('#adapt-out');
+    form.addEventListener('submit', async (e) => {
+      e.preventDefault();
+      const strong = Number(form.querySelector('#adapt-strong').value);
+      const weak = Number(form.querySelector('#adapt-weak').value);
+      if (!(strong >= 85 && strong <= 100) || !(weak >= 0 && weak < 40)) {
+        out.innerHTML = '<p class="adapt-empty">A strong score is 85 to 100 and a weak score is below 40, so the two futures are clearly different.</p>';
+        return;
+      }
+      const btn = form.querySelector('button[type="submit"]');
+      btn.disabled = true;
+      out.innerHTML = '<div class="fut-grid is-loading" aria-hidden="true"><div class="fut"></div><div class="fut"></div><div class="fut"></div></div><p class="sr-only">Working out both futures…</p>';
+      const body2 = { strong_score: strong, weak_score: weak };
+      const sid = form.querySelector('#adapt-skill').value;
+      if (sid) body2.skill_id = sid;
+      let c;
+      try { c = await api.compareQuiz(state.studentId, body2); }
+      catch (err) { out.innerHTML = errorBox(err); btn.disabled = false; return; }
+      btn.disabled = false;
+      const now = c.current_this_semester;
+      out.innerHTML = `<div class="fut-grid">
+          <article class="fut now"><header class="fut-head"><span class="fut-tag">Today · plan v${esc(c.current_version)}</span>
+            <strong class="fut-score${c.level_before == null ? ' small' : ''}">${c.level_before == null ? 'Not tested yet' : esc(c.level_before)}</strong>
+            <span class="fut-level">${esc(c.skill_name)} level now${c.target_level ? ` <span class="muted">(goal needs ${esc(c.target_level)})</span>` : ''}</span></header>
+            <p class="fut-load">This semester: ${esc(now.credits)} course credits · ${esc(now.practice_items)} practice items · ${esc(now.extra_study_hours)} h practice and catch-up</p>
+            <p class="fut-note">Degree courses never change because of one quiz. Only practice, catch-up and pacing move.</p></article>
+          ${futureCol(c, c.weak)}${futureCol(c, c.strong)}
+        </div>
+        <p class="fut-sum">${esc(c.summary)}</p>`;
+      out.querySelectorAll('[data-apply]').forEach((b) => b.addEventListener('click', async () => {
+        const isStrong = b.dataset.apply === 'strong';
+        const score = isStrong ? c.strong.score : c.weak.score;
+        if (!window.confirm(`Record a ${score}% quiz in ${c.skill_name}? It is saved as strong evidence and your plan becomes version ${Number(c.current_version) + 1}. Every earlier version is kept.`)) return;
+        b.disabled = true; b.textContent = 'Updating your plan…';
+        try {
+          await api.runPreset(state.studentId, isStrong ? 'strong_quiz' : 'weak_quiz', { skill_id: c.skill_id, score });
+          load();
+          window.scrollTo({ top: 0, behavior: 'smooth' });
+        } catch (err) { b.disabled = false; b.textContent = 'This happened: update my plan'; b.insertAdjacentHTML('afterend', errorBox(err)); }
+      }));
+    });
   }
 }
