@@ -4,16 +4,33 @@ Professor names are data and stay as they are; this only looks for the institute
 its web domain, and the city/state that would identify it.
 """
 import re
+import shutil
 import subprocess
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[2]
 PATTERN = re.compile(rb"bhubaneswar|bhubaneshwar|iit[ _-]?bbs|iitbbs|odisha|\bbbsr\b", re.I)
 SKIP = {"tests/unit/test_no_institute_name.py", "scripts/package_submission.py"}  # both hold the search pattern
+_EXCLUDE_DIRS = {".git", "__pycache__", ".pytest_cache", "backups", ".claude"}
+
+
+def _repo_files(suffix: str | None = None) -> list[str]:
+    """Use git ls-files when in a git checkout; fall back to walking ROOT inside the Docker image."""
+    if shutil.which("git") and (ROOT / ".git").exists():
+        cmd = ["git", "ls-files"] + ([f"*{suffix}"] if suffix else [])
+        return subprocess.run(cmd, cwd=ROOT, capture_output=True, text=True, check=True).stdout.splitlines()
+    out = []
+    for p in sorted(ROOT.rglob("*")):
+        if not p.is_file() or any(part in _EXCLUDE_DIRS for part in p.parts):
+            continue
+        if suffix and not p.name.endswith(suffix):
+            continue
+        out.append(p.relative_to(ROOT).as_posix())
+    return out
 
 
 def test_no_tracked_file_names_the_institute():
-    files = subprocess.run(["git", "ls-files"], cwd=ROOT, capture_output=True, text=True).stdout.splitlines()
+    files = _repo_files()
     hits = []
     for f in files:
         if f in SKIP or f.endswith(".xlsx"):
@@ -29,6 +46,6 @@ def test_no_tracked_file_names_the_institute():
 
 def test_spreadsheets_do_not_name_the_institute():
     import zipfile
-    files = subprocess.run(["git", "ls-files", "*.xlsx"], cwd=ROOT, capture_output=True, text=True).stdout.splitlines()
+    files = _repo_files(".xlsx")
     bad = [f for f in files if any(PATTERN.search(zipfile.ZipFile(ROOT / f).read(n)) for n in zipfile.ZipFile(ROOT / f).namelist())]
     assert not bad, bad

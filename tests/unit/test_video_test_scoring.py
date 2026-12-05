@@ -174,3 +174,87 @@ def test_ownership_and_option_validation(isolated_service):
         isolated_service.submit_attempt("STU_OTHER", aid)
     with pytest.raises(InvalidQuestionOrOptionError):
         isolated_service.save_answer("STU_1", aid, question_id="Q_1", selected_option_id="Q_2__OPT_1")
+
+
+def test_explanation_option_letters_remap_to_shuffled_positions_and_strip_unreliable(tmp_path, monkeypatch):
+    from app.services.video_test_service import remap_explanation_letters
+
+    seed_dir = str(tmp_path / "seed_remap")
+    csv_path = str(tmp_path / "sde_remap.csv")
+    os.makedirs(seed_dir, exist_ok=True)
+    concepts = [{"concept_id": "CONCEPT_A", "name": "OOP", "domain": "sde", "kb_skill_id": "SKILL_DATA_STRUCTURES_ALGO"}]
+    questions = [
+        {
+            "question_id": "Q_REMAP",
+            "stem": "Which option is right?",
+            "difficulty": "easy",
+            "explanation": "Option D correctly calls str(). Options A, B, and C fail. Availability (A) is unaffected. D is correct.",
+            "explanation_generated": False,
+            "source_name": "Unit",
+            "source_url": "https://example.org",
+            "licence": "MIT",
+            "concept_ids": ["CONCEPT_A"],
+            "options": [
+                {"option_id": "Q_REMAP__OPT_1", "text": "Wrong 1", "is_correct": False},
+                {"option_id": "Q_REMAP__OPT_2", "text": "Wrong 2", "is_correct": False},
+                {"option_id": "Q_REMAP__OPT_3", "text": "Wrong 3", "is_correct": False},
+                {"option_id": "Q_REMAP__OPT_4", "text": "Right D", "is_correct": True},
+            ],
+        },
+        {
+            "question_id": "Q_MISMATCH",
+            "stem": "Mismatched explanation claim",
+            "difficulty": "easy",
+            "explanation": "Option D is correct here while option A fails.",
+            "explanation_generated": False,
+            "source_name": "Unit",
+            "source_url": "https://example.org",
+            "licence": "MIT",
+            "concept_ids": ["CONCEPT_A"],
+            "options": [
+                {"option_id": "Q_MISMATCH__OPT_1", "text": "Wrong 1", "is_correct": False},
+                {"option_id": "Q_MISMATCH__OPT_2", "text": "Actually B", "is_correct": True},
+                {"option_id": "Q_MISMATCH__OPT_3", "text": "Wrong 3", "is_correct": False},
+                {"option_id": "Q_MISMATCH__OPT_4", "text": "Wrong 4", "is_correct": False},
+            ],
+        },
+    ]
+    with open(os.path.join(seed_dir, "concepts.json"), "w", encoding="utf-8") as f:
+        json.dump(concepts, f)
+    with open(os.path.join(seed_dir, "questions.json"), "w", encoding="utf-8") as f:
+        json.dump(questions, f)
+    with open(os.path.join(seed_dir, "video_concept_map.json"), "w", encoding="utf-8") as f:
+        json.dump([{"video_id": "SDE-R98A", "concept_id": "CONCEPT_A", "confidence": 1.0, "verified": True}], f)
+    with open(os.path.join(seed_dir, "video_tests.json"), "w", encoding="utf-8") as f:
+        json.dump([{
+            "test_id": "VTEST_R98", "video_id": "SDE-R98A", "domain": "sde", "title": "Remap Test",
+            "pass_percentage": 50.0, "is_published": True, "question_ids": ["Q_REMAP", "Q_MISMATCH"],
+        }], f)
+    with open(csv_path, "w", encoding="utf-8") as f:
+        f.write("step_number,phase_id,topic_skill,what_to_learn,tier,tier_meaning,resource_title,creator,url,link_type,link_verified,notes\n")
+        f.write("98,PHASE_1,OOP,OOP,A,Intro,Res,C,https://example.org,playlist,TRUE,\n")
+
+    repo = VideoTestRepository(seed_dir=seed_dir, sde_csv=csv_path)
+    monkeypatch.setattr(vts_mod, "video_test_repo", repo)
+    svc = VideoTestService()
+    att = svc.start_or_resume_attempt("STU_1", "SDE-R98A", seed_override=123)
+    rev = svc.submit_attempt("STU_1", att["attempt_id"], time_taken_seconds=10)
+    by_q = {q["question_id"]: q for q in rev["questions"]}
+
+    qr = by_q["Q_REMAP"]
+    corr_letter = "ABCD"[next(i for i, o in enumerate(qr["options"]) if o["is_correct"])]
+    assert f"Option {corr_letter} correctly calls str()." in qr["explanation"]
+    assert f"{corr_letter} is correct." in qr["explanation"]
+    assert "Availability (A) is unaffected." in qr["explanation"]
+
+    qm = by_q["Q_MISMATCH"]
+    assert "Option D" not in qm["explanation"]
+    assert "This option is correct" in qm["explanation"]
+
+    # Direct permutation guard: simultaneously swap A->B, B->C, C->D, D->A
+    swapped = remap_explanation_letters(
+        "Option D is right; Options A, B, and C fail.",
+        questions[0]["options"],
+        ["Q_REMAP__OPT_4", "Q_REMAP__OPT_1", "Q_REMAP__OPT_2", "Q_REMAP__OPT_3"],
+    )
+    assert swapped == "Option A is right; Options B, C, and D fail."

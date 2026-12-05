@@ -75,7 +75,7 @@ export function renderPathways(container, state, navigate, focus = null) {
         try {
           state.profile = await api.selectStudent(state.studentId, goalId);
           state.refreshPill();
-          load();
+          if (id === 'mba') navigate('#mba'); else load();  // MBA work lives in its own workspace, not in My plan
         } catch (err) { msg.innerHTML = errorBox(err); b.disabled = false; }
       }));
     } catch (err) { container.innerHTML = errorBox(err); }

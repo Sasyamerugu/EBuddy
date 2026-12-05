@@ -1,17 +1,20 @@
 import { api } from '../api/client.js';
-import { badge, empty, errorBox, esc, link, needStudent, pageHeader, plural, ring, section, stat } from '../ui.js';
+import { badge, empty, errorBox, esc, needStudent, pageHeader, plural, ring, section, stat, renderAdaptiveOfferCard, renderAdaptiveTierBadge, wireAdaptiveActions } from '../ui.js';
 
 const LETTERS = ['A', 'B', 'C', 'D'];
 
 function formatRichText(text) {
   const s = String(text || '');
   const blocks = s.split(/(```[\s\S]*?```)/g);
-  return blocks.map((part) => {
+  return blocks.map((part, idx) => {
     if (part.startsWith('```') && part.endsWith('```') && part.length >= 6) {
-      const body = part.slice(3, -3).replace(/^[a-zA-Z0-9_+-]*\r?\n/, '').trimEnd();
+      const body = part.slice(3, -3).replace(/^(?:[a-zA-Z0-9_+-]+\r?\n|\r?\n)/, '').trimEnd();
       return `<pre class="vt-code-block" data-raw="1"><code>${esc(body)}</code></pre>`;
     }
-    const inlines = part.split(/(`[^`\n]+`)/g);
+    let prose = part;
+    if (idx > 0 && blocks[idx - 1].startsWith('```')) prose = prose.replace(/^\r?\n/, '');
+    if (idx + 1 < blocks.length && blocks[idx + 1].startsWith('```')) prose = prose.replace(/\r?\n$/, '');
+    const inlines = prose.split(/(`[^`\n]+`)/g);
     return inlines.map((seg) => {
       if (seg.startsWith('`') && seg.endsWith('`') && seg.length >= 2) {
         return `<code class="vt-inline-code" data-raw="1">${esc(seg.slice(1, -1))}</code>`;
@@ -26,8 +29,7 @@ function formatRichText(text) {
         .replace(/\\times\b/g, '×')
         .replace(/\\infty\b/g, '∞')
         .replace(/\$([^$\n]{1,64})\$/g, '$1')
-        .replace(/\[([^\]]+)\]\((https?:\/\/[^\s)]+)\)/g, '<a href="$2" target="_blank" rel="noopener noreferrer">$1 ↗</a>')
-        .replace(/\n/g, '<br/>');
+        .replace(/\[([^\]]+)\]\((https?:\/\/[^\s)]+)\)/g, '<a href="$2" target="_blank" rel="noopener noreferrer">$1 ↗</a>');
     }).join('');
   }).join('');
 }
@@ -232,7 +234,7 @@ export function renderVideoTest(container, state, navigate) {
       `;
 
       const startBtn = document.getElementById('vt-start-btn');
-      if (startBtn) startBtn.addEventListener('click', () => startOrResume(false));
+      if (startBtn) startBtn.addEventListener('click', () => startOrResume(Boolean(hist.attempt_count)));
       const resumeBtn = document.getElementById('vt-resume-btn');
       if (resumeBtn) resumeBtn.addEventListener('click', () => startOrResume(false));
       const newBtn = document.getElementById('vt-new-btn');
@@ -250,12 +252,18 @@ export function renderVideoTest(container, state, navigate) {
     }
   }
 
-  async function startOrResume(forceNew) {
+  async function startOrResume(forceNew, explicitVideoId = null) {
     teardown();
+    const targetVideoId = explicitVideoId || videoId;
+    if (!targetVideoId) {
+      root.className = '';
+      root.innerHTML = `${errorBox('Missing video id for retake.')}<div style="margin-top:12px;"><a class="btn btn-outline" href="#learn">← Back to Learn</a></div>`;
+      return;
+    }
     root.className = 'loading-state';
     root.textContent = forceNew ? 'Preparing a freshly shuffled test…' : 'Loading test attempt…';
     try {
-      const attempt = await api.startVideoAttempt(state.studentId, videoId, forceNew);
+      const attempt = await api.startVideoAttempt(state.studentId, targetVideoId, forceNew);
       if (!isMounted()) return;
       renderRunner(attempt);
     } catch (err) {
@@ -606,9 +614,20 @@ export function renderVideoTest(container, state, navigate) {
     const questions = review.questions || [];
     const breakdown = review.concept_breakdown || [];
     let filter = 'all';
+    let offerState = review.offer && review.offer.status === 'pending'
+      ? review.offer
+      : (review.adaptive_state && review.adaptive_state.pending_offer && review.adaptive_state.pending_offer.status === 'pending'
+        ? review.adaptive_state.pending_offer
+        : null);
+    let offerConfirmMsg = '';
 
     function draw() {
       const filtered = questions.filter((q) => filter === 'all' || q.status === filter);
+      const adaptiveState = review.adaptive_state || null;
+      const conceptLabel = review.conceptual_pct != null ? `${Math.round(review.conceptual_pct)}%` : 'n/a';
+      const conceptSub = review.conceptual_pct != null ? `${review.conceptual_n || 0} conceptual Qs` : `Fewer than 3 Qs (${review.conceptual_n || 0})`;
+      const appliedLabel = review.applied_pct != null ? `${Math.round(review.applied_pct)}%` : 'n/a';
+      const appliedSub = review.applied_pct != null ? `${review.applied_n || 0} applied Qs` : `Fewer than 3 Qs (${review.applied_n || 0})`;
       root.innerHTML = `
         ${pageHeader({
           eyebrow: `Test Review · ${esc(review.video_id)}`,
@@ -628,17 +647,20 @@ export function renderVideoTest(container, state, navigate) {
               <div class="pill-row" style="margin-bottom:8px;">
                 ${badge(review.passed ? `Passed (>= ${Math.round(review.pass_percentage)}%)` : `Below ${Math.round(review.pass_percentage)}% target`, review.passed ? 'success' : 'warning')}
                 ${badge('Synced to Progress & Plan', 'info')}
+                ${renderAdaptiveTierBadge(adaptiveState)}
               </div>
               <h3 style="margin:4px 0;">You scored ${Math.round(review.score_percentage)}% (${review.correct_count} out of ${review.total_questions})</h3>
               <p class="small muted">Time taken: ${formatDuration(review.time_taken_seconds || 0)} · <a href="#progress">See skill mastery →</a></p>
             </div>
           </div>
           <div class="vt-result-kpis">
-            ${stat('Correct', esc(review.correct_count), 'Green below')}
-            ${stat('Incorrect', esc(review.incorrect_count), 'Review explanation')}
-            ${stat('Unattempted', esc(review.unattempted_count), 'Skipped')}
+            ${stat('Overall', `${Math.round(review.score_percentage)}%`, `${review.correct_count}/${review.total_questions} correct`)}
+            ${stat('Conceptual', esc(conceptLabel), esc(conceptSub))}
+            ${stat('Applied', esc(appliedLabel), esc(appliedSub))}
           </div>
         </div>
+
+        ${offerState ? renderAdaptiveOfferCard(offerState) : (offerConfirmMsg ? `<div class="alert alert-info" style="margin-top:12px;">${esc(offerConfirmMsg)}</div>` : '')}
 
         ${breakdown.length ? section('Concept Performance Breakdown', `
           <div class="vt-concept-grid">
@@ -699,7 +721,6 @@ export function renderVideoTest(container, state, navigate) {
                     ${q.explanation_generated ? '<span class="chip">Generated rationale</span>' : ''}
                   </div>
                   <div class="small">${formatRichText(q.explanation || 'No explanation provided.')}</div>
-                  ${q.source_name ? `<div class="vt-source small muted">Source: ${q.source_url ? link(q.source_url, q.source_name) : esc(q.source_name)}${q.licence ? ` (${esc(q.licence)})` : ''}</div>` : ''}
                 </div>
               </article>
             `).join('') : empty(`No ${filter} questions in this attempt.`)}
@@ -708,9 +729,19 @@ export function renderVideoTest(container, state, navigate) {
       `;
 
       const retakeBtn = document.getElementById('vt-retake-btn');
-      if (retakeBtn) retakeBtn.addEventListener('click', () => startOrResume(true));
+      if (retakeBtn) retakeBtn.addEventListener('click', () => startOrResume(true, review.video_id));
       root.querySelectorAll('[data-filter]').forEach((b) => {
         b.addEventListener('click', () => { filter = b.dataset.filter; draw(); });
+      });
+      wireAdaptiveActions(root, api, state.studentId, (res) => {
+        offerState = null;
+        if (review.adaptive_state && res && res.tier) {
+          review.adaptive_state.tier = res.tier;
+          review.adaptive_state.tier_label = res.tier_label;
+          review.adaptive_state.pending_offer = null;
+        }
+        offerConfirmMsg = (res && res.message) || 'Updated.';
+        draw();
       });
     }
 

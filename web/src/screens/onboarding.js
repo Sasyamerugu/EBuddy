@@ -107,7 +107,7 @@ export function renderOnboarding(container, state, navigate) {
             aims: val('n-int') ? `Interested in ${val('n-int')}` : null
           });
           state.studentId = p.student_id; state.profile = p; store.set('ebuddy_student_id', p.student_id); state.refreshPill();
-          navigate('#plan');
+          navigate(p.goal_family === 'MBA' ? '#mba' : '#plan');
         } catch (err) { msg.innerHTML = errorBox(err); }
       });
     } catch (err) { body.innerHTML = errorBox(err); }

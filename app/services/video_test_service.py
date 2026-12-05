@@ -6,13 +6,16 @@ from __future__ import annotations
 
 import logging
 import random
+import re
 import secrets
 from collections import defaultdict
 from datetime import datetime, timezone
 from typing import Any, Dict, List, Optional, Tuple
 
+from app.config import MIN_TYPE_QUESTIONS
 from app.db import persistence, video_test_persistence
 from app.kb.video_test_repo import video_test_repo
+from app.services.adaptive_routing_service import _now_iso, adaptive_routing_service
 
 logger = logging.getLogger("ebuddy.video_test_service")
 
@@ -37,8 +40,85 @@ class InvalidQuestionOrOptionError(ValueError):
     """Raised when a question_id or option_id is invalid for the attempt."""
 
 
-def _now_iso() -> str:
-    return datetime.now(timezone.utc).isoformat(timespec="seconds")
+_OPT_LETTERS = ("A", "B", "C", "D")
+_EXP_AFFIRM_RE = re.compile(
+    r"\b(?:option|choice|answer)\s*\(?([A-D])\)?(?:[^.]{0,40}?)\b(?:is\s+(?:the\s+)?correct|correctly)\b|\b([A-D])\s+is\s+(?:the\s+)?correct\b",
+    re.I,
+)
+_EXP_LIST_RE = re.compile(
+    r"\b((?:options|choices)\s+)(\(?[A-D]\)?(?:\s*(?:,\s*(?:and|or)|/|and|or|,)\s*\(?[A-D]\)?)+|\(?[A-D]\)?)\b",
+    re.I,
+)
+_EXP_SINGLE_RE = re.compile(r"\b((?:option|choice|answer)\s+\(?)([A-D])(\)?)\b", re.I)
+_EXP_PRED_RE = re.compile(r"\b([A-D])(\s+(?:is|are)\s+(?:the\s+)?(?:correct|right|incorrect|wrong)\b)", re.I)
+_EXP_WHILE_RE = re.compile(
+    r"\b(while\s+)([A-D])(\s+(?:incorrectly|wrongly|only|does|fails|is|returns|misses|introduces|assumes|omits)\b)",
+    re.I,
+)
+_EXP_LETTER_RE = re.compile(r"\b([A-D])\b", re.I)
+
+
+def remap_explanation_letters(
+    explanation: str,
+    orig_options: List[Dict[str, Any]],
+    shuffled_option_ids: List[str],
+) -> str:
+    """
+    Map canonical option letters (A-D) in an explanation to the attempt's shuffled display letters,
+    or strip option-letter references when the explanation's claimed letter conflicts with is_correct.
+    """
+    if not explanation:
+        return explanation
+    orig_by_oid = {
+        o["option_id"]: _OPT_LETTERS[idx]
+        for idx, o in enumerate(orig_options)
+        if idx < 4 and o.get("option_id")
+    }
+    shuf_by_oid = {oid: _OPT_LETTERS[idx] for idx, oid in enumerate(shuffled_option_ids) if idx < 4}
+    letter_map = {orig_by_oid[oid]: shuf_by_oid[oid] for oid in orig_by_oid if oid in shuf_by_oid}
+    orig_corr = next(
+        (_OPT_LETTERS[idx] for idx, o in enumerate(orig_options) if idx < 4 and o.get("is_correct")),
+        None,
+    )
+
+    reliable = len(orig_options) == 4 and len(letter_map) == 4 and orig_corr is not None
+    if reliable:
+        for m in _EXP_AFFIRM_RE.finditer(explanation):
+            claimed = (m.group(1) or m.group(2) or "").upper()
+            if claimed in _OPT_LETTERS and claimed != orig_corr:
+                reliable = False
+                break
+
+    if not reliable:
+        out = re.sub(
+            r"\b(?:options|choices)\s+\(?[A-D]\)?(?:\s*(?:,\s*(?:and|or)|/|and|or|,)\s*\(?[A-D]\)?)*",
+            "the other options",
+            explanation,
+            flags=re.I,
+        )
+        out = re.sub(r"\b(?:option|choice)\s+\(?[A-D]\)?", "this option", out, flags=re.I)
+        out = re.sub(r"\banswer\s+\(?[A-D]\)?", "this answer", out, flags=re.I)
+        out = re.sub(r"\b[A-D](\s+is\s+(?:the\s+)?(?:correct|right|incorrect|wrong)\b)", r"this choice\1", out, flags=re.I)
+        return re.sub(r"(^|[.!?]\s+)this\b", lambda m: f"{m.group(1)}This", out)
+
+    tags = {ch: f"\x00OPT{idx}\x00" for idx, ch in enumerate(_OPT_LETTERS)}
+
+    def _tag(ch: str) -> str:
+        t = tags[ch.upper()]
+        return t.lower() if ch.islower() else t
+
+    out = _EXP_LIST_RE.sub(
+        lambda m: m.group(1) + _EXP_LETTER_RE.sub(lambda lm: _tag(lm.group(1)), m.group(2)),
+        explanation,
+    )
+    out = _EXP_SINGLE_RE.sub(lambda m: m.group(1) + _tag(m.group(2)) + m.group(3), out)
+    out = _EXP_PRED_RE.sub(lambda m: _tag(m.group(1)) + m.group(2), out)
+    out = _EXP_WHILE_RE.sub(lambda m: m.group(1) + _tag(m.group(2)) + m.group(3), out)
+
+    for idx, orig in enumerate(_OPT_LETTERS):
+        shuf = letter_map[orig]
+        out = out.replace(f"\x00opt{idx}\x00", shuf.lower()).replace(f"\x00OPT{idx}\x00", shuf)
+    return out
 
 
 class VideoTestService:
@@ -53,6 +133,7 @@ class VideoTestService:
         self._attempts_by_id.clear()
         self._student_attempts.clear()
         self._loaded_students.clear()
+        adaptive_routing_service.reset()
 
     def _ensure_student_loaded(self, student_id: str) -> None:
         if student_id in self._loaded_students:
@@ -152,23 +233,65 @@ class VideoTestService:
         chosen: List[str] = []
         chosen_set: set[str] = set()
         diff_counts: Dict[str, int] = defaultdict(int)
+        type_counts: Dict[str, int] = defaultdict(int)
+        covered_subs: set[str] = set()
+        # Reserve up to 4 conceptual + up to 4 applied questions when draw_count permits
+        half_target = min(4, draw_count // 2) if draw_count >= 2 else 0
+        type_quotas = {
+            "conceptual": half_target,
+            "applied": min(4, draw_count - half_target) if draw_count >= 2 else 0,
+        }
 
         def _pick(qid: str) -> None:
+            q = video_test_repo.get_question(qid) or {}
             chosen.append(qid)
             chosen_set.add(qid)
-            d = (video_test_repo.get_question(qid) or {}).get("difficulty", "medium")
+            d = q.get("difficulty", "medium")
             diff_counts[d] += 1
+            qt = q.get("question_type") or "unknown"
+            type_counts[qt] += 1
+            st = q.get("sub_topic") or ""
+            if st:
+                covered_subs.add(st)
 
-        # 1. Cover every sub-topic first (shuffled order per seed for variety)
+        # 1. Fill question_type balance first (up to 4 conceptual & 4 applied),
+        # preferring uncovered sub-topics and unfilled E/M/H difficulty quotas.
+        shuffled_eligible = list(eligible)
+        rng.shuffle(shuffled_eligible)
+        type_order = ["conceptual", "applied"]
+        rng.shuffle(type_order)
+        for qt in type_order:
+            q_target = type_quotas.get(qt, 0)
+            while type_counts[qt] < q_target and len(chosen) < draw_count:
+                cands = [
+                    qid for qid in shuffled_eligible
+                    if qid not in chosen_set
+                    and ((video_test_repo.get_question(qid) or {}).get("question_type") or "unknown") == qt
+                ]
+                if not cands:
+                    break
+                cands.sort(
+                    key=lambda qid: (
+                        0 if ((video_test_repo.get_question(qid) or {}).get("sub_topic") or "") not in covered_subs else 1,
+                        0
+                        if diff_counts[(video_test_repo.get_question(qid) or {}).get("difficulty", "medium")]
+                        < quotas.get((video_test_repo.get_question(qid) or {}).get("difficulty", "medium"), 0)
+                        else 1,
+                    )
+                )
+                _pick(cands[0])
+
+        # 2. Cover every remaining sub-topic not yet covered (shuffled order per seed)
         st_order = list(subtopics)
         rng.shuffle(st_order)
         for st in st_order:
             if len(chosen) >= draw_count:
                 break
+            if st in covered_subs:
+                continue
             cands = [qid for qid in by_sub.get(st, []) if qid not in chosen_set]
             if not cands:
                 continue
-            # Prefer a difficulty that hasn't met its quota yet
             cands.sort(
                 key=lambda qid: (
                     0
@@ -179,9 +302,7 @@ class VideoTestService:
             )
             _pick(cands[0])
 
-        # 2. Top up matching target E/M/H quotas
-        shuffled_eligible = list(eligible)
-        rng.shuffle(shuffled_eligible)
+        # 3. Top up matching target E/M/H quotas
         for diff in ("easy", "medium", "hard"):
             while diff_counts[diff] < quotas[diff] and len(chosen) < draw_count:
                 nxt = next(
@@ -196,7 +317,7 @@ class VideoTestService:
                     break
                 _pick(nxt)
 
-        # 3. Fill any remaining slots randomly
+        # 4. Fill any remaining slots randomly
         for qid in shuffled_eligible:
             if len(chosen) >= draw_count:
                 break
@@ -214,6 +335,9 @@ class VideoTestService:
     ) -> List[Dict[str, Any]]:
         """List all video tests with student's best/latest/in-progress stats shared per step."""
         self._ensure_student_loaded(student_id)
+        active_tier = adaptive_routing_service.get_tier(student_id)
+        active_rev = adaptive_routing_service.get_active_revision(student_id)
+        rev_step = int(active_rev["step_number"]) if active_rev else None
         attempts_by_test: Dict[str, List[Dict[str, Any]]] = defaultdict(list)
         for aid in self._student_attempts.get(student_id, []):
             att = self._attempts_by_id.get(aid)
@@ -224,11 +348,26 @@ class VideoTestService:
         for t in video_test_repo.list_tests(domain=domain, phase_id=phase_id, published_only=False):
             vid = t["video_id"]
             vmeta = video_test_repo.get_video(vid) or {}
+            step_num = t.get("step_number") or vmeta.get("step_number")
             t_atts = attempts_by_test.get(t["test_id"], [])
             submitted = [a for a in t_atts if a["status"] == "submitted" and a.get("score_percentage") is not None]
             in_prog = next((a for a in t_atts if a["status"] == "in_progress"), None)
             best_score = max((a["score_percentage"] for a in submitted), default=None)
             latest_score = submitted[0]["score_percentage"] if submitted else None
+            latest_tier = None
+            if submitted:
+                lv = str(submitted[0].get("video_id") or "")
+                latest_tier = lv[-1] if lv and lv[-1] in ("A", "B", "C") else "A"
+            # Effective video for display: completed steps keep their submitted tier; upcoming steps use active_tier
+            eff_tier = latest_tier if submitted else active_tier
+            eff_vid = vid
+            if domain == "sde" and step_num is not None:
+                cand_vid = f"SDE-R{int(step_num):02d}{eff_tier}"
+                if video_test_repo.get_video(cand_vid):
+                    eff_vid = cand_vid
+            eff_vmeta = video_test_repo.get_video(eff_vid) or vmeta
+            step_revision = bool(rev_step is not None and step_num is not None and int(step_num) == rev_step)
+            step_on_hold = bool(rev_step is not None and step_num is not None and int(step_num) > rev_step)
             maps = video_test_repo.get_mappings(vid)
             concepts = [
                 {
@@ -267,6 +406,15 @@ class VideoTestService:
                 "attempt_count": len(submitted),
                 "best_score": best_score,
                 "latest_score": latest_score,
+                "latest_submitted_tier": latest_tier,
+                "active_tier": active_tier,
+                "effective_tier": eff_tier,
+                "effective_video_id": eff_vid,
+                "effective_resource_title": eff_vmeta.get("resource_title", ""),
+                "effective_video_url": eff_vmeta.get("url", ""),
+                "revision_active": step_revision,
+                "weak_subtopics": list(active_rev.get("weak_subtopics", [])) if step_revision and active_rev else [],
+                "on_hold": step_on_hold,
                 "in_progress_attempt_id": in_prog["attempt_id"] if in_prog else None,
                 "latest_submitted_attempt_id": submitted[0]["attempt_id"] if submitted else None,
             })
@@ -589,6 +737,67 @@ class VideoTestService:
         breakdown.sort(key=lambda x: (x["accuracy_percentage"], x["name"]))
         return breakdown, skill_tallies
 
+    def _compute_type_and_subtopic_metrics(
+        self,
+        att: Dict[str, Any],
+    ) -> Tuple[Optional[float], Optional[float], int, int, List[Dict[str, Any]]]:
+        """Compute conceptual/applied type scores (None if < MIN_TYPE_QUESTIONS) and per-subtopic breakdown."""
+        type_totals: Dict[str, int] = {"conceptual": 0, "applied": 0}
+        type_correct: Dict[str, int] = {"conceptual": 0, "applied": 0}
+        sub_stats: Dict[str, Dict[str, Any]] = {}
+
+        for qid in att["question_order"]:
+            q = video_test_repo.get_question(qid)
+            if not q:
+                continue
+            correct_oid = video_test_repo.correct_option_by_question.get(qid)
+            ans = att["answers"].get(qid, {})
+            sel_oid = ans.get("selected_option_id")
+            is_corr = (sel_oid == correct_oid) if sel_oid is not None else None
+
+            qt = q.get("question_type") or "unknown"
+            if qt in type_totals:
+                type_totals[qt] += 1
+                if is_corr is True:
+                    type_correct[qt] += 1
+
+            sub = q.get("sub_topic") or "General"
+            ss = sub_stats.setdefault(sub, {
+                "sub_topic": sub,
+                "total": 0,
+                "correct": 0,
+                "incorrect": 0,
+                "unattempted": 0,
+            })
+            ss["total"] += 1
+            if is_corr is True:
+                ss["correct"] += 1
+            elif is_corr is False:
+                ss["incorrect"] += 1
+            else:
+                ss["unattempted"] += 1
+
+        c_n = type_totals["conceptual"]
+        a_n = type_totals["applied"]
+        c_pct = round((type_correct["conceptual"] / c_n) * 100.0, 2) if c_n >= MIN_TYPE_QUESTIONS else None
+        a_pct = round((type_correct["applied"] / a_n) * 100.0, 2) if a_n >= MIN_TYPE_QUESTIONS else None
+
+        sub_breakdown: List[Dict[str, Any]] = []
+        for ss in sub_stats.values():
+            tot = ss["total"]
+            pct = round((ss["correct"] / tot) * 100.0, 1) if tot > 0 else 0.0
+            attempted = ss["correct"] + ss["incorrect"]
+            if attempted == 0 and tot > 0:
+                status = "weak"
+            elif pct >= 70.0:
+                status = "strong"
+            else:
+                status = "weak"
+            sub_breakdown.append({**ss, "accuracy_percentage": pct, "status": status})
+
+        sub_breakdown.sort(key=lambda x: (x["accuracy_percentage"], x["sub_topic"]))
+        return c_pct, a_pct, c_n, a_n, sub_breakdown
+
     def _record_skill_and_plan_evidence(
         self,
         student_id: str,
@@ -707,6 +916,8 @@ class VideoTestService:
         score_pct = round((correct_cnt / total) * 100.0, 2) if total > 0 else 0.0
         elapsed = max(0, int(time_taken_seconds)) if time_taken_seconds is not None else 0
 
+        c_pct, a_pct, c_n, a_n, sub_breakdown = self._compute_type_and_subtopic_metrics(att)
+
         att["status"] = "submitted"
         att["score_percentage"] = score_pct
         att["correct_count"] = correct_cnt
@@ -714,6 +925,10 @@ class VideoTestService:
         att["unattempted_count"] = unattempted_cnt
         att["total_questions"] = total
         att["time_taken_seconds"] = elapsed
+        att["conceptual_pct"] = c_pct
+        att["applied_pct"] = a_pct
+        att["conceptual_n"] = c_n
+        att["applied_n"] = a_n
         att["submitted_at"] = _now_iso()
 
         video_test_persistence.submit_attempt_result(
@@ -724,12 +939,29 @@ class VideoTestService:
             unattempted_count=unattempted_cnt,
             time_taken_seconds=elapsed,
             graded_answers=graded_rows,
+            conceptual_pct=c_pct,
+            applied_pct=a_pct,
+            conceptual_n=c_n,
+            applied_n=a_n,
+        )
+
+        all_student_atts = [
+            self._attempts_by_id[aid]
+            for aid in self._student_attempts.get(student_id, [])
+            if aid in self._attempts_by_id
+        ]
+        created_offer = adaptive_routing_service.evaluate_submission(
+            student_id,
+            att,
+            all_student_atts,
+            subtopic_breakdown=sub_breakdown,
         )
 
         _, skill_tallies = self._compute_concept_breakdown(att)
         self._record_skill_and_plan_evidence(student_id, att, score_pct, skill_tallies)
 
         review = self.get_attempt_review(student_id, attempt_id)
+        review["offer"] = created_offer
         review["idempotent_replay"] = False
         return review
 
@@ -780,11 +1012,12 @@ class VideoTestService:
                 "selected_option_id": sel_oid,
                 "correct_option_id": correct_oid,
                 "marked_for_review": bool(ans.get("marked_for_review", False)),
-                "explanation": q.get("explanation", ""),
+                "explanation": remap_explanation_letters(
+                    q.get("explanation", ""),
+                    q.get("options", []),
+                    opt_ids,
+                ),
                 "explanation_generated": bool(q.get("explanation_generated", False)),
-                "source_name": q.get("source_name", ""),
-                "source_url": q.get("source_url", ""),
-                "licence": q.get("licence", ""),
                 "options": options_out,
                 "concepts": [
                     {
@@ -798,13 +1031,33 @@ class VideoTestService:
 
         pass_pct = float(test.get("pass_percentage", 70.0))
         score_pct = float(att.get("score_percentage") or 0.0)
+        c_pct, a_pct, c_n, a_n, sub_breakdown = self._compute_type_and_subtopic_metrics(att)
+        if "conceptual_pct" in att:
+            c_pct = att["conceptual_pct"]
+        if "applied_pct" in att:
+            a_pct = att["applied_pct"]
+        all_student_atts = [
+            self._attempts_by_id[aid]
+            for aid in self._student_attempts.get(student_id, [])
+            if aid in self._attempts_by_id
+        ]
+        adaptive_state = adaptive_routing_service.get_adaptive_state(student_id, all_student_atts)
+        matching_offer = next(
+            (o for o in adaptive_state.get("pending_offers", []) if o.get("source_attempt_id") == att["attempt_id"]),
+            None,
+        )
         return {
             "attempt_id": att["attempt_id"],
             "test_id": att["test_id"],
             "video_id": att["video_id"],
+            "step_number": test.get("step_number") or vmeta.get("step_number"),
             "title": test.get("title", f"Video Quiz {att['video_id']}"),
             "status": att["status"],
             "score_percentage": score_pct,
+            "conceptual_pct": c_pct,
+            "applied_pct": a_pct,
+            "conceptual_n": att.get("conceptual_n", c_n),
+            "applied_n": att.get("applied_n", a_n),
             "pass_percentage": pass_pct,
             "passed": score_pct >= pass_pct,
             "correct_count": att["correct_count"],
@@ -816,10 +1069,23 @@ class VideoTestService:
             "submitted_at": att.get("submitted_at"),
             "video": vmeta,
             "concept_breakdown": breakdown,
+            "subtopic_breakdown": sub_breakdown,
+            "weak_subtopics": [s["sub_topic"] for s in sub_breakdown if s["status"] == "weak"],
             "strong_concepts": [c for c in breakdown if c["status"] == "strong"],
             "weak_concepts": [c for c in breakdown if c["status"] == "weak"],
+            "offer": matching_offer,
+            "adaptive_state": adaptive_state,
             "questions": review_questions,
         }
+
+    def get_student_attempts_snapshot(self, student_id: str) -> List[Dict[str, Any]]:
+        """Return all in-memory/DB-loaded attempts for a student (including unsynced test mode)."""
+        self._ensure_student_loaded(student_id)
+        return [
+            dict(self._attempts_by_id[aid])
+            for aid in self._student_attempts.get(student_id, [])
+            if aid in self._attempts_by_id
+        ]
 
 
 video_test_service = VideoTestService()

@@ -1,5 +1,6 @@
 """The submission packager: what it refuses to pack, and that it never writes an unencrypted archive."""
 import importlib.util
+import shutil
 from pathlib import Path
 
 import pytest
@@ -56,6 +57,8 @@ def test_never_writes_without_encryption(tmp_path, monkeypatch):
 
 
 def test_the_repository_itself_passes_the_checks():
+    if not shutil.which("git") or not (ROOT / ".git").exists():
+        pytest.skip("Requires git checkout and submission PDFs (excluded from the runtime Docker image).")
     files, _ = pkg.collect()
     assert pkg.check(files) == []
     assert not any(f == ".env" or f.startswith(("backups/", ".claude/", ".git/")) for f in files)
