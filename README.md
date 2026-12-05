@@ -4,7 +4,7 @@ An adaptive academic buddy for the Institute undergraduates in **B.Tech Electric
 
 A deterministic engine (Python) decides every course, credit load, schedule and mastery verdict. The LLM, reached only through LiteLLM, explains and converses; it never chooses courses. With no API key the app runs fully in an offline deterministic mode.
 
-Submission overview: [`docs/INTER_IIT_MASTER_SUBMISSION.md`](docs/INTER_IIT_MASTER_SUBMISSION.md). Change history of the latest upgrade: [`docs/CHANGELOG_CLAUDE_RUN.md`](docs/CHANGELOG_CLAUDE_RUN.md). How this branch combines `ebuddy-full-upgrade` and `updating-model`: [`docs/MERGE_NOTES.md`](docs/MERGE_NOTES.md).
+Submission overview: [`docs/INTER_IIT_MASTER_SUBMISSION.md`](docs/INTER_IIT_MASTER_SUBMISSION.md). Change history of the latest upgrade: [`docs/CHANGELOG_RUN.md`](docs/CHANGELOG_RUN.md). How this branch combines `ebuddy-full-upgrade` and `updating-model`: [`docs/MERGE_NOTES.md`](docs/MERGE_NOTES.md).
 
 ---
 
@@ -218,7 +218,7 @@ make tracks
 make profiles
 ```
 
-Known data limits are listed in `docs/DATA_GAPS.md` and in section 10 of `docs/CHANGELOG_CLAUDE_RUN.md`.
+Known data limits are listed in `docs/DATA_GAPS.md` and in section 10 of `docs/CHANGELOG_RUN.md`.
 
 ### Embeddings
 

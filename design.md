@@ -49,7 +49,13 @@ Ebuddy runs one loop: **Assess → Personalise → Learn → Practise → Adapt 
 
 **Colour carries meaning, only meaning.** Each colour maps to one loop stage: Assess `#F5B301` · Personalise `#2B3BB5` · Learn `#F28AA5` · Practise `#F7B27A` · Adapt `#C7B3F5` · Mastery `#5CC995`. Neutrals: Ink `#140E10`, Paper `#F4EFE6`, Card `#FFFCF6`, Line `#E3D9C9`, Sand `#EFE8DC`. Red `#B4234A` is reserved for limits and violations. Never use a colour decoratively.
 
-**Solid, not shiny.** Solid surfaces, clear borders, generous radius (14–34 px). Type: Inter Tight 900 for display, Inter for body, JetBrains Mono uppercase for labels.
+**Solid, not shiny.** Solid surfaces, clear borders, generous radius (14–34 px). Depth comes from a hard offset edge (for example `4px 4px 0` in ink or the stage colour), never from a blur or a glow. A selected row, option or pill is a **solid fill** with its own text colour, never a faded highlight. Type: Inter Tight 900 for display, Inter for body, JetBrains Mono uppercase for short labels only (codes, credits, eyebrows); anything that carries a name (a skill, a school, a concept) is sentence case and wraps.
+
+**Calm layout.** A 4-point spacing grid. One loud, colour-blocked section per screen, with room around it. Each action lives in exactly one place: never repeat a top-bar button on the hero. Nothing may cover anything else: cards that do not fit are hidden, not overlapped.
+
+**Dark mode is warm and legible.** Text is warm cream (`#F6EEDF`, muted `#DCCFBD`). Surfaces sit a clear step apart (page `#120C0E`, card `#201719`, inset and empty tracks `#382A2E`, lines `#4C3B40`, strong lines `#725D63`), so an empty progress bar, an unfilled ring or a not-done row is still plainly there.
+
+**Dialogs.** Modals open in the centre, sized to the screen, with the page behind blurred. Exception: Personalise opens beside Mochi so every change is visible on the figure.
 
 **Explain everything that changes.** Every recommendation shows *what* (with the course code), *because* (the signal), and *source*. Every change the system makes is undoable and versioned. Nothing changes without the student's OK.
 
@@ -63,6 +69,8 @@ Ebuddy runs one loop: **Assess → Personalise → Learn → Practise → Adapt 
 - No lorem ipsum, invented stats or fake testimonials. Missing data becomes an explicit empty state.
 - No copying layouts from Notion, Linear, Duolingo, Coursera or any template kit. If a layout feels familiar, find the version that fits *this* question better.
 - No motion just for show. Every animation must communicate a change of state.
+- No glow of any kind (halos, coloured blurs, radial washes), and no tilt or rotation in any animation.
+- No made-up results shown to a first-time visitor. Before a student exists, show what the steps *will* do, never a sample student's numbers.
 
 ---
 
@@ -73,6 +81,8 @@ Ebuddy runs one loop: **Assess → Personalise → Learn → Practise → Adapt 
 - Every async action shows an optimistic state, then confirms or rolls back with a toast.
 - Keyboard: the ⌘K palette, ← → to move a selected course block on the timeline, Enter to submit answers, Esc to close overlays.
 - `prefers-reduced-motion`: turn off every loop and transform animation; keep opacity fades.
+- **Calm mode** (the "Calm" button on the welcome page; stored as `ebuddy_calm`): the same as reduced motion, on demand. It switches on by itself when the student picks the *tired* or *stressed* mood, and the page applies it before first paint.
+- Never move the page under the student. The one automatic scroll (§9) happens once, only if the student has not scrolled or tapped, and never in calm mode.
 
 ---
 
@@ -117,3 +127,36 @@ Ebuddy runs one loop: **Assess → Personalise → Learn → Practise → Adapt 
 
 ## 8. What to report after each session
 A short summary: what changed (screens and files), which PS requirements it covers, any test, screenshot or accessibility results, known gaps, and the next slice. Keep it factual; no hype.
+
+---
+
+## 9. Decisions already made (branch `product_ui`)
+
+These are built and agreed. Keep them unless the PS requires otherwise.
+
+**Welcome page (`#welcome`)**
+- **Top bar:** logo, three page links (How it works, Career paths, For reviewers), Calm, and light/dark. Its "Open my plan" button appears only after the hero's own button has scrolled away.
+- **Hero:** the headline's second line types itself and cycles through "Your pace.", "Your goal." and "Your mood.". Under the buttons, a loop strip (Assess, Plan, Learn, Practise, Adapt, Prove) lights the step being shown.
+- **Mochi's stage:** a solid cobalt panel frames Mochi, placed from Mochi's resting position every frame. On its corners sit the four steps a new student goes through: 1 Check my level, 2 Your plan, 3 Adapt, 4 Prove it. Dashed lines run from Mochi to the cards. The steps take turns; Mochi types what the current step does in a message card, after a short "thinking" pause.
+- **The stage travels with Mochi:** cobalt in the hero, the lit step's colour in How it works, dark in the career deck (where the page takes each path's colour and the path number slides in), mint at the end. Colour changes are flat cross-fades.
+- **Mochi's controls** (Say hi, Colour, Personalise) sit in one toolbar docked under the figure. The figure itself stays exactly as designed.
+- **How it works:** the four rows light up in turn, each in its own colour, with a bar running along the lit row. After the last one the page moves on to the career paths, under the rule in §4.
+- **Career deck:** one pinned, stacked deck of the eight paths. Scrolling, the arrow keys or the index brings the next card forward.
+- **Phones:** Mochi above the words; no panel, cards or loop strip.
+
+**App shell (every app screen)**
+- The degree scrubber (S1–S8, "you" marker, how far into the term), Ask or jump (`/`), and the loop dial, whose Adapt sector opens the plan's two-futures section.
+- No sidebar flash on refresh: the page shows plain paper until the router has picked the screen.
+
+**My plan**
+- Every rule the plan was checked against is a chip (pass, warning, broken), named in plain words; tapping one opens its full message.
+- "If your next quiz goes well, or badly": today, the weak future and the strong future side by side, each change with *what*, *when* and *because*. Applying one asks for confirmation and creates a new plan version.
+
+**Engine**
+- The validator checks semester offering, minor eligibility (CGPA cut-off, backlogs, start semester), the online (NPTEL/SWAYAM) credit limit and the student's "not together" rule, alongside the existing checks. A rule still marked as an unsourced baseline reports a warning; once sourced, it is a hard error.
+- The planner only places a course in a semester it is offered, and says so when it moves one.
+
+**Writing and repository rules**
+- Never name the institute in tracked files (`tests/unit/test_no_institute_name.py` enforces this). Write "the Institute".
+- No tool or assistant names in any file, document or commit message. This brief is called "the design brief" or `design.md`.
+- Commits go under the repository owner's name only, with no co-author lines, and are never pushed automatically.

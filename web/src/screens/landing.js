@@ -104,7 +104,6 @@ export function renderLanding(container, state, navigate) {
       <nav class="ld-links" aria-label="On this page">
         <button type="button" data-goto="how">How it works</button>
         <button type="button" data-goto="deck">Career paths</button>
-        <a href="#reviewers">For reviewers</a>
       </nav>
       <div class="ld-actions">
         <a class="ld-pill solid ld-top-cta" href="${startHref}">${startText}</a>
@@ -835,10 +834,13 @@ export function renderLanding(container, state, navigate) {
     const vw = window.innerWidth;
     const atHero = root.classList.contains('at-hero');
     const barShown = !root.classList.contains('in-deck');
-    const top = Math.max(88, c.y - r * 1.02);
-    const bottom = barShown ? Math.min(barY + buddyBar.offsetHeight + 24, dockFloor + buddyBar.offsetHeight + 4) : Math.min(c.y + r * 1.02, window.innerHeight - 32);
-    const left = Math.max(narrow() ? 16 : copyRight + 32, c.x - r * 1.16);
-    const right = Math.min(vw - 24, c.x + r * 1.16);
+    const top = Math.round(Math.max(88, c.y - r * 1.02) / 4) * 4;
+    // the panel and its 12px edge keep 24px clear of the window and the ticker, on the 4px grid
+    const g4 = (v) => Math.round(v / 4) * 4;
+    const floorY = Math.min(window.innerHeight, ticker.getBoundingClientRect().top > 0 ? ticker.getBoundingClientRect().top : window.innerHeight) - 36;
+    const bottom = g4(Math.min(barShown ? barY + buddyBar.offsetHeight + 24 : c.y + r * 1.02, floorY));
+    const left = g4(Math.max(narrow() ? 16 : copyRight + 32, c.x - r * 1.16));
+    const right = g4(Math.min(vw - 36, c.x + r * 1.16));
     const key = [top, bottom, left, right, barY, atHero, copyRight].map((v) => Math.round(v)).join(',');
     if (key === lastFrame) return;
     lastFrame = key;
@@ -887,7 +889,7 @@ export function renderLanding(container, state, navigate) {
     const gapL = foot.length === 2 ? Math.min(foot[0][2], foot[1][2]) : 0, gapR = foot.length === 2 ? Math.max(foot[0][0], foot[1][0]) : 0;
     say.style.width = `${gapR - gapL >= 196 ? Math.min(232, gapR - gapL - 16) : 216}px`;
     const gap = gapR - gapL >= 196 ? [(gapL + gapR) / 2] : [];
-    place(say, [...gap.map((g) => [(w) => g - w / 2, atFoot]), [mid(0), atFoot], [mid(80), atFoot], [mid(-80), atFoot], [mid(150), atFoot]]);
+    place(say, [...gap.map((g) => [(w) => g - w / 2, atFoot]), [mid(0), atFoot], [mid(80), atFoot], [mid(-80), atFoot], [mid(150), atFoot], [() => left + 20, atFoot], [outward(0.62), atFoot]]);
     // dashed lines from the figure to each card it talks about (drawn under the figure, so they start at its edge)
     wires.innerHTML = ends.filter(Boolean).map(([x, y]) => `<path d="M${Math.round(c.x)} ${Math.round(cy)} L${Math.round(x)} ${Math.round(y)}"/>`).join('');
   }

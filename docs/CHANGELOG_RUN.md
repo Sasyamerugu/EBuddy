@@ -1,4 +1,4 @@
-# Changelog of the Claude upgrade run
+# Changelog of the upgrade run
 
 ## 1. Overview
 - End-to-end upgrade of the EBuddy repository: workspace clean-up, first-class career tracks (SDE, Data Analyst, AI/ML), 75 synthetic profiles, multi-semester planner, adaptation simulator, mastery reporting, LLM guardrails, admin re-processing, Docker stack, tests.

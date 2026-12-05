@@ -7,7 +7,7 @@ export function renderOnboarding(container, state, navigate) {
   container.innerHTML = `
     <div class="screen-card">
       ${pageHeader({ eyebrow: 'Students', title: 'Choose a student',
-        subtitle: '75 made-up sample students from B.Tech EE and MME, Years 1 to 4, with different goals. Click a row to load their plan.' })}
+        subtitle: '75 made-up sample students from B.Tech EE and MME, Years 1 to 4, with different goals. Choose one to open their dashboard.' })}
       <div id="ob-body" class="loading-state">Loading profiles...</div>
     </div>`;
   load();
@@ -65,12 +65,12 @@ export function renderOnboarding(container, state, navigate) {
         const fx = document.getElementById('f-text').value.toLowerCase();
         const list = students.filter((s) => (!fp || s.programme_id === fp) && (!fy || String(s.year) === fy) && (!ff || s.goal_family === ff)
           && (!ft || s.edge_case_tags.includes(ft)) && (!fx || (s.name + s.student_id).toLowerCase().includes(fx)));
-        rowsEl.innerHTML = list.map((s) => `<tr class="clickable" data-id="${esc(s.student_id)}">
+        rowsEl.innerHTML = list.map((s) => `<tr class="clickable${s.student_id === state.studentId ? ' is-selected' : ''}" data-id="${esc(s.student_id)}">
           <td><div class="who"><span class="avatar">${esc(initials(s.name))}</span><div><strong>${esc(s.name)}</strong><br/><span class="muted small">${esc(s.student_id)}</span></div></div></td>
           <td>${s.programme_id === 'BTECH_EE' ? 'EE' : 'MME'}</td><td>${s.current_semester}</td><td>${Number(s.cgpa).toFixed(2)}${s.backlogs ? ` ${badge(s.backlogs + ' backlog', 'error')}` : ''}</td>
           <td>${badge(s.goal_family, 'info')}<br/><span class="small">${esc(s.goal_name)}</span></td>
           <td class="small">${s.weekly_hours_cap ?? '-'} h/wk${s.credit_cap ? `<br/>${s.credit_cap} cr` : ''}</td>
-          <td>${tagBadges(s.edge_case_tags)}</td><td><button class="btn btn-primary btn-sm">Select</button></td></tr>`).join('')
+          <td>${tagBadges(s.edge_case_tags)}</td><td><button class="btn btn-primary btn-sm">${s.student_id === state.studentId ? 'Open' : 'Select'}</button></td></tr>`).join('')
           || '<tr><td colspan="8" class="muted">No profile matches these filters.</td></tr>';
         rowsEl.querySelectorAll('tr.clickable').forEach((tr) => tr.addEventListener('click', () => pick(tr.dataset.id)));
       };
@@ -78,26 +78,20 @@ export function renderOnboarding(container, state, navigate) {
       document.getElementById('f-text').addEventListener('input', draw);
       draw();
 
-      async function pick(id, goalId = null) {
+      // choosing a student opens their dashboard straight away
+      let picking = 0;
+      async function pick(id) {
+        const token = ++picking;
         const box = document.getElementById('ob-picked');
-        box.innerHTML = '<div class="loading-state">Loading profile and building a validated roadmap...</div>';
+        box.innerHTML = '<div class="loading-state">Loading this student and building a checked plan…</div>';
+        box.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
         try {
-          const p = await api.selectStudent(id, goalId);
+          const p = await api.selectStudent(id);
+          if (token !== picking) return;           // a later choice wins
           state.studentId = id; state.profile = p; store.set('ebuddy_student_id', id); state.refreshPill();
-          box.innerHTML = `<div class="card picked"><div class="eyebrow">Selected profile</div>
-            <h3>${esc(p.name)} <span class="muted small">${esc(p.student_id)}</span></h3>
-            <p>${esc(p.programme_id)} • Year ${p.year}, Semester ${p.current_semester} • CGPA ${Number(p.cgpa).toFixed(2)} • ${p.completed_count} courses completed${p.backlog_courses.length ? ` • backlog: ${esc(p.backlog_courses.join(', '))}` : ''}</p>
-            <p>Goal: <strong>${esc(p.goal_name)}</strong> ${badge(p.goal_family, 'info')} ${p.previous_goal_ids.length ? `<span class="muted small">(previously ${esc(p.previous_goal_ids.join(', '))})</span>` : ''}</p>
-            <p class="small">Evidence ledger: ${badge(p.evidence_by_tier.strong + ' strong', 'success')} ${badge(p.evidence_by_tier.medium + ' medium', 'info')} ${badge(p.evidence_by_tier.weak + ' weak (self-declared)', 'warning')} • Weekly cap ${p.weekly_hours_cap ?? 'not set'} h${p.credit_cap ? ` • Credit cap ${p.credit_cap}` : ''} • Roadmap v${p.plan_version}</p>
-            <p class="pill-row" style="margin:8px 0;">${tagBadges(p.edge_case_tags)}</p>
-            <div class="filters"><select id="sw-goal">${goalOpts(p.programme_id)}</select><button class="btn btn-outline" id="sw-btn">Switch goal (keeps evidence)</button>
-              <a class="btn btn-primary" href="#home">Open dashboard →</a><a class="btn btn-outline" href="#plan">Roadmap</a><a class="btn btn-outline" href="#diagnostic">Take diagnostic</a></div></div>`;
-          box.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
-          document.getElementById('sw-goal').value = p.goal_id;
-          document.getElementById('sw-btn').addEventListener('click', () => pick(id, document.getElementById('sw-goal').value));
-        } catch (err) { box.innerHTML = errorBox(err); }
+          navigate('#home');
+        } catch (err) { if (token === picking) box.innerHTML = errorBox(err); }
       }
-      if (state.studentId) pick(state.studentId);
 
       document.getElementById('new-form').addEventListener('submit', async (e) => {
         e.preventDefault();
