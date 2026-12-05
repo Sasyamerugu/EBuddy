@@ -152,7 +152,8 @@ function trackSection(t, quizzes, videoTests = []) {
       <div class="small muted">${esc(e.organiser)} · expected ${esc(e.window || 'window not stated')}</div></div>`).join('') || empty('Nothing unlocked yet.')}</div>`;
 
   const adaptive = t.adaptive_state || null;
-  const tierLine = adaptive ? `<div class="pill-row" style="margin-top:6px;">${renderAdaptiveTierBadge(adaptive)}${adaptive.tier !== 'A' ? `<span class="chip">Return streak: ${adaptive.streak_count}/${adaptive.streak_target} at 60%+</span>` : ''}</div>` : '';
+  const retMark = Math.round((adaptive && adaptive.thresholds && adaptive.thresholds.return_at_or_above) ?? 60);
+  const tierLine = adaptive ? `<div class="pill-row" style="margin-top:6px;">${renderAdaptiveTierBadge(adaptive)}${adaptive.tier !== 'A' ? `<span class="chip">Return streak: ${adaptive.streak_count}/${adaptive.streak_target} at ${retMark}%+</span>` : ''}</div>` : '';
   const adaptiveBanners = `${adaptive && adaptive.pending_offer ? renderAdaptiveOfferCard(adaptive.pending_offer) : ''}${adaptive && adaptive.active_revision ? renderActiveRevisionBanner(adaptive.active_revision) : ''}`;
 
   return section(`${esc(t.track_name)} track`, `

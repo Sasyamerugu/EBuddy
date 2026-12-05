@@ -157,7 +157,8 @@ export function renderPlan(container, state) {
         ${String(x.proposal_id || '').startsWith('PROP_OPTIONAL_') && x.course_id ? `<div class="filters" style="margin-top:6px;"><button class="btn btn-outline btn-sm" data-optin="${esc(x.course_id)}">Add it anyway</button></div>` : ''}</div>`).join('');
 
       const adaptive = p.adaptive_state || null;
-      const adaptiveHtml = adaptive ? `<div class="pill-row" style="margin-top:6px;">${renderAdaptiveTierBadge(adaptive)}${adaptive.tier !== 'A' ? `<span class="chip">Return streak: ${adaptive.streak_count}/${adaptive.streak_target} at 60%+</span>` : ''}</div>${adaptive.pending_offer ? renderAdaptiveOfferCard(adaptive.pending_offer) : ''}${adaptive.active_revision ? renderActiveRevisionBanner(adaptive.active_revision) : ''}` : '';
+      const retMark = Math.round((adaptive && adaptive.thresholds && adaptive.thresholds.return_at_or_above) ?? 60);
+      const adaptiveHtml = adaptive ? `<div class="pill-row" style="margin-top:6px;">${renderAdaptiveTierBadge(adaptive)}${adaptive.tier !== 'A' ? `<span class="chip">Return streak: ${adaptive.streak_count}/${adaptive.streak_target} at ${retMark}%+</span>` : ''}</div>${adaptive.pending_offer ? renderAdaptiveOfferCard(adaptive.pending_offer) : ''}${adaptive.active_revision ? renderActiveRevisionBanner(adaptive.active_revision) : ''}` : '';
 
       // Career goal view: the goal and where to work on it
       const goalHtml = section('Your career goal', `

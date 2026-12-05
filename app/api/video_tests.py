@@ -75,6 +75,7 @@ class SubmitAttemptRequest(BaseModel):
 class CompleteRevisionRequest(BaseModel):
     step_number: Optional[int] = Field(default=None, ge=1, le=50)
     action: str = Field(default="done_revising", max_length=30)
+    track_id: Optional[str] = Field(default=None, max_length=20)
 
 
 def _handle_service_error(exc: Exception) -> HTTPException:
@@ -187,22 +188,30 @@ async def get_video_test_attempt_review(student_id: str, attempt_id: str):
 
 
 @router.get("/students/{student_id}/adaptive-state")
-async def get_student_adaptive_state(student_id: str):
-    """Return current SDE adaptive routing tier, active revision, pending offers, and streak."""
+async def get_student_adaptive_state(
+    student_id: str,
+    track_id: Optional[str] = Query(default=None, max_length=20),
+):
+    """Return current track-scoped adaptive routing tier, active revision, pending offers, and streak."""
     try:
+        tid = _resolve_track_domain(student_id, track_id)
         atts = video_test_service.get_student_attempts_snapshot(student_id)
-        return adaptive_routing_service.get_adaptive_state(student_id, submitted_attempts=atts)
+        return adaptive_routing_service.get_adaptive_state(student_id, submitted_attempts=atts, track_id=tid)
     except Exception as exc:
         raise _handle_service_error(exc)
 
 
 @router.get("/students/{student_id}/offers")
-async def list_student_offers(student_id: str):
-    """List pending and historical SDE adaptive routing offers for a student."""
+async def list_student_offers(
+    student_id: str,
+    track_id: Optional[str] = Query(default=None, max_length=20),
+):
+    """List pending and historical track adaptive routing offers for a student."""
     try:
-        offers = adaptive_routing_service.list_offers(student_id)
+        tid = _resolve_track_domain(student_id, track_id)
+        offers = adaptive_routing_service.list_offers(student_id, track_id=tid)
         pending = [o for o in offers if o.get("status") == "pending"]
-        return {"student_id": student_id, "offers": offers, "pending_offers": pending}
+        return {"student_id": student_id, "track_id": tid, "offers": offers, "pending_offers": pending}
     except Exception as exc:
         raise _handle_service_error(exc)
 
@@ -235,12 +244,14 @@ async def complete_student_revision(
     """Lift active step revision ('Done revising, continue' or 'Move ahead') and unhold later steps."""
     try:
         req = body or CompleteRevisionRequest()
+        tid = _resolve_track_domain(student_id, req.track_id)
         atts = video_test_service.get_student_attempts_snapshot(student_id)
         return adaptive_routing_service.complete_revision(
             student_id,
             step_number=req.step_number,
             action=req.action,
             submitted_attempts=atts,
+            track_id=tid,
         )
     except Exception as exc:
         raise _handle_service_error(exc)

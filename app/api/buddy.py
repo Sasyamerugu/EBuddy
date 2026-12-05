@@ -400,7 +400,7 @@ def _sde_adaptive_context(student_id: str, goal_id: str) -> tuple[Optional[Dict[
     if tid not in ("sde", "da"):
         return None, {}
     atts = video_test_service.get_student_attempts_snapshot(student_id)
-    state = adaptive_routing_service.get_adaptive_state(student_id, submitted_attempts=atts)
+    state = adaptive_routing_service.get_adaptive_state(student_id, submitted_attempts=atts, track_id=tid)
     tests = video_test_service.list_tests_for_student(student_id, domain=tid)
     completed = {
         int(t["step_number"]): (t.get("latest_submitted_tier") or "A")

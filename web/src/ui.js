@@ -308,7 +308,10 @@ export function renderAdaptiveOfferCard(offer) {
     acceptLabel = 'Go back to Tier A';
     alertCls = 'alert-success';
     if (!whyLine) {
-      whyLine = `Your last ${p.streak_count || 2} tests scored 60%+ on Tier ${p.from_tier || 'B'}. Tier A resumes the standard intro track.`;
+      const retMark = Math.round(Number(p.return_at_or_above || 60));
+      whyLine = p.streak_count
+        ? `Your last ${p.streak_count} tests scored ${retMark}%+ on Tier ${p.from_tier || 'B'}. Tier A resumes the standard intro track.`
+        : `Your recent tests scored ${retMark}%+ on Tier ${p.from_tier || 'B'}. Tier A resumes the standard intro track.`;
     }
   } else if (offer.kind === 'relearn') {
     title = `Relearn weak topics${offer.step_number ? ` · Step ${offer.step_number}` : ''}`;
@@ -335,12 +338,13 @@ export function renderAdaptiveOfferCard(offer) {
 export function renderActiveRevisionBanner(rev) {
   if (!rev || rev.status !== 'active') return '';
   const weak = Array.isArray(rev.weak_subtopics) ? rev.weak_subtopics : [];
+  const revTrack = rev.track_id || '';
   return `<div class="alert alert-warning adaptive-revision-banner" data-revision-box="${esc(rev.step_number)}" style="margin-top:10px;">
     <div class="pill-row">${badge('Revision', 'warning')}<strong>Step ${esc(rev.step_number)} is under revision — later steps are On hold</strong></div>
     ${weak.length ? `<div class="pill-row small" style="margin-top:6px;"><span class="muted">Focus on:</span>${weak.map((w) => `<span class="chip">${esc(w)}</span>`).join('')}</div>` : ''}
     <div class="filters" style="margin-top:8px;">
-      <button type="button" class="btn btn-primary btn-sm" data-rev-complete="done_revising" data-rev-step="${esc(rev.step_number)}">Done revising, continue</button>
-      <button type="button" class="btn btn-outline btn-sm" data-rev-complete="move_ahead" data-rev-step="${esc(rev.step_number)}">Move ahead</button>
+      <button type="button" class="btn btn-primary btn-sm" data-rev-complete="done_revising" data-rev-step="${esc(rev.step_number)}" data-rev-track="${esc(revTrack)}">Done revising, continue</button>
+      <button type="button" class="btn btn-outline btn-sm" data-rev-complete="move_ahead" data-rev-step="${esc(rev.step_number)}" data-rev-track="${esc(revTrack)}">Move ahead</button>
     </div>
   </div>`;
 }
@@ -370,10 +374,11 @@ export function wireAdaptiveActions(rootEl, api, studentId, onUpdated) {
     btn.addEventListener('click', async () => {
       const action = btn.dataset.revComplete;
       const stepNum = btn.dataset.revStep ? Number(btn.dataset.revStep) : null;
+      const trackId = btn.dataset.revTrack || null;
       const box = btn.closest('.adaptive-revision-banner');
       if (box) box.querySelectorAll('button').forEach((b) => { b.disabled = true; });
       try {
-        const res = await api.completeRevision(studentId, stepNum, action);
+        const res = await api.completeRevision(studentId, stepNum, action, trackId);
         if (typeof onUpdated === 'function') onUpdated(res);
       } catch (err) {
         if (box) {

@@ -628,10 +628,11 @@ export function renderVideoTest(container, state, navigate) {
     function draw() {
       const filtered = questions.filter((q) => filter === 'all' || q.status === filter);
       const adaptiveState = review.adaptive_state || null;
+      const minTypeQs = (adaptiveState && adaptiveState.thresholds && adaptiveState.thresholds.min_type_questions) || 3;
       const conceptLabel = review.conceptual_pct != null ? `${Math.round(review.conceptual_pct)}%` : 'n/a';
-      const conceptSub = review.conceptual_pct != null ? `${review.conceptual_n || 0} conceptual Qs` : `Fewer than 3 Qs (${review.conceptual_n || 0})`;
+      const conceptSub = review.conceptual_pct != null ? `${review.conceptual_n || 0} conceptual Qs` : `Fewer than ${minTypeQs} Qs (${review.conceptual_n || 0})`;
       const appliedLabel = review.applied_pct != null ? `${Math.round(review.applied_pct)}%` : 'n/a';
-      const appliedSub = review.applied_pct != null ? `${review.applied_n || 0} applied Qs` : `Fewer than 3 Qs (${review.applied_n || 0})`;
+      const appliedSub = review.applied_pct != null ? `${review.applied_n || 0} applied Qs` : `Fewer than ${minTypeQs} Qs (${review.applied_n || 0})`;
       root.innerHTML = `
         ${pageHeader({
           eyebrow: `Test Review · ${esc(review.video_id)}`,

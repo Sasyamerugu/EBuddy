@@ -375,7 +375,11 @@ class PlanService:
         from app.kb.track_repo import track_repo
         tid = track_repo.track_id_for_goal(goal.goal_id)
         track_tests = video_test_service.list_tests_for_student(student_id, domain=tid) if tid in ("sde", "da") else []
-        adaptive_ctx = adaptive_routing_service.get_planner_context(student_id, tests_summary=track_tests)
+        adaptive_ctx = adaptive_routing_service.get_planner_context(
+            student_id,
+            tests_summary=track_tests,
+            track_id=tid if tid in ("sde", "da") else "sde",
+        )
 
         candidate = self.agent_1.build_roadmap(
             student=student, goal=goal, gaps=gaps, constraints=constraints, preferences=preferences,
