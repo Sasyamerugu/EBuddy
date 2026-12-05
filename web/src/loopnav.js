@@ -14,18 +14,19 @@ const LOOP = [
   { id: 'mastery', label: 'Prove', href: '#progress', c: 'var(--s-mastery)', on: 'var(--ink)' },
 ];
 
+// [href, name, what it is, loop stage, symbol]: the symbols match the sidebar
 const PAGES = [
-  ['#home', 'Home', 'Your next step, this week, trackers', 'home'],
-  ['#diagnostic', 'Check my level', 'Short adaptive questions', 'assess'],
-  ['#plan', 'My plan', 'Every semester, built for your goal', 'personalise'],
-  ['#plan?focus=adapt', 'If a quiz goes well or badly', 'See both futures before anything changes', 'adapt'],
-  ['#electives', 'Choose electives', 'Compare and pick', 'personalise'],
-  ['#learn', 'Learn & practise', 'What to study now, quick checks', 'learn'],
-  ['#progress', 'My progress', 'Courses passed, skills proven', 'mastery'],
-  ['#chat', 'Ask the buddy', 'Explain, change, remember', 'learn'],
-  ['#pathways', 'Career pathways', 'Every route your goal can take', 'adapt'],
-  ['#onboard', 'Switch student', 'Try another sample profile', 'assess'],
-  ['#start', 'New profile', 'Five short steps', 'assess'],
+  ['#home', 'Home', 'Your next step, this week, trackers', 'home', '⌂'],
+  ['#diagnostic', 'Check my level', 'Short adaptive questions', 'assess', '1'],
+  ['#plan', 'My plan', 'Every semester, built for your goal', 'personalise', '2'],
+  ['#plan?focus=adapt', 'If a quiz goes well or badly', 'See both futures before anything changes', 'adapt', '⇄'],
+  ['#electives', 'Choose electives', 'Compare and pick', 'personalise', '+'],
+  ['#learn', 'Learn & practise', 'What to study now, quick checks', 'learn', '3'],
+  ['#progress', 'My progress', 'Courses passed, skills proven', 'mastery', '4'],
+  ['#chat', 'Ask the buddy', 'Explain, change, remember', 'learn', '✉'],
+  ['#pathways', 'Career pathways', 'Every route your goal can take', 'adapt', '⊞'],
+  ['#onboard', 'Switch student', 'Try another sample profile', 'assess', '⇆'],
+  ['#start', 'New profile', 'Five short steps', 'assess', '✚'],
 ];
 
 let mounted = false;
@@ -45,8 +46,9 @@ function scrubberHtml(profile) {
     const s = i + 1;
     const cls = s < cur ? 'done' : s === cur ? 'now' : 'ahead';
     const label = s < cur ? `Semester ${s}: done` : s === cur ? `Semester ${s}: you are here` : `Semester ${s}: ahead`;
-    return `<a class="ds-seg ${cls}" href="#plan" title="${label}" aria-label="${label}"${s === cur ? ` style="--fill:${pct}%" aria-current="step"` : ''}>
-      <span class="ds-n">S${s}</span><span class="ds-bar">${s === cur ? '<i></i><b class="ds-you">You</b>' : ''}</span></a>`;
+    const title = s === cur ? `${label}, about ${pct}% through the term` : label;
+    return `<a class="ds-seg ${cls}" href="#plan" title="${title}" aria-label="${title}"${s === cur ? ` style="--fill:${pct}%" aria-current="step"` : ''}>
+      <span class="ds-n">S${s}</span><span class="ds-stop" aria-hidden="true">${s < cur ? '✓' : ''}</span>${s === cur ? '<b class="ds-you">You</b>' : ''}</a>`;
   }).join('');
 }
 
@@ -116,15 +118,15 @@ function mountPalette() {
   const items = () => {
     const t = q.value.trim().toLowerCase();
     const pages = PAGES.filter(([, n, d]) => !t || n.toLowerCase().includes(t) || d.toLowerCase().includes(t));
-    const out = pages.map(([href, n, d, st]) => ({ href, n, d, st }));
-    if (t) out.push({ ask: q.value.trim(), n: `Ask the buddy: “${q.value.trim()}”`, d: 'Opens the chat with your question', st: 'learn' });
+    const out = pages.map(([href, n, d, st, ico]) => ({ href, n, d, st, ico }));
+    if (t) out.push({ ask: q.value.trim(), n: `Ask the buddy: “${q.value.trim()}”`, d: 'Opens the chat with your question', st: 'learn', ico: '✉' });
     return out;
   };
   const draw = () => {
     const its = items();
     sel = Math.min(sel, Math.max(0, its.length - 1));
     list.innerHTML = its.map((it, i) => `<li role="option" aria-selected="${i === sel}" class="pal-item${i === sel ? ' on' : ''}" data-i="${i}" data-stage="${it.st}">
-      <span class="pal-dot" aria-hidden="true"></span><span><strong>${esc(it.n)}</strong><small>${esc(it.d)}</small></span><span class="pal-go" aria-hidden="true">↵</span></li>`).join('');
+      <span class="pal-dot" aria-hidden="true">${esc(it.ico || '')}</span><span><strong>${esc(it.n)}</strong><small>${esc(it.d)}</small></span><span class="pal-go" aria-hidden="true">↵</span></li>`).join('');
   };
   const go = (it) => {
     if (!it) return;

@@ -1367,3 +1367,56 @@ html[data-calm="on"] .ld-caret { display: none; }
 .sr-block.is-current .sr-list { padding-left: 16px; border-left: 3px solid var(--stage); border-radius: 0 0 0 12px; }
 .sr-tags .chip { display: inline-flex; width: auto; max-width: 100%; }
 .sr-plan { white-space: nowrap; }
+
+/* ===================================================================
+ * TOP BAR: THE DEGREE AS A LINE OF STOPS
+ * S1-S8 sit on one line. Finished terms are solid stops with a tick on a solid line; this term is a ring that fills
+ * with how far into it you are; terms ahead are hollow stops on a dashed line. No bars, no boxes.
+ * =================================================================== */
+.deg-scrub { gap: 0; align-items: flex-start; height: 60px; }
+.ds-seg { position: relative; flex: 1; display: flex; flex-direction: column; align-items: center; gap: 4px; min-width: 0; text-decoration: none; color: var(--text-main); }
+.ds-n { height: 12px; line-height: 12px; }
+/* the line from this stop to the next */
+.ds-seg:not(:last-child)::before {
+  content: ''; position: absolute; top: 29.5px; left: 50%; width: 100%; height: 3px; border-radius: 3px; z-index: 0;
+  background: repeating-linear-gradient(90deg, var(--border-strong) 0 4px, transparent 4px 8px);
+}
+.ds-seg.done:not(:last-child)::before { background: var(--ink-block); }
+.ds-stop {
+  position: relative; z-index: 1; display: grid; place-items: center; width: 14px; height: 14px; margin-top: 8px; border-radius: 999px;
+  background: var(--bg-page); border: 2px solid var(--border-strong); color: var(--on-ink); font-size: 8px; font-weight: 900; line-height: 1;
+  transition: transform var(--t-state) var(--ease-spring);
+}
+.ds-seg.done .ds-stop { width: 18px; height: 18px; margin-top: 6px; background: var(--ink-block); border-color: var(--ink-block); font-size: 10px; }
+/* this term: a ring that fills with the share of the term gone by */
+.ds-seg.now .ds-stop {
+  width: 28px; height: 28px; margin-top: 1px; border: 0;
+  background: conic-gradient(var(--s-personalise) var(--fill, 50%), var(--bg-subtle) 0);
+}
+.ds-seg.now .ds-stop::after { content: ''; position: absolute; inset: 5px; border-radius: 999px; background: var(--bg-page); box-shadow: inset 0 0 0 2px var(--ink-block); }
+.ds-seg.now .ds-n { color: var(--text-main); font-weight: 900; }
+.ds-seg:hover .ds-stop { transform: scale(1.15); }
+.ds-seg .ds-you { position: absolute; left: 50%; top: 47px; transform: translateX(-50%); z-index: 2; }
+.ds-seg.now:not(:last-child)::before { background: linear-gradient(90deg, var(--s-personalise) 0 14px, transparent 14px), repeating-linear-gradient(90deg, var(--border-strong) 0 4px, transparent 4px 8px); }
+
+/* Ask or jump: every page carries its sidebar symbol, readable in the highlighted row too */
+.pal-dot { display: grid; place-items: center; color: var(--on, var(--ink)); font-family: var(--font-mono); font-size: 0.8rem; font-weight: 900; line-height: 1; }
+.pal-item[data-stage="home"] .pal-dot, .pal-item[data-stage="personalise"] .pal-dot { color: var(--cream); }
+.pal-item.on .pal-dot { background: var(--bg-surface); color: var(--text-main); box-shadow: inset 0 0 0 2px currentColor; }
+
+/* sign-up options with two lines (branch, how you learn): a rounded option with a radio, solid when chosen */
+.choice-row .choice:not(.sem):not(.goal) {
+  position: relative; display: grid; align-content: center; gap: 4px; min-height: 72px;
+  padding: 16px 20px 16px 56px; border-radius: 18px; border: 1.5px solid var(--border-strong); background: var(--bg-surface);
+  text-align: left; box-shadow: none;
+}
+.choice-row .choice:not(.sem):not(.goal)::before {
+  content: ''; position: absolute; left: 20px; top: 50%; width: 20px; height: 20px; margin-top: -10px; border-radius: 999px;
+  border: 2px solid var(--border-strong); background: var(--bg-surface); transition: border-color var(--t-state), box-shadow var(--t-state);
+}
+.choice-row .choice:not(.sem):not(.goal):hover { border-color: var(--text-main); box-shadow: none; transform: none; }
+.choice-row .choice:not(.sem):not(.goal):hover::before { border-color: var(--text-main); }
+.choice-row .choice:not(.sem):not(.goal).on { background: var(--ink-block); border-color: var(--ink-block); color: var(--on-ink); }
+.choice-row .choice:not(.sem):not(.goal).on::before { border-color: var(--on-ink); background: var(--ink-block); box-shadow: inset 0 0 0 4px var(--ink-block), inset 0 0 0 10px var(--on-ink); }
+.choice-row .choice:not(.sem):not(.goal) strong { font-size: 1rem; line-height: 1.2; }
+.choice-row .choice:not(.sem):not(.goal) span { font-size: 0.84rem; line-height: 1.3; }
