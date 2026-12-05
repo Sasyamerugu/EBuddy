@@ -8,6 +8,11 @@
   <script>
     // apply the saved theme before first paint (no flash); storage may be blocked
     try { var t = localStorage.getItem('ebuddy_theme'); if (t === 'light' || t === 'dark') document.documentElement.dataset.theme = t; } catch (e) {}
+    try { if (localStorage.getItem('ebuddy_calm') === 'on') document.documentElement.dataset.calm = 'on'; } catch (e) {}
+    // hold the shell back until the router has decided which screen this is, so a refresh never flashes
+    // the sidebar over an empty page (or over the landing page, which has no sidebar); 4 s failsafe
+    document.documentElement.classList.add('booting');
+    setTimeout(function () { document.documentElement.classList.remove('booting'); }, 4000);
   </script>
   <link rel="stylesheet" href="./src/design/style.css">
   <link rel="stylesheet" href="./src/design/theme.css">

@@ -3,6 +3,7 @@ import { renderSignup } from './signup.js';
 import { buddy, play, celebrateNewlyProven, celebrateClearedCatchUps, getBuddyPrefs, saveBuddyPrefs, computeWellbeingProfile, BUDDY_MOODS } from '../buddy.js';
 import { weekCardHtml, readinessCardHtml, startTour, tourSeen } from '../engage.js';
 import { computeTrackers, semBars } from '../tracker.js';
+import { setCalm, isCalm, CALM_MOODS } from '../calm.js';
 
 // a tick on this screen (the weekly list) redraws the trackers at once
 let homeCtx = null;
@@ -185,6 +186,8 @@ async function renderStudent(container, state) {
     container.querySelectorAll('#home-mood-strip [data-hm]').forEach((btn) => {
       btn.addEventListener('click', () => {
         const nextPrefs = saveBuddyPrefs({ mood: btn.dataset.hm });
+        // feeling tired or overwhelmed turns calm mode on across the app
+        if (CALM_MOODS.includes(nextPrefs.mood) && !isCalm()) setCalm(true);
         container.querySelectorAll('#home-mood-strip [data-hm]').forEach((b) => b.classList.toggle('on', b.dataset.hm === nextPrefs.mood));
         const slot = container.querySelector('#home-buddy-slot');
         if (slot) {

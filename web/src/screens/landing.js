@@ -3,6 +3,7 @@
 // continuously blend into that branch's colour palette while every choice updates Productivity, Mood & Mental Calm.
 import { api } from '../api/client.js';
 import { esc, store } from '../ui.js';
+import { isCalm, setCalm, CALM_MOODS } from '../calm.js';
 import {
   buddy,
   getBuddyPrefs,
@@ -65,7 +66,8 @@ let active = null;
 
 export function renderLanding(container, state, navigate) {
   if (active) active.dispose();
-  const reduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  const prefersReduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  let reduced = prefersReduced || isCalm();
   const hasStudent = !!state.studentId;
   const startHref = hasStudent ? '#home' : '#start';
   const startText = hasStudent ? 'Open my plan' : 'Get started';
@@ -89,18 +91,21 @@ export function renderLanding(container, state, navigate) {
         <span>Ebuddy</span>
         <span class="ld-buddy-tag" id="ld-top-buddy-name">${esc(prefs.name)}</span>
       </a>
-      <div class="ld-pills" aria-label="Companion controls">
-        <button type="button" class="ld-pill" id="ld-wave">Say hi</button>
-        <button type="button" class="ld-pill" id="ld-spin" aria-pressed="false">Spin: off</button>
-        <button type="button" class="ld-pill" id="ld-colour" aria-label="Change companion aura"><span class="ld-dot" aria-hidden="true"></span>Colour</button>
-        <button type="button" class="ld-pill" id="ld-open-custom" aria-expanded="false" aria-controls="ld-custom-popover">✦ Personalise</button>
-      </div>
       <div class="ld-actions">
-        <a class="ld-pill ghost" href="#onboard">Explore a sample</a>
-        <a class="ld-pill solid" href="${startHref}">${startText}</a>
+        <a class="ld-pill solid ld-top-cta" href="${startHref}">${startText}</a>
+        <button type="button" class="ld-pill" id="ld-calm" aria-pressed="${isCalm()}" title="Fewer moving parts: ${esc(prefs.name)} stops floating and the page stops animating">Calm: ${isCalm() ? 'on' : 'off'}</button>
         <button type="button" class="ld-pill icon" id="ld-theme" aria-label="Toggle light or dark">◐</button>
       </div>
     </header>
+
+    <!-- what you can do to the companion sits under the companion, so cause and effect stay together -->
+    <div class="ld-buddy-bar" id="ld-buddy-bar" title="Drag ${esc(prefs.name)} to turn it, tap to squish" role="toolbar" aria-label="${esc(prefs.name)} controls">
+      <div class="ld-buddy-btns">
+        <button type="button" class="ld-pill" id="ld-wave">Say hi</button>
+        <button type="button" class="ld-pill" id="ld-colour" aria-label="Change companion colour"><span class="ld-dot" aria-hidden="true"></span>Colour</button>
+        <button type="button" class="ld-pill" id="ld-open-custom" aria-expanded="false" aria-controls="ld-custom-popover">Personalise</button>
+      </div>
+    </div>
 
     <!-- Personalise Studio Drawer (opens on demand via Personalise button, keeps Hero spacious) -->
     <aside class="ld-custom-popover" id="ld-custom-popover" hidden aria-label="Personalise your companion">
@@ -179,7 +184,6 @@ export function renderLanding(container, state, navigate) {
       <ol>${PATHS.map((p, i) => `<li><button type="button" data-jump="${i + 2}" style="--sw:${esc(p.look)}">${esc(p.label)}</button></li>`).join('')}</ol>
     </nav>
 
-    <div class="ld-hint" aria-hidden="true">Drag companion to spin · tap to squish · double-tap bg for aura</div>
     <div class="ld-progress" aria-hidden="true"><span id="ld-bar"></span></div>
 
     <!-- Section 0: Spacious Editorial Hero (3D Soft Companion breathes freely on the right) -->
@@ -190,7 +194,6 @@ export function renderLanding(container, state, navigate) {
         <p class="ld-lede">Meet <strong id="ld-hero-buddy-inline">${esc(prefs.name)}</strong> — one buddy that checks your level, plans every semester to your goal, and adapts when life does.</p>
         <div class="ld-cta">
           <a class="ld-btn solid" href="${startHref}">${startText} →</a>
-          <button type="button" class="ld-btn ghost" id="ld-hero-style-btn"><span>✦ Personalise <span id="ld-hero-btn-name">${esc(prefs.name)}</span></span></button>
           <a class="ld-btn ghost" href="#onboard">Explore a sample student</a>
         </div>
         <p class="ld-scroll" aria-hidden="true">Scroll to meet <span id="ld-scroll-name">${esc(prefs.name)}</span> ↓</p>
@@ -432,7 +435,7 @@ export function renderLanding(container, state, navigate) {
     const setText = (sel, val) => { const el = root.querySelector(sel); if (el) el.textContent = val; };
     setText('#ld-top-buddy-name', prefs.name);
     setText('#ld-hero-buddy-inline', prefs.name);
-    setText('#ld-hero-btn-name', prefs.name);
+    root.querySelector('#ld-buddy-bar').setAttribute('aria-label', `${prefs.name} controls`);
     setText('#ld-scroll-name', prefs.name);
     setText('#ld-pop-name-lbl', prefs.name);
     setText('#ld-end-buddy-name', prefs.name);
@@ -465,6 +468,10 @@ export function renderLanding(container, state, navigate) {
     customOpen = typeof force === 'boolean' ? force : !customOpen;
     popover.hidden = !customOpen;
     openCustomBtn.setAttribute('aria-expanded', String(customOpen));
+    // while personalising, the page text blurs but the companion stays sharp beside the panel,
+    // so every change (form, accessory, aura, mood) is seen on it live
+    root.classList.toggle('customising', customOpen);
+    layout();
   }
 
   function nextColour() {
@@ -547,6 +554,10 @@ export function renderLanding(container, state, navigate) {
       if (on) b.setAttribute('aria-current', 'step'); else b.removeAttribute('aria-current');
     });
     sections.forEach((x) => x.classList.toggle('in', x === v.el));
+    // the hero has its own primary button, so the top bar only repeats it once the hero is gone;
+    // in the deck the companion wears each path's colours, so its own controls step aside
+    root.classList.toggle('at-hero', idx === 0);
+    root.classList.toggle('in-deck', v.card != null);
     renderWellbeingBoxes();
     const on = railBtns.find((b) => b.classList.contains('on'));
     if (on && narrow()) {
@@ -558,7 +569,7 @@ export function renderLanding(container, state, navigate) {
   function layout() {
     if (!mascot || current < 0) return;
     if (narrow()) mascot.setOffset(0, 1.6);
-    else mascot.setOffset(views[current].x, 0);
+    else mascot.setOffset(customOpen ? 1.9 : views[current].x, 0);
   }
 
   // Rail & CTA navigation
@@ -601,6 +612,13 @@ export function renderLanding(container, state, navigate) {
       syncBuddyUI();
       if (mascot) mascot.cheer();
       pulse();
+      // feeling tired or overwhelmed turns calm mode on (the student can switch it off again)
+      if (CALM_MOODS.includes(m) && !isCalm()) {
+        setCalm(true);
+        applyCalm(true);
+        showBubble(`${prefs.name}: Calm mode on, so things move less while you rest.`);
+        return;
+      }
       showBubble(m === 'tired' || m === 'stressed' ? `${prefs.name}: Deep breath — pace stays gentle!` : `${prefs.name} feels ${m} with you!`);
     });
   });
@@ -648,12 +666,10 @@ export function renderLanding(container, state, navigate) {
     });
   });
 
-  const heroStyleBtn = root.querySelector('#ld-hero-style-btn');
   openCustomBtn.addEventListener('click', (e) => { e.stopPropagation(); togglePopover(); });
-  heroStyleBtn.addEventListener('click', (e) => { e.stopPropagation(); togglePopover(); });
   root.querySelector('#ld-pop-close').addEventListener('click', () => togglePopover(false));
   const onDocClick = (e) => {
-    if (customOpen && !popover.contains(e.target) && e.target !== openCustomBtn && e.target !== heroStyleBtn) togglePopover(false);
+    if (customOpen && !popover.contains(e.target) && !openCustomBtn.contains(e.target)) togglePopover(false);
   };
   const onEsc = (e) => { if (e.key === 'Escape' && customOpen) togglePopover(false); };
   document.addEventListener('click', onDocClick);
@@ -676,12 +692,19 @@ export function renderLanding(container, state, navigate) {
   }).catch(() => {});
 
   // Top controls
-  const spinBtn = root.querySelector('#ld-spin');
-  spinBtn.addEventListener('click', () => {
-    if (!mascot) return;
-    mascot.setAutoSpin(!mascot.autoSpin);
-    spinBtn.setAttribute('aria-pressed', mascot.autoSpin);
-    spinBtn.textContent = mascot.autoSpin ? 'Spin: on' : 'Spin: off';
+  // Calm mode: for a tired or overwhelmed student. Stops the companion floating and the page animating.
+  const calmBtn = root.querySelector('#ld-calm');
+  function applyCalm(on) {
+    reduced = prefersReduced || on;
+    calmBtn.setAttribute('aria-pressed', String(on));
+    calmBtn.textContent = on ? 'Calm: on' : 'Calm: off';
+    if (mascot) { mascot.setReducedMotion(reduced); mascot.setPose(reduced ? 'idle' : (views[current] || views[0]).pose); }
+  }
+  calmBtn.addEventListener('click', () => {
+    const on = !isCalm();
+    setCalm(on);
+    applyCalm(on);
+    showBubble(on ? `${prefs.name}: Calm mode on, fewer moving parts.` : `${prefs.name}: Calm mode off.`);
   });
   root.querySelector('#ld-wave').addEventListener('click', () => {
     if (mascot) mascot.cheer();
@@ -696,6 +719,26 @@ export function renderLanding(container, state, navigate) {
     el.dataset.theme = next;
     store.set('ebuddy_theme', next);
   });
+
+  // keep the companion's toolbar just under its resting body (not its float), every frame it moves
+  const buddyBar = root.querySelector('#ld-buddy-bar');
+  const ticker = root.querySelector('.ld-ticker');
+  let dockRaf = 0, dockFloor = Infinity;
+  // the lowest the toolbar may sit: above the ticker while it is on screen, else above the window edge
+  function measureDock() {
+    const top = ticker.getBoundingClientRect().top;
+    dockFloor = (top > 0 && top < window.innerHeight ? top : window.innerHeight) - buddyBar.offsetHeight - 16;
+  }
+  window.addEventListener('scroll', measureDock, { passive: true });
+  window.addEventListener('resize', measureDock);
+  function dock() {
+    dockRaf = 0;
+    if (disposed || !mascot) return;
+    const p = mascot.restScreen(narrow() ? -1.15 : -2.05);
+    buddyBar.style.transform = `translate(${Math.round(p.x)}px, ${Math.round(Math.min(p.y, dockFloor))}px) translateX(-50%)`;
+    buddyBar.classList.add('docked');
+    dockRaf = requestAnimationFrame(dock);
+  }
 
   let line = 0;
   function showBubble(customText = null) {
@@ -735,6 +778,9 @@ export function renderLanding(container, state, navigate) {
     clearTimeout(bubbleTimer);
     clearTimeout(pulseTimer);
     cancelAnimationFrame(raf);
+    cancelAnimationFrame(dockRaf);
+    window.removeEventListener('scroll', measureDock);
+    window.removeEventListener('resize', measureDock);
     if (mascot) mascot.dispose();
     if (active && active.dispose === dispose) active = null;
   }
@@ -768,6 +814,8 @@ export function renderLanding(container, state, navigate) {
     mascot.setAccessory(prefs.accessory);
     current = -1;
     onScroll();
+    measureDock();
+    dock();
     if (!reduced) setTimeout(() => { if (!disposed && window.scrollY < 40) showBubble(); }, 750);
   }).catch(() => { stage.classList.add('no-3d'); });
 }

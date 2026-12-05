@@ -196,6 +196,7 @@ async function handleRoute() {
   syncWorkspace(hash, state);
   window.scrollTo(0, 0);
   route.render(document.getElementById('app-screen'), state, navigate);
+  document.documentElement.classList.remove('booting');
 }
 
 window.addEventListener('hashchange', handleRoute);

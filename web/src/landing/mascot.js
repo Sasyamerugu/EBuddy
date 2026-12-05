@@ -429,6 +429,13 @@ export async function createMascot(host, { reducedMotion = false } = {}) {
     };
   }
 
+  // a point on the companion's resting axis (no float or squash), for docking page UI to it
+  const restPos = new THREE.Vector3();
+  function restScreen(dy = 0) {
+    restPos.set(offset.x, 1.45 + offset.y + dy, 0).project(cam);
+    return { x: (restPos.x * 0.5 + 0.5) * host.clientWidth, y: (-restPos.y * 0.5 + 0.5) * host.clientHeight };
+  }
+
   const clock = new THREE.Clock();
   let blinkTimer = 2.4;
 
@@ -526,10 +533,13 @@ export async function createMascot(host, { reducedMotion = false } = {}) {
     setScrollTurn(rad) { scrollTurn = rad; },
     setOffset(x, y = 0) { offset.tx = x; offset.ty = y; },
     setAutoSpin(on) { autoSpin = on; },
+    // calm mode: no float, squash or spin while it is on
+    setReducedMotion(on) { reducedMotion = !!on; },
     get autoSpin() { return autoSpin; },
     cheer,
     onCheer(fn) { onCheer = fn; },
     headScreen,
+    restScreen,
     dispose() {
       R.setAnimationLoop(null);
       ro.disconnect();

@@ -698,12 +698,12 @@ body.landing-mode .loop-dial { display: none; }
 /* ------------------------------------------------------------------ dark mode: warm cream text, amber links, no cold greys */
 :root[data-theme="dark"] .msg-assistant .msg-bubble, :root[data-theme="dark"] .alert, :root[data-theme="dark"] .tag-skill,
 :root[data-theme="dark"] .badge-neutral { color: var(--text-main); }
-:root[data-theme="dark"] .content-container a:not(.btn):not(.home-card):not(.next-card):not(.sem-chip):not(.ws-group),
+:root[data-theme="dark"] body:not(.landing-mode) .content-container a:not(.btn):not(.home-card):not(.next-card):not(.sem-chip):not(.ws-group),
 :root[data-theme="dark"] .link-btn { color: #F3C98B; }
 :root[data-theme="dark"] .page-head .subtitle, :root[data-theme="dark"] .screen-header p { color: color-mix(in oklab, var(--on-stage) 88%, transparent); }
 :root[data-theme="dark"] .page-head a:not(.btn), :root[data-theme="dark"] .screen-header a:not(.btn) { color: inherit; }
 @media (prefers-color-scheme: dark) {
-  :root:not([data-theme="light"]) .content-container a:not(.btn):not(.home-card):not(.next-card):not(.sem-chip):not(.ws-group),
+  :root:not([data-theme="light"]) body:not(.landing-mode) .content-container a:not(.btn):not(.home-card):not(.next-card):not(.sem-chip):not(.ws-group),
   :root:not([data-theme="light"]) .link-btn { color: #F3C98B; }
 }
 
@@ -723,12 +723,11 @@ body.landing-mode .lp-scrim { display: none; }
 .sf-meta { margin: 12px 0 0; padding-top: 12px; border-top: 1.5px dashed var(--border-color); font-family: var(--font-mono); font-size: 0.58rem;
   letter-spacing: .08em; text-transform: uppercase; line-height: 1.6; color: var(--text-muted); }
 
-/* ------------------------------------------------------------------ welcome: the Personalise panel gets a strong blur behind it */
-.landing:has(.ld-custom-popover:not([hidden]))::after {
-  content: ""; position: fixed; inset: 0; z-index: 11; pointer-events: none;
-  background: color-mix(in oklab, var(--bg-page) 55%, transparent); backdrop-filter: blur(18px) saturate(.9); -webkit-backdrop-filter: blur(18px) saturate(.9);
-  animation: lp-fade 200ms ease both;
-}
+/* ------------------------------------------------------------------ welcome: while personalising, the page text blurs away; the companion stays sharp */
+.landing .ld-sec, .landing .ld-top, .landing .ld-hint, .landing .ld-progress { transition: filter 240ms ease, opacity 240ms ease; }
+.landing.customising .ld-sec, .landing.customising .ld-top, .landing.customising .ld-hint, .landing.customising .ld-progress {
+  filter: blur(14px); opacity: .28; pointer-events: none; }
+.landing.customising .ld-sec * { pointer-events: none; }
 @keyframes lp-fade { from { opacity: 0; } to { opacity: 1; } }
 
 /* =================================================================== WELCOME: the career deck
@@ -819,18 +818,23 @@ body.landing-mode .lp-scrim { display: none; }
 
 /* =================================================================== MODALS: always centred, sized to the screen, with the rest blurred
  * =================================================================== */
-/* welcome: the Personalise panel */
+/* welcome: the Personalise panel sits just left of centre; the companion fills the right half, together they read as one centred view */
 .landing .ld-custom-popover {
-  top: 50%; left: 50%; right: auto; bottom: auto; transform: translate(-50%, -50%);
-  width: min(560px, calc(100vw - 32px)); max-height: min(760px, calc(100vh - 48px)); max-height: min(760px, calc(100dvh - 48px));
+  top: 50%; left: calc(50% - 16px); right: auto; bottom: auto; transform: translate(-100%, -50%);
+  width: min(560px, calc(50vw - 48px)); max-height: min(760px, calc(100vh - 48px)); max-height: min(760px, calc(100dvh - 48px));
   padding: 24px 28px; border-radius: 24px; overflow-y: auto; scrollbar-width: none; z-index: 12;
   animation: lp-modal-in 220ms var(--ease-snap) both;
 }
 .landing .ld-custom-popover::-webkit-scrollbar { display: none; }
-@keyframes lp-modal-in { from { opacity: 0; transform: translate(-50%, -48%) scale(.98); } to { opacity: 1; transform: translate(-50%, -50%); } }
+@keyframes lp-modal-in { from { opacity: 0; transform: translate(-100%, -48%) scale(.98); } to { opacity: 1; transform: translate(-100%, -50%); } }
 .landing .ld-pop-head { margin-bottom: 16px; }
 .landing .ld-pop-body { display: grid; gap: 16px; }
-@media (max-width: 560px) { .landing .ld-custom-popover { padding: 20px 16px; } }
+/* phones: a bottom sheet, the companion stays visible above it */
+@media (max-width: 860px) {
+  .landing .ld-custom-popover { top: auto; bottom: 12px; left: 50%; transform: translateX(-50%); width: calc(100vw - 24px);
+    max-height: 58vh; max-height: 58dvh; padding: 20px 16px; animation-name: lp-sheet-in; }
+  @keyframes lp-sheet-in { from { opacity: 0; transform: translate(-50%, 16px); } to { opacity: 1; transform: translateX(-50%); } }
+}
 
 /* every native dialog in the app (admin dialogs, ask-or-jump): centred with a blurred page behind */
 dialog { margin: auto; max-width: calc(100vw - 32px); max-height: calc(100vh - 48px); }
@@ -903,3 +907,100 @@ dialog::backdrop { background: rgb(20 14 16 / .36); backdrop-filter: blur(12px);
 
 /* the top bar lifts off the page */
 .top-nav { box-shadow: 0 12px 24px -20px rgb(20 14 16 / .35); }
+
+/* =================================================================== CALM MODE (html[data-calm="on"])
+ * For a tired or overwhelmed student: every change happens instantly and nothing loops. Colours and layout stay the same.
+ * =================================================================== */
+html[data-calm="on"] *, html[data-calm="on"] *::before, html[data-calm="on"] *::after {
+  animation-duration: 1ms !important; animation-iteration-count: 1 !important; animation-delay: 0ms !important;
+  transition-duration: 1ms !important; transition-delay: 0ms !important; scroll-behavior: auto !important;
+}
+html[data-calm="on"] .ld-ticker > div { animation: none !important; }
+#ld-calm[aria-pressed="true"] { background: var(--s-mastery); color: var(--ink); border-color: var(--ink); }
+/* phones: the bottom sheet sits on a hard ink rule instead of an offset that would fall off screen */
+@media (max-width: 860px) { .landing .ld-custom-popover { box-shadow: 0 -4px 0 var(--ld-ink); } }
+
+/* ===================================================================
+ * SOLID, NOT SHINY
+ * Depth comes from hard edges only: an offset block of ink or loop colour, never a blur.
+ * A blurred shadow or a colour halo says "this might be special"; a hard edge says exactly where
+ * the surface is and that it can be pressed. Selection is a solid fill with its own text colour,
+ * so the chosen row reads at a glance and keeps 4.5:1 contrast in both themes.
+ * =================================================================== */
+:root, :root[data-theme="dark"] {
+  --rest: 0 2px 0 color-mix(in oklab, var(--text-main) 12%, transparent);
+  --lift: 0 2px 0 color-mix(in oklab, var(--text-main) 22%, transparent);
+  --shadow-sm: 0 1px 0 var(--border-color);
+  --shadow-md: 4px 4px 0 var(--text-main);
+  --shadow-lg: 6px 6px 0 var(--text-main);
+}
+@media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) {
+  --rest: 0 2px 0 color-mix(in oklab, var(--text-main) 12%, transparent);
+  --lift: 0 2px 0 color-mix(in oklab, var(--text-main) 22%, transparent); } }
+.sidebar { box-shadow: 1px 0 0 var(--border-color); }
+.screen-card { box-shadow: var(--rest); }
+.brand-mark, .ld-bubble, .ld-mini-card, .tour-bubble { box-shadow: none; }
+.ld-card, .landing .ld-custom-popover { box-shadow: 8px 8px 0 var(--glow); }
+.tour-bubble { border: 2px solid var(--ink); }
+.btn-primary:hover { box-shadow: 0 5px 0 var(--stage); }
+.ld-btn.solid:hover, .ld-pill.solid:hover { box-shadow: 0 4px 0 var(--glow); transform: translateY(-2px); }
+.hours-try input[type="range"]::-webkit-slider-thumb { box-shadow: 0 0 0 2px var(--bg-surface); }
+.hero::after { display: none; }
+/* the landing backdrop is ruled paper; the only colour on it is the companion itself */
+.ld-stage {
+  background:
+    linear-gradient(to right, var(--grid-line) 1px, transparent 1px) 0 0 / 56px 56px,
+    linear-gradient(var(--grid-line) 1px, transparent 1px) 0 0 / 56px 56px,
+    var(--bg-page);
+}
+
+/* selected = solid fill */
+.pal-item.on { background: var(--c); color: var(--on, var(--ink)); }
+.pal-item[data-stage="personalise"], .pal-item[data-stage="home"] { --on: var(--cream); }
+.pal-item.on small { color: inherit; opacity: .85; }
+.pal-item.on .pal-dot { background: var(--bg-surface); }
+.pal-item.on .pal-go { opacity: 1; }
+.switcher-item:hover { background: var(--bg-sunken, var(--sand)); }
+.switcher-item.current, .switcher-item.current:hover { background: var(--ink-block); color: var(--on-ink); }
+.switcher-item.current * { color: inherit; }
+.option:has(input:checked) { background: var(--stage); color: var(--on-stage); border-color: var(--ink); box-shadow: none; }
+.option:has(input:checked) * { color: inherit; }
+.choice.on { box-shadow: none; }
+.table tr.clickable:hover { background: var(--bg-sunken, var(--sand)); }
+.admin-list tr.is-selected td, .table tr.is-selected td { background: var(--ink-block); color: var(--on-ink); }
+.vt-opt.is-selected { background: var(--s-practise); color: var(--ink); border-color: var(--ink); box-shadow: none; }
+.done-btn.on { background: var(--s-mastery); color: var(--ink); border-color: var(--ink); }
+.landing .ld-mood-pill.on, .landing .ld-pin-btn.on, .landing .ld-rail button.on {
+  background: var(--ld-ink); color: var(--bg-page); border-color: var(--ld-ink); box-shadow: none; }
+.landing .ld-points li.checked { background: var(--ld-ink); color: var(--bg-page); }
+.landing .ld-points li.checked::before { background: var(--bg-page); }
+
+/* ------------------------------------------------------------------ landing: one place for each action
+ * Top bar: page settings (calm, theme). Its "Open my plan" appears only after the hero's own one scrolls away.
+ * Under the companion: what you can do to the companion. */
+.landing .ld-top { justify-content: space-between; }
+.landing.at-hero .ld-top-cta { display: none; }
+.ld-buddy-bar { position: fixed; top: 0; left: 0; z-index: 6; display: grid; justify-items: center; gap: 8px;
+  visibility: hidden; opacity: 0; transition: opacity var(--t-state) ease, visibility var(--t-state); }
+.ld-buddy-bar.docked { visibility: visible; opacity: 1; }
+.landing.in-deck .ld-buddy-bar, .landing.customising .ld-buddy-bar { visibility: hidden; opacity: 0; }
+.ld-buddy-btns { display: flex; gap: 4px; padding: 4px; border-radius: 999px; background: var(--bg-surface); border: 2px solid var(--ld-ink); }
+.ld-buddy-btns .ld-pill { border-color: transparent; }
+.ld-buddy-btns .ld-pill:hover { border-color: var(--ld-ink); }
+.ld-buddy-btns #ld-open-custom { background: var(--ld-ink); color: var(--bg-page); }
+/* no 3D (old GPU): the toolbar sits bottom right instead of under a figure */
+.ld-stage.no-3d ~ .ld-buddy-bar { visibility: visible; opacity: 1; top: auto; left: auto; right: 24px; bottom: 72px; }
+
+/* first paint: plain paper until the router has picked the screen (see index.html) */
+html.booting body { visibility: hidden; }
+
+/* how it works: the step you are on is filled in its own loop colour (assess, plan, learn, prove) */
+.landing .ld-steps li { --c: var(--s-assess); --on: var(--ink); }
+.landing .ld-steps li:nth-child(2) { --c: var(--s-personalise); --on: var(--cream); }
+.landing .ld-steps li:nth-child(3) { --c: var(--s-learn); }
+.landing .ld-steps li:nth-child(4) { --c: var(--s-mastery); }
+.landing .ld-steps li::before { background: var(--c); color: var(--on); }
+.landing .ld-steps li:hover { background: var(--bg-sunken, var(--sand)); }
+.landing .ld-steps li.active { background: var(--c); border-color: var(--ink); }
+.landing .ld-steps li.active b, .landing .ld-steps li.active span, .landing .ld-steps li.active .ld-step-tip { color: var(--on); }
+.landing .ld-steps li.active::before { background: var(--ink); color: var(--cream); }
