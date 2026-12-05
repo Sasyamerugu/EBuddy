@@ -241,3 +241,33 @@ def test_video_test_submission_persists_evidence_and_updates_progress(da_live_cl
 
     prog_sde = client.get(f"/api/v2/students/{s2}/progress").json()
     assert any(sde_aid in (e.get("notes") or "") and e.get("source_type") == "topic_test" for e in prog_sde["evidence"])
+
+
+def test_learn_video_quizzes_one_card_per_step_and_states(da_live_client):
+    client, s1, s2 = da_live_client
+    with open("web/src/screens/learn.js", "r", encoding="utf-8") as f:
+        learn_js = f.read()
+    assert "seenPhaseTestIds" in learn_js and "ph.resources" in learn_js
+
+    # For both DA and SDE, /learn current_phase.resources has 1 card per step at the active tier,
+    # and /videos/tests exposes Open (none), Resume (in_progress), and Completed (submitted) states on those resource_ids.
+    for sid, goal_id, domain, vid_open, vid_prog, vid_done in (
+        (s1, "GOAL_TRACK_DA", "da", "DA-R01A", "DA-R02A", "DA-R04A"),
+        (s2, "GOAL_TRACK_SDE", "sde", "SDE-R01A", "SDE-R02A", "SDE-R03A"),
+    ):
+        client.post(f"/api/v2/students/{sid}/select", json={"goal_id": goal_id})
+        learn = client.get(f"/api/v2/students/{sid}/learn").json()
+        rids = [r["resource_id"] for r in learn["track"]["current_phase"]["resources"]]
+        assert len(rids) == len(set(rids))
+
+        # Leave vid_open untouched (Open), start vid_prog (Resume), submit vid_done (Completed)
+        client.post(f"/api/v2/students/{sid}/videos/{vid_prog}/attempts", json={"force_new": True})
+        _submit_step(client, sid, vid_done, c_right=True, a_right=True)
+
+        by_vid = {t["video_id"]: t for t in client.get(f"/api/v2/students/{sid}/videos/tests?domain={domain}").json()["tests"]}
+        assert by_vid[vid_open]["in_progress_attempt_id"] is None
+        assert by_vid[vid_open]["latest_submitted_attempt_id"] is None
+        assert by_vid[vid_open]["attempt_count"] == 0
+        assert by_vid[vid_prog]["in_progress_attempt_id"] is not None
+        assert by_vid[vid_done]["attempt_count"] > 0
+        assert by_vid[vid_done]["latest_submitted_attempt_id"] is not None

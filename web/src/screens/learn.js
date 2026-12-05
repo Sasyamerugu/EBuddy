@@ -125,13 +125,24 @@ function trackSection(t, quizzes, videoTests = []) {
   if (!ph) return section(`${esc(t.track_name)} track`, '<div class="alert alert-success">Every phase of this track is demonstrated.</div>');
   const vtByVid = {};
   videoTests.forEach((vt) => {
-    vtByVid[vt.video_id] = vt;
-    if (vt.effective_video_id) vtByVid[vt.effective_video_id] = vt;
-    (vt.playlist_video_ids || []).forEach((pid) => { vtByVid[pid] = vt; });
+    if (vt.video_id) vtByVid[vt.video_id] = vt;
+  });
+  videoTests.forEach((vt) => {
+    if (vt.effective_video_id && !vtByVid[vt.effective_video_id]) vtByVid[vt.effective_video_id] = vt;
+    (vt.playlist_video_ids || []).forEach((pid) => { if (!vtByVid[pid]) vtByVid[pid] = vt; });
   });
   const phaseResIds = new Set(ph.resources.map((r) => r.resource_id).filter(Boolean));
+  const seenPhaseTestIds = new Set();
   const phaseTests = phaseResIds.size
-    ? videoTests.filter((vt) => (vt.playlist_video_ids || [vt.video_id]).some((pid) => phaseResIds.has(pid)))
+    ? ph.resources
+        .map((r) => (r.resource_id ? vtByVid[r.resource_id] : null))
+        .filter((vt) => {
+          if (!vt) return false;
+          const k = vt.test_id || vt.video_id;
+          if (seenPhaseTestIds.has(k)) return false;
+          seenPhaseTestIds.add(k);
+          return true;
+        })
     : videoTests.filter((vt) => vt.phase_id === ph.phase_id);
   const resources = ph.resources.map((r) => {
     const vt = r.resource_id ? vtByVid[r.resource_id] : null;
@@ -251,9 +262,11 @@ export function renderLearn(container, state) {
           if (!document.body.contains(body)) return;
           const byId = {};
           (fresh && fresh.tests || []).forEach((vt) => {
-            byId[vt.video_id] = vt;
-            if (vt.effective_video_id) byId[vt.effective_video_id] = vt;
-            (vt.playlist_video_ids || []).forEach((pid) => { byId[pid] = vt; });
+            if (vt.video_id) byId[vt.video_id] = vt;
+          });
+          (fresh && fresh.tests || []).forEach((vt) => {
+            if (vt.effective_video_id && !byId[vt.effective_video_id]) byId[vt.effective_video_id] = vt;
+            (vt.playlist_video_ids || []).forEach((pid) => { if (!byId[pid]) byId[pid] = vt; });
           });
           body.querySelectorAll('[data-vt-action]').forEach((el) => {
             const key = el.dataset.vtAction;
