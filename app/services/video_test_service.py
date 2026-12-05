@@ -826,6 +826,14 @@ class VideoTestService:
                     f"Video test {att['video_id']} ({att['attempt_id']}) - "
                     f"{corr_cnt}/{tot_cnt} ({round(skill_pct)}%)"
                 )
+                db_id = persistence.insert_evidence(
+                    student_id=student_id,
+                    skill_id=skill_id,
+                    source_type="topic_test",
+                    score=skill_pct,
+                    tier="strong",
+                    notes=notes,
+                )
                 diagnostic_service.add_evidence(
                     student_id=student_id,
                     skill_id=skill_id,
@@ -833,33 +841,16 @@ class VideoTestService:
                     score=skill_pct,
                     notes=notes,
                     reliability_tier="strong",
+                    evidence_id=f"EV_DB_{db_id}" if db_id else None,
                 )
-                persistence.insert_evidence(
-                    student_id=student_id,
-                    skill_id=skill_id,
-                    source_type="topic_test",
-                    score=skill_pct,
-                    notes=notes,
-                )
-                for st in diagnostic_service.skill_states.get(student_id, []):
-                    if st.skill_id == skill_id:
-                        persistence.upsert_skill_state(
-                            student_id=student_id,
-                            skill_id=st.skill_id,
-                            status=st.status.value,
-                            score=st.score,
-                            confidence=st.confidence,
-                            evidence_count=st.evidence_count,
-                        )
-                        break
 
             plan_service.create_or_update_plan(
                 student_id,
                 trigger="evidence:topic_test",
                 reasons=[f"Video quiz {att['video_id']} submitted ({score_pct:.0f}%)"],
             )
-        except Exception as exc:
-            logger.warning("Non-fatal error feeding video test evidence for %s: %s", student_id, exc)
+        except Exception:
+            logger.exception("Error feeding video test evidence for %s", student_id)
 
     def submit_attempt(
         self,

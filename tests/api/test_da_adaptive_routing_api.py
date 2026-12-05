@@ -191,3 +191,53 @@ def test_migration_005_down_and_up_idempotent():
             )
             assert cur.fetchone()[0] == 3
         conn.commit()
+
+
+def test_video_test_submission_persists_evidence_and_updates_progress(da_live_client, monkeypatch):
+    from app.db import persistence as db_persistence
+
+    monkeypatch.setenv("EBUDDY_DB_SYNC", "auto")
+    db_persistence._state["ok"] = None
+    client, s1, s2 = da_live_client
+    db_url = settings.effective_db_url.replace("postgresql+psycopg://", "postgresql://")
+
+    # 1. Submit a DA step attempt (DA-R04A) and verify DB skill_evidence + /progress
+    sub_da = _submit_step(client, s1, "DA-R04A", c_right=True, a_right=True)
+    da_aid = sub_da["attempt_id"]
+    with psycopg.connect(db_url) as conn:
+        with conn.cursor() as cur:
+            cur.execute(
+                """
+                SELECT source_type, reliability_tier, score, notes
+                FROM student.skill_evidence
+                WHERE student_id = %s AND source_type = 'topic_test' AND notes LIKE %s
+                """,
+                (s1, f"%{da_aid}%"),
+            )
+            da_rows = cur.fetchall()
+    assert len(da_rows) >= 1
+    assert all(r[0] == "topic_test" and r[1] == "strong" for r in da_rows)
+
+    prog_da = client.get(f"/api/v2/students/{s1}/progress").json()
+    assert any(da_aid in (e.get("notes") or "") and e.get("source_type") == "topic_test" for e in prog_da["evidence"])
+
+    # 2. Submit an SDE step attempt (SDE-R01A) on s2 and verify DB skill_evidence + /progress
+    client.post(f"/api/v2/students/{s2}/select", json={"goal_id": "GOAL_TRACK_SDE"})
+    sub_sde = _submit_step(client, s2, "SDE-R01A", c_right=True, a_right=True)
+    sde_aid = sub_sde["attempt_id"]
+    with psycopg.connect(db_url) as conn:
+        with conn.cursor() as cur:
+            cur.execute(
+                """
+                SELECT source_type, reliability_tier, score, notes
+                FROM student.skill_evidence
+                WHERE student_id = %s AND source_type = 'topic_test' AND notes LIKE %s
+                """,
+                (s2, f"%{sde_aid}%"),
+            )
+            sde_rows = cur.fetchall()
+    assert len(sde_rows) >= 1
+    assert all(r[0] == "topic_test" and r[1] == "strong" for r in sde_rows)
+
+    prog_sde = client.get(f"/api/v2/students/{s2}/progress").json()
+    assert any(sde_aid in (e.get("notes") or "") and e.get("source_type") == "topic_test" for e in prog_sde["evidence"])
