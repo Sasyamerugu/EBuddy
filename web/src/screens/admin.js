@@ -259,7 +259,7 @@ export function renderAdmin(container, state) {
     const versions = (d.versions || []).slice().reverse();
     box.innerHTML = `${msg}<div class="card admin-detail">
       <div class="pill-row"><strong>${esc(s.name)}</strong> <span class="small muted">${esc(s.student_id)}</span> ${badge(programme(s.programme_id))} ${d.plan_version ? badge(`plan version ${d.plan_version}`) : ''} ${tagBadges(s.edge_case_tags)}</div>
-      <div class="form-grid" style="margin-top:10px;">
+      <div class="form-grid" style="margin-top:12px;">
         <div class="form-group"><label for="e-name">Name</label><input id="e-name" value="${esc(s.name || '')}" /></div>
         <div class="form-group"><label for="e-cgpa">CGPA</label><input id="e-cgpa" type="number" step="0.01" min="0" max="10" value="${s.cgpa ?? ''}" /></div>
         <div class="form-group"><label for="e-back">Active backlogs</label><input id="e-back" type="number" min="0" max="10" value="${s.backlogs ?? 0}" /></div>
@@ -277,7 +277,7 @@ export function renderAdmin(container, state) {
         ${d.evidence.map((e) => `<tr><td>${esc(e.skill_name)}${e.notes ? `<br/><span class="small muted">${esc(e.notes)}</span>` : ''}</td><td>${esc(SOURCE_WORDS[e.source_type] || e.source_type)}</td><td>${badge(e.reliability_tier, e.reliability_tier === 'strong' ? 'success' : 'warning')}</td>
           <td><input type="number" min="0" max="100" step="0.1" value="${esc(e.score)}" class="inline-input" style="width:84px;" aria-label="Score for ${esc(e.skill_name)}" data-ev="${esc(e.evidence_id)}" /></td><td><button class="btn btn-outline btn-sm" data-save-ev="${esc(e.evidence_id)}">Save</button></td></tr>`).join('')}</table></div>`
       : empty('No scores yet for this student.')}
-      <div class="filters" style="margin-top:10px;">
+      <div class="filters" style="margin-top:12px;">
         <select id="add-ev-skill" aria-label="Skill">${Object.entries(allSkills).sort((a, b) => a[1].localeCompare(b[1])).map(([sid, sname]) => `<option value="${esc(sid)}">${esc(sname)} (${esc(sid)})</option>`).join('')}</select>
         <select id="add-ev-src" aria-label="Source">${['diagnostic', 'timed_quiz', 'quiz', 'project_rubric', 'mock_interview', 'course_grade', 'exercise', 'self_declaration'].map((t) => `<option value="${t}">${esc(SOURCE_WORDS[t] || codeLabel(t))}</option>`).join('')}</select>
         <input id="add-ev-score" type="number" min="0" max="100" step="0.1" value="75" class="inline-input" style="width:84px;" aria-label="New score" />
@@ -382,12 +382,12 @@ export function renderAdmin(container, state) {
     let c;
     try { c = await api.compareQuiz(id, body); } catch (err) { out.innerHTML = errorBox(err); return; }
     const branch = (b, label) => planBox(`${label}: ${esc(b.score)}%`, b.this_semester, `
-      <div class="small" style="margin-top:6px;">Level after ${esc(b.level_after ?? 'not assessed')}${c.target_level ? ` (goal needs ${esc(c.target_level)})` : ''} ${b.meets_target ? badge('meets the goal', 'success') : ''} ${b.needs_remediation ? badge('catch-up added', 'warning') : ''}</div>
+      <div class="small" style="margin-top:8px;">Level after ${esc(b.level_after ?? 'not assessed')}${c.target_level ? ` (goal needs ${esc(c.target_level)})` : ''} ${b.meets_target ? badge('meets the goal', 'success') : ''} ${b.needs_remediation ? badge('catch-up added', 'warning') : ''}</div>
       ${(b.added || []).length + (b.removed || []).length ? `<ul class="small admin-affected">${changeRows(b.added, '+')}${changeRows(b.removed, '−')}</ul>` : '<div class="small muted">Nothing changes.</div>'}
       <div class="filters"><button class="btn btn-outline btn-sm" data-apply="${b.kind}">Apply this result for real</button></div>`);
     out.innerHTML = `<p class="small">Skill: <strong>${esc(c.skill_name)}</strong> · level now ${esc(c.level_before ?? 'not assessed')} · plan version ${esc(c.current_version)}</p>
       <div class="cmp-cols">${planBox('Now', c.current_this_semester)}${branch(c.strong, 'Strong quiz')}${branch(c.weak, 'Weak quiz')}</div>
-      <div class="alert alert-info" style="margin-top:10px;">${esc(c.summary)}</div><p class="small muted">${esc(c.note)}</p>`;
+      <div class="alert alert-info" style="margin-top:12px;">${esc(c.summary)}</div><p class="small muted">${esc(c.note)}</p>`;
     out.querySelectorAll('[data-apply]').forEach((btn) => btn.addEventListener('click', async () => {
       const isStrong = btn.dataset.apply === 'strong';
       const score = isStrong ? c.strong.score : c.weak.score;
@@ -429,7 +429,7 @@ export function renderAdmin(container, state) {
         <div class="small">${esc(r.title || r.ref_id)}</div>
         <div class="small muted">${esc(r.student_name || 'Student')} · ${esc(r.student_id)} · sent ${esc(logWhen(r.submitted_at).slice(0, 16))} UTC · ${esc(r.word_count)} words${r.reviewed_at ? ` · reviewed ${esc(logWhen(r.reviewed_at).slice(0, 16))} UTC` : ''}</div>
         <details class="more-dd" ${r.status === 'reviewed' ? '' : 'open'}><summary>Read the submission</summary><div class="more-body small admin-submission">${esc(r.text)}</div></details>
-        ${r.review_note ? `<div class="small" style="margin-top:6px;"><strong>Note:</strong> ${esc(r.review_note)}</div>` : ''}
+        ${r.review_note ? `<div class="small" style="margin-top:8px;"><strong>Note:</strong> ${esc(r.review_note)}</div>` : ''}
         ${r.status === 'reviewed' ? '<div class="filters"><button class="btn btn-outline btn-sm" data-change>Change review</button></div>' : ''}
         ${form(r)}</div>`).join('') : empty(view === 'awaiting_review' ? (rows.length ? 'Nothing matches this search.' : 'Nothing is waiting for review.') : 'No submissions match.'));
       $('rv-list').querySelectorAll('[data-change]').forEach((b) => b.addEventListener('click', () => {
@@ -640,7 +640,7 @@ export function renderAdmin(container, state) {
       try {
         const r = await api.adminAddCourse(courseForm());
         box.innerHTML = `<div class="alert ${r.status === 'unmapped' ? 'alert-warning' : 'alert-success'}"><strong>${esc(r.course_id)}: ${r.status === 'unmapped' ? 'stored as unmapped' : 'added'}.</strong> ${esc(plainText(r.message))}
-          ${r.skills.length ? `<div style="margin-top:6px;">${skillChips(r.skills)}</div>` : ''}${affectedList(r.affected)}</div>`;
+          ${r.skills.length ? `<div style="margin-top:8px;">${skillChips(r.skills)}</div>` : ''}${affectedList(r.affected)}</div>`;
         loaded.delete('overview');
         addedList(); list();
       } catch (err) { box.innerHTML = errorBox(err); }
@@ -662,9 +662,9 @@ export function renderAdmin(container, state) {
       return `<div class="form-group"><span>${lab}</span><span class="small muted">${esc(JSON.stringify(v))} (not editable here)</span></div>`;
     };
     panel.innerHTML = `${msg}<p class="small muted">Limits the planner checks every plan against. Saving a rule re-runs every loaded student plan.</p>
-      ${d.rules.map((r) => `<div class="card" style="margin-bottom:10px;">
+      ${d.rules.map((r) => `<div class="card" style="margin-bottom:12px;">
         <div class="pill-row"><strong>${esc(codeLabel(r.rule_type || r.rule_id))}</strong> ${statusBadge(r.status)} <span class="small muted">Source: ${esc(sourceLabel(r.source_id))}</span></div>
-        <div class="small" style="margin:6px 0;">${esc(r.human_text)}</div>
+        <div class="small" style="margin:8px 0;">${esc(r.human_text)}</div>
         <div class="form-grid">${Object.entries(r.parameters || {}).map(([k, v]) => field(r.rule_id, k, v)).join('')}</div>
         <div class="filters"><button class="btn btn-outline btn-sm" data-save-r="${esc(r.rule_id)}">Save and re-process all</button><span class="small muted">${esc(r.rule_id)}</span></div></div>`).join('')}`;
     panel.querySelectorAll('[data-save-r]').forEach((b) => b.addEventListener('click', async () => {
@@ -965,7 +965,7 @@ export function renderAdmin(container, state) {
         <p><strong>This drops the database, reloads the seed and clears everything in memory. It cannot be undone.</strong></p>
         <ul class="small admin-affected">${lost.map((t) => `<li>${esc(t)}</li>`).join('')}</ul>
         ${o ? '' : `<div class="alert alert-warning small">The current counts could not be loaded: ${esc(ov.reason.message)}</div>`}
-        <div class="form-group" style="max-width:320px;margin-top:10px;"><label for="sy-confirm">Type RESET to confirm</label><input id="sy-confirm" class="inline-input" autocomplete="off" spellcheck="false" /></div>
+        <div class="form-group" style="max-width:320px;margin-top:12px;"><label for="sy-confirm">Type RESET to confirm</label><input id="sy-confirm" class="inline-input" autocomplete="off" spellcheck="false" /></div>
         <div class="filters"><button class="btn btn-danger" id="sy-reset-btn" disabled>Reset everything</button></div></div>`;
       $('sy-confirm').addEventListener('input', () => { $('sy-reset-btn').disabled = $('sy-confirm').value.trim() !== 'RESET'; });
       $('sy-reset-btn').addEventListener('click', async (ev) => {

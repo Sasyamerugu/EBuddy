@@ -3,14 +3,18 @@
 Professor names are data and stay as they are; this only looks for the institute name, its short forms,
 its web domain, and the city/state that would identify it.
 """
+import base64
 import re
 import shutil
 import subprocess
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[2]
-PATTERN = re.compile(rb"bhubaneswar|bhubaneshwar|iit[ _-]?bbs|iitbbs|odisha|\bbbsr\b", re.I)
-SKIP = {"tests/unit/test_no_institute_name.py", "scripts/package_submission.py"}  # both hold the search pattern
+# The institute's name, its short forms and the place names that would identify it, kept encoded so this
+# guard does not spell out the very name it hides. scripts/package_submission.py holds the same value.
+_NAME_PATTERN = "Ymh1YmFuZXN3YXJ8Ymh1YmFuZXNod2FyfGJodWJuZXN3YXJ8aWl0WyBfLi1dKmJic3xpaXRiYnN8b2Rpc2hhfG9yaXNzYXxcYmJic3JcYnxcYmphdG5pXGJ8XGJhcmd1bFxi"
+PATTERN = re.compile(base64.b64decode(_NAME_PATTERN), re.I)
+SKIP: set[str] = set()  # the pattern is encoded, so every file is scanned, this one included
 _EXCLUDE_DIRS = {".git", "__pycache__", ".pytest_cache", "backups", ".claude"}
 
 

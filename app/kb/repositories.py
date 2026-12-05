@@ -109,7 +109,8 @@ class ResourceRepo:
     def __init__(self, seed_dir: str = "data/seed/kb"):
         self.seed_dir = seed_dir
         self._resources: Dict[str, Resource] = {}
-        self._course_resources: Dict[str, Dict[str, str]] = {} # course_id -> {role: resource_id}
+        # course_id -> [(role, resource_id)] in file order: a course can carry several rows with the same role
+        self._course_resources: Dict[str, List[tuple]] = {}
         self._resource_to_course: Dict[str, str] = {} # resource_id -> course_id
         self._load()
 
@@ -143,7 +144,9 @@ class ResourceRepo:
                     cid = r["course_id"].strip()
                     rid = r["resource_id"].strip()
                     role = r.get("role", "primary").strip()
-                    self._course_resources.setdefault(cid, {})[role] = rid
+                    links = self._course_resources.setdefault(cid, [])
+                    if rid not in [x for _, x in links]:
+                        links.append((role, rid))
                     self._resource_to_course[rid] = cid
 
         # 3. Load resource_skill mappings
@@ -165,8 +168,8 @@ class ResourceRepo:
 
     def get_primary_resource_for_course(self, course_id: str) -> Optional[Resource]:
         """Returns the verified primary courseware resource for a course from the KB."""
-        c_map = self._course_resources.get(course_id, {})
-        rid = c_map.get("primary")
+        # the last primary row wins, as before (a later, branch-specific row replaces the shared one)
+        rid = next((x for role, x in reversed(self._course_resources.get(course_id, [])) if role == "primary" and x in self._resources), None)
         return self._resources.get(rid) if rid else None
 
     def get_resources_for_skill(self, skill_id: str) -> List[Resource]:
@@ -176,13 +179,16 @@ class ResourceRepo:
 
     def get_backup_resources_for_course(self, course_id: str) -> List[Resource]:
         """Returns secondary / backup resources for a course."""
-        c_map = self._course_resources.get(course_id, {})
-        backups = []
-        for role in ["backup1", "backup2", "lab_theory"]:
-            rid = c_map.get(role)
-            if rid and rid in self._resources:
-                backups.append(self._resources[rid])
-        return backups
+        primary = self.get_primary_resource_for_course(course_id)
+        order = {"backup1": 0, "backup2": 1, "lab_theory": 2}
+        links = sorted(self._course_resources.get(course_id, []), key=lambda t: order.get(t[0], 3))
+        return [self._resources[rid] for _, rid in links
+                if rid in self._resources and not (primary and rid == primary.resource_id)]
+
+    def get_resources_for_course(self, course_id: str) -> List[Resource]:
+        """Every resource the KB links to a course: the primary first, then its backups."""
+        primary = self.get_primary_resource_for_course(course_id)
+        return ([primary] if primary else []) + self.get_backup_resources_for_course(course_id)
 
     def get_alternative_resource(self, current_resource_id: str, course_id: Optional[str] = None) -> Optional[Resource]:
         """

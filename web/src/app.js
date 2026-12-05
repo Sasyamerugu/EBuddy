@@ -1,4 +1,4 @@
-import { renderHome, renderReviewers } from './screens/home.js';
+import { renderHome } from './screens/home.js';
 import { renderOnboarding } from './screens/onboarding.js';
 import { renderDiagnostic } from './screens/diagnostic.js';
 import { renderPlan } from './screens/plan.js';
@@ -19,6 +19,7 @@ import { store, esc, badge, TAG_LABELS, STAGES, setSkillNames, setResourceNames,
 import { celebrate } from './buddy.js';
 import { syncWorkspace } from './workspace.js';
 import { setTrackerStudent } from './tracker.js';
+import { syncLoopNav } from './loopnav.js';
 
 const state = { studentId: store.get('ebuddy_student_id') || null, profile: null, activeRoute: '#home' };
 
@@ -41,9 +42,14 @@ const routes = {
   '#pw-startup': { title: 'Career pathways', render: (c, s, n) => renderPathways(c, s, n, 'startup'), nav: '#pathways' },
   '#mba': { title: 'Core to MBA', render: renderMBA, nav: '#pathways' },
   '#mtech': { title: 'Higher studies (M.Tech)', render: renderMTechScreen, nav: '#pathways' },
-  '#reviewers': { title: 'For reviewers', render: renderReviewers },
   '#admin': { title: 'Admin', render: renderAdmin }
 };
+
+// the loop stage each screen belongs to: it sets the screen's colour (see design/loop.css)
+const ROUTE_STAGE = { '#start': 'assess', '#onboard': 'assess', '#diagnostic': 'assess',
+  '#plan': 'personalise', '#electives': 'personalise', '#learn': 'learn', '#chat': 'learn',
+  '#video-test': 'practise', '#progress': 'mastery' };
+const stageOf = (route, hash) => ROUTE_STAGE[hash] || (route.nav === '#pathways' || hash === '#pathways' ? 'adapt' : 'home');
 
 // going to the route already on screen (e.g. sign-up on #home → #home) fires no hashchange, so draw it again directly
 function navigate(hash) { if (window.location.hash === hash) handleRoute(); else window.location.hash = hash; }
@@ -79,6 +85,7 @@ export function refreshPill() {
   document.getElementById('sw-meta').textContent = p
     ? `${branch(p.programme_id)} · Sem ${p.current_semester} · ${p.goal_family}`
     : 'Sign up or try a sample';
+  syncLoopNav(document.body.dataset.stage, p);
 }
 state.refreshPill = refreshPill;
 
@@ -112,7 +119,7 @@ function drawSwitcher(q) {
       <span class="switcher-text"><span class="switcher-name">${esc(s.name)}</span>
         <span class="switcher-meta" style="display:block;">${branch(s.programme_id)} · Sem ${s.current_semester} · ${esc(s.goal_family)}</span></span>
       <span class="tags">${(s.edge_case_tags || []).slice(0, 2).map((t) => badge(TAG_LABELS[t] || t, 'warning')).join('')}</span></button>`).join('')
-    || '<div class="muted small" style="padding:10px;">No profile matches.</div>';
+    || '<div class="muted small" style="padding:12px;">No profile matches.</div>';
   list.querySelectorAll('.switcher-item').forEach((b) => b.addEventListener('click', () => selectProfile(b.dataset.id)));
 }
 async function selectProfile(id) {
@@ -179,6 +186,7 @@ async function handleRoute() {
   document.title = `${route.title} · Ebuddy`;
   renderJourney(null);
   document.body.classList.toggle('landing-mode', !!route.bare);
+  document.body.dataset.stage = stageOf(route, hash);
   if (state.studentId && !state.profile) {
     try { state.profile = await api.selectStudent(state.studentId); }
     catch (e) { state.studentId = null; store.remove('ebuddy_student_id'); }
@@ -187,6 +195,7 @@ async function handleRoute() {
   syncWorkspace(hash, state);
   window.scrollTo(0, 0);
   route.render(document.getElementById('app-screen'), state, navigate);
+  document.documentElement.classList.remove('booting');
 }
 
 window.addEventListener('hashchange', handleRoute);

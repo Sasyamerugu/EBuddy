@@ -202,7 +202,7 @@ export function renderVideoTest(container, state, navigate) {
                    <button id="vt-new-btn" class="btn btn-outline">Start Fresh Attempt</button>`
                 : `<button id="vt-start-btn" class="btn btn-primary">${hist.attempt_count ? 'Retake Video Test →' : 'Take Test →'}</button>`}
             </div>
-            <p class="small muted" style="margin-top:10px;">
+            <p class="small muted" style="margin-top:12px;">
               Single-choice MCQs · Shuffled questions &amp; options per attempt · Auto-saved after every click · Full step-by-step review after submission.
             </p>
           </div>
@@ -511,7 +511,7 @@ export function renderVideoTest(container, state, navigate) {
               <div><strong class="vt-st-unans">${c.unanswered}</strong><span>Unanswered</span></div>
               <div><strong class="vt-st-mrk">${c.marked}</strong><span>Marked</span></div>
             </div>
-            ${c.unanswered > 0 ? `<div class="alert alert-warning small" style="margin-top:10px;">You still have <strong>${plural(c.unanswered, 'unanswered question')}</strong>.</div>` : ''}
+            ${c.unanswered > 0 ? `<div class="alert alert-warning small" style="margin-top:12px;">You still have <strong>${plural(c.unanswered, 'unanswered question')}</strong>.</div>` : ''}
             <div id="vt-submit-err" style="margin-top:8px;"></div>
             <div class="vt-modal-actions">
               <button type="button" id="vt-cancel-submit" class="btn btn-outline">Continue Test</button>
@@ -644,12 +644,12 @@ export function renderVideoTest(container, state, navigate) {
           <div class="vt-result-left">
             ${ring(review.score_percentage, review.passed ? 'Passed' : 'Keep practising', 112)}
             <div>
-              <div class="pill-row" style="margin-bottom:6px;">
+              <div class="pill-row" style="margin-bottom:8px;">
                 ${badge(review.passed ? `Passed (>= ${Math.round(review.pass_percentage)}%)` : `Below ${Math.round(review.pass_percentage)}% target`, review.passed ? 'success' : 'warning')}
                 ${badge('Synced to Progress & Plan', 'info')}
                 ${renderAdaptiveTierBadge(adaptiveState)}
               </div>
-              <h3 style="margin:2px 0;">You scored ${Math.round(review.score_percentage)}% (${review.correct_count} out of ${review.total_questions})</h3>
+              <h3 style="margin:4px 0;">You scored ${Math.round(review.score_percentage)}% (${review.correct_count} out of ${review.total_questions})</h3>
               <p class="small muted">Time taken: ${formatDuration(review.time_taken_seconds || 0)} · <a href="#progress">See skill mastery →</a></p>
             </div>
           </div>
