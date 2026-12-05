@@ -1,9 +1,8 @@
 import { api } from '../api/client.js';
 import { renderSignup } from './signup.js';
-import { buddy, play, celebrateNewlyProven, celebrateClearedCatchUps, getBuddyPrefs, saveBuddyPrefs, computeWellbeingProfile, BUDDY_MOODS } from '../buddy.js';
+import { buddy, play, celebrateNewlyProven, celebrateClearedCatchUps, getBuddyPrefs, saveBuddyPrefs, moodNote, BUDDY_MOODS } from '../buddy.js';
 import { weekCardHtml, readinessCardHtml, startTour, tourSeen } from '../engage.js';
 import { computeTrackers, semBars } from '../tracker.js';
-import { setCalm, isCalm, CALM_MOODS } from '../calm.js';
 import { liven } from '../motion.js';
 
 // a tick on this screen (the weekly list) redraws the trackers at once
@@ -172,7 +171,6 @@ async function renderStudent(container, state) {
     const cur = (plan.semesters || []).find((s) => s.is_current);
     const pf = prog.proficiency || {};
     const prefs = getBuddyPrefs();
-    const wbHome = computeWellbeingProfile(prefs, ov.goal_name || 'your goal');
     container.innerHTML = `
       <div class="home-greeting with-buddy">
         <div id="home-buddy-slot">${buddy('wave', 64, `${prefs.name} waving hello`)}</div>
@@ -187,7 +185,7 @@ async function renderStudent(container, state) {
             <span class="home-mood-label">How do you feel today?</span>
             ${BUDDY_MOODS.map((m) => `<button type="button" class="home-mood-pill ${prefs.mood === m.id ? 'on' : ''}" data-hm="${esc(m.id)}">${esc(m.label)}</button>`).join('')}
           </div>
-          <p class="small muted" id="home-wb-note" style="margin:8px 0 0;">${esc(wbHome.reflection)}</p>
+          <p class="small muted" id="home-wb-note" style="margin:8px 0 0;">${esc(moodNote(prefs.name))}</p>
           ${doneCount() ? `<p class="small done-count"><span class="done-tick-sm" aria-hidden="true">✓</span> You have marked ${plural(doneCount(), 'thing')} as done. Keep going!</p>` : ''}
         </div>
       </div>
@@ -242,16 +240,12 @@ async function renderStudent(container, state) {
     container.querySelectorAll('#home-mood-strip [data-hm]').forEach((btn) => {
       btn.addEventListener('click', () => {
         const nextPrefs = saveBuddyPrefs({ mood: btn.dataset.hm });
-        // feeling tired or overwhelmed turns calm mode on across the app
-        if (CALM_MOODS.includes(nextPrefs.mood) && !isCalm()) setCalm(true);
         container.querySelectorAll('#home-mood-strip [data-hm]').forEach((b) => b.classList.toggle('on', b.dataset.hm === nextPrefs.mood));
         const slot = container.querySelector('#home-buddy-slot');
         if (slot) {
           slot.innerHTML = buddy('cheer', 64, `${nextPrefs.name} feeling ${nextPrefs.mood}`, nextPrefs);
           wireBuddyClick();
         }
-        const wbNote = container.querySelector('#home-wb-note');
-        if (wbNote) wbNote.textContent = computeWellbeingProfile(nextPrefs, ov.goal_name || 'your goal').reflection;
       });
     });
     container.querySelector('#tour-again').addEventListener('click', () => startTour());

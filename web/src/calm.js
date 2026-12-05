@@ -2,7 +2,6 @@
 // It stops the companion floating and spinning, turns page motion into instant changes and stops looping text.
 // Saved on this device and applied app-wide through <html data-calm="on">; index.html applies it before first paint.
 const KEY = 'ebuddy_calm';
-export const CALM_MOODS = ['tired', 'stressed'];
 
 export function isCalm() {
   try { return localStorage.getItem(KEY) === 'on'; } catch (e) { return false; }

@@ -1,18 +1,17 @@
 // Landing (#welcome): scroll-driven 3D companion tour across the 4-step workflow and all 8 career cards.
 // As the visitor scrolls smoothly past each career branch card, the page aura background and 3D soft companion
-// continuously blend into that branch's colour palette while every choice updates Productivity, Mood & Mental Calm.
+// continuously blend into that branch's colour palette. Mood only changes the companion's face.
 import { api } from '../api/client.js';
 import { esc, store } from '../ui.js';
-import { isCalm, setCalm, CALM_MOODS } from '../calm.js';
+import { isCalm, setCalm } from '../calm.js';
 import {
   buddy,
   getBuddyPrefs,
   saveBuddyPrefs,
-  computeWellbeingProfile,
+  moodNote,
   BUDDY_SHAPES,
   BUDDY_MOODS,
   BUDDY_ACCESSORIES,
-  BUDDY_VIBES,
   BUDDY_PALETTES
 } from '../buddy.js';
 
@@ -52,10 +51,10 @@ const PATHS = [
 ];
 
 const STEPS_META = [
-  { name: 'Check my level', desc: 'A short quiz on the skills your courses need.', tip: 'Calibrates your baseline gently in minutes — clarity lowers overwhelm right away.' },
-  { name: 'My plan', desc: 'Every semester to graduation, within your credit and hour limits.', tip: 'Balances weekly hours with built-in exam buffers to protect sleep & CGPA.' },
-  { name: 'Learn & practise', desc: 'Resources, curated playlists and questions picked for your weak spots.', tip: 'Focused bite-sized blocks match your energy mood so studying feels lighter.' },
-  { name: 'My progress', desc: 'Skills move from "learning" to "proven" with real evidence.', tip: 'Celebrating small proven milestones builds real motivation & study confidence.' }
+  { name: 'Check my level', desc: 'A short quiz on the skills your courses need.', tip: 'Starts from your course results, then gets harder or easier with each answer.' },
+  { name: 'My plan', desc: 'Every semester to graduation, within your credit and hour limits.', tip: 'Every course is checked against prerequisites, offerings and your weekly hours.' },
+  { name: 'Learn & practise', desc: 'Resources, curated playlists and questions picked for your weak spots.', tip: 'Your weakest skills come first, with links from the courses that teach them.' },
+  { name: 'My progress', desc: 'Skills move from "learning" to "proven" with real evidence.', tip: 'Passing a course and proving a skill in a test are counted separately.' }
 ];
 
 const LOOKS = Object.keys(BUDDY_PALETTES);
@@ -75,12 +74,17 @@ export function renderLanding(container, state, navigate) {
   const hasStudent = !!state.studentId;
   const startHref = hasStudent ? '#home' : '#start';
   const startText = hasStudent ? 'Open my plan' : 'Get started';
+  // the new-student form is always one click away, even after a sample student was opened
+  const ctaRow = hasStudent
+    ? `<a class="ld-btn solid" href="#home">Open my plan →</a>
+          <a class="ld-btn ghost" href="#start">Create a new profile</a>
+          <a class="ld-btn ghost" href="#onboard">Switch sample student</a>`
+    : `<a class="ld-btn solid" href="#start">Get started →</a>
+          <a class="ld-btn ghost" href="#onboard">Explore a sample student</a>`;
   let prefs = getBuddyPrefs();
   let customOpen = false;
   let goalsCache = new Map();
   let checkedPoints = new Set();
-
-  const initialWb = computeWellbeingProfile(prefs, prefs.pinnedPath || PATHS[0].label);
 
   container.innerHTML = `
   <div class="landing" id="landing" data-look="${esc(prefs.look)}">
@@ -195,31 +199,9 @@ export function renderLanding(container, state, navigate) {
               </button>
             `).join('')}
           </div>
-          <p class="ld-mood-hint" id="ld-mood-hint">${esc(initialWb.moodMeta.hint)}</p>
+          <p class="ld-mood-hint" id="ld-mood-hint">${esc(moodNote(prefs.name))}</p>
         </div>
 
-        <div class="ld-pop-section">
-          <span class="ld-mc-q">Choose your study rhythm</span>
-          <div class="ld-pill-grid" id="ld-vibe-row">
-            ${BUDDY_VIBES.map((v) => `<button type="button" class="ld-opt-pill ${prefs.vibe === v.id ? 'on' : ''}" data-vibe="${esc(v.id)}">${esc(v.label)}</button>`).join('')}
-          </div>
-        </div>
-
-        <div class="ld-wb-meters" id="ld-hero-wellbeing" aria-live="polite">
-          <div class="ld-meter">
-            <div class="ld-meter-lbl"><span>Productivity</span><b id="ld-m-prod">${initialWb.prod}%</b></div>
-            <div class="ld-meter-track"><span id="ld-b-prod" style="width:${initialWb.prod}%"></span></div>
-          </div>
-          <div class="ld-meter">
-            <div class="ld-meter-lbl"><span>Mood Lift</span><b id="ld-m-mood">${initialWb.mood}%</b></div>
-            <div class="ld-meter-track"><span id="ld-b-mood" style="width:${initialWb.mood}%"></span></div>
-          </div>
-          <div class="ld-meter">
-            <div class="ld-meter-lbl"><span>Mental Calm</span><b id="ld-m-calm">${initialWb.calm}%</b></div>
-            <div class="ld-meter-track"><span id="ld-b-calm" style="width:${initialWb.calm}%"></span></div>
-          </div>
-          <p class="ld-meter-note" id="ld-hero-reflection">${esc(initialWb.reflection)}</p>
-        </div>
       </div>
     </aside>
 
@@ -237,16 +219,13 @@ export function renderLanding(container, state, navigate) {
         <p class="ld-eyebrow ld-ruled">Personalised learning buddy</p>
         <h1 class="ld-display">Your plan.<br><span class="accent"><span id="ld-type" aria-hidden="true">Your pace.</span><span class="ld-caret" aria-hidden="true"></span><span class="sr-only">Your pace.</span></span></h1>
         <p class="ld-lede">Meet <strong id="ld-hero-buddy-inline">${esc(prefs.name)}</strong> — one buddy that checks your level, plans every semester to your goal, and adapts when life does.</p>
-        <div class="ld-cta">
-          <a class="ld-btn solid" href="${startHref}">${startText} →</a>
-          <a class="ld-btn ghost" href="#onboard">Explore a sample student</a>
-        </div>
+        <div class="ld-cta">${ctaRow}</div>
         <p class="ld-loop-cap">The loop <span id="ld-loop-name">${esc(prefs.name)}</span> runs with you, every week</p>
         <ol class="ld-loop" aria-label="The loop ${esc(prefs.name)} runs with you">
           ${LOOP_STRIP.map(([k, label]) => `<li data-loop="${k}" style="--c:var(--s-${k})"><i aria-hidden="true"></i>${label}</li>`).join('')}
         </ol>
       </div>
-      <div class="ld-ticker" aria-hidden="true"><div>${'<span>Check my level</span><span>Plan every semester</span><span>Learn &amp; practise</span><span>Prove your skills</span><span>Mood-aware pacing</span>'.repeat(5)}</div></div>
+      <div class="ld-ticker" aria-hidden="true"><div>${'<span>Check my level</span><span>Plan every semester</span><span>Learn &amp; practise</span><span>Prove your skills</span><span>Adapts to your test results</span>'.repeat(5)}</div></div>
     </section>
 
     <!-- Section 1: Four steps, on repeat -->
@@ -302,8 +281,7 @@ export function renderLanding(container, state, navigate) {
               <ul class="ld-points">
                 ${p.points.map((x, pi) => `<li data-point-id="${p.key}:${pi}" style="--i:${pi}" title="Tap to prioritize">${esc(x)}</li>`).join('')}
               </ul>
-              <div class="ld-card-reflect" data-reflect-for="${esc(p.family)}" data-reflect-label="${esc(p.label)}" data-reflect-tip="${esc(p.wellbeing)}"></div>
-              <div class="ld-goals" data-goals="${esc(p.family)}"></div>
+                            <div class="ld-goals" data-goals="${esc(p.family)}"></div>
               <div class="ld-card-foot">
                 <button type="button" class="ld-btn solid small" data-path-start="${esc(p.family)}">Start on this path →</button>
                 <button type="button" class="ld-pin-btn ${prefs.pinnedPath === p.family ? 'on' : ''}" data-pin-family="${esc(p.family)}">${prefs.pinnedPath === p.family ? `★ ${esc(prefs.name)}'s Pick` : `☆ Pin to ${esc(prefs.name)}`}</button>
@@ -318,11 +296,8 @@ export function renderLanding(container, state, navigate) {
     <section class="ld-sec ld-end" id="ld-end-sec" data-look="${esc(prefs.look)}" data-pose="cheer" data-x="1.9">
       <div class="ld-end-copy">
         <h2 class="ld-display small">Ready when you are.</h2>
-        <p class="ld-lede">Five short questions and <strong id="ld-end-buddy-name">${esc(prefs.name)}</strong> builds your <strong id="ld-end-path-name">${esc(prefs.pinnedPath || PATHS[0].label)}</strong> plan while keeping mood &amp; CGPA protected.</p>
-        <div class="ld-cta">
-          <a class="ld-btn solid" href="${startHref}">${startText} →</a>
-          <a class="ld-btn ghost" href="#onboard">Explore a sample student</a>
-        </div>
+        <p class="ld-lede">Five short questions and <strong id="ld-end-buddy-name">${esc(prefs.name)}</strong> builds your <strong id="ld-end-path-name">${esc(prefs.pinnedPath || PATHS[0].label)}</strong> plan and checks it against every degree rule.</p>
+        <div class="ld-cta">${ctaRow}</div>
         <p class="ld-foot">All students in this demo are made-up sample profiles.</p>
       </div>
     </section>
@@ -423,37 +398,10 @@ export function renderLanding(container, state, navigate) {
     });
   }
 
+  // mood is decoration: the note under the mood pills only names the companion
   function renderWellbeingBoxes() {
-    const activeView = views[current];
-    const activeFamily = (activeView && activeView.path != null)
-      ? PATHS[activeView.path].label
-      : (prefs.pinnedPath || PATHS[0].label);
-
-    const heroWb = computeWellbeingProfile(prefs, activeFamily);
-    const setT = (sel, t) => { const el = root.querySelector(sel); if (el) el.textContent = t; };
-    const setW = (sel, w) => { const el = root.querySelector(sel); if (el) el.style.width = `${w}%`; };
-    setT('#ld-m-prod', `${heroWb.prod}%`);
-    setT('#ld-m-mood', `${heroWb.mood}%`);
-    setT('#ld-m-calm', `${heroWb.calm}%`);
-    setW('#ld-b-prod', heroWb.prod);
-    setW('#ld-b-mood', heroWb.mood);
-    setW('#ld-b-calm', heroWb.calm);
-    setT('#ld-hero-reflection', heroWb.reflection);
-    setT('#ld-mood-hint', heroWb.moodMeta.hint);
-
-    root.querySelectorAll('[data-reflect-for]').forEach((box) => {
-      const label = box.dataset.reflectLabel || box.dataset.reflectFor;
-      const tip = box.dataset.reflectTip || '';
-      const wb = computeWellbeingProfile(prefs, label);
-      box.innerHTML = `
-        <div class="ld-cr-pills">
-          <span class="ld-cr-pill">Focus <b>${wb.prod}%</b></span>
-          <span class="ld-cr-pill">Mood <b>${wb.mood}%</b></span>
-          <span class="ld-cr-pill">Calm <b>${wb.calm}%</b></span>
-        </div>
-        <p class="ld-cr-note">${esc(prefs.name)}: ${esc(tip)}</p>
-      `;
-    });
+    const el = root.querySelector('#ld-mood-hint');
+    if (el) el.textContent = moodNote(prefs.name);
   }
 
   function renderGoalChips() {
@@ -657,7 +605,7 @@ export function renderLanding(container, state, navigate) {
     showBubble(`${prefs.name} pinned ${pObj.label}!`);
   }));
 
-  // Name, Mood, Vibe, Shape, Accessory, Palette controls
+  // Name, Mood, Shape, Accessory, Palette controls
   const onNameInput = (e) => {
     prefs = saveBuddyPrefs({ name: e.target.value });
     syncBuddyUI();
@@ -673,26 +621,8 @@ export function renderLanding(container, state, navigate) {
       syncBuddyUI();
       if (mascot) mascot.cheer();
       pulse();
-      // feeling tired or overwhelmed turns calm mode on (the student can switch it off again)
-      if (CALM_MOODS.includes(m) && !isCalm()) {
-        setCalm(true);
-        applyCalm(true);
-        showBubble(`${prefs.name}: Calm mode on, so things move less while you rest.`);
-        return;
-      }
-      showBubble(m === 'tired' || m === 'stressed' ? `${prefs.name}: Deep breath — pace stays gentle!` : `${prefs.name} feels ${m} with you!`);
-    });
-  });
-
-  root.querySelectorAll('#ld-vibe-row [data-vibe]').forEach((btn) => {
-    btn.addEventListener('click', () => {
-      root.querySelectorAll('#ld-vibe-row [data-vibe]').forEach((b) => b.classList.remove('on'));
-      btn.classList.add('on');
-      prefs = saveBuddyPrefs({ vibe: btn.dataset.vibe });
-      syncBuddyUI();
-      pulse();
-      const vObj = BUDDY_VIBES.find((v) => v.id === prefs.vibe);
-      showBubble(`${prefs.name}: ${vObj ? vObj.label : 'Updated'} active!`);
+      const label = (BUDDY_MOODS.find((x) => x.id === m) || {}).label || m;
+      showBubble(`${prefs.name} feels ${label.toLowerCase()} with you!`);
     });
   });
 
@@ -943,9 +873,9 @@ export function renderLanding(container, state, navigate) {
     stepLoop();
   }, 4200);
 
-  // the headline's second line types itself: your pace, your goal, your mood
+  // the headline's second line types itself: your pace, your goal, your level
   const head = typer(root.querySelector('#ld-type'));
-  const WORDS = ['Your pace.', 'Your goal.', 'Your mood.'];
+  const WORDS = ['Your pace.', 'Your goal.', 'Your level.'];
   let wordAt = 0, headTimer = 0;
   function nextWord() {
     clearTimeout(headTimer);
@@ -1001,8 +931,8 @@ export function renderLanding(container, state, navigate) {
     const LINES = [
       `Hi, I'm ${prefs.name}!`,
       'Scroll down — watch my aura morph!',
-      'Every choice protects your peace',
-      'Pick a mood & rhythm below!',
+      'Every plan is checked against the rules',
+      'Pick a mood: it changes my face!',
       'Tap "Personalise" to style me'
     ];
     bubble.textContent = customText || LINES[line++ % LINES.length];

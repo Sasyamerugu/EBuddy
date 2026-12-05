@@ -14,21 +14,16 @@ export const BUDDY_SHAPES = [
   { id: 'heart', label: 'Kind Heart' }
 ];
 
+// Mood is decoration: it changes the companion's face and nothing else. No score, no pacing, no plan change.
 export const BUDDY_MOODS = [
-  { id: 'happy', label: 'Happy', hint: 'Bright energy today — great momentum for a stretch topic or mock!', prod: 88, moodScore: 94, calm: 86 },
-  { id: 'peaceful', label: 'Peaceful', hint: 'Calm and steady — ideal for reading concepts deeply without rushing.', prod: 82, moodScore: 90, calm: 96 },
-  { id: 'curious', label: 'Curious', hint: 'Exploratory mood — try inspecting electives or faculty research!', prod: 85, moodScore: 88, calm: 84 },
-  { id: 'focused', label: 'Focused', hint: 'Locked in — tackle one core prerequisite gap in a 45-min block.', prod: 95, moodScore: 84, calm: 82 },
-  { id: 'tired', label: 'Tired', hint: 'Gentle pacing active: pick one light 15-min review, then rest well.', prod: 62, moodScore: 72, calm: 88 },
-  { id: 'stressed', label: 'Overwhelmed', hint: 'Breathe easy — shrink today to 1 small win. Your CGPA buffer is safe.', prod: 56, moodScore: 68, calm: 76 }
+  { id: 'happy', label: 'Happy' },
+  { id: 'peaceful', label: 'Peaceful' },
+  { id: 'curious', label: 'Curious' },
+  { id: 'focused', label: 'Focused' },
+  { id: 'tired', label: 'Tired' },
+  { id: 'stressed', label: 'Overwhelmed' }
 ];
-
-export const BUDDY_VIBES = [
-  { id: 'balanced', label: 'Balanced Flow', prodDelta: 6, moodDelta: 8, calmDelta: 8, note: 'Steady progress without crowding out sleep or core coursework.' },
-  { id: 'deep', label: 'Deep Sprint', prodDelta: 12, moodDelta: 4, calmDelta: -4, note: 'High focus 45-min blocks paired with scheduled decompression.' },
-  { id: 'gentle', label: 'Gentle Steps', prodDelta: -2, moodDelta: 12, calmDelta: 14, note: 'Micro-wins protect confidence and prevent burnout on heavy weeks.' },
-  { id: 'shield', label: 'Exam Shield', prodDelta: 4, moodDelta: 9, calmDelta: 16, note: 'Extra career prep auto-throttled so your CGPA stays protected.' }
-];
+export const moodNote = (name) => `Only changes how ${name || 'Mochi'} looks. Your plan stays the same.`;
 
 export const BUDDY_ACCESSORIES = [
   { id: 'none', label: 'Simple' },
@@ -57,24 +52,8 @@ export const DEFAULT_PREFS = {
   look: 'sky',
   accessory: 'sprout',
   backdrop: 'dots',
-  vibe: 'balanced',
   pinnedPath: 'Core'
 };
-
-export function computeWellbeingProfile(prefs, pathLabel = 'your goal') {
-  const m = BUDDY_MOODS.find((x) => x.id === prefs?.mood) || BUDDY_MOODS[0];
-  const v = BUDDY_VIBES.find((x) => x.id === prefs?.vibe) || BUDDY_VIBES[0];
-  const clamp = (n) => Math.max(35, Math.min(99, Math.round(n)));
-  const bonus = prefs?.accessory && prefs.accessory !== 'none' ? 3 : 0;
-  const prod = clamp(m.prod + v.prodDelta);
-  const mood = clamp(m.moodScore + v.moodDelta + bonus);
-  const calm = clamp(m.calm + v.calmDelta);
-  const name = prefs?.name || 'Mochi';
-  const reflection = (m.id === 'tired' || m.id === 'stressed')
-    ? `${name} shrinks ${pathLabel} to one calm 20-min step today — lifting mental ease (${calm}%) while keeping momentum warm.`
-    : `${name} pairs ${v.label.toLowerCase()} with ${pathLabel}: strong output (${prod}%), joyful energy (${mood}%), and steady mental balance (${calm}%).`;
-  return { prod, mood, calm, moodMeta: m, vibeMeta: v, reflection };
-}
 
 export function getBuddyPrefs() {
   try {

@@ -1317,3 +1317,39 @@ html[data-calm="on"] .ld-caret { display: none; }
   .switcher-btn { min-width: 0; }
   .switcher-btn .switcher-name { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 }
+
+/* ===================================================================
+ * LEARN: MORE RESOURCES, STILL CALM
+ * Course tiles show two alternatives in view; goal skills get a card each, weakest first; track phases list
+ * the other levels and the next phase behind one tap. Lists, not more cards: the page stays scannable.
+ * =================================================================== */
+.alt-res { margin-top: 12px; padding-top: 8px; border-top: 1px dashed var(--border-color); }
+.alt-res .eyebrow { margin-bottom: 4px; }
+.alt-res ul { list-style: none; margin: 0; padding: 0; display: grid; gap: 4px; font-size: 0.82rem; line-height: 1.35; }
+.alt-res details { margin-top: 4px; }
+.alt-res details ul { margin-top: 4px; }
+.sr-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(340px, 100%), 1fr)); gap: 16px; }
+.sr-card { display: flex; flex-direction: column; gap: 12px; padding: 20px; }
+.sr-card.is-proven { opacity: .85; }
+.sr-head { display: flex; align-items: flex-start; justify-content: space-between; gap: 8px; }
+.sr-head h4 { margin: 0; font-size: 1rem; line-height: 1.3; }
+.sr-head .badge { flex: none; white-space: nowrap; }
+.sr-level { display: grid; gap: 4px; }
+.sr-level .progress { height: 8px; }
+.sr-list { list-style: none; margin: 0; padding: 0; display: grid; gap: 8px; }
+.sr-row { display: flex; align-items: flex-start; justify-content: space-between; gap: 12px; padding: 8px 12px; border: 1px solid var(--border-color); border-radius: var(--radius-sm, 10px); background: var(--bg-page); }
+.sr-main { min-width: 0; font-size: 0.86rem; line-height: 1.35; overflow-wrap: anywhere; }
+.sr-main .small { margin-top: 2px; }
+.sr-plan { color: var(--text-main); font-weight: 700; }
+.sr-row .done-btn { flex: none; }
+.sr-more summary, .alt-res summary { cursor: pointer; }
+.sr-more { margin-top: -4px; }
+.sr-more .sr-list { margin-top: 8px; }
+.sr-tags { display: flex; flex-wrap: wrap; gap: 4px; margin-top: 4px; }
+.sr-tags .chip { font-size: 0.68rem; padding: 2px 8px; }
+.sr-block { margin-top: 16px; }
+.sr-block h4 { margin: 0 0 8px; font-size: 0.95rem; }
+.sr-block > p { margin: 0 0 8px; }
+.sr-block.is-current h4 { color: var(--text-main); }
+.sr-block.is-current .sr-list { padding-left: 12px; border-left: 3px solid var(--stage); }
+.sr-tags .chip { display: inline-flex; width: auto; max-width: 100%; }

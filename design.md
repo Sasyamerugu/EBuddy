@@ -148,6 +148,15 @@ These are built and agreed. Keep them unless the PS requires otherwise.
 - There is no reviewers page. Once a student is chosen (a sample student or a new profile), the app opens on that student's dashboard and every later visit returns there.
 - From the dashboard, the logo goes back to the welcome page, and the sidebar footer offers New profile, Switch student and Admin. Nothing else sits between the student and their own screens.
 
+- The new-student form (`#start`: name, branch, semester, record, goal, time) is never hidden. Without a student the welcome page leads with "Get started"; with one it offers Open my plan, Create a new profile and Switch sample student side by side, and the sidebar footer keeps New profile.
+
+**Resources (Learn & practise)**
+- Show every resource the curated knowledge base holds; never cap or trim a list. Grouping is allowed only with explicit tags (skill, track phase, tier, course, "also for" another skill), never by dropping rows.
+- Course tiles list the main lecture link and every alternative. Track students see their level's picks, the same steps at other levels, and a "Whole track" tab with every phase's resources. Every student gets "Resources for your goal skills": each goal skill, weakest first, with its track, roadmap and course resources.
+
+**Mood**
+- Mood is decoration only: it changes the companion's face and nothing else. No scores or meters, no claims about pacing, CGPA or stress, and it never switches calm mode on. Calm mode is its own explicit switch.
+
 **Home (the dashboard)**
 - Under the greeting, a quiet four-stop loop rail (Check my level, My plan, Learn & practise, Prove it) shows each stop's real status. The stop that "Your next step" points at is filled solid; finished stops carry a tick. It stays quieter than the next-step card, which remains the one loud section.
 - Rings draw to their value and numbers count up once on load. A tick anywhere moves the trackers from their old value to the new one. Calm mode and reduced motion show the final state at once.
