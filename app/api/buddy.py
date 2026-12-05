@@ -18,6 +18,7 @@ from app.services.diagnostic_service import diagnostic_service
 from app.services.plan_service import plan_service
 from app.services.mastery_service import mastery_service
 from app.services.adaptive_routing_service import adaptive_routing_service
+from app.services.resource_done_service import resource_done_service
 from app.services.video_test_service import video_test_service
 from app.engine.skill_state import reliability_tier_for, TIER_WEIGHTS, SOURCE_WEIGHTS
 from app.db import persistence
@@ -612,6 +613,7 @@ def learn(student_id: str):
         track_block = {
             "track_id": tid, "track_name": track_repo.get(tid)["name"], "phase_status": statuses,
             "schedule": tr.get("schedule", []),
+            "done_resource_ids": resource_done_service.get_done_ids(student_id, tid),
 
             "next_phase": nxt,
             "library": [{"phase_id": p["phase_id"], "name": p["name"], "order": p["order"],
@@ -781,6 +783,49 @@ def progress(student_id: str):
                       "source_type": e.source_type, "score": e.score, "reliability_tier": e.reliability_tier or reliability_tier_for(e.source_type),
                       "recorded_at": e.recorded_at.isoformat(), "notes": e.notes} for e in ev[:60]],
         "skill_states": [s.model_dump(mode="json") for s in diagnostic_service.skill_states.get(student_id, [])],
+    }
+
+
+class ResourceDoneRequest(BaseModel):
+    done: bool = True
+    track_id: Optional[str] = None
+
+
+@router.get("/students/{student_id}/resources/done")
+def list_resources_done(student_id: str, track_id: Optional[str] = None):
+    _need(student_id)
+    goal = onboarding_service.goals.get(student_id)
+    tid = track_id or (track_repo.track_id_for_goal(goal.goal_id) if goal else None)
+    return {
+        "student_id": student_id,
+        "track_id": tid,
+        "done_resource_ids": resource_done_service.get_done_ids(student_id, tid),
+    }
+
+
+@router.post("/students/{student_id}/resources/{resource_id}/done")
+def set_resource_done(student_id: str, resource_id: str, req: ResourceDoneRequest = ResourceDoneRequest()):
+    """Mark or unmark a track resource as done without creating skill evidence or affecting adaptation."""
+    _need(student_id)
+    res_obj = track_repo.find_resource(resource_id)
+    if not res_obj:
+        raise HTTPException(status_code=404, detail=f"Unknown track resource {resource_id}")
+    goal = onboarding_service.goals.get(student_id)
+    tid = (req.track_id or res_obj.get("track_id") or (track_repo.track_id_for_goal(goal.goal_id) if goal else "") or "").lower()
+    done_ids = resource_done_service.set_done(student_id, resource_id, tid, done=req.done)
+    action_label = "marked done" if req.done else "unmarked"
+    plan_res = plan_service.create_or_update_plan(
+        student_id,
+        trigger="resource_done" if req.done else "resource_undone",
+        reasons=[f"Resource {resource_id} {action_label} by student."],
+    )
+    return {
+        "student_id": student_id,
+        "resource_id": resource_id,
+        "track_id": tid,
+        "done": req.done,
+        "done_resource_ids": done_ids,
+        "plan_version": plan_res.get("version"),
     }
 
 

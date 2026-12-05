@@ -135,6 +135,12 @@ class ApiClient {
       ...(trackId ? { track_id: trackId } : {}),
     });
   }
+  setResourceDone(id, resourceId, done = true, trackId = null) {
+    return this._send('POST', `/api/v2/students/${encodeURIComponent(id)}/resources/${encodeURIComponent(resourceId)}/done`, {
+      done: !!done,
+      ...(trackId ? { track_id: trackId } : {}),
+    });
+  }
   recommendations(id, query) { return this._get(`/api/v2/students/${encodeURIComponent(id)}/recommendations${query ? `?query=${encodeURIComponent(query)}` : ''}`); }
   books(id) { return this._get(`/api/v2/students/${encodeURIComponent(id)}/books`); }
   getProgress(id) { return this._get(`/api/v2/students/${encodeURIComponent(id)}/progress`); }

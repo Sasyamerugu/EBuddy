@@ -194,15 +194,17 @@ function trackSection(t, quizzes, videoTests = []) {
           return true;
         })
     : videoTests.filter((vt) => vt.phase_id === ph.phase_id);
+  const doneResSet = new Set(t.done_resource_ids || []);
   const resources = ph.resources.map((r) => {
     const vt = r.resource_id ? vtByVid[r.resource_id] : null;
+    const isResDone = !!(r.resource_id && doneResSet.has(r.resource_id));
     const revWeak = r.revision_active && Array.isArray(r.weak_subtopics) && r.weak_subtopics.length
       ? `<div class="small" style="margin-top:4px;color:var(--color-warning);">Revise: ${esc(r.weak_subtopics.join(', '))}</div>`
       : '';
     return `<div class="card res-card${doneScope(`res:${r.url || r.title}`)}"><div class="done-row"><strong class="done-title">${esc(r.title)}</strong>${doneBtn(`res:${r.url || r.title}`, r.title)}</div>
       <div class="small muted">${esc(r.provider || 'provider not stated')}${r.topic ? ` · ${esc(r.topic)}` : ''} ${r.tier ? badge(`Tier ${r.tier}`) : ''} ${r.revision_active ? badge('Revision', 'warning') : ''} ${r.on_hold ? badge('On hold', 'neutral') : ''}</div>
       ${revWeak}
-      <div class="vt-res-links">${link(r.url, vt ? 'Watch video' : 'Open')}</div>${quizLink(r, quizzes)}${renderVideoTestAction(vt, r.resource_id)}${r.usage_guidance ? more(`<span class="small">${esc(plainText(r.usage_guidance))}</span>`, 'How to use it') : ''}</div>`;
+      <div class="vt-res-links">${link(r.url, vt ? 'Watch video' : 'Open')}${r.resource_id ? ` <button type="button" class="btn btn-sm ${isResDone ? 'btn-success' : 'btn-outline'}" data-res-done="${esc(r.resource_id)}" data-done="${isResDone ? '1' : '0'}">${isResDone ? 'Done ✓' : 'Mark as done'}</button>` : ''}</div>${quizLink(r, quizzes)}${renderVideoTestAction(vt, r.resource_id)}${r.usage_guidance ? more(`<span class="small">${esc(plainText(r.usage_guidance))}</span>`, 'How to use it') : ''}</div>`;
   }).join('');
   // the rest of this phase (other levels of the same steps), then a look at the next phase: links only, no tests
   const others = ph.other_resources || [];
@@ -347,6 +349,17 @@ export function renderLearn(container, state) {
       const onVisibilityChange = () => { if (!document.hidden) refreshCardStatuses(); };
       window.addEventListener('focus', refreshCardStatuses);
       document.addEventListener('visibilitychange', onVisibilityChange);
+      body.querySelectorAll('button[data-res-done]').forEach((b) => b.addEventListener('click', async () => {
+        const rid = b.dataset.resDone;
+        const nextDone = b.dataset.done !== '1';
+        b.disabled = true;
+        try {
+          await api.setResourceDone(state.studentId, rid, nextDone, trackDomain);
+          await load();
+        } catch (err) {
+          b.disabled = false;
+        }
+      }));
       body.querySelectorAll('button[data-q]').forEach((b) => b.addEventListener('click', async () => {
         const qid = b.dataset.q; const sel = body.querySelector(`input[name="${CSS.escape(qid)}"]:checked`);
         const fb = b.closest('.q-card').querySelector('.fb');
