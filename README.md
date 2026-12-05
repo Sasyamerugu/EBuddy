@@ -194,7 +194,7 @@ Behaviour API clients should know:
 |---|---|
 | `data/raw/` | Source material: EE and MME curricula, playlists, research projects, library publications, higher-studies, UPSC and startup tables |
 | `data/seed/kb/` | Knowledge base seeds: 136 courses, 65 prerequisite edges, 319 resources, 60 exercises (plus 42 CAT items mapped from `data/seed/mba/` at seed time), 66 skills, 17 goals, 2,312 relevance tags, 46 logged data issues |
-| `data/seed/embeddings/kb_embeddings.jsonl` | Precomputed embeddings for every course, skill and learning resource (521 items), built by `scripts/build_embeddings.py` through LiteLLM with `EMBEDDING_MODEL` (default `openai/text-embedding-3-small`, 768 dimensions). **Not shipped yet:** it needs an OpenAI key; until it exists, search and course tagging use keyword overlap (Admin shows which) |
+| `data/seed/embeddings/kb_embeddings.jsonl` | Precomputed embeddings for every course, skill and learning resource (521/521 items embedded via `openai/text-embedding-3-small`, 768 dims), built by `scripts/build_embeddings.py` through LiteLLM (`EMBEDDING_MODEL`). **Shipped:** semantic search and course tagging use these precomputed 768-d vectors (Admin shows status) |
 | `data/seed/student/` | 75 synthetic profiles: transcript with grades, goals, declared interests, evidence with reliability tier, constraints |
 | `data/seed/personas/<id>/students.csv` | Per-persona rosters used by the conformance tests |
 | `data/seed/core_to_core`, `mba`, `core_to_mba`, `core_to_mtech` | Feature-module seeds from earlier work |
@@ -287,7 +287,7 @@ Run the suite inside the Docker image (it uses `ebuddy_test` on the compose data
 docker exec ebuddy_app python -m pytest tests -q
 ```
 
-Admin-console and embedding tests (`tests/api/test_admin_*.py`, `tests/unit/test_embeddings.py`) pass inside the Docker image. Last results: 491 tests passed (765 subtests) locally on 3 Dec 2026 (356 also passed inside the Docker image at an earlier commit); `scripts/ci.sh` passed at an earlier commit; 75/75 profiles passed all 16 checks (`docs/evaluation/verify_75_profiles_report.md`); `scripts/check_data.py` reports 56 logged issues, 3 of them acknowledged high-severity (the ML4L001-ML4L003 code clash, the EE3L002 orphan module, the removed MBA reviewer attributions).
+Admin-console and embedding tests (`tests/api/test_admin_*.py`, `tests/unit/test_embeddings.py`) pass inside the Docker image. Last results (6 Dec 2026): 732 passed, 1 skipped (765 subtests) inside Docker (`ebuddy_app`) and 12 passed on host, with live end-to-end verification completed on `openai/gpt-5.4-mini` (`LLM_REASONING_EFFORT=none`) and `openai/text-embedding-3-small` (768 dims); `scripts/ci.sh` passed at an earlier commit; 75/75 profiles passed all 16 checks (`docs/evaluation/verify_75_profiles_report.md`); `scripts/check_data.py` reports 56 logged issues, 3 of them acknowledged high-severity (the ML4L001-ML4L003 code clash, the EE3L002 orphan module, the removed MBA reviewer attributions).
 
 ---
 
@@ -407,7 +407,7 @@ The **Core to MBA** feature guides core engineering students (**B.Tech EE & B.Te
 
 #### C. Deterministic Split & Tested Models
 - **Deterministic Split:** All hours budgets, IRT skill estimations, rubric benchmarks, percentile bands, shortlist tiers, clashes, and version diffs are computed by 100% deterministic Python/SQL engines.
-- **Models:** default `openai/gpt-5.4-mini` and `openai/text-embedding-3-small` (768 dimensions), set in `.env.example`; any LiteLLM model (`azure/...`, `gemini/...`, local `ollama/...`) works through `LLM_MODEL`. Earlier development runs used `gemini/gemini-3.5-flash-lite`; a full live run on GPT 5.x is still to be recorded.
+- **Models:** default `openai/gpt-5.4-mini` (`LLM_REASONING_EFFORT=none`) and `openai/text-embedding-3-small` (768 dims), set in `.env.example`; any LiteLLM model (`azure/...`, `gemini/...`, local `ollama/...`) works through `LLM_MODEL`. Live end-to-end verification completed on `openai/gpt-5.4-mini` (`LLM_REASONING_EFFORT=none`) and `openai/text-embedding-3-small` (768 dims) (earlier development runs used `gemini/gemini-3.5-flash-lite`).
 
 #### D. Verification & Scorecard
 - **Comprehensive Test Suite:** `tests/test_core_to_mba.py` (15/15 tests passing).
