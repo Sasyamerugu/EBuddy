@@ -2412,10 +2412,10 @@
     "title": "Step 8: Python basics — Checkpoint Quiz",
     "description": "Covers: Variables, loops, functions, lists/dicts, file handling, reading CSVs. Checkpoint: Write 3 small scripts that read a CSV and summarise it",
     "subtopics": [
-      "Variables, loops & control flow",
+      "Syntax & control flow",
       "Functions & scope",
-      "Lists, dicts & tuples",
-      "File handling & reading CSVs"
+      "Collections / STL / dicts",
+      "File I/O"
     ],
     "subtopic_coverage": {
       "Variables, loops & control flow": 3,
@@ -2988,8 +2988,9 @@
     "title": "Step 18: Git & GitHub for portfolio — Checkpoint Quiz",
     "description": "Covers: Repos, commits, README files, publishing notebooks and reports. Checkpoint: Publish one analysis with a clear README on GitHub",
     "subtopics": [
-      "Repos & commits",
-      "Branches, PRs & collaboration",
+      "Commits & staging",
+      "Branches & merges",
+      "Pull requests & remotes",
       "READMEs & publishing notebooks/reports"
     ],
     "subtopic_coverage": {

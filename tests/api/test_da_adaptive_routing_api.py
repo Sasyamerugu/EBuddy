@@ -126,14 +126,17 @@ def test_da_api_switch_return_relearn_and_cross_track_independence(da_live_clien
     assert client.get(f"/api/v2/students/{s1}/adaptive-state?track_id=da").json()["tier"] == "B"
     client.post(f"/api/v2/students/{s1}/select", json={"goal_id": "GOAL_TRACK_DA"})
 
-    # Score < 30% on first step of current phase -> RELEARN offer -> accept -> Revision / On hold -> Done revising
-    rev_step = cur_steps[0]
-    next_step = cur_steps[1]
+    # Score < 30% on Step 1 -> RELEARN offer -> accept -> Revision / On hold -> Done revising
+    rev_step = 1
+    next_step = 2
     sub_low = _submit_step(client, s1, f"DA-R{rev_step:02d}B", c_right=False, a_right=False)
     rel = sub_low["offer"]
     assert rel is not None and rel["kind"] == "relearn" and rel["step_number"] == rev_step
     client.post(f"/api/v2/students/{s1}/offers/{rel['offer_id']}/accept")
 
+    tests_rev = {t["step_number"]: t for t in client.get(f"/api/v2/students/{s1}/videos/tests?domain=da").json()["tests"] if t.get("step_number") is not None}
+    assert tests_rev[rev_step]["revision_active"] is True
+    assert tests_rev[next_step]["on_hold"] is True
     learn_rev = client.get(f"/api/v2/students/{s1}/learn").json()
     res_rev = {r["step_number"]: r for r in learn_rev["track"]["current_phase"]["resources"]}
     assert res_rev[rev_step]["revision_active"] is True

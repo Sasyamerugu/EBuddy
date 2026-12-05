@@ -236,8 +236,18 @@ def test_da_no_cross_track_leakage_and_question_field_invariants():
         if not t.get("is_published"):
             continue
         expected_cid = DA_STEP_TO_CONCEPTS[s][0]
+        assert len(t["question_ids"]) >= 12
+        sub_counts = {sub: 0 for sub in (t.get("subtopics") or [])}
         for qid in t["question_ids"]:
             q = by_id[qid]
+            if q.get("sub_topic") in sub_counts:
+                sub_counts[q["sub_topic"]] += 1
+            opts = q.get("options") or []
+            assert len(opts) == 4
+            assert sum(1 for o in opts if o.get("is_correct")) == 1
+            assert (q.get("explanation") or "").strip()
+            assert (q.get("source_name") or "").strip()
+            assert (q.get("licence") or "").strip()
             cids = q.get("concept_ids") or []
             assert expected_cid in cids
             assert not any(c.startswith("CONCEPT_SDE_") and s not in (4, 5, 8, 18) for c in cids)
@@ -249,6 +259,7 @@ def test_da_no_cross_track_leakage_and_question_field_invariants():
                 assert q.get("language_tag") not in ("python", "sql", "cpp", "java")
             if q.get("generated"):
                 assert q.get("generation_model") and q.get("generated_at") and q.get("verification_method")
+        assert all(cnt >= 2 for cnt in sub_counts.values()), f"Step {s} subtopic counts < 2: {sub_counts}"
 
 
 def test_da_adaptive_transitions_streak_2_and_track_independence(dual_track_svc):
@@ -340,3 +351,38 @@ def test_da_no_type_data_fallback_and_excluded_steps(dual_track_svc):
         good_att = {**fake_att, "attempt_id": f"ATT_EXCL_GOOD_{excl_step}", "score_percentage": 100.0}
         assert adaptive_routing_service.compute_streak(sid, [good_att], track_id="da") == 0
     assert STREAK_LEN >= 1 and RELEARN_BELOW < SWITCH_BELOW < RETURN_AT_OR_ABOVE and MIN_TYPE_QUESTIONS >= 1
+
+
+def test_da_relearn_priority_attempt_unlock_and_never_current_tier(dual_track_svc):
+    svc, repo = dual_track_svc
+    sid = "STU_DA_PRIO"
+
+    # 1st attempt at 50% (>= RELEARN_BELOW=30) -> NO RELEARN, NO SWITCH yet
+    r1 = _submit_da_or_sde(svc, repo, sid, "DA-R01A", c_right=False, a_right=True)
+    assert r1["score_percentage"] == 50.0 and r1["offer"] is None
+
+    # 2nd consecutive low attempt at 0% -> SWITCH takes priority over RELEARN (SWITCH -> RETURN -> RELEARN)
+    r2 = _submit_da_or_sde(svc, repo, sid, "DA-R02A", c_right=False, a_right=False)
+    assert r2["offer"] is not None and r2["offer"]["kind"] == "switch"
+    assert r2["offer"]["payload"]["target_tier"] == "B"
+
+    # Accept SWITCH to B, then 2 more conceptual-weak attempts on Tier B -> never offers switch to B (current tier)
+    adaptive_routing_service.accept_offer(sid, r2["offer"]["offer_id"], submitted_attempts=svc.get_student_attempts_snapshot(sid))
+    _submit_da_or_sde(svc, repo, sid, "DA-R01B", c_right=False, a_right=True)
+    r_same = _submit_da_or_sde(svc, repo, sid, "DA-R04B", c_right=False, a_right=True)
+    assert r_same["offer"] is None
+
+    # Single attempt < 30% on fresh student -> RELEARN; accept -> Revision / On hold; new attempt unlocks
+    sid_rel = "STU_DA_REL"
+    r_rel = _submit_da_or_sde(svc, repo, sid_rel, "DA-R02A", c_right=False, a_right=False)
+    assert r_rel["offer"] is not None and r_rel["offer"]["kind"] == "relearn"
+    assert r_rel["offer"]["step_number"] == 2
+    adaptive_routing_service.accept_offer(sid_rel, r_rel["offer"]["offer_id"], submitted_attempts=svc.get_student_attempts_snapshot(sid_rel))
+    tests_rev = {t["step_number"]: t for t in svc.list_tests_for_student(sid_rel, domain="da") if t.get("step_number") is not None}
+    assert tests_rev[2]["revision_active"] is True
+    assert tests_rev[4]["on_hold"] is True
+
+    _submit_da_or_sde(svc, repo, sid_rel, "DA-R02A", c_right=True, a_right=True)
+    tests_after = {t["step_number"]: t for t in svc.list_tests_for_student(sid_rel, domain="da") if t.get("step_number") is not None}
+    assert tests_after[2]["revision_active"] is False
+    assert tests_after[4]["on_hold"] is False
