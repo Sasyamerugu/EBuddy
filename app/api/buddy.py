@@ -808,7 +808,7 @@ def list_resources_done(student_id: str, track_id: Optional[str] = None):
 def set_resource_done(student_id: str, resource_id: str, req: ResourceDoneRequest = ResourceDoneRequest()):
     """Mark or unmark a track resource as done without creating skill evidence or affecting adaptation."""
     _need(student_id)
-    res_obj = track_repo.find_resource(resource_id)
+    res_obj = track_repo.resource(resource_id)
     if not res_obj:
         raise HTTPException(status_code=404, detail=f"Unknown track resource {resource_id}")
     goal = onboarding_service.goals.get(student_id)
