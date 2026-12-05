@@ -42,7 +42,7 @@ def test_root_is_clean_and_track_outputs_are_single_copies():
     root = os.path.abspath(os.path.join(os.path.dirname(__file__), ".."))
     assert not [f for f in os.listdir(root) if f.endswith(".xlsx") or f.startswith("build_")]
     assert not os.path.exists(os.path.join(root, "docsteamFOUNDATION_PROMPT.md.md"))
-    for pkg, expected in (("sde", 11), ("da", 18), ("aiml", 7)):
+    for pkg, expected in (("sde", 11), ("da", 19), ("aiml", 7)):
         files = [f for _d, _s, fs in os.walk(os.path.join(root, pkg, "output")) for f in fs if f.endswith(".csv")]
         assert len(files) == expected, (pkg, len(files))
 

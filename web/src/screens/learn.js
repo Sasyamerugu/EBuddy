@@ -203,9 +203,10 @@ export function renderLearn(container, state) {
         api.getLearnV2(state.studentId),
         api.books(state.studentId).catch(() => null),
         api.quizIndex().catch(() => null),
-        api.listVideoTests(state.studentId, 'sde').catch(() => null),
+        api.listVideoTests(state.studentId, null).catch(() => null),
       ]);
       const quizzes = qz && qz.resources;
+      const trackDomain = (d.track && d.track.track_id) || 'sde';
       const videoTests = (vtRes && vtRes.tests) || [];
       const booksByCourse = {};
       if (bk) bk.this_semester.forEach((r) => { booksByCourse[r.course_id] = r; });
@@ -245,7 +246,7 @@ export function renderLearn(container, state) {
         if (now - lastRefreshAt < 300) return;
         lastRefreshAt = now;
         try {
-          const fresh = await api.listVideoTests(state.studentId, 'sde');
+          const fresh = await api.listVideoTests(state.studentId, trackDomain);
           if (!document.body.contains(body)) return;
           const byId = {};
           (fresh && fresh.tests || []).forEach((vt) => {

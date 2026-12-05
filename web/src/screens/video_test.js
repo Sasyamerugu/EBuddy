@@ -93,14 +93,18 @@ export function renderVideoTest(container, state, navigate) {
   async function loadCatalog() {
     teardown();
     try {
-      const res = await api.listVideoTests(state.studentId, 'sde');
+      const reqDomain = params.get('domain') || null;
+      const res = await api.listVideoTests(state.studentId, reqDomain);
       const tests = res.tests || [];
+      const activeDomain = res.domain || reqDomain || 'sde';
       root.className = '';
       root.innerHTML = `
         ${pageHeader({
           eyebrow: 'Video-wise MCQ Tests',
-          title: 'SDE Topic Quizzes',
-          subtitle: 'Every SDE video playlist has a reviewable concept-aligned MCQ quiz.',
+          title: activeDomain === 'da' ? 'Data Analyst Topic Quizzes' : 'SDE Topic Quizzes',
+          subtitle: activeDomain === 'da'
+            ? 'Every Data Analyst step has a reviewable concept-aligned MCQ quiz.'
+            : 'Every SDE video playlist has a reviewable concept-aligned MCQ quiz.',
           actions: '<a class="btn btn-outline" href="#learn">← Back to Learn</a>',
         })}
         ${tests.length ? `<div class="grid-2">${tests.slice(0, 105).map((t) => `
@@ -193,7 +197,7 @@ export function renderVideoTest(container, state, navigate) {
 
             <div class="vt-concept-tags">
               <span class="small muted" style="font-weight:600;">Concepts covered:</span>
-              ${(data.concepts || []).map((c) => `<span class="chip">${esc(c.name)}</span>`).join('') || '<span class="small muted">General SDE</span>'}
+              ${(data.concepts || []).map((c) => `<span class="chip">${esc(c.name)}</span>`).join('') || `<span class="small muted">${data.domain === 'da' ? 'General Data Analyst' : 'General SDE'}</span>`}
             </div>
 
             <div class="vt-start-bar">

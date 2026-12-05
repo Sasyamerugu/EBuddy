@@ -395,13 +395,13 @@ def replan(student_id: str):
 
 
 def _sde_adaptive_context(student_id: str, goal_id: str) -> tuple[Optional[Dict[str, Any]], Dict[int, str]]:
-    """Return (adaptive_state, completed_tiers_by_step) for SDE goal students, else (None, {})."""
+    """Return (adaptive_state, completed_tiers_by_step) for SDE/DA tiered track students, else (None, {})."""
     tid = track_repo.track_id_for_goal(goal_id)
-    if tid != "sde":
+    if tid not in ("sde", "da"):
         return None, {}
     atts = video_test_service.get_student_attempts_snapshot(student_id)
     state = adaptive_routing_service.get_adaptive_state(student_id, submitted_attempts=atts)
-    tests = video_test_service.list_tests_for_student(student_id, domain="sde")
+    tests = video_test_service.list_tests_for_student(student_id, domain=tid)
     completed = {
         int(t["step_number"]): (t.get("latest_submitted_tier") or "A")
         for t in tests
@@ -418,14 +418,14 @@ def _select_phase_resources_per_step(
     active_revision: Optional[Dict[str, Any]] = None,
 ) -> List[Dict[str, Any]]:
     """
-    For tiered tracks (e.g. SDE), select ONE resource per step:
+    For tiered tracks (SDE and DA), select ONE resource per step:
     - Steps that already have a submitted test attempt keep their submitted tier (so Completed status holds).
     - Upcoming steps select the student's active tier ('A' | 'B' | 'C'), falling back to Tier A / first row.
-    Non-tiered tracks (DA, AI/ML) retain up to 9 phase resources unchanged.
+    Non-tiered tracks (AI/ML) retain up to 9 phase resources unchanged.
     """
     if not resources:
         return []
-    is_tiered = track_id == "sde" or any((r.get("tier") or "") in ("A", "B", "C") for r in resources)
+    is_tiered = track_id in ("sde", "da") or any((r.get("tier") or "") in ("A", "B", "C") for r in resources)
     if not is_tiered:
         return list(resources[:9])
     completed_map = completed_tiers_by_step or {}
@@ -437,7 +437,7 @@ def _select_phase_resources_per_step(
     order: List[str] = []
     for r in resources:
         rid = str(r.get("resource_id") or "")
-        m = re.match(r"^(SDE-R(\d+))[A-Z]$", rid)
+        m = re.match(r"^((?:SDE|DA)-R(\d+))[A-Z]$", rid)
         key = m.group(1) if m else (r.get("topic") or rid or str(len(order)))
         step_num = int(m.group(2)) if m else None
         if key not in groups:
@@ -507,7 +507,7 @@ def learn(student_id: str):
         track_block = {
             "track_id": tid, "track_name": track_repo.get(tid)["name"], "phase_status": statuses,
             "schedule": tr.get("schedule", []),
-            "tier": active_tier if tid == "sde" else None,
+            "tier": active_tier if tid in ("sde", "da") else None,
             "adaptive_state": adaptive_state,
             "current_phase": ({"phase_id": ph["phase_id"], "name": ph["name"], "order": ph["order"], "objective": ph["objective"],
                                "outcome": ph["outcome"], "est_hours": ph["est_hours"], "hours_basis": ph["hours_basis"],

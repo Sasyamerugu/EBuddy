@@ -12,6 +12,8 @@ from fastapi import APIRouter, Depends, HTTPException, Query
 from pydantic import BaseModel, Field
 
 from app.api.deps import require_existing_student
+from app.kb.track_repo import track_repo
+from app.services.onboarding_service import onboarding_service
 from app.services.adaptive_routing_service import (
     OfferConflictError,
     OfferForbiddenError,
@@ -87,15 +89,24 @@ def _handle_service_error(exc: Exception) -> HTTPException:
     return HTTPException(status_code=400, detail=str(exc))
 
 
+def _resolve_track_domain(student_id: str, domain: Optional[str]) -> str:
+    if domain and domain.strip().lower() not in ("", "auto"):
+        return domain.strip().lower()
+    goal = onboarding_service.goals.get(student_id)
+    tid = track_repo.track_id_for_goal(goal.goal_id) if goal else None
+    return tid if tid in ("sde", "da") else "sde"
+
+
 @router.get("/students/{student_id}/videos/tests")
 async def list_video_tests(
     student_id: str,
-    domain: str = Query(default="sde", max_length=50),
+    domain: Optional[str] = Query(default=None, max_length=50),
     phase_id: Optional[str] = Query(default=None, max_length=100),
 ):
     """List video-wise tests with the student's best/latest score and active attempt status."""
-    tests = video_test_service.list_tests_for_student(student_id, domain=domain, phase_id=phase_id)
-    return {"student_id": student_id, "domain": domain, "tests": tests}
+    resolved = _resolve_track_domain(student_id, domain)
+    tests = video_test_service.list_tests_for_student(student_id, domain=resolved, phase_id=phase_id)
+    return {"student_id": student_id, "domain": resolved, "tests": tests}
 
 
 @router.get("/students/{student_id}/videos/{video_id}/test")

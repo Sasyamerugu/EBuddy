@@ -93,10 +93,12 @@ class ApiClient {
   getPlanV2(id) { return this._get(`/api/v2/students/${encodeURIComponent(id)}/plan`); }
   acceptOptionalCourse(id, courseId) { return this._send('POST', `/api/v2/students/${encodeURIComponent(id)}/options/${encodeURIComponent(courseId)}/accept`, {}); }
   getLearnV2(id) { return this._get(`/api/v2/students/${encodeURIComponent(id)}/learn`); }
-  listVideoTests(id, domain = 'sde', phaseId = null) {
-    const qs = new URLSearchParams({ domain });
+  listVideoTests(id, domain = null, phaseId = null) {
+    const qs = new URLSearchParams();
+    if (domain) qs.set('domain', domain);
     if (phaseId) qs.set('phase_id', phaseId);
-    return this._get(`/api/v2/students/${encodeURIComponent(id)}/videos/tests?${qs.toString()}`);
+    const suffix = qs.toString() ? `?${qs.toString()}` : '';
+    return this._get(`/api/v2/students/${encodeURIComponent(id)}/videos/tests${suffix}`);
   }
   getVideoTest(id, videoId) { return this._get(`/api/v2/students/${encodeURIComponent(id)}/videos/${encodeURIComponent(videoId)}/test`); }
   listVideoAttempts(id, videoId) { return this._get(`/api/v2/students/${encodeURIComponent(id)}/videos/${encodeURIComponent(videoId)}/attempts`); }
