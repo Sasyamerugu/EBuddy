@@ -790,6 +790,10 @@ python scripts/map_videos_to_concepts.py --min-pool 12 --target-pool 20 --draw-c
   - `python scripts/build_upsc_quizzes.py` (merges `STEST_UPSC_01..20` into `data/seed/video_tests/`)
 - **RELEARN-only adaptation & config:** Per-track offer kinds live in `app/config.py` (`ENABLED_OFFER_KINDS_BY_TRACK["upsc"] = frozenset({"relearn"})`, using `RELEARN_BELOW = 30`). `SWITCH` and `RETURN` are disabled for UPSC (single standard A playlist, no tier labels or type-score KPIs shown). Migration `007` (`migrations/007_upsc_track_support_{up,down}.sql`) extends `track_id` constraints to include `'upsc'`.
 
+### Startup Track (`GOAL_STARTUP_FOUNDER`, No Quizzes / No Adaptation)
+- **Source & rebuild:** Built deterministically from `data/source/startup/startup_roadmap_playlists.xlsx` (18 steps, 1 playlist per step, `source="user-provided"`) via `python scripts/build_startup_csvs.py` (`startup/output/curriculum/*.csv`).
+- **Behaviour by design:** Startup has **no** quizzes/tests, **no** tiers, and **no** adaptive offers/streaks. `"Mark as done"` (`student.student_resource_done`) and weekly pull-forward (`PULL_FORWARD_ENABLED = True` in `app/config.py`) work identically to other tracks based strictly on done marks.
+
 - Run the feature unit & API test suite:
 
 ```bash

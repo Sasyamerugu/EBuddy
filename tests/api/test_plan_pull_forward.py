@@ -40,6 +40,7 @@ def pf_client():
         ("da", "GOAL_TRACK_DA"),
         ("aiml", "GOAL_TRACK_AIML"),
         ("upsc", "GOAL_UPSC_CSE"),
+        ("startup", "GOAL_STARTUP_FOUNDER"),
     ],
 )
 def test_pull_forward_lifecycle_all_tracks(pf_client, monkeypatch, track_id, goal_id):
