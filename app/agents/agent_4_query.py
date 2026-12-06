@@ -1,13 +1,12 @@
 import logging
 import re
 import uuid
-from typing import Dict, Any, Optional
+from typing import Dict, Any, List, Optional
 from datetime import datetime, timezone
 
 from app.contracts.chat import ContextCard, Intent
 from app.contracts.proposal import ChangeProposal
 from app.llm.tasks.intent_router import IntentRouter
-from app.llm.tasks.explainer import Explainer
 from app.llm.tasks.answerer import Answerer
 from app.llm import guardrails
 
@@ -24,7 +23,6 @@ class QueryAdaptationAgent:
     """
     def __init__(self):
         self.router = IntentRouter()
-        self.explainer = Explainer()
         self.answerer = Answerer()
 
     GOAL_KEYWORDS = [
@@ -115,6 +113,46 @@ class QueryAdaptationAgent:
             if any(k in m for k in keys):
                 return gid
         return None
+
+    # ------------------------------------------------------------------ generated answers
+    def _generated_answer(self, question: str, card: ContextCard, memory: Any) -> Dict[str, Any]:
+        """Asks the model with the student's plan, memory, recent conversation and any course named in the question."""
+        # Codes in the catalogue are real even when they are not in this plan (e.g. a prerequisite already passed);
+        # only codes that exist nowhere in the knowledge base are stripped from the model's answer.
+        valid_ids = {it.get("course_id") for it in card.current_plan_items if it.get("course_id")}
+        valid_ids |= self.catalogue_course_codes()
+        names = {g.get("skill_id"): self._skill_label(g) for g in card.skill_gaps}
+        return self.answerer.answer(question, card, valid_ids, history=list(getattr(memory, "history", None) or []),
+                                    skill_names=names, extra_facts=self._course_facts(question))
+
+    @staticmethod
+    def _course_facts(message: str) -> List[str]:
+        facts: List[str] = []
+        try:
+            from app.kb.course_notes import course_notes
+            for code in dict.fromkeys(re.findall(r"\b[A-Z]{2}\d[A-Z]\d{3}(?:_[A-Z]+)?\b", message.upper())):
+                for cid in course_notes.resolve(code)[:3]:
+                    notes = " ".join(n["text"] for n in course_notes.notes_for(cid))
+                    facts.append(f"{course_notes.describe(cid)}. {notes}".strip())
+        except Exception:
+            logging.getLogger("ebuddy.agent4").exception("Course facts could not be added to the answer context")
+        return facts[:6]
+
+    def _unavailable_text(self, card: ContextCard) -> str:
+        """What the student reads when no model answer exists: say so, then show real plan facts."""
+        lines = ["I can't write a full answer to that right now because the AI model is switched off or did not respond. "
+                 f"Here is what your records show for {card.goal_name}, Semester {card.current_semester}:"]
+        items = self.answerer.current_items(card)
+        if items:
+            lines.append("- **This semester:** " + ", ".join(
+                " ".join(x for x in (it.get("course_id"), it.get("title")) if x) or str(it.get("item_type"))
+                for it in items[:4]))
+        weakest = self.answerer.weakest_skills(card, 3)
+        lines.append("- **Weakest assessed skills:** " + (", ".join(
+            f"{self._skill_label(g)} (level {float(g.get('estimated_level') or 0):.0f})" for g in weakest)
+            or "none assessed yet"))
+        lines.append("You can still ask \"why is <course code> on my roadmap\" or \"what should I focus on this week?\".")
+        return "\n".join(lines)
 
     # ------------------------------------------------------------------ multi-turn conversation
     def _goal_proposal(self, student_id: str, message: str, target_goal_id: Optional[str]) -> ChangeProposal:
@@ -387,7 +425,12 @@ class QueryAdaptationAgent:
                     has_conflict = True
                     break
 
-        if has_conflict:
+        # Shown only with answers about the plan or progress, and once per session when we can remember that.
+        about_plan = intent in (Intent.PLAN_QUERY, Intent.PROGRESS_CHECK, Intent.DIAGNOSTIC_REQUEST)
+        already_shown = memory is not None and memory.noticed.get("conflict") == memory.sessions
+        if has_conflict and about_plan and not already_shown:
+            if memory is not None:
+                memory.noticed["conflict"] = memory.sessions
             conflict_note = (
                 "\n\n[Notice: Foundational Alignment] Diagnostic evidence indicates foundational gaps in your target area. "
                 "Bridging exercises are scheduled to reinforce fundamentals before advanced topics."
@@ -431,13 +474,9 @@ class QueryAdaptationAgent:
                     f"Open the Plan screen to see the alternatives considered for each elective slot.{notes}{conflict_note}"
                 )
             else:
-                explanation = self.explainer.explain_recommendation("your current curriculum plan", context_card)
-                resp_text = (
-                    f"{explanation.short_summary}\n\n"
-                    f"**Rationale:** {explanation.detailed_rationale}\n\n"
-                    f"*Strict Institutional Notice:* Unconfirmed dates or credit policies are labeled pending official notices."
-                    f"{conflict_note}"
-                )
+                ans = self._generated_answer(routing_message, context_card, memory)
+                llm_used = not ans["fallback_used"]
+                resp_text = (ans["text"] or self._unavailable_text(context_card)) + conflict_note
         elif intent == Intent.GOAL_CHANGE:
             target = self.detect_target_goal(message, context_card.programme_id)
             if target is None and memory is not None:
@@ -453,29 +492,15 @@ class QueryAdaptationAgent:
             resp_text = ("Open the Diagnostic screen for a short adaptive check (5-8 questions). It starts from your assessed "
                          "evidence, not from self-ratings, and every answer updates your skill state and roadmap." + conflict_note)
         elif intent == Intent.PROGRESS_CHECK:
-            resp_text = ("Open the Mastery screen: it separates courses you have completed from proficiency you have demonstrated "
-                         "(timed quizzes, rubric projects, mock interviews) for " + context_card.goal_name + "." + conflict_note)
-        else:
-            # Codes in the catalogue are real even when they are not in this plan (e.g. a prerequisite already passed);
-            # only codes that exist nowhere in the knowledge base are stripped from the model's answer.
-            valid_ids = {it.get("course_id") for it in context_card.current_plan_items if it.get("course_id")}
-            valid_ids |= self.catalogue_course_codes()
-            ans = self.answerer.answer(routing_message, context_card, valid_ids)
+            ans = self._generated_answer(routing_message, context_card, memory)
             llm_used = not ans["fallback_used"]
-            if ans["text"]:
-                resp_text = ans["text"] + conflict_note
-                if memory is not None and intent in (Intent.DOMAIN_CONCEPT, Intent.CLARIFICATION):
-                    from app.agents.conversation import conversation
-                    resp_text += "\n\n" + conversation.focus_line(context_card)
-            else:
-                focus = ", ".join(f"{self._skill_label(g)} (level {float(g.get('estimated_level') or 0):.0f})"
-                                  for g in context_card.skill_gaps[:3]) or "no assessed skills yet"
-                resp_text = (
-                    f"I can answer from your plan and the knowledge base. For {context_card.goal_name} in Semester "
-                    f"{context_card.current_semester}, your current assessed focus skills are: {focus}. "
-                    f"Ask me \"why is <course code> on my roadmap\", \"what changed\", or name a course code, faculty member or rule "
-                    f"for a grounded answer.{conflict_note}"
-                )
+            resp_text = (ans["text"] or
+                         "Open the Mastery screen: it separates courses you have completed from proficiency you have demonstrated "
+                         "(timed quizzes, rubric projects, mock interviews) for " + context_card.goal_name + ".") + conflict_note
+        else:
+            ans = self._generated_answer(routing_message, context_card, memory)
+            llm_used = not ans["fallback_used"]
+            resp_text = (ans["text"] or self._unavailable_text(context_card)) + conflict_note
 
         return {
             "inferred_intent": intent.value,

@@ -1,6 +1,7 @@
 import { api } from '../api/client.js';
 import { esc, needStudent, pageHeader, proposalLabel, proposalWhy } from '../ui.js';
 import { buddy } from '../buddy.js';
+import { renderMarkdown } from '../markdown.js';
 
 const SUGGESTIONS = [
   ['Explain', 'Why is the first course of this semester on my roadmap?'],
@@ -92,7 +93,7 @@ export function renderChat(container, state) {
     const prop = opts.proposal;
     el.innerHTML = `${withBuddy ? buddy(text === null ? 'think' : 'idle', 34) : ''}<div class="msg-bubble">
       <span class="sender-name">${esc(sender)}${opts.blocked ? ' · guardrail' : ''}</span>
-      ${text === null ? '<span class="typing" aria-label="Buddy is typing"><i></i><i></i><i></i></span>' : `<p>${esc(text)}</p>`}
+      ${text === null ? '<span class="typing" aria-label="Buddy is typing"><i></i><i></i><i></i></span>' : who === 'user' ? `<p>${esc(text)}</p>` : `<div class="msg-text">${renderMarkdown(text)}</div>`}
       ${prop ? `<div class="msg-proposal"><strong>Proposed change: ${esc(proposalLabel(prop))}</strong>
           <div class="small" style="margin-top:4px;">${esc(proposalWhy(prop))}</div>
           <div class="small" style="margin-top:4px;"><strong>Effect:</strong> ${esc(prop.impact_summary)}</div>

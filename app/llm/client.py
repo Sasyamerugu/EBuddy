@@ -31,16 +31,20 @@ logger = logging.getLogger("ebuddy.llm")
 
 # Per-task budgets (tokens). Context is enforced by truncating the prompt before sending; output via max_tokens.
 TASK_BUDGETS: Dict[str, Dict[str, int]] = {
-    "intent_router": {"context_tokens": 400, "max_output_tokens": 40},
-    "explainer":     {"context_tokens": 1200, "max_output_tokens": 300},
-    "answerer":      {"context_tokens": 1500, "max_output_tokens": 350},
-    "grader":        {"context_tokens": 900, "max_output_tokens": 200},
-    "clarifier":     {"context_tokens": 500, "max_output_tokens": 120},
-    "question_gen":  {"context_tokens": 500, "max_output_tokens": 350},
+    "intent_router": {"context_tokens": 400, "max_output_tokens": 1500},
+    "explainer":     {"context_tokens": 4000, "max_output_tokens": 1500},
+    "answerer":      {"context_tokens": 6000, "max_output_tokens": 2000},
+    "grader":        {"context_tokens": 900, "max_output_tokens": 1500},
+    "clarifier":     {"context_tokens": 500, "max_output_tokens": 1200},
+    "question_gen":  {"context_tokens": 500, "max_output_tokens": 1800},
     "mcq_verify":    {"context_tokens": 4500, "max_output_tokens": 1800},
     "mcq_batch_gen": {"context_tokens": 2500, "max_output_tokens": 4500},
-    "general":       {"context_tokens": 1000, "max_output_tokens": 300},
+    "general":       {"context_tokens": 1000, "max_output_tokens": 1500},
 }
+# Models that think before answering: their hidden reasoning is paid out of max_tokens.
+_REASONING_MODEL = re.compile(r"(^|/)(gpt-5(?!-chat)|o[134](-|$)|gemini-(2\.5|3))")
+TASK_TEMPERATURE: Dict[str, float] = {"answerer": 0.3}  # every other task stays at 0.0
+_QUESTION_MARKER = "<<<STUDENT_QUESTION"
 CHARS_PER_TOKEN = 4  # conservative estimate used for budgeting (exact usage is logged from the provider)
 _PROMPT_DIR = os.path.join(os.path.dirname(__file__), "prompts")
 _FAKE_NAMES = {"fake", "test", "mock", ""}
@@ -80,6 +84,15 @@ def _env(name: str, default: Optional[str] = None) -> Optional[str]:
         return default if v is None else str(v)
     except Exception:
         return default
+
+
+def truncate_prompt(prompt: str, max_chars: int) -> str:
+    """Cuts a prompt to the task budget. The student's question (and what follows it) is never the part cut off."""
+    note = "\n[context truncated to the task budget]\n"
+    at = prompt.find(_QUESTION_MARKER)
+    if at >= 0 and len(prompt) - at < max_chars:
+        return prompt[:max_chars - (len(prompt) - at)] + note + prompt[at:]
+    return prompt[:max_chars] + note
 
 
 def estimate_tokens(text: str) -> int:
@@ -201,7 +214,7 @@ def is_transient_error(e: Exception) -> bool:
 class LLMClient:
     def __init__(self):
         self.fake = FakeLLM()
-        self.timeout_s = float(_env("LLM_TIMEOUT_SECONDS", "12") or 12)
+        self.timeout_s = float(_env("LLM_TIMEOUT_SECONDS", "30") or 30)
         self.max_retries = int(float(_env("LLM_MAX_RETRIES", "2") or 2))
         self.breaker_threshold = int(float(_env("LLM_BREAKER_THRESHOLD", "3") or 3))
         self.breaker_cooldown_s = float(_env("LLM_BREAKER_COOLDOWN_SECONDS", "60") or 60)
@@ -423,7 +436,7 @@ class LLMClient:
         max_chars = budget["context_tokens"] * CHARS_PER_TOKEN
         truncated = len(prompt) > max_chars
         if truncated:
-            prompt = prompt[:max_chars] + "\n[context truncated to the task budget]"
+            prompt = truncate_prompt(prompt, max_chars)
 
         if not self.is_live():
             return self._fallback(prompt, schema, purpose, "offline_deterministic_mode", start_t, student_id, "fake-deterministic")
@@ -442,10 +455,15 @@ class LLMClient:
                     "messages": [{"role": "system", "content": self._system_prompt(purpose)},
                                  {"role": "user", "content": prompt}],
                     "timeout": float(timeout or self.timeout_s),
-                    "temperature": 0.0,
+                    "temperature": TASK_TEMPERATURE.get(purpose, 0.0),
                     "max_tokens": budget["max_output_tokens"],
                     "num_retries": 0,
                 }
+                if _REASONING_MODEL.search(model.lower()):
+                    effort = (_env("LLM_REASONING_EFFORT", "low") or "").strip()
+                    if effort:
+                        kwargs["reasoning_effort"] = effort
+                        kwargs["drop_params"] = True  # providers that do not take it ignore it
                 if self.api_base:
                     kwargs["api_base"] = self.api_base
                 if key_is_configured(self.api_key):
@@ -455,6 +473,7 @@ class LLMClient:
 
                 response = litellm.completion(**kwargs)
                 raw_text = response.choices[0].message.content or ""
+                finish_reason = getattr(response.choices[0], "finish_reason", None)
                 duration_ms = int((time.time() - start_t) * 1000)
                 usage = getattr(response, "usage", None)
                 p_tok = getattr(usage, "prompt_tokens", None) or estimate_tokens(prompt)
@@ -463,7 +482,15 @@ class LLMClient:
                     self._failures = 0
                 self.last_call = {"purpose": purpose, "model": model, "fallback_used": False, "reason": None, "duration_ms": duration_ms,
                                   "prompt_tokens": p_tok, "completion_tokens": c_tok, "context_truncated": truncated, "attempts": attempt + 1}
+                self.last_call["finish_reason"] = finish_reason
                 self._log_call(model, purpose, p_tok, c_tok, duration_ms, student_id)
+                if not raw_text.strip():
+                    logger.warning("LLM returned no text (purpose=%s, finish_reason=%s, max_tokens=%s)",
+                                   purpose, finish_reason, budget["max_output_tokens"])
+                    return self._fallback(prompt, schema, purpose, f"empty_content finish_reason={finish_reason}",
+                                          start_t, student_id, f"{model}-fallback")
+                if finish_reason == "length":
+                    logger.warning("LLM answer was cut off at max_tokens=%s (purpose=%s)", budget["max_output_tokens"], purpose)
                 if schema:
                     try:
                         parsed = json.loads(raw_text)
