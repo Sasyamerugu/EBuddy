@@ -101,10 +101,12 @@ export function renderVideoTest(container, state, navigate) {
       root.innerHTML = `
         ${pageHeader({
           eyebrow: 'Video-wise MCQ Tests',
-          title: activeDomain === 'da' ? 'Data Analyst Topic Quizzes' : 'SDE Topic Quizzes',
+          title: activeDomain === 'da' ? 'Data Analyst Topic Quizzes' : (activeDomain === 'upsc' ? 'UPSC Topic Quizzes' : 'SDE Topic Quizzes'),
           subtitle: activeDomain === 'da'
             ? 'Every Data Analyst step has a reviewable concept-aligned MCQ quiz.'
-            : 'Every SDE video playlist has a reviewable concept-aligned MCQ quiz.',
+            : (activeDomain === 'upsc'
+              ? 'Every UPSC step has a reviewable topic-aligned MCQ quiz.'
+              : 'Every SDE video playlist has a reviewable concept-aligned MCQ quiz.'),
           actions: '<a class="btn btn-outline" href="#learn">← Back to Learn</a>',
         })}
         ${tests.length ? `<div class="grid-2">${tests.slice(0, 105).map((t) => `
@@ -660,8 +662,7 @@ export function renderVideoTest(container, state, navigate) {
           </div>
           <div class="vt-result-kpis">
             ${stat('Overall', `${Math.round(review.score_percentage)}%`, `${review.correct_count}/${review.total_questions} correct`)}
-            ${stat('Conceptual', esc(conceptLabel), esc(conceptSub))}
-            ${stat('Applied', esc(appliedLabel), esc(appliedSub))}
+            ${(adaptiveState && adaptiveState.is_tiered === false) || review.domain === 'upsc' ? '' : `${stat('Conceptual', esc(conceptLabel), esc(conceptSub))}${stat('Applied', esc(appliedLabel), esc(appliedSub))}`}
           </div>
         </div>
 

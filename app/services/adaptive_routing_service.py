@@ -18,6 +18,7 @@ from app.config import (
     RETURN_AT_OR_ABOVE,
     STREAK_LEN,
     SWITCH_BELOW,
+    enabled_offer_kinds_for_track,
 )
 from app.db import video_test_persistence
 from app.kb.video_test_repo import video_test_repo
@@ -300,6 +301,8 @@ class AdaptiveRoutingService:
         return {
             "student_id": student_id,
             "track_id": tid,
+            "is_tiered": tid in ("sde", "da"),
+            "enabled_offer_kinds": sorted(enabled_offer_kinds_for_track(tid)),
             "tier": tier,
             "tier_label": TIER_LABELS.get(tier, TIER_LABELS["A"]),
             "tier_meaning": TIER_MEANINGS.get(tier, TIER_MEANINGS["A"]),
@@ -335,6 +338,8 @@ class AdaptiveRoutingService:
                     completed_steps[int(sn)] = t.get("latest_submitted_tier") or "A"
 
         return {
+            "is_tiered": tid in ("sde", "da"),
+            "enabled_offer_kinds": sorted(enabled_offer_kinds_for_track(tid)),
             "tier": tier,
             "tier_label": TIER_LABELS.get(tier, TIER_LABELS["A"]),
             "active_revision": active_rev,
@@ -418,8 +423,10 @@ class AdaptiveRoutingService:
             candidate: Optional[Dict[str, Any]] = None
             qualifying = self._qualifying_submitted_attempts(student_id, submitted_attempts, track_id=tid)
 
+            enabled_kinds = enabled_offer_kinds_for_track(tid)
+
             # Priority 1: SWITCH — requires EXACTLY STREAK_LEN qualifying attempts post-reset, all < SWITCH_BELOW
-            if len(qualifying) >= STREAK_LEN:
+            if "switch" in enabled_kinds and len(qualifying) >= STREAK_LEN:
                 window = qualifying[:STREAK_LEN]
                 c_low_all = all(
                     a.get("conceptual_pct") is not None and float(a["conceptual_pct"]) < SWITCH_BELOW
@@ -507,7 +514,7 @@ class AdaptiveRoutingService:
                     }
 
             # Priority 2: RETURN — on Tier B/C with EXACTLY STREAK_LEN qualifying attempts post-reset, all >= RETURN_AT_OR_ABOVE
-            if candidate is None and current_tier != "A" and len(qualifying) >= STREAK_LEN:
+            if "return" in enabled_kinds and candidate is None and current_tier != "A" and len(qualifying) >= STREAK_LEN:
                 window = qualifying[:STREAK_LEN]
                 if all(float(a["score_percentage"]) >= RETURN_AT_OR_ABOVE for a in window):
                     candidate = {
@@ -530,7 +537,7 @@ class AdaptiveRoutingService:
                     }
 
             # Priority 3: RELEARN (single attempt strictly below RELEARN_BELOW)
-            if candidate is None and score_pct < RELEARN_BELOW:
+            if "relearn" in enabled_kinds and candidate is None and score_pct < RELEARN_BELOW:
                 sub_note = f" Weak sub-topics: {', '.join(weak_subtopics[:4])}." if weak_subtopics else ""
                 candidate = {
                     "kind": "relearn",

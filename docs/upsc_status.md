@@ -1,6 +1,6 @@
 # UPSC Track Build — Status
 
-## Phase 1–3 Completed
-- **Phase 1–2 (`69195fa`):** 20-step Tier-A UPSC roadmap CSVs + `TrackRepo` / `Planner` / `buddy.py` registration.
-- **Phase 3:** Created `scripts/build_upsc_quizzes.py` (`20` concepts, `200` `unknown`-type MCQs, `20` published tests `STEST_UPSC_01..20`, 0 pools below 10); added `migrations/007_upsc_track_support_{up,down}.sql` and updated `docker/init.sql`; made `_norm_track` fail loudly on unknown tracks; wired `"upsc"` into `video_test_repo.py`, `adaptive_routing_service.py`, `video_test_service.py`, `video_tests.py`, and `plan_service.py`.
-- **Next:** Phase 4 — RELEARN-only adaptation config (`ENABLED_OFFER_KINDS_BY_TRACK`) and UI screens (no tier labels or type scores on UPSC).
+## Phases 1–4 Completed
+- **Phases 1–3 (`69195fa`, `f4e2342`, `aca9ead`):** 20-step Tier-A UPSC roadmap CSVs, `TrackRepo` / `Planner` / `buddy.py` registration, 200-question `unknown`-type quiz seed (`STEST_UPSC_01..20` with `content_hash`), Migration `007`, and fail-loudly `_norm_track`.
+- **Phase 4:** Added `ENABLED_OFFER_KINDS_BY_TRACK` in `app/config.py` (`upsc: {"relearn"}`, `sde`/`da`: all); gated `SWITCH`/`RETURN`/`RELEARN` in `adaptive_routing_service.py` and exposed `is_tiered` / `enabled_offer_kinds`; hid tier badges when `is_tiered === false` (`web/src/ui.js`, `learn.js`) and hid `Conceptual`/`Applied` KPIs on UPSC results (`video_test.js`).
+- **Next:** Phase 5 — parametrise existing adaptive/pull-forward tests with `"upsc"`, add Migration 007 up/down + small-pool/untested-step/ownership tests, run affected tests then full `pytest tests -q` + CI report diff check, and add short UPSC README section.

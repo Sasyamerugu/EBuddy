@@ -279,7 +279,7 @@ export function downloadCsv(filename, text) {
 
 // ------------------------------------------------------------------ SDE adaptive routing UI helpers
 export function renderAdaptiveTierBadge(adaptiveState) {
-  if (!adaptiveState || !adaptiveState.tier) return '';
+  if (!adaptiveState || adaptiveState.is_tiered === false || !adaptiveState.tier) return '';
   const tier = adaptiveState.tier;
   const kind = tier === 'A' ? 'info' : (tier === 'B' ? 'warning' : 'success');
   return badge(adaptiveState.tier_label || `Tier ${tier}`, kind);
