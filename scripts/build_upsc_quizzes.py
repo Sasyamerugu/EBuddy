@@ -5,6 +5,7 @@ for every UPSC question (counts toward overall score only).
 """
 from __future__ import annotations
 
+import hashlib
 import json
 import os
 import sys
@@ -91,6 +92,7 @@ def main() -> None:
                 qids.append(qid)
                 new_questions.append({
                     "question_id": qid,
+                    "content_hash": hashlib.sha256(f"{qid}:{stem}".encode("utf-8")).hexdigest()[:24],
                     "domain": "upsc",
                     "stem": stem,
                     "difficulty": "medium",
