@@ -32,6 +32,8 @@ COPY .env.example .gitignore .dockerignore docker-compose.yml /app/
 COPY sde/output /app/sde/output
 COPY da/output /app/da/output
 COPY aiml/output /app/aiml/output
+COPY upsc/output /app/upsc/output
+COPY startup/output /app/startup/output
 # AI/ML resource quizzes (CSV question bank; the .xlsx copy is excluded by .dockerignore)
 COPY aiml/data /app/aiml/data
 
