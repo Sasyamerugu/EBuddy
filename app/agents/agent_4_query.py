@@ -1221,13 +1221,7 @@ class QueryAdaptationAgent:
                 if ans["text"]:
                     resp_text = ans["text"] + conflict_note
                 else:
-                    explanation = self.explainer.explain_recommendation("your current curriculum plan", context_card)
-                    resp_text = (
-                        f"{explanation.short_summary}\n\n"
-                        f"**Rationale:** {explanation.detailed_rationale}\n\n"
-                        f"*Strict Institutional Notice:* Unconfirmed dates or credit policies are labeled pending official notices."
-                        f"{conflict_note}"
-                    )
+                    resp_text = self._unavailable_text(context_card) + conflict_note
         elif intent == Intent.GOAL_CHANGE:
             target = self.detect_target_goal(message, context_card.programme_id)
             if target is None and memory is not None:
@@ -1264,7 +1258,7 @@ class QueryAdaptationAgent:
             elif "weakest skill" in routing_message.lower():
                 resp_text = conversation.why_weakest_skill_answer(student_id, context_card) + note
             else:
-                resp_text = conversation.progress_summary_answer(student_id, context_card) + note
+                resp_text = self._unavailable_text(context_card) + note
 
         return {
             "inferred_intent": intent.value,

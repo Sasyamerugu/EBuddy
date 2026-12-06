@@ -33,7 +33,7 @@ logger = logging.getLogger("ebuddy.llm")
 TASK_BUDGETS: Dict[str, Dict[str, int]] = {
     "intent_router": {"context_tokens": 400, "max_output_tokens": 1500},
     "explainer":     {"context_tokens": 4000, "max_output_tokens": 1500},
-    "answerer":      {"context_tokens": 6000, "max_output_tokens": 2000},
+    "answerer":      {"context_tokens": 1500, "max_output_tokens": 2000},
     "grader":        {"context_tokens": 900, "max_output_tokens": 1500},
     "clarifier":     {"context_tokens": 500, "max_output_tokens": 1200},
     "question_gen":  {"context_tokens": 500, "max_output_tokens": 1800},
@@ -445,7 +445,7 @@ class LLMClient:
                     "max_tokens": budget["max_output_tokens"],
                     "num_retries": 0,
                 }
-                if self.reasoning_effort:
+                if self.reasoning_effort and _REASONING_MODEL.search(model.lower()):
                     kwargs["reasoning_effort"] = self.reasoning_effort
                     kwargs["drop_params"] = True
                 if self.api_base:

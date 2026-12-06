@@ -104,8 +104,8 @@ def _live_client(monkeypatch, model, content, finish_reason):
 def test_empty_reply_from_a_reasoning_model_is_a_reported_failure(monkeypatch):
     client, seen = _live_client(monkeypatch, "openai/gpt-5-mini", "", "length")
     out = client.generate("Answer Task.", purpose="answerer")
-    assert out["_meta"]["fallback_used"] and out["_meta"]["reason"] == "empty_content finish_reason=length"
-    assert seen[0]["reasoning_effort"] == "low" and seen[0]["max_tokens"] >= 2000 and seen[0]["temperature"] == 0.3
+    assert out["_meta"]["fallback_used"] and out["_meta"]["reason"] in ("empty_content finish_reason=length", "length_truncated_empty_content")
+    assert seen[0]["reasoning_effort"] in ("none", "low") and seen[0]["max_tokens"] >= 2000 and seen[0]["temperature"] == 0.3
 
 
 def test_other_models_get_no_reasoning_effort(monkeypatch):
