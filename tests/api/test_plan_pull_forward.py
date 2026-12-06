@@ -203,23 +203,43 @@ def test_learn_done_resource_ids_match_pull_forward_and_survive_reload(pf_client
     rid = wp0["this_week"][0]["resource_id"]
 
     client.post(f"/api/v2/students/{s1}/resources/{rid}/done", json={"done": True, "track_id": "sde"})
+    done_before = client.get(f"/api/v2/students/{s1}/resources/done").json()
     learn_before = client.get(f"/api/v2/students/{s1}/learn").json()
     wp_before = client.get(f"/api/v2/students/{s1}/plan").json()["horizon"]["track"]["weekly_plan"]
+    assert rid in done_before["done_resource_ids"]
     assert rid in learn_before["track"]["done_resource_ids"]
     assert next(x for x in wp_before["this_week"] if x["resource_id"] == rid)["done"] is True
 
     # Simulate reload by clearing in-memory cache
     resource_done_service.reset()
+    done_reload = client.get(f"/api/v2/students/{s1}/resources/done").json()
     learn_reload = client.get(f"/api/v2/students/{s1}/learn").json()
     wp_reload = client.get(f"/api/v2/students/{s1}/plan").json()["horizon"]["track"]["weekly_plan"]
+    assert rid in done_reload["done_resource_ids"]
     assert rid in learn_reload["track"]["done_resource_ids"]
     assert next(x for x in wp_reload["this_week"] if x["resource_id"] == rid)["done"] is True
 
     client.post(f"/api/v2/students/{s1}/resources/{rid}/done", json={"done": False, "track_id": "sde"})
+    done_unmarked = client.get(f"/api/v2/students/{s1}/resources/done").json()
     learn_unmarked = client.get(f"/api/v2/students/{s1}/learn").json()
     wp_unmarked = client.get(f"/api/v2/students/{s1}/plan").json()["horizon"]["track"]["weekly_plan"]
+    assert rid not in done_unmarked["done_resource_ids"]
     assert rid not in learn_unmarked["track"]["done_resource_ids"]
     assert next(x for x in wp_unmarked["this_week"] if x["resource_id"] == rid)["done"] is False
+
+
+def test_learn_js_track_cards_use_server_done_without_local_data_done():
+    with open("web/src/screens/learn.js", "r", encoding="utf-8") as f:
+        learn_js = f.read()
+    btn_line = next(ln for ln in learn_js.splitlines() if "data-res-done=" in ln)
+    assert "data-res-state=" in btn_line
+    assert "data-done=" not in btn_line
+    assert "b.dataset.resState !== '1'" in learn_js
+    assert "api.setResourceDone(state.studentId, rid, nextDone, trackDomain)" in learn_js
+    assert "res-done-err" in learn_js and "errorBox(err)" in learn_js
+    assert "doneResSet.has(r.resource_id)" in learn_js
+    assert "badge('Done', 'success')" in learn_js
+    assert "'Done ✓'" in learn_js and "'Mark as done'" in learn_js
 
 
 def test_migration_006_down_and_up_idempotent():

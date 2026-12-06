@@ -209,7 +209,7 @@ function trackSection(t, quizzes, videoTests = []) {
     return `<div class="card res-card done-scope${isResDone ? ' is-done' : ''}"><div class="done-row"><strong class="done-title">${esc(r.title)}</strong>${isResDone ? badge('Done', 'success') : ''}</div>
       <div class="small muted">${esc(r.provider || 'provider not stated')}${r.topic ? ` · ${esc(r.topic)}` : ''} ${t.tier && r.tier ? badge(`Tier ${r.tier}`) : ''} ${movedBadge} ${r.revision_active ? badge('Revision', 'warning') : ''} ${r.on_hold ? badge('On hold', 'neutral') : ''}</div>
       ${revWeak}
-      <div class="vt-res-links">${link(r.url, vt ? 'Watch video' : 'Open')}${r.resource_id && !r.on_hold ? ` <button type="button" class="btn btn-sm ${isResDone ? 'btn-success' : 'btn-outline'}" data-res-done="${esc(r.resource_id)}" data-done="${isResDone ? '1' : '0'}">${isResDone ? 'Done ✓' : 'Mark as done'}</button>` : ''}</div>${quizLink(r, quizzes)}${renderVideoTestAction(vt, r.resource_id)}${r.usage_guidance ? more(`<span class="small">${esc(plainText(r.usage_guidance))}</span>`, 'How to use it') : ''}</div>`;
+      <div class="vt-res-links">${link(r.url, vt ? 'Watch video' : 'Open')}${r.resource_id && !r.on_hold ? ` <button type="button" class="btn btn-sm ${isResDone ? 'btn-success' : 'btn-outline'}" data-res-done="${esc(r.resource_id)}" data-res-state="${isResDone ? '1' : '0'}">${isResDone ? 'Done ✓' : 'Mark as done'}</button>` : ''}</div>${quizLink(r, quizzes)}${renderVideoTestAction(vt, r.resource_id)}${r.usage_guidance ? more(`<span class="small">${esc(plainText(r.usage_guidance))}</span>`, 'How to use it') : ''}</div>`;
   };
   const resources = ph.resources.map((r) => renderResCard(r, false)).join('');
   const pulledHtml = extraPulled.length
@@ -362,13 +362,18 @@ export function renderLearn(container, state) {
       document.addEventListener('visibilitychange', onVisibilityChange);
       body.querySelectorAll('button[data-res-done]').forEach((b) => b.addEventListener('click', async () => {
         const rid = b.dataset.resDone;
-        const nextDone = b.dataset.done !== '1';
+        const nextDone = b.dataset.resState !== '1';
+        const card = b.closest('.res-card');
+        if (card) card.querySelectorAll('.res-done-err').forEach((el) => el.remove());
         b.disabled = true;
         try {
           const res = await api.setResourceDone(state.studentId, rid, nextDone, trackDomain);
           await load(res && res.revision_completed && res.message ? res.message : '');
         } catch (err) {
           b.disabled = false;
+          const errHtml = `<div class="res-done-err" style="margin-top:6px;">${errorBox(err)}</div>`;
+          if (card) card.insertAdjacentHTML('beforeend', errHtml);
+          else b.insertAdjacentHTML('afterend', errHtml);
         }
       }));
       body.querySelectorAll('button[data-q]').forEach((b) => b.addEventListener('click', async () => {
