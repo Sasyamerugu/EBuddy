@@ -1,6 +1,6 @@
 # Startup Track Build — Status
 
-## Phase 1–2 Completed
-- **Phase 1:** Verified `startup_roadmap_playlists.xlsx` (18 steps, 18 single playlists, no A/B/C tiers) and `student_resource_done` (no `track_id` CHECK/whitelist — no migration needed).
-- **Phase 2:** Archived `student_startup/milestones.yaml` to `startup/archive/legacy_persona/`; created `scripts/build_startup_csvs.py` generating `startup/output/curriculum/*.csv` (18 steps across 5 phases, `tier="A"`, `source="user-provided"`); added `TRACK_STARTUP_KB` to `data/seed/kb/source.csv` & `data/sources.csv`, and `startup` rows to `track_phase_skill.csv`; registered `"startup"` (`GOAL_STARTUP_FOUNDER`) in `app/kb/track_repo.py` and `app/api/buddy.py`.
-- **Next:** Phase 3 — ensure no-quiz / no-adaptation behavior in `plan_service.py` and `video_tests.py` (skip `adaptive_routing_service` for `"startup"`), and verify `PULL_FORWARD` covers `"startup"`.
+## Phases 1–3 Completed
+- **Phase 1–2 (`9ef4eb8`):** 18-step Startup roadmap CSVs (`scripts/build_startup_csvs.py`), archived legacy milestones (`startup/archive/legacy_persona/`), registered `"startup"` (`GOAL_STARTUP_FOUNDER`) in `TrackRepo` and `buddy.py` (no migration needed).
+- **Phase 3:** Updated `app/api/video_tests.py` (`_resolve_track_domain`, `adaptive-state`, `offers`) and `app/services/plan_service.py` so Startup skips `adaptive_routing_service` cleanly and returns empty/no-test without hitting `_norm_track` or reading SDE state. `PULL_FORWARD_ENABLED = True` covers `"startup"` with no relearn-revision block.
+- **Next:** Phase 4 — parametrise `tests/api/test_plan_pull_forward.py` with `"startup"`, add Startup no-quiz/no-offer/no-tier/no-streak test, update `test_inter_iit_upgrade.py` (where `CONF_STU_STARTUP_01` now uses `track`), run affected tests + full `pytest tests -q` + CI report diff check, and add short README section.

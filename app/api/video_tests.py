@@ -95,7 +95,7 @@ def _resolve_track_domain(student_id: str, domain: Optional[str]) -> str:
         return domain.strip().lower()
     goal = onboarding_service.goals.get(student_id)
     tid = track_repo.track_id_for_goal(goal.goal_id) if goal else None
-    return tid if tid in ("sde", "da", "upsc") else "sde"
+    return tid or "sde"
 
 
 @router.get("/students/{student_id}/videos/tests")
@@ -195,6 +195,23 @@ async def get_student_adaptive_state(
     """Return current track-scoped adaptive routing tier, active revision, pending offers, and streak."""
     try:
         tid = _resolve_track_domain(student_id, track_id)
+        if tid not in ("sde", "da", "upsc"):
+            return {
+                "student_id": student_id,
+                "track_id": tid,
+                "is_tiered": False,
+                "enabled_offer_kinds": [],
+                "tier": None,
+                "tier_label": None,
+                "tier_meaning": None,
+                "streak_count": 0,
+                "streak_target": 0,
+                "streak_reset_at": None,
+                "pending_offer": None,
+                "pending_offers": [],
+                "active_revision": None,
+                "revisions": [],
+            }
         atts = video_test_service.get_student_attempts_snapshot(student_id)
         return adaptive_routing_service.get_adaptive_state(student_id, submitted_attempts=atts, track_id=tid)
     except Exception as exc:
@@ -209,6 +226,8 @@ async def list_student_offers(
     """List pending and historical track adaptive routing offers for a student."""
     try:
         tid = _resolve_track_domain(student_id, track_id)
+        if tid not in ("sde", "da", "upsc"):
+            return {"student_id": student_id, "track_id": tid, "offers": [], "pending_offers": []}
         offers = adaptive_routing_service.list_offers(student_id, track_id=tid)
         pending = [o for o in offers if o.get("status") == "pending"]
         return {"student_id": student_id, "track_id": tid, "offers": offers, "pending_offers": pending}
