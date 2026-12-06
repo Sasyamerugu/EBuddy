@@ -16,6 +16,7 @@ BASE_DIR = os.path.abspath(os.path.join(os.path.dirname(__file__), "..", ".."))
 DEFAULT_SEED_DIR = os.path.join(BASE_DIR, "data", "seed", "video_tests")
 DEFAULT_SDE_CSV = os.path.join(BASE_DIR, "sde", "output", "curriculum", "02_phase_learning_content.csv")
 DEFAULT_DA_CSV = os.path.join(BASE_DIR, "da", "output", "curriculum", "02_phase_learning_content.csv")
+DEFAULT_UPSC_CSV = os.path.join(BASE_DIR, "upsc", "output", "curriculum", "02_phase_learning_content.csv")
 
 
 def _read_json(path: str) -> Any:
@@ -33,10 +34,12 @@ class VideoTestRepository:
         seed_dir: str = DEFAULT_SEED_DIR,
         sde_csv: str = DEFAULT_SDE_CSV,
         da_csv: str = DEFAULT_DA_CSV,
+        upsc_csv: str = DEFAULT_UPSC_CSV,
     ) -> None:
         self.seed_dir = seed_dir
         self.sde_csv = sde_csv
         self.da_csv = da_csv
+        self.upsc_csv = upsc_csv
         self.concepts_by_id: Dict[str, Dict[str, Any]] = {}
         self.questions_by_id: Dict[str, Dict[str, Any]] = {}
         self.options_by_id: Dict[str, Dict[str, Any]] = {}
@@ -98,6 +101,7 @@ class VideoTestRepository:
         self.videos_by_phase = {}
         self._load_track_videos(self.sde_csv, "SDE", "sde")
         self._load_track_videos(self.da_csv, "DA", "da")
+        self._load_track_videos(self.upsc_csv, "UPSC", "upsc")
 
     def _load_track_videos(self, csv_path: str, prefix: str, domain: str) -> None:
         if not csv_path or not os.path.exists(csv_path):

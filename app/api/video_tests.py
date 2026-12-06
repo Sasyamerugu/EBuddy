@@ -95,7 +95,7 @@ def _resolve_track_domain(student_id: str, domain: Optional[str]) -> str:
         return domain.strip().lower()
     goal = onboarding_service.goals.get(student_id)
     tid = track_repo.track_id_for_goal(goal.goal_id) if goal else None
-    return tid if tid in ("sde", "da") else "sde"
+    return tid if tid in ("sde", "da", "upsc") else "sde"
 
 
 @router.get("/students/{student_id}/videos/tests")

@@ -46,10 +46,11 @@ KIND_PRIORITY: Dict[str, int] = {
 EXCLUDED_STEPS_BY_TRACK: Dict[str, frozenset[int]] = {
     "sde": frozenset({27, 35}),
     "da": frozenset({19, 20}),
+    "upsc": frozenset(),
 }
 EXCLUDED_STEPS = EXCLUDED_STEPS_BY_TRACK["sde"]
 SUPPORTED_TRACKS = frozenset(EXCLUDED_STEPS_BY_TRACK.keys())
-TRACK_DISPLAY_NAMES: Dict[str, str] = {"sde": "SDE", "da": "Data Analyst"}
+TRACK_DISPLAY_NAMES: Dict[str, str] = {"sde": "SDE", "da": "Data Analyst", "upsc": "UPSC"}
 
 
 def _repo():
@@ -126,8 +127,12 @@ class AdaptiveRoutingService:
 
     @staticmethod
     def _norm_track(track_id: Optional[str]) -> str:
-        tid = (track_id or "sde").strip().lower()
-        return tid if tid in SUPPORTED_TRACKS else "sde"
+        if track_id is None or not str(track_id).strip():
+            return "sde"
+        tid = str(track_id).strip().lower()
+        if tid not in SUPPORTED_TRACKS:
+            raise ValueError(f"Unsupported track_id: {track_id!r}")
+        return tid
 
     def reset(self) -> None:
         """Clear in-memory cache (used by tests)."""

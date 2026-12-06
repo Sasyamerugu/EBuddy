@@ -1,6 +1,6 @@
 # UPSC Track Build — Status
 
-## Phase 1–2 Completed
-- **Phase 1:** Verified `upsc_roadmap_playlists.xlsx` (20 steps, 20 Tier A playlists) and `upsc_quizzes.xlsx` (20 topic sheets × 10 MCQs = 200 valid MCQs, 1-to-1 match with Steps 1–20).
-- **Phase 2:** Archived `btech_upsc/milestones.yaml` to `upsc/archive/legacy_persona/`; created `scripts/build_upsc_csvs.py` generating `upsc/output/curriculum/*.csv` (Tier A only, `source="user-provided"`, 20 steps across 5 phases); added `TRACK_UPSC_KB` to `data/seed/kb/source.csv` and `upsc` rows to `track_phase_skill.csv`; registered `"upsc"` (`GOAL_UPSC_CSE`) in `app/kb/track_repo.py`, `app/engine/planner.py`, and `app/api/buddy.py`.
-- **Next:** Phase 3 — build UPSC quiz seed data (`scripts/build_upsc_quizzes.py`), Migration `007`, `docker/init.sql`, `_norm_track` fail-loudly, and track-aware `video_test_repo` / `video_test_service` / `video_tests.py` / `plan_service.py`.
+## Phase 1–3 Completed
+- **Phase 1–2 (`69195fa`):** 20-step Tier-A UPSC roadmap CSVs + `TrackRepo` / `Planner` / `buddy.py` registration.
+- **Phase 3:** Created `scripts/build_upsc_quizzes.py` (`20` concepts, `200` `unknown`-type MCQs, `20` published tests `STEST_UPSC_01..20`, 0 pools below 10); added `migrations/007_upsc_track_support_{up,down}.sql` and updated `docker/init.sql`; made `_norm_track` fail loudly on unknown tracks; wired `"upsc"` into `video_test_repo.py`, `adaptive_routing_service.py`, `video_test_service.py`, `video_tests.py`, and `plan_service.py`.
+- **Next:** Phase 4 — RELEARN-only adaptation config (`ENABLED_OFFER_KINDS_BY_TRACK`) and UI screens (no tier labels or type scores on UPSC).

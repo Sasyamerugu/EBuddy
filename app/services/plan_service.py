@@ -375,11 +375,11 @@ class PlanService:
         from app.services.video_test_service import video_test_service
         from app.kb.track_repo import track_repo
         tid = track_repo.track_id_for_goal(goal.goal_id)
-        track_tests = video_test_service.list_tests_for_student(student_id, domain=tid) if tid in ("sde", "da") else []
+        track_tests = video_test_service.list_tests_for_student(student_id, domain=tid) if tid in ("sde", "da", "upsc") else []
         adaptive_ctx = adaptive_routing_service.get_planner_context(
             student_id,
             tests_summary=track_tests,
-            track_id=tid if tid in ("sde", "da") else "sde",
+            track_id=tid if tid in ("sde", "da", "upsc") else "sde",
         )
         if tid:
             adaptive_ctx["done_resource_ids"] = resource_done_service.get_done_ids(student_id, tid)

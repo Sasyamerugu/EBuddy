@@ -1714,5 +1714,125 @@
     "verified": true,
     "mapping_method": "excel_step_roadmap",
     "notes": "Excel DA Step 18: Git & GitHub for portfolio (Tier C)"
+  },
+  {
+    "video_id": "UPSC-R01A",
+    "concept_id": "CONCEPT_UPSC_01",
+    "confidence": 1.0,
+    "verified": true
+  },
+  {
+    "video_id": "UPSC-R02A",
+    "concept_id": "CONCEPT_UPSC_02",
+    "confidence": 1.0,
+    "verified": true
+  },
+  {
+    "video_id": "UPSC-R03A",
+    "concept_id": "CONCEPT_UPSC_03",
+    "confidence": 1.0,
+    "verified": true
+  },
+  {
+    "video_id": "UPSC-R04A",
+    "concept_id": "CONCEPT_UPSC_04",
+    "confidence": 1.0,
+    "verified": true
+  },
+  {
+    "video_id": "UPSC-R05A",
+    "concept_id": "CONCEPT_UPSC_05",
+    "confidence": 1.0,
+    "verified": true
+  },
+  {
+    "video_id": "UPSC-R06A",
+    "concept_id": "CONCEPT_UPSC_06",
+    "confidence": 1.0,
+    "verified": true
+  },
+  {
+    "video_id": "UPSC-R07A",
+    "concept_id": "CONCEPT_UPSC_07",
+    "confidence": 1.0,
+    "verified": true
+  },
+  {
+    "video_id": "UPSC-R08A",
+    "concept_id": "CONCEPT_UPSC_08",
+    "confidence": 1.0,
+    "verified": true
+  },
+  {
+    "video_id": "UPSC-R09A",
+    "concept_id": "CONCEPT_UPSC_09",
+    "confidence": 1.0,
+    "verified": true
+  },
+  {
+    "video_id": "UPSC-R10A",
+    "concept_id": "CONCEPT_UPSC_10",
+    "confidence": 1.0,
+    "verified": true
+  },
+  {
+    "video_id": "UPSC-R11A",
+    "concept_id": "CONCEPT_UPSC_11",
+    "confidence": 1.0,
+    "verified": true
+  },
+  {
+    "video_id": "UPSC-R12A",
+    "concept_id": "CONCEPT_UPSC_12",
+    "confidence": 1.0,
+    "verified": true
+  },
+  {
+    "video_id": "UPSC-R13A",
+    "concept_id": "CONCEPT_UPSC_13",
+    "confidence": 1.0,
+    "verified": true
+  },
+  {
+    "video_id": "UPSC-R14A",
+    "concept_id": "CONCEPT_UPSC_14",
+    "confidence": 1.0,
+    "verified": true
+  },
+  {
+    "video_id": "UPSC-R15A",
+    "concept_id": "CONCEPT_UPSC_15",
+    "confidence": 1.0,
+    "verified": true
+  },
+  {
+    "video_id": "UPSC-R16A",
+    "concept_id": "CONCEPT_UPSC_16",
+    "confidence": 1.0,
+    "verified": true
+  },
+  {
+    "video_id": "UPSC-R17A",
+    "concept_id": "CONCEPT_UPSC_17",
+    "confidence": 1.0,
+    "verified": true
+  },
+  {
+    "video_id": "UPSC-R18A",
+    "concept_id": "CONCEPT_UPSC_18",
+    "confidence": 1.0,
+    "verified": true
+  },
+  {
+    "video_id": "UPSC-R19A",
+    "concept_id": "CONCEPT_UPSC_19",
+    "confidence": 1.0,
+    "verified": true
+  },
+  {
+    "video_id": "UPSC-R20A",
+    "concept_id": "CONCEPT_UPSC_20",
+    "confidence": 1.0,
+    "verified": true
   }
 ]

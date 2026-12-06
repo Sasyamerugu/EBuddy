@@ -3095,5 +3095,585 @@
     "question_ids": [],
     "difficulty_breakdown": {},
     "language_breakdown": {}
+  },
+  {
+    "test_id": "STEST_UPSC_01",
+    "video_id": "UPSC-R01A",
+    "step_number": 1,
+    "playlist_video_ids": [
+      "UPSC-R01A"
+    ],
+    "domain": "upsc",
+    "title": "Exam pattern, syllabus & strategy",
+    "draw_count": 10,
+    "subtopics": [
+      "Exam pattern, syllabus & strategy"
+    ],
+    "time_limit_seconds": 600,
+    "pass_percentage": 70.0,
+    "is_published": true,
+    "question_ids": [
+      "MCQ_UPSC_01_01",
+      "MCQ_UPSC_01_02",
+      "MCQ_UPSC_01_03",
+      "MCQ_UPSC_01_04",
+      "MCQ_UPSC_01_05",
+      "MCQ_UPSC_01_06",
+      "MCQ_UPSC_01_07",
+      "MCQ_UPSC_01_08",
+      "MCQ_UPSC_01_09",
+      "MCQ_UPSC_01_10"
+    ]
+  },
+  {
+    "test_id": "STEST_UPSC_02",
+    "video_id": "UPSC-R02A",
+    "step_number": 2,
+    "playlist_video_ids": [
+      "UPSC-R02A"
+    ],
+    "domain": "upsc",
+    "title": "Ancient India",
+    "draw_count": 10,
+    "subtopics": [
+      "Ancient India"
+    ],
+    "time_limit_seconds": 600,
+    "pass_percentage": 70.0,
+    "is_published": true,
+    "question_ids": [
+      "MCQ_UPSC_02_01",
+      "MCQ_UPSC_02_02",
+      "MCQ_UPSC_02_03",
+      "MCQ_UPSC_02_04",
+      "MCQ_UPSC_02_05",
+      "MCQ_UPSC_02_06",
+      "MCQ_UPSC_02_07",
+      "MCQ_UPSC_02_08",
+      "MCQ_UPSC_02_09",
+      "MCQ_UPSC_02_10"
+    ]
+  },
+  {
+    "test_id": "STEST_UPSC_03",
+    "video_id": "UPSC-R03A",
+    "step_number": 3,
+    "playlist_video_ids": [
+      "UPSC-R03A"
+    ],
+    "domain": "upsc",
+    "title": "Medieval India",
+    "draw_count": 10,
+    "subtopics": [
+      "Medieval India"
+    ],
+    "time_limit_seconds": 600,
+    "pass_percentage": 70.0,
+    "is_published": true,
+    "question_ids": [
+      "MCQ_UPSC_03_01",
+      "MCQ_UPSC_03_02",
+      "MCQ_UPSC_03_03",
+      "MCQ_UPSC_03_04",
+      "MCQ_UPSC_03_05",
+      "MCQ_UPSC_03_06",
+      "MCQ_UPSC_03_07",
+      "MCQ_UPSC_03_08",
+      "MCQ_UPSC_03_09",
+      "MCQ_UPSC_03_10"
+    ]
+  },
+  {
+    "test_id": "STEST_UPSC_04",
+    "video_id": "UPSC-R04A",
+    "step_number": 4,
+    "playlist_video_ids": [
+      "UPSC-R04A"
+    ],
+    "domain": "upsc",
+    "title": "Modern India (1757–1947)",
+    "draw_count": 10,
+    "subtopics": [
+      "Modern India (1757–1947)"
+    ],
+    "time_limit_seconds": 600,
+    "pass_percentage": 70.0,
+    "is_published": true,
+    "question_ids": [
+      "MCQ_UPSC_04_01",
+      "MCQ_UPSC_04_02",
+      "MCQ_UPSC_04_03",
+      "MCQ_UPSC_04_04",
+      "MCQ_UPSC_04_05",
+      "MCQ_UPSC_04_06",
+      "MCQ_UPSC_04_07",
+      "MCQ_UPSC_04_08",
+      "MCQ_UPSC_04_09",
+      "MCQ_UPSC_04_10"
+    ]
+  },
+  {
+    "test_id": "STEST_UPSC_05",
+    "video_id": "UPSC-R05A",
+    "step_number": 5,
+    "playlist_video_ids": [
+      "UPSC-R05A"
+    ],
+    "domain": "upsc",
+    "title": "Art & Culture",
+    "draw_count": 10,
+    "subtopics": [
+      "Art & Culture"
+    ],
+    "time_limit_seconds": 600,
+    "pass_percentage": 70.0,
+    "is_published": true,
+    "question_ids": [
+      "MCQ_UPSC_05_01",
+      "MCQ_UPSC_05_02",
+      "MCQ_UPSC_05_03",
+      "MCQ_UPSC_05_04",
+      "MCQ_UPSC_05_05",
+      "MCQ_UPSC_05_06",
+      "MCQ_UPSC_05_07",
+      "MCQ_UPSC_05_08",
+      "MCQ_UPSC_05_09",
+      "MCQ_UPSC_05_10"
+    ]
+  },
+  {
+    "test_id": "STEST_UPSC_06",
+    "video_id": "UPSC-R06A",
+    "step_number": 6,
+    "playlist_video_ids": [
+      "UPSC-R06A"
+    ],
+    "domain": "upsc",
+    "title": "Polity 1: Constitution basics",
+    "draw_count": 10,
+    "subtopics": [
+      "Polity 1: Constitution basics"
+    ],
+    "time_limit_seconds": 600,
+    "pass_percentage": 70.0,
+    "is_published": true,
+    "question_ids": [
+      "MCQ_UPSC_06_01",
+      "MCQ_UPSC_06_02",
+      "MCQ_UPSC_06_03",
+      "MCQ_UPSC_06_04",
+      "MCQ_UPSC_06_05",
+      "MCQ_UPSC_06_06",
+      "MCQ_UPSC_06_07",
+      "MCQ_UPSC_06_08",
+      "MCQ_UPSC_06_09",
+      "MCQ_UPSC_06_10"
+    ]
+  },
+  {
+    "test_id": "STEST_UPSC_07",
+    "video_id": "UPSC-R07A",
+    "step_number": 7,
+    "playlist_video_ids": [
+      "UPSC-R07A"
+    ],
+    "domain": "upsc",
+    "title": "Polity 2: Union government",
+    "draw_count": 10,
+    "subtopics": [
+      "Polity 2: Union government"
+    ],
+    "time_limit_seconds": 600,
+    "pass_percentage": 70.0,
+    "is_published": true,
+    "question_ids": [
+      "MCQ_UPSC_07_01",
+      "MCQ_UPSC_07_02",
+      "MCQ_UPSC_07_03",
+      "MCQ_UPSC_07_04",
+      "MCQ_UPSC_07_05",
+      "MCQ_UPSC_07_06",
+      "MCQ_UPSC_07_07",
+      "MCQ_UPSC_07_08",
+      "MCQ_UPSC_07_09",
+      "MCQ_UPSC_07_10"
+    ]
+  },
+  {
+    "test_id": "STEST_UPSC_08",
+    "video_id": "UPSC-R08A",
+    "step_number": 8,
+    "playlist_video_ids": [
+      "UPSC-R08A"
+    ],
+    "domain": "upsc",
+    "title": "Polity 3: States, local government & constitutional bodies",
+    "draw_count": 10,
+    "subtopics": [
+      "Polity 3: States, local government & constitutional bodies"
+    ],
+    "time_limit_seconds": 600,
+    "pass_percentage": 70.0,
+    "is_published": true,
+    "question_ids": [
+      "MCQ_UPSC_08_01",
+      "MCQ_UPSC_08_02",
+      "MCQ_UPSC_08_03",
+      "MCQ_UPSC_08_04",
+      "MCQ_UPSC_08_05",
+      "MCQ_UPSC_08_06",
+      "MCQ_UPSC_08_07",
+      "MCQ_UPSC_08_08",
+      "MCQ_UPSC_08_09",
+      "MCQ_UPSC_08_10"
+    ]
+  },
+  {
+    "test_id": "STEST_UPSC_09",
+    "video_id": "UPSC-R09A",
+    "step_number": 9,
+    "playlist_video_ids": [
+      "UPSC-R09A"
+    ],
+    "domain": "upsc",
+    "title": "Indian Geography",
+    "draw_count": 10,
+    "subtopics": [
+      "Indian Geography"
+    ],
+    "time_limit_seconds": 600,
+    "pass_percentage": 70.0,
+    "is_published": true,
+    "question_ids": [
+      "MCQ_UPSC_09_01",
+      "MCQ_UPSC_09_02",
+      "MCQ_UPSC_09_03",
+      "MCQ_UPSC_09_04",
+      "MCQ_UPSC_09_05",
+      "MCQ_UPSC_09_06",
+      "MCQ_UPSC_09_07",
+      "MCQ_UPSC_09_08",
+      "MCQ_UPSC_09_09",
+      "MCQ_UPSC_09_10"
+    ]
+  },
+  {
+    "test_id": "STEST_UPSC_10",
+    "video_id": "UPSC-R10A",
+    "step_number": 10,
+    "playlist_video_ids": [
+      "UPSC-R10A"
+    ],
+    "domain": "upsc",
+    "title": "World & Physical Geography",
+    "draw_count": 10,
+    "subtopics": [
+      "World & Physical Geography"
+    ],
+    "time_limit_seconds": 600,
+    "pass_percentage": 70.0,
+    "is_published": true,
+    "question_ids": [
+      "MCQ_UPSC_10_01",
+      "MCQ_UPSC_10_02",
+      "MCQ_UPSC_10_03",
+      "MCQ_UPSC_10_04",
+      "MCQ_UPSC_10_05",
+      "MCQ_UPSC_10_06",
+      "MCQ_UPSC_10_07",
+      "MCQ_UPSC_10_08",
+      "MCQ_UPSC_10_09",
+      "MCQ_UPSC_10_10"
+    ]
+  },
+  {
+    "test_id": "STEST_UPSC_11",
+    "video_id": "UPSC-R11A",
+    "step_number": 11,
+    "playlist_video_ids": [
+      "UPSC-R11A"
+    ],
+    "domain": "upsc",
+    "title": "Indian Economy 1: Basics",
+    "draw_count": 10,
+    "subtopics": [
+      "Indian Economy 1: Basics"
+    ],
+    "time_limit_seconds": 600,
+    "pass_percentage": 70.0,
+    "is_published": true,
+    "question_ids": [
+      "MCQ_UPSC_11_01",
+      "MCQ_UPSC_11_02",
+      "MCQ_UPSC_11_03",
+      "MCQ_UPSC_11_04",
+      "MCQ_UPSC_11_05",
+      "MCQ_UPSC_11_06",
+      "MCQ_UPSC_11_07",
+      "MCQ_UPSC_11_08",
+      "MCQ_UPSC_11_09",
+      "MCQ_UPSC_11_10"
+    ]
+  },
+  {
+    "test_id": "STEST_UPSC_12",
+    "video_id": "UPSC-R12A",
+    "step_number": 12,
+    "playlist_video_ids": [
+      "UPSC-R12A"
+    ],
+    "domain": "upsc",
+    "title": "Indian Economy 2: Money, banking & budget",
+    "draw_count": 10,
+    "subtopics": [
+      "Indian Economy 2: Money, banking & budget"
+    ],
+    "time_limit_seconds": 600,
+    "pass_percentage": 70.0,
+    "is_published": true,
+    "question_ids": [
+      "MCQ_UPSC_12_01",
+      "MCQ_UPSC_12_02",
+      "MCQ_UPSC_12_03",
+      "MCQ_UPSC_12_04",
+      "MCQ_UPSC_12_05",
+      "MCQ_UPSC_12_06",
+      "MCQ_UPSC_12_07",
+      "MCQ_UPSC_12_08",
+      "MCQ_UPSC_12_09",
+      "MCQ_UPSC_12_10"
+    ]
+  },
+  {
+    "test_id": "STEST_UPSC_13",
+    "video_id": "UPSC-R13A",
+    "step_number": 13,
+    "playlist_video_ids": [
+      "UPSC-R13A"
+    ],
+    "domain": "upsc",
+    "title": "Indian Economy 3: Agriculture, industry & external sector",
+    "draw_count": 10,
+    "subtopics": [
+      "Indian Economy 3: Agriculture, industry & external sector"
+    ],
+    "time_limit_seconds": 600,
+    "pass_percentage": 70.0,
+    "is_published": true,
+    "question_ids": [
+      "MCQ_UPSC_13_01",
+      "MCQ_UPSC_13_02",
+      "MCQ_UPSC_13_03",
+      "MCQ_UPSC_13_04",
+      "MCQ_UPSC_13_05",
+      "MCQ_UPSC_13_06",
+      "MCQ_UPSC_13_07",
+      "MCQ_UPSC_13_08",
+      "MCQ_UPSC_13_09",
+      "MCQ_UPSC_13_10"
+    ]
+  },
+  {
+    "test_id": "STEST_UPSC_14",
+    "video_id": "UPSC-R14A",
+    "step_number": 14,
+    "playlist_video_ids": [
+      "UPSC-R14A"
+    ],
+    "domain": "upsc",
+    "title": "Environment & Ecology",
+    "draw_count": 10,
+    "subtopics": [
+      "Environment & Ecology"
+    ],
+    "time_limit_seconds": 600,
+    "pass_percentage": 70.0,
+    "is_published": true,
+    "question_ids": [
+      "MCQ_UPSC_14_01",
+      "MCQ_UPSC_14_02",
+      "MCQ_UPSC_14_03",
+      "MCQ_UPSC_14_04",
+      "MCQ_UPSC_14_05",
+      "MCQ_UPSC_14_06",
+      "MCQ_UPSC_14_07",
+      "MCQ_UPSC_14_08",
+      "MCQ_UPSC_14_09",
+      "MCQ_UPSC_14_10"
+    ]
+  },
+  {
+    "test_id": "STEST_UPSC_15",
+    "video_id": "UPSC-R15A",
+    "step_number": 15,
+    "playlist_video_ids": [
+      "UPSC-R15A"
+    ],
+    "domain": "upsc",
+    "title": "Science & Technology",
+    "draw_count": 10,
+    "subtopics": [
+      "Science & Technology"
+    ],
+    "time_limit_seconds": 600,
+    "pass_percentage": 70.0,
+    "is_published": true,
+    "question_ids": [
+      "MCQ_UPSC_15_01",
+      "MCQ_UPSC_15_02",
+      "MCQ_UPSC_15_03",
+      "MCQ_UPSC_15_04",
+      "MCQ_UPSC_15_05",
+      "MCQ_UPSC_15_06",
+      "MCQ_UPSC_15_07",
+      "MCQ_UPSC_15_08",
+      "MCQ_UPSC_15_09",
+      "MCQ_UPSC_15_10"
+    ]
+  },
+  {
+    "test_id": "STEST_UPSC_16",
+    "video_id": "UPSC-R16A",
+    "step_number": 16,
+    "playlist_video_ids": [
+      "UPSC-R16A"
+    ],
+    "domain": "upsc",
+    "title": "Governance, social justice & international relations",
+    "draw_count": 10,
+    "subtopics": [
+      "Governance, social justice & international relations"
+    ],
+    "time_limit_seconds": 600,
+    "pass_percentage": 70.0,
+    "is_published": true,
+    "question_ids": [
+      "MCQ_UPSC_16_01",
+      "MCQ_UPSC_16_02",
+      "MCQ_UPSC_16_03",
+      "MCQ_UPSC_16_04",
+      "MCQ_UPSC_16_05",
+      "MCQ_UPSC_16_06",
+      "MCQ_UPSC_16_07",
+      "MCQ_UPSC_16_08",
+      "MCQ_UPSC_16_09",
+      "MCQ_UPSC_16_10"
+    ]
+  },
+  {
+    "test_id": "STEST_UPSC_17",
+    "video_id": "UPSC-R17A",
+    "step_number": 17,
+    "playlist_video_ids": [
+      "UPSC-R17A"
+    ],
+    "domain": "upsc",
+    "title": "Ethics, Integrity & Aptitude (GS4)",
+    "draw_count": 10,
+    "subtopics": [
+      "Ethics, Integrity & Aptitude (GS4)"
+    ],
+    "time_limit_seconds": 600,
+    "pass_percentage": 70.0,
+    "is_published": true,
+    "question_ids": [
+      "MCQ_UPSC_17_01",
+      "MCQ_UPSC_17_02",
+      "MCQ_UPSC_17_03",
+      "MCQ_UPSC_17_04",
+      "MCQ_UPSC_17_05",
+      "MCQ_UPSC_17_06",
+      "MCQ_UPSC_17_07",
+      "MCQ_UPSC_17_08",
+      "MCQ_UPSC_17_09",
+      "MCQ_UPSC_17_10"
+    ]
+  },
+  {
+    "test_id": "STEST_UPSC_18",
+    "video_id": "UPSC-R18A",
+    "step_number": 18,
+    "playlist_video_ids": [
+      "UPSC-R18A"
+    ],
+    "domain": "upsc",
+    "title": "CSAT (Prelims Paper II)",
+    "draw_count": 10,
+    "subtopics": [
+      "CSAT (Prelims Paper II)"
+    ],
+    "time_limit_seconds": 600,
+    "pass_percentage": 70.0,
+    "is_published": true,
+    "question_ids": [
+      "MCQ_UPSC_18_01",
+      "MCQ_UPSC_18_02",
+      "MCQ_UPSC_18_03",
+      "MCQ_UPSC_18_04",
+      "MCQ_UPSC_18_05",
+      "MCQ_UPSC_18_06",
+      "MCQ_UPSC_18_07",
+      "MCQ_UPSC_18_08",
+      "MCQ_UPSC_18_09",
+      "MCQ_UPSC_18_10"
+    ]
+  },
+  {
+    "test_id": "STEST_UPSC_19",
+    "video_id": "UPSC-R19A",
+    "step_number": 19,
+    "playlist_video_ids": [
+      "UPSC-R19A"
+    ],
+    "domain": "upsc",
+    "title": "International organisations & current affairs linkage",
+    "draw_count": 10,
+    "subtopics": [
+      "International organisations & current affairs linkage"
+    ],
+    "time_limit_seconds": 600,
+    "pass_percentage": 70.0,
+    "is_published": true,
+    "question_ids": [
+      "MCQ_UPSC_19_01",
+      "MCQ_UPSC_19_02",
+      "MCQ_UPSC_19_03",
+      "MCQ_UPSC_19_04",
+      "MCQ_UPSC_19_05",
+      "MCQ_UPSC_19_06",
+      "MCQ_UPSC_19_07",
+      "MCQ_UPSC_19_08",
+      "MCQ_UPSC_19_09",
+      "MCQ_UPSC_19_10"
+    ]
+  },
+  {
+    "test_id": "STEST_UPSC_20",
+    "video_id": "UPSC-R20A",
+    "step_number": 20,
+    "playlist_video_ids": [
+      "UPSC-R20A"
+    ],
+    "domain": "upsc",
+    "title": "Essay & answer writing (Mains)",
+    "draw_count": 10,
+    "subtopics": [
+      "Essay & answer writing (Mains)"
+    ],
+    "time_limit_seconds": 600,
+    "pass_percentage": 70.0,
+    "is_published": true,
+    "question_ids": [
+      "MCQ_UPSC_20_01",
+      "MCQ_UPSC_20_02",
+      "MCQ_UPSC_20_03",
+      "MCQ_UPSC_20_04",
+      "MCQ_UPSC_20_05",
+      "MCQ_UPSC_20_06",
+      "MCQ_UPSC_20_07",
+      "MCQ_UPSC_20_08",
+      "MCQ_UPSC_20_09",
+      "MCQ_UPSC_20_10"
+    ]
   }
 ]
