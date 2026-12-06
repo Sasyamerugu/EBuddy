@@ -232,9 +232,21 @@ export function renderPlan(container, state) {
       const retMark = Math.round((adaptive && adaptive.thresholds && adaptive.thresholds.return_at_or_above) ?? 60);
       const adaptiveHtml = adaptive ? `<div class="pill-row" style="margin-top:6px;">${renderAdaptiveTierBadge(adaptive)}${adaptive.tier !== 'A' ? `<span class="chip">Return streak: ${adaptive.streak_count}/${adaptive.streak_target} at ${retMark}%+</span>` : ''}</div>${adaptive.pending_offer ? renderAdaptiveOfferCard(adaptive.pending_offer) : ''}${adaptive.active_revision ? renderActiveRevisionBanner(adaptive.active_revision) : ''}` : '';
 
-      const pf = tr && tr.weekly_plan && tr.weekly_plan.pull_forward;
-      const pfNote = pf && pf.active
-        ? `<div class="alert alert-success" style="margin-top:8px;">You finished this week's videos early. We moved ${pf.pulled_count} item${pf.pulled_count === 1 ? '' : 's'} up from next week.</div>`
+      const wp = tr && tr.weekly_plan;
+      const pf = wp && wp.pull_forward;
+      const co = wp && wp.carry_over;
+      const pfNote = [
+        co && co.reason ? `<div class="alert alert-info" style="margin-top:8px;">${esc(co.reason)}</div>` : '',
+        pf && pf.reason ? `<div class="alert alert-success" style="margin-top:8px;">${esc(pf.reason)}</div>` : '',
+        wp && wp.target_date_note ? `<div class="alert alert-warning" style="margin-top:8px;">${esc(wp.target_date_note)}</div>` : '',
+      ].join('');
+      const thisWeekPlan = (wp && Array.isArray(wp.this_week)) ? wp.this_week.filter((x) => !x.on_hold) : [];
+      const thisWeekHtml = thisWeekPlan.length
+        ? `<div style="margin-top:12px;" data-this-week><strong>This week (${thisWeekPlan.length})</strong><div class="grid-2" style="margin-top:8px;">${thisWeekPlan.map((it) => `<div class="card res-card done-scope${it.done ? ' is-done' : ''}">
+            <div class="done-row"><strong class="done-title">${esc(it.title)}</strong>${it.done ? badge('Done', 'success') : ''}</div>
+            <div class="small muted">${esc(it.provider || 'provider not stated')}${it.topic ? ` · ${esc(it.topic)}` : ''} ${it.pulled_forward ? badge('moved up', 'info') : ''} ${it.carried_over ? badge('carried over', 'warning') : ''}</div>
+            <div class="vt-res-links">${it.url ? link(it.url, 'Open') : ''}${it.resource_id ? ` <button type="button" class="btn btn-sm ${it.done ? 'btn-success' : 'btn-outline'}" data-res-done="${esc(it.resource_id)}" data-res-state="${it.done ? '1' : '0'}">${it.done ? 'Done ✓' : 'Mark as done'}</button>` : ''}</div>
+          </div>`).join('')}</div></div>`
         : '';
 
       // Career goal view: the goal and where to work on it
@@ -244,6 +256,7 @@ export function renderPlan(container, state) {
             : 'Your goal has no step-by-step track in the plan. Its full roadmap is on your career pathway page.'}</p>
           ${wb.goal_prep_hours ? `<div class="pill-row"><span class="chip">${wb.goal_prep_hours} h a week for your goal</span></div>` : ''}
           ${pfNote}
+          ${thisWeekHtml}
           ${adaptiveHtml}
           <div class="filters" style="margin-top:8px;"><a class="btn btn-primary btn-sm" href="#learn">Work on it in Learn &amp; practise →</a>${pathwayLink(p.goal_family)}</div></div>`, 'what you are working towards');
 
@@ -319,6 +332,24 @@ export function renderPlan(container, state) {
         e.preventDefault();
         const el = document.getElementById(a.dataset.gsem ? `gsem-${a.dataset.gsem}` : `sem-${a.dataset.sem}`);
         if (el) { const dt = el.querySelector('details'); if (dt) dt.open = true; el.scrollIntoView({ behavior: 'smooth', block: 'start' }); }
+      }));
+
+      body.querySelectorAll('button[data-res-done]').forEach((b) => b.addEventListener('click', async () => {
+        const rid = b.dataset.resDone;
+        const nextDone = b.dataset.resState !== '1';
+        const card = b.closest('.res-card');
+        if (card) card.querySelectorAll('.res-done-err').forEach((el) => el.remove());
+        b.disabled = true;
+        try {
+          await api.setResourceDone(state.studentId, rid, nextDone, tr ? tr.track_id : null);
+          window.dispatchEvent(new CustomEvent('ebuddy:plan-updated'));
+          await load();
+        } catch (err) {
+          b.disabled = false;
+          const errHtml = `<div class="res-done-err" style="margin-top:6px;">${errorBox(err)}</div>`;
+          if (card) card.insertAdjacentHTML('beforeend', errHtml);
+          else b.insertAdjacentHTML('afterend', errHtml);
+        }
       }));
 
       body.querySelectorAll('[data-optin]').forEach((b) => b.addEventListener('click', async () => {
