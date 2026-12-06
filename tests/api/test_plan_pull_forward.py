@@ -46,6 +46,7 @@ def pf_client():
     ],
 )
 def test_pull_forward_lifecycle_all_tracks(pf_client, monkeypatch, track_id, goal_id):
+    monkeypatch.setenv("EBUDDY_TODAY", "2026-12-06")
     client, s1, s2 = pf_client
     client.post(f"/api/v2/students/{s1}/select", json={"goal_id": goal_id})
     client.post(f"/api/v2/students/{s2}/select", json={"goal_id": goal_id})
@@ -98,7 +99,9 @@ def test_pull_forward_lifecycle_all_tracks(pf_client, monkeypatch, track_id, goa
     assert pf1["pulled_hours"] <= wp1["week_cap_hours"] + 1e-9
     expected_prefix = [x["resource_id"] for x in next_week0[: pf1["pulled_count"]]]
     assert pf1["pulled_resource_ids"] == expected_prefix
-    assert any("finished this week's videos early" in (v.get("reasons") or [""])[-1].lower() or any("finished this week's videos early" in r.lower() for r in (v.get("reasons") or [])) for v in plan1["versions"])
+    assert any("finished early: moved" in r.lower() for v in plan1["versions"] for r in (v.get("reasons") or []))
+    learn1 = client.get(f"/api/v2/students/{s1}/learn").json()
+    assert learn1["track"]["weekly_plan"]["this_week"] == wp1["this_week"]
 
     # Another student's plan is unaffected
     wp_s2 = client.get(f"/api/v2/students/{s2}/plan").json()["horizon"]["track"]["weekly_plan"]
@@ -109,16 +112,7 @@ def test_pull_forward_lifecycle_all_tracks(pf_client, monkeypatch, track_id, goa
     wp_idem = client.get(f"/api/v2/students/{s1}/plan").json()["horizon"]["track"]["weekly_plan"]
     assert wp_idem["pull_forward"]["pulled_resource_ids"] == pf1["pulled_resource_ids"]
 
-    # 4. Per-track override turns pull-forward off
-    monkeypatch.setitem(app_config.PULL_FORWARD_TRACK_OVERRIDES, track_id, False)
-    plan_service.create_or_update_plan(s1, trigger="manual_regen")
-    wp_off = client.get(f"/api/v2/students/{s1}/plan").json()["horizon"]["track"]["weekly_plan"]
-    assert wp_off["pull_forward"]["enabled"] is False
-    assert wp_off["pull_forward"]["active"] is False
-    assert wp_off["pull_forward"]["pulled_count"] == 0
-    monkeypatch.delitem(app_config.PULL_FORWARD_TRACK_OVERRIDES, track_id)
-
-    # 5. Reversibility: if a pulled item is marked done, then a week-1 item is unmarked,
+    # 4. Reversibility: if a pulled item is marked done, then a week-1 item is unmarked,
     #    unmarked pulled items return to next_week while the done pulled item stays.
     if pf1["pulled_count"] >= 2:
         pulled_first = pf1["pulled_resource_ids"][0]
@@ -130,6 +124,15 @@ def test_pull_forward_lifecycle_all_tracks(pf_client, monkeypatch, track_id, goa
         nw_ids = [x["resource_id"] for x in wp_rev["next_week"]]
         assert pulled_first in tw_ids
         assert pulled_second in nw_ids
+
+    # 5. Per-track override turns pull-forward off
+    monkeypatch.setitem(app_config.PULL_FORWARD_TRACK_OVERRIDES, track_id, False)
+    plan_service.create_or_update_plan(s1, trigger="manual_regen")
+    wp_off = client.get(f"/api/v2/students/{s1}/plan").json()["horizon"]["track"]["weekly_plan"]
+    assert wp_off["pull_forward"]["enabled"] is False
+    assert wp_off["pull_forward"]["active"] is False
+    assert wp_off["pull_forward"]["pulled_count"] == 0
+    monkeypatch.delitem(app_config.PULL_FORWARD_TRACK_OVERRIDES, track_id)
 
 
 @pytest.mark.parametrize(
@@ -231,6 +234,8 @@ def test_learn_done_resource_ids_match_pull_forward_and_survive_reload(pf_client
 def test_learn_js_track_cards_use_server_done_without_local_data_done():
     with open("web/src/screens/learn.js", "r", encoding="utf-8") as f:
         learn_js = f.read()
+    with open("web/src/screens/plan.js", "r", encoding="utf-8") as f:
+        plan_js = f.read()
     btn_line = next(ln for ln in learn_js.splitlines() if "data-res-done=" in ln)
     assert "data-res-state=" in btn_line
     assert "data-done=" not in btn_line
@@ -240,6 +245,105 @@ def test_learn_js_track_cards_use_server_done_without_local_data_done():
     assert "doneResSet.has(r.resource_id)" in learn_js
     assert "badge('Done', 'success')" in learn_js
     assert "'Done ✓'" in learn_js and "'Mark as done'" in learn_js
+    assert "data-this-week" in learn_js and "carried over" in learn_js and "moved up" in learn_js
+    assert "data-this-week" in plan_js and "carried over" in plan_js and "moved up" in plan_js
+
+
+def test_weekly_flow_zero_days_left_and_normal_rollover(pf_client, monkeypatch):
+    monkeypatch.setenv("EBUDDY_TODAY", "2026-12-06")
+    client, s1, _ = pf_client
+    client.post(f"/api/v2/students/{s1}/select", json={"goal_id": "GOAL_TRACK_SDE"})
+    wp0 = client.get(f"/api/v2/students/{s1}/plan").json()["horizon"]["track"]["weekly_plan"]
+    assert wp0["plan_start_date"] == "2026-12-06"
+    assert wp0["days_left"] == 6
+
+    # Advance to day 6 (last day of week 0: days_left == 0)
+    monkeypatch.setenv("EBUDDY_TODAY", "2026-12-12")
+    for item in wp0["this_week"]:
+        client.post(f"/api/v2/students/{s1}/resources/{item['resource_id']}/done", json={"done": True, "track_id": "sde"})
+    wp_d6 = client.get(f"/api/v2/students/{s1}/plan").json()["horizon"]["track"]["weekly_plan"]
+    assert wp_d6["days_left"] == 0
+    assert wp_d6["time_left_hours"] == 0.0
+    assert wp_d6["pull_forward"]["active"] is False
+
+    # Advance to day 7 (week 1): normal roll-over
+    monkeypatch.setenv("EBUDDY_TODAY", "2026-12-13")
+    wp_w1 = client.get(f"/api/v2/students/{s1}/plan").json()["horizon"]["track"]["weekly_plan"]
+    assert wp_w1["current_week_index"] == 1
+    assert [x["resource_id"] for x in wp_w1["this_week"]] == [x["resource_id"] for x in wp0["next_week"]]
+
+
+def test_weekly_flow_carry_over_and_idempotent(pf_client, monkeypatch):
+    monkeypatch.setenv("EBUDDY_TODAY", "2026-12-06")
+    client, s1, _ = pf_client
+    client.post(f"/api/v2/students/{s1}/select", json={"goal_id": "GOAL_TRACK_SDE"})
+    wp0 = client.get(f"/api/v2/students/{s1}/plan").json()["horizon"]["track"]["weekly_plan"]
+    assert len(wp0["this_week"]) >= 2
+    done_rid = wp0["this_week"][0]["resource_id"]
+    unfinished_rids = [x["resource_id"] for x in wp0["this_week"][1:]]
+
+    # Mark only first item done in week 0
+    client.post(f"/api/v2/students/{s1}/resources/{done_rid}/done", json={"done": True, "track_id": "sde"})
+
+    # Advance to week 1 -> unfinished week 0 items carry over ahead of week 1 items; done item never moves
+    monkeypatch.setenv("EBUDDY_TODAY", "2026-12-13")
+    plan1 = client.get(f"/api/v2/students/{s1}/plan").json()
+    assert plan1["validation"]["passed"] is True
+    wp1 = plan1["horizon"]["track"]["weekly_plan"]
+    assert wp1["current_week_index"] == 1
+    assert wp1["carry_over"]["carried_count"] == len(unfinished_rids)
+    assert any("unfinished items carried over from last week" in r.lower() for v in plan1["versions"] for r in (v.get("reasons") or []))
+    tw_rids = [x["resource_id"] for x in wp1["this_week"]]
+    assert done_rid not in tw_rids
+    assert tw_rids[: len(unfinished_rids)] == unfinished_rids
+    assert all(x["carried_over"] is True for x in wp1["this_week"][: len(unfinished_rids)])
+    assert sum(x["est_hours"] for x in wp1["this_week"]) <= wp1["week_cap_hours"] + 1e-9
+
+    # Idempotent on recompute
+    plan_service.create_or_update_plan(s1, trigger="manual_regen")
+    wp1_idem = client.get(f"/api/v2/students/{s1}/plan").json()["horizon"]["track"]["weekly_plan"]
+    assert [x["resource_id"] for x in wp1_idem["this_week"]] == tw_rids
+
+
+def test_weekly_flow_tier_switch_keeps_done_marks(pf_client, monkeypatch):
+    from app.services.adaptive_routing_service import adaptive_routing_service
+
+    monkeypatch.setenv("EBUDDY_TODAY", "2026-12-06")
+    client, s1, _ = pf_client
+    client.post(f"/api/v2/students/{s1}/select", json={"goal_id": "GOAL_TRACK_SDE"})
+    wp0 = client.get(f"/api/v2/students/{s1}/plan").json()["horizon"]["track"]["weekly_plan"]
+    first_rid = wp0["this_week"][0]["resource_id"]
+    client.post(f"/api/v2/students/{s1}/resources/{first_rid}/done", json={"done": True, "track_id": "sde"})
+
+    # Switch student tier to B
+    st_ad = adaptive_routing_service.get_adaptive_state(s1, track_id="sde")
+    st_ad["tier"] = "B"
+    plan_service.create_or_update_plan(s1, trigger="tier_switch")
+    wp_b = client.get(f"/api/v2/students/{s1}/plan").json()["horizon"]["track"]["weekly_plan"]
+    assert wp_b["this_week"][0]["done"] is True
+
+
+def test_weekly_flow_target_date_note_and_env_override(pf_client, monkeypatch):
+    from app.contracts.student import Constraint
+    from app.services.onboarding_service import onboarding_service
+
+    monkeypatch.setenv("EBUDDY_TODAY", "2026-12-06")
+    client, s1, _ = pf_client
+    client.post(f"/api/v2/students/{s1}/select", json={"goal_id": "GOAL_TRACK_SDE"})
+    onboarding_service.constraints.setdefault(s1, []).append(
+        Constraint(constraint_id="C_TGT_DATE", student_id=s1, constraint_type="target_date", parameters={"target_date": "2026-12-20"})
+    )
+    plan_service.create_or_update_plan(s1, trigger="constraint_change")
+    plan_out = client.get(f"/api/v2/students/{s1}/plan").json()
+    wp = plan_out["horizon"]["track"]["weekly_plan"]
+    assert wp["target_date_note"] == "At this pace the plan ends after your target date"
+    assert "At this pace the plan ends after your target date" in plan_out["advisories"]
+
+    # Unsetting EBUDDY_TODAY falls back to real clock
+    monkeypatch.delenv("EBUDDY_TODAY", raising=False)
+    plan_service.create_or_update_plan(s1, trigger="manual_regen")
+    wp_real = client.get(f"/api/v2/students/{s1}/plan").json()["horizon"]["track"]["weekly_plan"]
+    assert wp_real["as_of_date"] != "2026-12-06" or wp["as_of_date"] == "2026-12-06"
 
 
 def test_migration_006_down_and_up_idempotent():

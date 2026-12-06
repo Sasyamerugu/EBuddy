@@ -251,6 +251,13 @@ The 75 profiles (41 EE, 34 MME, years 1 to 4) are written by `scripts/generate_7
 - `make reset`, or Admin → System → Reset (type RESET), restores the seed; see **Admin console** for what it undoes.
 - Diagnostic sessions in progress, MBA sessions and Core-to-Core mentor reviews are held in memory and reset when the server restarts (see `docs/KNOWN_LIMITATIONS.md`).
 
+### Weekly plan flow (pull-forward & carry-over)
+
+- **Weeks & time left:** Weeks are counted in 7-day blocks (`WEEKLY_FLOW_DAYS_PER_WEEK` in `app/config.py`) from `plan_start_date` stored in `plan.horizon.track.weekly_plan`. Days left in the current week is `6 - (days_elapsed % 7)` (`6..0`), and `time_left_hours = weekly_cap * days_left / 7`.
+- **Pull-forward:** When every item in the current week is marked done in `student_resource_done` (matched at step level across tiers) and `time_left_hours > 0`, next week's items are pulled forward in order up to `time_left_hours` (always at least the first next item). Unmarking a current-week item returns unmarked pulled items; done items never move back. With 0 days left, normal week roll-over applies.
+- **Carry-over & revision freeze:** On plan recompute (plan/learn load, mark/unmark, test submit), unfinished items from past weeks move to the current week ahead of its other items and shift later items within `weekly_cap` (items larger than the cap take their own week). If shifting pushes `plan_end_date` past the target/exam date, `"At this pace the plan ends after your target date"` is shown. Active `relearn` revisions freeze moves until released.
+- **Config & override:** All weekly-flow settings live in `app/config.py` (`PULL_FORWARD_*`, `WEEKLY_FLOW_*`). Set `EBUDDY_TODAY=YYYY-MM-DD` (via `app/core/clock.py`) to test week boundaries; unset it to use the real clock.
+
 ---
 
 ## 8. Tests and verification

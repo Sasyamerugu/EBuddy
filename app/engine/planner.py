@@ -1505,7 +1505,7 @@ class Planner(IPlanner):
             ]
             cur_base_done = bool(non_pulled_cur) and all(x["done"] for x in non_pulled_cur)
             returned_any = False
-            if not cur_base_done and prev_pulled_keys:
+            if (not cur_base_done or not pf_enabled) and prev_pulled_keys:
                 for x in ordered_res:
                     if x["step_key"] in prev_pulled_keys and not x["done"]:
                         assignments[x["step_key"]] = current_week_idx + 1
@@ -1536,29 +1536,27 @@ class Planner(IPlanner):
 
         # 4. Pull-forward: when all items in current_week are done and time_left > 0
         this_week_all = [x for x in ordered_res if assignments.get(x["step_key"]) == current_week_idx and not x["on_hold"]]
+        kept_pulled = [x for x in this_week_all if x["step_key"] in prev_pulled_keys] if (pf_enabled and not blocked_by_revision) else []
         week1_finished = bool(this_week_all) and all(x["done"] for x in this_week_all)
-        pulled_items: List[Dict[str, Any]] = []
+        pulled_items: List[Dict[str, Any]] = list(kept_pulled)
         if pf_enabled and not blocked_by_revision:
             if week1_finished and days_left > 0 and time_left > 0:
                 future_unfinished = [
                     x for x in ordered_res
-                    if assignments.get(x["step_key"], 0) > current_week_idx and not x["done"] and not x["on_hold"]
+                    if assignments.get(x["step_key"]) == current_week_idx + 1 and not x["done"] and not x["on_hold"]
                 ]
-                pf_hrs = 0.0
+                pf_hrs = sum(x["est_hours"] for x in kept_pulled)
+                newly_pulled = []
                 for idx_f, cand in enumerate(future_unfinished):
-                    if idx_f == 0 or pf_hrs + cand["est_hours"] <= time_left + 1e-9:
-                        pulled_items.append(cand)
+                    if (idx_f == 0 and not kept_pulled) or pf_hrs + cand["est_hours"] <= time_left + 1e-9:
+                        newly_pulled.append(cand)
                         pf_hrs += cand["est_hours"]
                     else:
                         break
-                for px in pulled_items:
+                for px in newly_pulled:
                     assignments[px["step_key"]] = current_week_idx
-                pulled_keys = {px["step_key"] for px in pulled_items}
-            else:
-                pulled_keys = {
-                    k for k in prev_pulled_keys
-                    if assignments.get(k) == current_week_idx and any(x["step_key"] == k and x["done"] for x in this_week_all)
-                }
+                pulled_items.extend(newly_pulled)
+            pulled_keys = {px["step_key"] for px in pulled_items}
 
         this_week_items = [x for x in ordered_res if assignments.get(x["step_key"]) == current_week_idx and not x["on_hold"]]
         base_hours = round(sum(x["est_hours"] for x in this_week_items if x["step_key"] not in pulled_keys), 1)
@@ -1584,9 +1582,10 @@ class Planner(IPlanner):
                 existing_item_ids.add(pf_item_id)
 
         pulled_hours = round(sum(x["est_hours"] for x in pulled_items), 1)
+        pf_active = bool(pulled_items) and (week1_finished or bool(kept_pulled))
         pf_reason = (
             f"Finished early: moved {len(pulled_items)} items up from next week"
-            if (week1_finished and pulled_items) else None
+            if pf_active else None
         )
         co_reason = (
             f"{carried_over_count} unfinished items carried over from last week"
@@ -1649,7 +1648,7 @@ class Planner(IPlanner):
             },
             "pull_forward": {
                 "enabled": pf_enabled,
-                "active": bool(week1_finished and pulled_items),
+                "active": pf_active,
                 "blocked_by_revision": blocked_by_revision,
                 "pulled_count": len(pulled_items),
                 "pulled_hours": pulled_hours,

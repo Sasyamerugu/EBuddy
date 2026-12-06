@@ -392,7 +392,7 @@ class PlanService:
             for c in constraints:
                 ctype = (getattr(c, "constraint_type", "") or "").lower()
                 if ctype in ("target_date", "exam_date", "deadline"):
-                    params = getattr(c, "params", None) or {}
+                    params = getattr(c, "parameters", None) or getattr(c, "params", None) or {}
                     t_val = params.get("target_date") or params.get("exam_date") or params.get("date") or getattr(c, "value", None)
                     if t_val:
                         adaptive_ctx["target_date"] = str(t_val)
