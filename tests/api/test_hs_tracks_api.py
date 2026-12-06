@@ -73,11 +73,13 @@ def test_track_loads_plan_validates_and_tier_a_default(tid, goal_id, prefix):
 
     r_state = client.get(f"/api/v2/students/{sid}/adaptive-state?track_id={tid}")
     assert r_state.status_code == 200
+    assert r_state.json()["is_tiered"] is True
     assert r_state.json()["tier"] == "A"
     assert set(r_state.json()["enabled_offer_kinds"]) == {"relearn", "switch", "return"}
 
     r_learn = client.get(f"/api/v2/students/{sid}/learn")
     assert r_learn.status_code == 200
+    assert r_learn.json()["track"]["tier"] == "A"
     res_list = r_learn.json()["track"]["current_phase"]["resources"]
     assert res_list and all(r["tier"] == "A" for r in res_list)
 
