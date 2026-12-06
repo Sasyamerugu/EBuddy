@@ -8,6 +8,8 @@ import os
 import csv
 import re
 
+ROMAN_SEMESTER = {"III": 3, "IV": 4, "V": 5, "VI": 6, "VII": 7, "VIII": 8}
+
 DATA_RAW_MME = os.path.join("data", "raw", "mme")
 DATA_SEED_KB = os.path.join("data", "seed", "kb")
 
@@ -431,19 +433,9 @@ def run():
                     existing_aliases[alias_clash_key] = effective_code
 
             # Semester offering
-            sem_nums = []
-            if "Sem III" in sem_str and "IV" not in sem_str:
-                sem_nums = [3]
-            elif "Sem IV" in sem_str and "VI" not in sem_str:
-                sem_nums = [4]
-            elif "Sem V" in sem_str:
-                sem_nums = [5]
-            elif "Sem VI" in sem_str:
-                sem_nums = [6]
-            elif "Sem VII" in sem_str and "VIII" not in sem_str:
-                sem_nums = [7]
-            elif "Sem VIII" in sem_str:
-                sem_nums = [8]
+            # Match the whole numeral: a substring test ("Sem V" in "Sem VIII") filed Sem VI-VIII courses under Sem V.
+            m = re.search(r"\bSem\s+(VIII|VII|VI|IV|V|III)\b", sem_str)
+            sem_nums = [ROMAN_SEMESTER[m.group(1)]] if m else []
 
             for snum in sem_nums:
                 parity = "odd" if snum % 2 == 1 else "even"

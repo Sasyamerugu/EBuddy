@@ -5,6 +5,7 @@ links, events and questions are read from the knowledge base and are never gener
 """
 import os
 import csv
+import re
 from datetime import datetime, timezone
 from typing import Any, Dict, List, Optional
 from fastapi import APIRouter, HTTPException
@@ -16,6 +17,8 @@ from app.services.onboarding_service import onboarding_service
 from app.services.diagnostic_service import diagnostic_service
 from app.services.plan_service import plan_service
 from app.services.mastery_service import mastery_service
+from app.services.adaptive_routing_service import adaptive_routing_service
+from app.services.video_test_service import video_test_service
 from app.engine.skill_state import reliability_tier_for, TIER_WEIGHTS, SOURCE_WEIGHTS
 from app.db import persistence
 from app.api.validation import validate_new_profile, resolve_course_codes
@@ -343,6 +346,7 @@ def get_plan(student_id: str):
         "plan_diff": plan.plan_diff.model_dump() if plan.plan_diff else None,
         "what_changed_and_why": plan.what_changed_and_why, "mismatch_warning": plan.mismatch_warning,
         "conflict_flag": plan.conflict_flag, "evidence_summary": plan.evidence_summary, "horizon": plan.horizon,
+        "adaptive_state": _sde_adaptive_context(student_id, goal.goal_id)[0],
         "advisories": plan.advisories, "proposals": plan.optional_overload_proposals,
         "versions": plan_service.version_log.get(student_id, []),
         "persona_milestones": pkg.milestones if pkg else [], "official_pointers": pointers,
@@ -401,6 +405,173 @@ def replan(student_id: str):
     return {"version": res["version"], "what_changed_and_why": res["what_changed_and_why"], "validation": res["validation"]}
 
 
+def _sde_adaptive_context(student_id: str, goal_id: str) -> tuple[Optional[Dict[str, Any]], Dict[int, str]]:
+    """Return (adaptive_state, completed_tiers_by_step) for SDE goal students, else (None, {})."""
+    tid = track_repo.track_id_for_goal(goal_id)
+    if tid != "sde":
+        return None, {}
+    atts = video_test_service.get_student_attempts_snapshot(student_id)
+    state = adaptive_routing_service.get_adaptive_state(student_id, submitted_attempts=atts)
+    tests = video_test_service.list_tests_for_student(student_id, domain="sde")
+    completed = {
+        int(t["step_number"]): (t.get("latest_submitted_tier") or "A")
+        for t in tests
+        if t.get("step_number") is not None and (t.get("attempt_count") or 0) > 0
+    }
+    return state, completed
+
+
+def _select_phase_resources_per_step(
+    resources: List[Dict[str, Any]],
+    track_id: str,
+    tier: str = "A",
+    completed_tiers_by_step: Optional[Dict[int, str]] = None,
+    active_revision: Optional[Dict[str, Any]] = None,
+) -> List[Dict[str, Any]]:
+    """
+    For tiered tracks (e.g. SDE), select ONE resource per step:
+    - Steps that already have a submitted test attempt keep their submitted tier (so Completed status holds).
+    - Upcoming steps select the student's active tier ('A' | 'B' | 'C'), falling back to Tier A / first row.
+    Non-tiered tracks (DA, AI/ML) retain up to 9 phase resources unchanged.
+    """
+    if not resources:
+        return []
+    is_tiered = track_id == "sde" or any((r.get("tier") or "") in ("A", "B", "C") for r in resources)
+    if not is_tiered:
+        return list(resources[:9])
+    completed_map = completed_tiers_by_step or {}
+    rev_step = int(active_revision["step_number"]) if active_revision and active_revision.get("step_number") is not None else None
+    weak_subs = list(active_revision.get("weak_subtopics") or []) if active_revision else []
+
+    groups: Dict[str, List[Dict[str, Any]]] = {}
+    step_by_key: Dict[str, Optional[int]] = {}
+    order: List[str] = []
+    for r in resources:
+        rid = str(r.get("resource_id") or "")
+        m = re.match(r"^(SDE-R(\d+))[A-Z]$", rid)
+        key = m.group(1) if m else (r.get("topic") or rid or str(len(order)))
+        step_num = int(m.group(2)) if m else None
+        if key not in groups:
+            groups[key] = []
+            step_by_key[key] = step_num
+            order.append(key)
+        groups[key].append(r)
+
+    selected: List[Dict[str, Any]] = []
+    for key in order:
+        cands = groups[key]
+        step_num = step_by_key[key]
+        target_tier = completed_map.get(step_num, tier) if step_num is not None else tier
+        chosen = (
+            next((r for r in cands if (r.get("tier") or "") == target_tier), None)
+            or next((r for r in cands if (r.get("tier") or "") in ("A", "primary", "Code-First")), None)
+            or cands[0]
+        )
+        row = dict(chosen)
+        if step_num is not None:
+            row["step_number"] = step_num
+            row["revision_active"] = bool(rev_step is not None and step_num == rev_step)
+            row["on_hold"] = bool(rev_step is not None and step_num > rev_step)
+            if row["revision_active"]:
+                row["weak_subtopics"] = weak_subs
+        selected.append(row)
+    return selected
+
+
+def _goal_skill_resources(student_id: str, goal, plan) -> List[Dict[str, Any]]:
+    """
+    Resources for each skill the goal needs, weakest first. Every link is a knowledge-base row: a resource tagged with
+    the skill, or one linked to a course that teaches the skill (course_skill -> resource_course). Courses in the
+    student's own plan come first, earlier semesters before later ones. Every resource the KB links is listed, none is
+    capped; one that serves several goal skills appears under each, tagged with the others (also_for). Nothing is added
+    that the KB does not hold.
+    """
+    planner = plan_service.planner
+    repo = planner.resource_repo
+    try:
+        m = mastery_service.check_mastery(student_id)
+        skills = list(((m.get("proficiency") or m.get("demonstrated_proficiency") or {}).get("skills")) or [])
+    except Exception:
+        skills = []
+    if not skills:
+        skills = [{"skill_id": r.skill_id, "skill_name": planner.skill_names.get(r.skill_id, r.skill_id), "status": "no_evidence",
+                   "required_level": r.required_level, "estimated_level": 0.0} for r in plan_service.requirements_for(goal.goal_id)]
+    proven = lambda s: s.get("status") == "demonstrated"
+    skills.sort(key=lambda s: (proven(s), -((s.get("required_level") or 0) - (s.get("estimated_level") or 0))))
+
+    plan_sem = {}
+    for it in plan.items:
+        if it.course_id and it.item_type == "course":
+            plan_sem.setdefault(it.course_id, it.semester_number or 99)
+    # the goal's curated track: each phase names the KB skills it builds, so its resources count for those skills
+    track_by_skill: Dict[str, List[tuple]] = {}
+    tid = track_repo.track_id_for_goal(goal.goal_id)
+    if tid:
+        for x in (track_repo.get(tid).get("phases") or []):
+            ph = track_repo.phase(tid, x["phase_id"])
+            for sk in ph.get("kb_skills", []):
+                track_by_skill.setdefault(sk["skill_id"], []).extend((r, ph) for r in ph["resources"])
+    # UPSC and startup roadmaps: each curated row names its target skill
+    persona_by_skill: Dict[str, List[Dict[str, Any]]] = {}
+    pkg = persona_registry.for_goal(goal.goal_id)
+    if pkg:
+        for r in _persona_resources(pkg.spec.persona_id):
+            persona_by_skill.setdefault((r.get("target_skill") or "").strip(), []).append(r)
+    out = []
+    for s in skills:
+        sid = s["skill_id"]
+        picks: List[tuple] = [(r, None) for r in repo.get_resources_for_skill(sid)]
+        courses = sorted(planner.skill_courses.get(sid, []), key=lambda c: (c not in plan_sem, plan_sem.get(c, 99), c))
+        for cid in courses:
+            picks.extend((r, cid) for r in repo.get_resources_for_course(cid))
+        rows = []
+        seen: set = set()
+        for r, ph in track_by_skill.get(sid, []):
+            key = r.get("resource_id") or r.get("url")
+            if not r.get("url") or key in seen:
+                continue
+            seen.add(key)
+            tier = r.get("tier") or ""
+            rows.append({"resource_id": key, "title": r.get("title"), "provider": r.get("provider"), "url": r.get("url"),
+                         "media_type": r.get("type") or r.get("format"), "coverage_status": None, "link_verified": None,
+                         "via_course_id": None, "via_course_title": None, "via_display_code": None,
+                         "via_track_phase": f"Track phase {ph['order']}: {ph['name']}",
+                         "tier": tier or None, "in_your_plan": False, "plan_semester": None})
+        for r in persona_by_skill.get(sid, []):
+            key = r.get("resource_id") or r.get("title")
+            if key in seen:
+                continue
+            seen.add(key)
+            ok = (r.get("verified") or "").upper() == "TRUE"
+            rows.append({"resource_id": key, "title": r.get("title"), "provider": r.get("provider"), "url": r.get("url") if ok else None,
+                         "media_type": r.get("type"), "coverage_status": None, "link_verified": ok, "verified": ok,
+                         "via_course_id": None, "via_course_title": None, "via_display_code": None,
+                         "via_track_phase": "Startup roadmap" if pkg.spec.persona_id == "student_startup" else "UPSC roadmap",
+                         "tier": None, "in_your_plan": False, "plan_semester": None})
+        for r, cid in picks:
+            if r.resource_id in seen or not r.url:
+                continue
+            seen.add(r.resource_id)
+            info = planner.course_info.get(cid, {}) if cid else {}
+            rows.append({"resource_id": r.resource_id, "title": r.title, "provider": r.provider, "url": r.url,
+                         "media_type": r.media_type, "coverage_status": r.coverage_status, "link_verified": r.link_verified,
+                         "via_course_id": cid, "via_course_title": info.get("title") or None,
+                         "via_display_code": course_notes.display_code(cid) if cid else None,
+                         "in_your_plan": bool(cid and cid in plan_sem), "plan_semester": plan_sem.get(cid) if cid else None})
+        out.append({"skill_id": sid, "skill_name": s.get("skill_name") or planner.skill_names.get(sid, sid),
+                    "status": s.get("status"), "required_level": s.get("required_level"),
+                    "estimated_level": s.get("estimated_level"), "resources": rows})
+    # tag a resource that also serves other goal skills, so the student sees one link covers several
+    where: Dict[str, List[str]] = {}
+    for g in out:
+        for r in g["resources"]:
+            where.setdefault(r["resource_id"], []).append(g["skill_name"])
+    for g in out:
+        for r in g["resources"]:
+            r["also_for"] = [n for n in where[r["resource_id"]] if n != g["skill_name"]]
+    return out
+
+
 @router.get("/students/{student_id}/learn")
 def learn(student_id: str):
     st = _need(student_id)
@@ -425,6 +596,7 @@ def learn(student_id: str):
     remediation = [it.model_dump() for it in plan.items if it.item_type == "remediation"]
     track_block = None
     tid = track_repo.track_id_for_goal(goal.goal_id)
+    adaptive_state, completed_steps = _sde_adaptive_context(student_id, goal.goal_id)
     if tid:
         tr = (plan.horizon or {}).get("track") or {}
         statuses = tr.get("phase_status", [])
@@ -435,12 +607,32 @@ def learn(student_id: str):
         qs = track_repo.questions(tid)
         skills_needed = [s["skill_id"] for s in (ph or {}).get("kb_skills", [])]
         qs_now = [q for q in qs if q["question_type"] == "mcq" and (not skills_needed or q["kb_skill_id"] in skills_needed)][:5]
+        active_tier = (adaptive_state or {}).get("tier", "A")
+        active_rev = (adaptive_state or {}).get("active_revision")
+        picked = _select_phase_resources_per_step(ph["resources"], tid, tier=active_tier, completed_tiers_by_step=completed_steps, active_revision=active_rev) if ph else []
+        picked_ids = {r.get("resource_id") or r.get("url") for r in picked}
+        # the phase's other rows: the same steps at the other levels (tiered tracks) or past the first nine
+        other_res = [dict(r) for r in (ph["resources"] if ph else []) if (r.get("resource_id") or r.get("url")) not in picked_ids]
+        nxt = None
+        if cur:
+            later = [p for p in statuses if p["status"] != "demonstrated" and p["phase_id"] != cur["phase_id"]]
+            nph = track_repo.phase(tid, later[0]["phase_id"]) if later else None
+            if nph:
+                nxt = {"phase_id": nph["phase_id"], "name": nph["name"], "order": nph["order"],
+                       "resources": _select_phase_resources_per_step(nph["resources"], tid, tier=active_tier)}
         track_block = {
             "track_id": tid, "track_name": track_repo.get(tid)["name"], "phase_status": statuses,
             "schedule": tr.get("schedule", []),
+            "next_phase": nxt,
+            "library": [{"phase_id": p["phase_id"], "name": p["name"], "order": p["order"],
+                         "status": next((x["status"] for x in statuses if x["phase_id"] == p["phase_id"]), None),
+                         "resources": [dict(r) for r in p["resources"]]}
+                        for p in sorted((track_repo.phase(tid, x["phase_id"]) for x in (track_repo.get(tid).get("phases") or [])), key=lambda p: p["order"])],
+            "tier": active_tier if tid == "sde" else None,
+            "adaptive_state": adaptive_state,
             "current_phase": ({"phase_id": ph["phase_id"], "name": ph["name"], "order": ph["order"], "objective": ph["objective"],
                                "outcome": ph["outcome"], "est_hours": ph["est_hours"], "hours_basis": ph["hours_basis"],
-                               "topics": ph["topics"], "resources": ph["resources"][:9], "checkpoints": ph["checkpoints"][:6],
+                               "topics": ph["topics"], "resources": picked, "other_resources": other_res, "checkpoints": ph["checkpoints"][:6],
                                "projects": ph["projects"], "pass_threshold_pct": ph["pass_threshold_pct"]} if ph else None),
             "practice_questions": [{"question_id": q["question_id"], "skill": q["track_skill_name"], "kb_skill_id": q["kb_skill_id"],
                                     "difficulty_num": q["difficulty_num"], "stem": q["stem"], "options": sorted(q["options"])} for q in qs_now],
@@ -480,7 +672,8 @@ def learn(student_id: str):
             "advisories": pkg.policy.get_advisories(st),
         }
     return {"student_id": student_id, "goal_name": goal.name, "current_semester": st.current_semester, "courses": course_cards,
-            "remediation": remediation, "track": track_block, "persona": persona_block,
+            "remediation": remediation, "track": track_block, "persona": persona_block, "adaptive_state": adaptive_state,
+            "goal_skill_resources": _goal_skill_resources(student_id, goal, plan),
             "disclaimer": "Every link comes from a knowledge-base row. Links have not been checked automatically yet unless marked as checked."}
 
 
@@ -599,11 +792,14 @@ def progress(student_id: str):
     _need(student_id)
     plan_service.get_or_create(student_id)
     m = mastery_service.check_mastery(student_id)
+    goal = onboarding_service.goals[student_id]
+    adaptive_state, _ = _sde_adaptive_context(student_id, goal.goal_id)
     names = plan_service.planner.skill_names
     ev = sorted(diagnostic_service.evidence_ledger.get(student_id, []), key=lambda e: e.recorded_at, reverse=True)
     return {
         **m,
-        "goal_name": onboarding_service.goals[student_id].name,
+        "goal_name": goal.name,
+        "adaptive_state": adaptive_state,
         "evidence_weights": {"tier_weights": TIER_WEIGHTS, "source_weights": SOURCE_WEIGHTS},
         "evidence": [{"evidence_id": e.evidence_id, "skill_id": e.skill_id, "skill_name": names.get(e.skill_id, e.skill_id),
                       "source_type": e.source_type, "score": e.score, "reliability_tier": e.reliability_tier or reliability_tier_for(e.source_type),

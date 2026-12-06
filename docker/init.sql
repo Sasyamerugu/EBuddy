@@ -1740,6 +1740,7 @@ CREATE TABLE IF NOT EXISTS kb.mcq_question (
     verification_method VARCHAR(80),
     sub_topic VARCHAR(160),
     language_tag VARCHAR(30) DEFAULT 'agnostic',
+    question_type VARCHAR(20) NOT NULL DEFAULT 'unknown' CHECK (question_type IN ('conceptual', 'applied', 'unknown')),
     is_active BOOLEAN NOT NULL DEFAULT TRUE,
     created_at TIMESTAMP WITH TIME ZONE DEFAULT CURRENT_TIMESTAMP
 );
@@ -1836,6 +1837,10 @@ CREATE TABLE IF NOT EXISTS student.video_test_attempt (
     question_order JSONB NOT NULL DEFAULT '[]',
     option_orders JSONB NOT NULL DEFAULT '{}',
     score_percentage NUMERIC(5, 2),
+    conceptual_pct NUMERIC(5, 2),
+    applied_pct NUMERIC(5, 2),
+    conceptual_n INT NOT NULL DEFAULT 0,
+    applied_n INT NOT NULL DEFAULT 0,
     correct_count INT NOT NULL DEFAULT 0,
     incorrect_count INT NOT NULL DEFAULT 0,
     unattempted_count INT NOT NULL DEFAULT 0,
@@ -1860,3 +1865,34 @@ CREATE TABLE IF NOT EXISTS student.video_test_attempt_answer (
 );
 
 CREATE INDEX IF NOT EXISTS idx_student_attempt_answer_attempt ON student.video_test_attempt_answer (attempt_id);
+
+CREATE TABLE IF NOT EXISTS student.student_tier (
+    student_id VARCHAR(100) PRIMARY KEY REFERENCES student.student(student_id) ON DELETE CASCADE,
+    tier VARCHAR(5) NOT NULL DEFAULT 'A' CHECK (tier IN ('A', 'B', 'C')),
+    streak_reset_at TIMESTAMP WITH TIME ZONE,
+    updated_at TIMESTAMP WITH TIME ZONE NOT NULL DEFAULT CURRENT_TIMESTAMP
+);
+
+CREATE TABLE IF NOT EXISTS student.student_offer (
+    offer_id VARCHAR(100) PRIMARY KEY,
+    student_id VARCHAR(100) NOT NULL REFERENCES student.student(student_id) ON DELETE CASCADE,
+    kind VARCHAR(20) NOT NULL CHECK (kind IN ('relearn', 'switch', 'return')),
+    step_number INT,
+    payload JSONB NOT NULL DEFAULT '{}',
+    status VARCHAR(20) NOT NULL DEFAULT 'pending' CHECK (status IN ('pending', 'accepted', 'declined', 'expired')),
+    source_attempt_id VARCHAR(100) REFERENCES student.video_test_attempt(attempt_id) ON DELETE SET NULL,
+    created_at TIMESTAMP WITH TIME ZONE NOT NULL DEFAULT CURRENT_TIMESTAMP,
+    resolved_at TIMESTAMP WITH TIME ZONE
+);
+
+CREATE INDEX IF NOT EXISTS idx_student_offer_student_status ON student.student_offer (student_id, status);
+
+CREATE TABLE IF NOT EXISTS student.student_revision (
+    student_id VARCHAR(100) NOT NULL REFERENCES student.student(student_id) ON DELETE CASCADE,
+    step_number INT NOT NULL,
+    status VARCHAR(20) NOT NULL DEFAULT 'active' CHECK (status IN ('active', 'done')),
+    weak_subtopics JSONB NOT NULL DEFAULT '[]',
+    source_offer_id VARCHAR(100) REFERENCES student.student_offer(offer_id) ON DELETE SET NULL,
+    updated_at TIMESTAMP WITH TIME ZONE NOT NULL DEFAULT CURRENT_TIMESTAMP,
+    PRIMARY KEY (student_id, step_number)
+);

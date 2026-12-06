@@ -50,7 +50,8 @@
     "question_id": "MCQ_SDE_0001",
     "sub_topic": "Time vs space complexity",
     "language_tag": "agnostic",
-    "copyright_holder": "Copyright (c) 2011-2025 - Ville Karavirta and Cliff Shaffer"
+    "copyright_holder": "Copyright (c) 2011-2025 - Ville Karavirta and Cliff Shaffer",
+    "question_type": "applied"
   },
   {
     "domain": "sde",
@@ -103,7 +104,8 @@
     "question_id": "MCQ_SDE_0002",
     "sub_topic": "Time vs space complexity",
     "language_tag": "agnostic",
-    "copyright_holder": "Copyright (c) 2011-2025 - Ville Karavirta and Cliff Shaffer"
+    "copyright_holder": "Copyright (c) 2011-2025 - Ville Karavirta and Cliff Shaffer",
+    "question_type": "conceptual"
   },
   {
     "domain": "sde",
@@ -156,7 +158,8 @@
     "question_id": "MCQ_SDE_0003",
     "sub_topic": "Best/worst/average case",
     "language_tag": "agnostic",
-    "copyright_holder": "Copyright (c) 2011-2025 - Ville Karavirta and Cliff Shaffer"
+    "copyright_holder": "Copyright (c) 2011-2025 - Ville Karavirta and Cliff Shaffer",
+    "question_type": "conceptual"
   },
   {
     "domain": "sde",
@@ -209,7 +212,8 @@
     "question_id": "MCQ_SDE_0004",
     "sub_topic": "Analysing loops & code snippets",
     "language_tag": "cpp",
-    "copyright_holder": "Copyright (c) 2011-2025 - Ville Karavirta and Cliff Shaffer"
+    "copyright_holder": "Copyright (c) 2011-2025 - Ville Karavirta and Cliff Shaffer",
+    "question_type": "applied"
   },
   {
     "domain": "sde",
@@ -262,7 +266,8 @@
     "question_id": "MCQ_SDE_0005",
     "sub_topic": "Analysing loops & code snippets",
     "language_tag": "cpp",
-    "copyright_holder": "Copyright (c) 2011-2025 - Ville Karavirta and Cliff Shaffer"
+    "copyright_holder": "Copyright (c) 2011-2025 - Ville Karavirta and Cliff Shaffer",
+    "question_type": "applied"
   },
   {
     "domain": "sde",
@@ -315,7 +320,8 @@
     "question_id": "MCQ_SDE_0006",
     "sub_topic": "Analysing loops & code snippets",
     "language_tag": "cpp",
-    "copyright_holder": "Copyright (c) 2011-2025 - Ville Karavirta and Cliff Shaffer"
+    "copyright_holder": "Copyright (c) 2011-2025 - Ville Karavirta and Cliff Shaffer",
+    "question_type": "applied"
   },
   {
     "domain": "sde",
@@ -368,7 +374,8 @@
     "question_id": "MCQ_SDE_0007",
     "sub_topic": "Analysing loops & code snippets",
     "language_tag": "cpp",
-    "copyright_holder": "Copyright (c) 2011-2025 - Ville Karavirta and Cliff Shaffer"
+    "copyright_holder": "Copyright (c) 2011-2025 - Ville Karavirta and Cliff Shaffer",
+    "question_type": "applied"
   },
   {
     "domain": "sde",
@@ -421,7 +428,8 @@
     "question_id": "MCQ_SDE_0008",
     "sub_topic": "Analysing loops & code snippets",
     "language_tag": "cpp",
-    "copyright_holder": "Copyright (c) 2011-2025 - Ville Karavirta and Cliff Shaffer"
+    "copyright_holder": "Copyright (c) 2011-2025 - Ville Karavirta and Cliff Shaffer",
+    "question_type": "applied"
   },
   {
     "domain": "sde",
@@ -474,7 +482,8 @@
     "question_id": "MCQ_SDE_0009",
     "sub_topic": "Analysing loops & code snippets",
     "language_tag": "cpp",
-    "copyright_holder": "Copyright (c) 2011-2025 - Ville Karavirta and Cliff Shaffer"
+    "copyright_holder": "Copyright (c) 2011-2025 - Ville Karavirta and Cliff Shaffer",
+    "question_type": "applied"
   },
   {
     "domain": "sde",
@@ -527,7 +536,8 @@
     "question_id": "MCQ_SDE_0010",
     "sub_topic": "Best/worst/average case",
     "language_tag": "agnostic",
-    "copyright_holder": "Copyright (c) 2011-2025 - Ville Karavirta and Cliff Shaffer"
+    "copyright_holder": "Copyright (c) 2011-2025 - Ville Karavirta and Cliff Shaffer",
+    "question_type": "applied"
   },
   {
     "domain": "sde",
@@ -580,7 +590,8 @@
     "question_id": "MCQ_SDE_0011",
     "sub_topic": "BST search/insert/delete",
     "language_tag": "agnostic",
-    "copyright_holder": "Copyright (c) 2011-2025 - Ville Karavirta and Cliff Shaffer"
+    "copyright_holder": "Copyright (c) 2011-2025 - Ville Karavirta and Cliff Shaffer",
+    "question_type": "conceptual"
   },
   {
     "domain": "sde",
@@ -633,7 +644,8 @@
     "question_id": "MCQ_SDE_0012",
     "sub_topic": "Validate BST & inorder properties",
     "language_tag": "agnostic",
-    "copyright_holder": "Copyright (c) 2011-2025 - Ville Karavirta and Cliff Shaffer"
+    "copyright_holder": "Copyright (c) 2011-2025 - Ville Karavirta and Cliff Shaffer",
+    "question_type": "conceptual"
   },
   {
     "domain": "sde",
@@ -686,7 +698,8 @@
     "question_id": "MCQ_SDE_0013",
     "sub_topic": "Min/max heap & heapify",
     "language_tag": "agnostic",
-    "copyright_holder": "Copyright (c) 2011-2025 - Ville Karavirta and Cliff Shaffer"
+    "copyright_holder": "Copyright (c) 2011-2025 - Ville Karavirta and Cliff Shaffer",
+    "question_type": "conceptual"
   },
   {
     "domain": "sde",
@@ -739,7 +752,8 @@
     "question_id": "MCQ_SDE_0014",
     "sub_topic": "Min/max heap & heapify",
     "language_tag": "agnostic",
-    "copyright_holder": "Copyright (c) 2011-2025 - Ville Karavirta and Cliff Shaffer"
+    "copyright_holder": "Copyright (c) 2011-2025 - Ville Karavirta and Cliff Shaffer",
+    "question_type": "applied"
   },
   {
     "domain": "sde",
@@ -792,7 +806,8 @@
     "question_id": "MCQ_SDE_0015",
     "sub_topic": "Min/max heap & heapify",
     "language_tag": "agnostic",
-    "copyright_holder": "Copyright (c) 2011-2025 - Ville Karavirta and Cliff Shaffer"
+    "copyright_holder": "Copyright (c) 2011-2025 - Ville Karavirta and Cliff Shaffer",
+    "question_type": "applied"
   },
   {
     "domain": "sde",
@@ -845,7 +860,8 @@
     "question_id": "MCQ_SDE_0016",
     "sub_topic": "Min/max heap & heapify",
     "language_tag": "agnostic",
-    "copyright_holder": "Copyright (c) 2011-2025 - Ville Karavirta and Cliff Shaffer"
+    "copyright_holder": "Copyright (c) 2011-2025 - Ville Karavirta and Cliff Shaffer",
+    "question_type": "conceptual"
   },
   {
     "domain": "sde",
@@ -898,7 +914,8 @@
     "question_id": "MCQ_SDE_0017",
     "sub_topic": "DFS/BFS tree traversals",
     "language_tag": "agnostic",
-    "copyright_holder": "Copyright (c) 2011-2025 - Ville Karavirta and Cliff Shaffer"
+    "copyright_holder": "Copyright (c) 2011-2025 - Ville Karavirta and Cliff Shaffer",
+    "question_type": "conceptual"
   },
   {
     "domain": "sde",
@@ -951,7 +968,8 @@
     "question_id": "MCQ_SDE_0018",
     "sub_topic": "Collections / STL / dicts",
     "language_tag": "agnostic",
-    "copyright_holder": "Copyright (c) 2011-2025 - Ville Karavirta and Cliff Shaffer"
+    "copyright_holder": "Copyright (c) 2011-2025 - Ville Karavirta and Cliff Shaffer",
+    "question_type": "conceptual"
   },
   {
     "domain": "sde",
@@ -1004,7 +1022,8 @@
     "question_id": "MCQ_SDE_0019",
     "sub_topic": "Collections / STL / dicts",
     "language_tag": "agnostic",
-    "copyright_holder": "Copyright (c) 2011-2025 - Ville Karavirta and Cliff Shaffer"
+    "copyright_holder": "Copyright (c) 2011-2025 - Ville Karavirta and Cliff Shaffer",
+    "question_type": "conceptual"
   },
   {
     "domain": "sde",
@@ -1057,7 +1076,8 @@
     "question_id": "MCQ_SDE_0020",
     "sub_topic": "GoF design patterns",
     "language_tag": "agnostic",
-    "copyright_holder": "Copyright (c) 2011-2025 - Ville Karavirta and Cliff Shaffer"
+    "copyright_holder": "Copyright (c) 2011-2025 - Ville Karavirta and Cliff Shaffer",
+    "question_type": "conceptual"
   },
   {
     "domain": "sde",
@@ -1110,7 +1130,8 @@
     "question_id": "MCQ_SDE_0021",
     "sub_topic": "GoF design patterns",
     "language_tag": "agnostic",
-    "copyright_holder": "Copyright (c) 2011-2025 - Ville Karavirta and Cliff Shaffer"
+    "copyright_holder": "Copyright (c) 2011-2025 - Ville Karavirta and Cliff Shaffer",
+    "question_type": "conceptual"
   },
   {
     "domain": "sde",
@@ -1163,7 +1184,8 @@
     "question_id": "MCQ_SDE_0022",
     "sub_topic": "Graph representations",
     "language_tag": "agnostic",
-    "copyright_holder": "Copyright (c) 2011-2025 - Ville Karavirta and Cliff Shaffer"
+    "copyright_holder": "Copyright (c) 2011-2025 - Ville Karavirta and Cliff Shaffer",
+    "question_type": "conceptual"
   },
   {
     "domain": "sde",
@@ -1216,7 +1238,8 @@
     "question_id": "MCQ_SDE_0023",
     "sub_topic": "Graph representations",
     "language_tag": "agnostic",
-    "copyright_holder": "Copyright (c) 2011-2025 - Ville Karavirta and Cliff Shaffer"
+    "copyright_holder": "Copyright (c) 2011-2025 - Ville Karavirta and Cliff Shaffer",
+    "question_type": "conceptual"
   },
   {
     "domain": "sde",
@@ -1269,7 +1292,8 @@
     "question_id": "MCQ_SDE_0024",
     "sub_topic": "Graph representations",
     "language_tag": "agnostic",
-    "copyright_holder": "Copyright (c) 2011-2025 - Ville Karavirta and Cliff Shaffer"
+    "copyright_holder": "Copyright (c) 2011-2025 - Ville Karavirta and Cliff Shaffer",
+    "question_type": "conceptual"
   },
   {
     "domain": "sde",
@@ -1322,7 +1346,8 @@
     "question_id": "MCQ_SDE_0025",
     "sub_topic": "Graph representations",
     "language_tag": "agnostic",
-    "copyright_holder": "Copyright (c) 2011-2025 - Ville Karavirta and Cliff Shaffer"
+    "copyright_holder": "Copyright (c) 2011-2025 - Ville Karavirta and Cliff Shaffer",
+    "question_type": "conceptual"
   },
   {
     "domain": "sde",
@@ -1375,7 +1400,8 @@
     "question_id": "MCQ_SDE_0026",
     "sub_topic": "Cycle detection & connected components",
     "language_tag": "agnostic",
-    "copyright_holder": "Copyright (c) 2011-2025 - Ville Karavirta and Cliff Shaffer"
+    "copyright_holder": "Copyright (c) 2011-2025 - Ville Karavirta and Cliff Shaffer",
+    "question_type": "conceptual"
   },
   {
     "domain": "sde",
@@ -1428,7 +1454,8 @@
     "question_id": "MCQ_SDE_0027",
     "sub_topic": "Graph representations",
     "language_tag": "agnostic",
-    "copyright_holder": "Copyright (c) 2011-2025 - Ville Karavirta and Cliff Shaffer"
+    "copyright_holder": "Copyright (c) 2011-2025 - Ville Karavirta and Cliff Shaffer",
+    "question_type": "conceptual"
   },
   {
     "domain": "sde",
@@ -1481,7 +1508,8 @@
     "question_id": "MCQ_SDE_0028",
     "sub_topic": "Graph representations",
     "language_tag": "agnostic",
-    "copyright_holder": "Copyright (c) 2011-2025 - Ville Karavirta and Cliff Shaffer"
+    "copyright_holder": "Copyright (c) 2011-2025 - Ville Karavirta and Cliff Shaffer",
+    "question_type": "conceptual"
   },
   {
     "domain": "sde",
@@ -1534,7 +1562,8 @@
     "question_id": "MCQ_SDE_0029",
     "sub_topic": "Graph representations",
     "language_tag": "agnostic",
-    "copyright_holder": "Copyright (c) 2011-2025 - Ville Karavirta and Cliff Shaffer"
+    "copyright_holder": "Copyright (c) 2011-2025 - Ville Karavirta and Cliff Shaffer",
+    "question_type": "conceptual"
   },
   {
     "domain": "sde",
@@ -1587,7 +1616,8 @@
     "question_id": "MCQ_SDE_0030",
     "sub_topic": "Cycle detection & connected components",
     "language_tag": "agnostic",
-    "copyright_holder": "Copyright (c) 2011-2025 - Ville Karavirta and Cliff Shaffer"
+    "copyright_holder": "Copyright (c) 2011-2025 - Ville Karavirta and Cliff Shaffer",
+    "question_type": "conceptual"
   },
   {
     "domain": "sde",
@@ -1640,7 +1670,8 @@
     "question_id": "MCQ_SDE_0031",
     "sub_topic": "BFS & DFS traversal",
     "language_tag": "agnostic",
-    "copyright_holder": "Copyright (c) 2011-2025 - Ville Karavirta and Cliff Shaffer"
+    "copyright_holder": "Copyright (c) 2011-2025 - Ville Karavirta and Cliff Shaffer",
+    "question_type": "conceptual"
   },
   {
     "domain": "sde",
@@ -1693,7 +1724,8 @@
     "question_id": "MCQ_SDE_0032",
     "sub_topic": "Collision handling (chaining/probing)",
     "language_tag": "agnostic",
-    "copyright_holder": "Copyright (c) 2011-2025 - Ville Karavirta and Cliff Shaffer"
+    "copyright_holder": "Copyright (c) 2011-2025 - Ville Karavirta and Cliff Shaffer",
+    "question_type": "conceptual"
   },
   {
     "domain": "sde",
@@ -1746,7 +1778,8 @@
     "question_id": "MCQ_SDE_0033",
     "sub_topic": "Collision handling (chaining/probing)",
     "language_tag": "agnostic",
-    "copyright_holder": "Copyright (c) 2011-2025 - Ville Karavirta and Cliff Shaffer"
+    "copyright_holder": "Copyright (c) 2011-2025 - Ville Karavirta and Cliff Shaffer",
+    "question_type": "conceptual"
   },
   {
     "domain": "sde",
@@ -1799,7 +1832,8 @@
     "question_id": "MCQ_SDE_0034",
     "sub_topic": "Hash functions & load factor",
     "language_tag": "agnostic",
-    "copyright_holder": "Copyright (c) 2011-2025 - Ville Karavirta and Cliff Shaffer"
+    "copyright_holder": "Copyright (c) 2011-2025 - Ville Karavirta and Cliff Shaffer",
+    "question_type": "conceptual"
   },
   {
     "domain": "sde",
@@ -1852,7 +1886,8 @@
     "question_id": "MCQ_SDE_0035",
     "sub_topic": "Hash functions & load factor",
     "language_tag": "agnostic",
-    "copyright_holder": "Copyright (c) 2011-2025 - Ville Karavirta and Cliff Shaffer"
+    "copyright_holder": "Copyright (c) 2011-2025 - Ville Karavirta and Cliff Shaffer",
+    "question_type": "conceptual"
   },
   {
     "domain": "sde",
@@ -1905,7 +1940,8 @@
     "question_id": "MCQ_SDE_0036",
     "sub_topic": "Hash functions & load factor",
     "language_tag": "agnostic",
-    "copyright_holder": "Copyright (c) 2011-2025 - Ville Karavirta and Cliff Shaffer"
+    "copyright_holder": "Copyright (c) 2011-2025 - Ville Karavirta and Cliff Shaffer",
+    "question_type": "conceptual"
   },
   {
     "domain": "sde",
@@ -1960,7 +1996,8 @@
     "question_id": "MCQ_SDE_0037",
     "sub_topic": "Hash functions & load factor",
     "language_tag": "agnostic",
-    "copyright_holder": "Copyright (c) 2011-2025 - Ville Karavirta and Cliff Shaffer"
+    "copyright_holder": "Copyright (c) 2011-2025 - Ville Karavirta and Cliff Shaffer",
+    "question_type": "applied"
   },
   {
     "domain": "sde",
@@ -2013,7 +2050,8 @@
     "question_id": "MCQ_SDE_0038",
     "sub_topic": "Collision handling (chaining/probing)",
     "language_tag": "agnostic",
-    "copyright_holder": "Copyright (c) 2011-2025 - Ville Karavirta and Cliff Shaffer"
+    "copyright_holder": "Copyright (c) 2011-2025 - Ville Karavirta and Cliff Shaffer",
+    "question_type": "conceptual"
   },
   {
     "domain": "sde",
@@ -2066,7 +2104,8 @@
     "question_id": "MCQ_SDE_0039",
     "sub_topic": "Hash functions & load factor",
     "language_tag": "agnostic",
-    "copyright_holder": "Copyright (c) 2011-2025 - Ville Karavirta and Cliff Shaffer"
+    "copyright_holder": "Copyright (c) 2011-2025 - Ville Karavirta and Cliff Shaffer",
+    "question_type": "applied"
   },
   {
     "domain": "sde",
@@ -2119,7 +2158,8 @@
     "question_id": "MCQ_SDE_0040",
     "sub_topic": "Collision handling (chaining/probing)",
     "language_tag": "agnostic",
-    "copyright_holder": "Copyright (c) 2011-2025 - Ville Karavirta and Cliff Shaffer"
+    "copyright_holder": "Copyright (c) 2011-2025 - Ville Karavirta and Cliff Shaffer",
+    "question_type": "conceptual"
   },
   {
     "domain": "sde",
@@ -2172,7 +2212,8 @@
     "question_id": "MCQ_SDE_0041",
     "sub_topic": "Collision handling (chaining/probing)",
     "language_tag": "agnostic",
-    "copyright_holder": "Copyright (c) 2011-2025 - Ville Karavirta and Cliff Shaffer"
+    "copyright_holder": "Copyright (c) 2011-2025 - Ville Karavirta and Cliff Shaffer",
+    "question_type": "applied"
   },
   {
     "domain": "sde",
@@ -2225,7 +2266,8 @@
     "question_id": "MCQ_SDE_0042",
     "sub_topic": "Array traversal & in-place ops",
     "language_tag": "agnostic",
-    "copyright_holder": "Copyright (c) 2011-2025 - Ville Karavirta and Cliff Shaffer"
+    "copyright_holder": "Copyright (c) 2011-2025 - Ville Karavirta and Cliff Shaffer",
+    "question_type": "applied"
   },
   {
     "domain": "sde",
@@ -2278,7 +2320,8 @@
     "question_id": "MCQ_SDE_0043",
     "sub_topic": "Array traversal & in-place ops",
     "language_tag": "agnostic",
-    "copyright_holder": "Copyright (c) 2011-2025 - Ville Karavirta and Cliff Shaffer"
+    "copyright_holder": "Copyright (c) 2011-2025 - Ville Karavirta and Cliff Shaffer",
+    "question_type": "applied"
   },
   {
     "domain": "sde",
@@ -2331,7 +2374,8 @@
     "question_id": "MCQ_SDE_0044",
     "sub_topic": "Array traversal & in-place ops",
     "language_tag": "agnostic",
-    "copyright_holder": "Copyright (c) 2011-2025 - Ville Karavirta and Cliff Shaffer"
+    "copyright_holder": "Copyright (c) 2011-2025 - Ville Karavirta and Cliff Shaffer",
+    "question_type": "applied"
   },
   {
     "domain": "sde",
@@ -2384,7 +2428,8 @@
     "question_id": "MCQ_SDE_0045",
     "sub_topic": "Singly/doubly/circular lists",
     "language_tag": "agnostic",
-    "copyright_holder": "Copyright (c) 2011-2025 - Ville Karavirta and Cliff Shaffer"
+    "copyright_holder": "Copyright (c) 2011-2025 - Ville Karavirta and Cliff Shaffer",
+    "question_type": "applied"
   },
   {
     "domain": "sde",
@@ -2437,7 +2482,8 @@
     "question_id": "MCQ_SDE_0046",
     "sub_topic": "Singly/doubly/circular lists",
     "language_tag": "agnostic",
-    "copyright_holder": "Copyright (c) 2011-2025 - Ville Karavirta and Cliff Shaffer"
+    "copyright_holder": "Copyright (c) 2011-2025 - Ville Karavirta and Cliff Shaffer",
+    "question_type": "applied"
   },
   {
     "domain": "sde",
@@ -2490,7 +2536,8 @@
     "question_id": "MCQ_SDE_0047",
     "sub_topic": "Singly/doubly/circular lists",
     "language_tag": "agnostic",
-    "copyright_holder": "Copyright (c) 2011-2025 - Ville Karavirta and Cliff Shaffer"
+    "copyright_holder": "Copyright (c) 2011-2025 - Ville Karavirta and Cliff Shaffer",
+    "question_type": "applied"
   },
   {
     "domain": "sde",
@@ -2543,7 +2590,8 @@
     "question_id": "MCQ_SDE_0048",
     "sub_topic": "Singly/doubly/circular lists",
     "language_tag": "agnostic",
-    "copyright_holder": "Copyright (c) 2011-2025 - Ville Karavirta and Cliff Shaffer"
+    "copyright_holder": "Copyright (c) 2011-2025 - Ville Karavirta and Cliff Shaffer",
+    "question_type": "conceptual"
   },
   {
     "domain": "sde",
@@ -2596,7 +2644,8 @@
     "question_id": "MCQ_SDE_0049",
     "sub_topic": "Singly/doubly/circular lists",
     "language_tag": "agnostic",
-    "copyright_holder": "Copyright (c) 2011-2025 - Ville Karavirta and Cliff Shaffer"
+    "copyright_holder": "Copyright (c) 2011-2025 - Ville Karavirta and Cliff Shaffer",
+    "question_type": "conceptual"
   },
   {
     "domain": "sde",
@@ -2649,7 +2698,8 @@
     "question_id": "MCQ_SDE_0050",
     "sub_topic": "Singly/doubly/circular lists",
     "language_tag": "agnostic",
-    "copyright_holder": "Copyright (c) 2011-2025 - Ville Karavirta and Cliff Shaffer"
+    "copyright_holder": "Copyright (c) 2011-2025 - Ville Karavirta and Cliff Shaffer",
+    "question_type": "applied"
   },
   {
     "domain": "sde",
@@ -2702,7 +2752,8 @@
     "question_id": "MCQ_SDE_0051",
     "sub_topic": "Singly/doubly/circular lists",
     "language_tag": "agnostic",
-    "copyright_holder": "Copyright (c) 2011-2025 - Ville Karavirta and Cliff Shaffer"
+    "copyright_holder": "Copyright (c) 2011-2025 - Ville Karavirta and Cliff Shaffer",
+    "question_type": "applied"
   },
   {
     "domain": "sde",
@@ -2755,7 +2806,8 @@
     "question_id": "MCQ_SDE_0052",
     "sub_topic": "Singly/doubly/circular lists",
     "language_tag": "agnostic",
-    "copyright_holder": "Copyright (c) 2011-2025 - Ville Karavirta and Cliff Shaffer"
+    "copyright_holder": "Copyright (c) 2011-2025 - Ville Karavirta and Cliff Shaffer",
+    "question_type": "applied"
   },
   {
     "domain": "sde",
@@ -2808,7 +2860,8 @@
     "question_id": "MCQ_SDE_0053",
     "sub_topic": "Array traversal & in-place ops",
     "language_tag": "agnostic",
-    "copyright_holder": "Copyright (c) 2011-2025 - Ville Karavirta and Cliff Shaffer"
+    "copyright_holder": "Copyright (c) 2011-2025 - Ville Karavirta and Cliff Shaffer",
+    "question_type": "applied"
   },
   {
     "domain": "sde",
@@ -2861,7 +2914,8 @@
     "question_id": "MCQ_SDE_0054",
     "sub_topic": "Singly/doubly/circular lists",
     "language_tag": "agnostic",
-    "copyright_holder": "Copyright (c) 2011-2025 - Ville Karavirta and Cliff Shaffer"
+    "copyright_holder": "Copyright (c) 2011-2025 - Ville Karavirta and Cliff Shaffer",
+    "question_type": "conceptual"
   },
   {
     "domain": "sde",
@@ -2914,7 +2968,8 @@
     "question_id": "MCQ_SDE_0055",
     "sub_topic": "FIFO & circular queue",
     "language_tag": "agnostic",
-    "copyright_holder": "Copyright (c) 2011-2025 - Ville Karavirta and Cliff Shaffer"
+    "copyright_holder": "Copyright (c) 2011-2025 - Ville Karavirta and Cliff Shaffer",
+    "question_type": "conceptual"
   },
   {
     "domain": "sde",
@@ -2967,7 +3022,8 @@
     "question_id": "MCQ_SDE_0056",
     "sub_topic": "FIFO & circular queue",
     "language_tag": "agnostic",
-    "copyright_holder": "Copyright (c) 2011-2025 - Ville Karavirta and Cliff Shaffer"
+    "copyright_holder": "Copyright (c) 2011-2025 - Ville Karavirta and Cliff Shaffer",
+    "question_type": "conceptual"
   },
   {
     "domain": "sde",
@@ -3020,7 +3076,8 @@
     "question_id": "MCQ_SDE_0057",
     "sub_topic": "FIFO & circular queue",
     "language_tag": "agnostic",
-    "copyright_holder": "Copyright (c) 2011-2025 - Ville Karavirta and Cliff Shaffer"
+    "copyright_holder": "Copyright (c) 2011-2025 - Ville Karavirta and Cliff Shaffer",
+    "question_type": "conceptual"
   },
   {
     "domain": "sde",
@@ -3073,7 +3130,8 @@
     "question_id": "MCQ_SDE_0058",
     "sub_topic": "LIFO & parentheses",
     "language_tag": "agnostic",
-    "copyright_holder": "Copyright (c) 2011-2025 - Ville Karavirta and Cliff Shaffer"
+    "copyright_holder": "Copyright (c) 2011-2025 - Ville Karavirta and Cliff Shaffer",
+    "question_type": "conceptual"
   },
   {
     "domain": "sde",
@@ -3126,7 +3184,8 @@
     "question_id": "MCQ_SDE_0059",
     "sub_topic": "Base cases & recursion tracing",
     "language_tag": "agnostic",
-    "copyright_holder": "Copyright (c) 2011-2025 - Ville Karavirta and Cliff Shaffer"
+    "copyright_holder": "Copyright (c) 2011-2025 - Ville Karavirta and Cliff Shaffer",
+    "question_type": "conceptual"
   },
   {
     "domain": "sde",
@@ -3179,7 +3238,8 @@
     "question_id": "MCQ_SDE_0060",
     "sub_topic": "LIFO & parentheses",
     "language_tag": "agnostic",
-    "copyright_holder": "Copyright (c) 2011-2025 - Ville Karavirta and Cliff Shaffer"
+    "copyright_holder": "Copyright (c) 2011-2025 - Ville Karavirta and Cliff Shaffer",
+    "question_type": "conceptual"
   },
   {
     "domain": "sde",
@@ -3232,7 +3292,8 @@
     "question_id": "MCQ_SDE_0061",
     "sub_topic": "FIFO & circular queue",
     "language_tag": "agnostic",
-    "copyright_holder": "Copyright (c) 2011-2025 - Ville Karavirta and Cliff Shaffer"
+    "copyright_holder": "Copyright (c) 2011-2025 - Ville Karavirta and Cliff Shaffer",
+    "question_type": "conceptual"
   },
   {
     "domain": "sde",
@@ -3285,7 +3346,8 @@
     "question_id": "MCQ_SDE_0062",
     "sub_topic": "FIFO & circular queue",
     "language_tag": "agnostic",
-    "copyright_holder": "Copyright (c) 2011-2025 - Ville Karavirta and Cliff Shaffer"
+    "copyright_holder": "Copyright (c) 2011-2025 - Ville Karavirta and Cliff Shaffer",
+    "question_type": "conceptual"
   },
   {
     "domain": "sde",
@@ -3338,7 +3400,8 @@
     "question_id": "MCQ_SDE_0063",
     "sub_topic": "FIFO & circular queue",
     "language_tag": "agnostic",
-    "copyright_holder": "Copyright (c) 2011-2025 - Ville Karavirta and Cliff Shaffer"
+    "copyright_holder": "Copyright (c) 2011-2025 - Ville Karavirta and Cliff Shaffer",
+    "question_type": "conceptual"
   },
   {
     "domain": "sde",
@@ -3391,7 +3454,8 @@
     "question_id": "MCQ_SDE_0064",
     "sub_topic": "FIFO & circular queue",
     "language_tag": "agnostic",
-    "copyright_holder": "Copyright (c) 2011-2025 - Ville Karavirta and Cliff Shaffer"
+    "copyright_holder": "Copyright (c) 2011-2025 - Ville Karavirta and Cliff Shaffer",
+    "question_type": "conceptual"
   },
   {
     "domain": "sde",
@@ -3444,7 +3508,8 @@
     "question_id": "MCQ_SDE_0065",
     "sub_topic": "FIFO & circular queue",
     "language_tag": "agnostic",
-    "copyright_holder": "Copyright (c) 2011-2025 - Ville Karavirta and Cliff Shaffer"
+    "copyright_holder": "Copyright (c) 2011-2025 - Ville Karavirta and Cliff Shaffer",
+    "question_type": "applied"
   },
   {
     "domain": "sde",
@@ -3497,7 +3562,8 @@
     "question_id": "MCQ_SDE_0066",
     "sub_topic": "FIFO & circular queue",
     "language_tag": "agnostic",
-    "copyright_holder": "Copyright (c) 2011-2025 - Ville Karavirta and Cliff Shaffer"
+    "copyright_holder": "Copyright (c) 2011-2025 - Ville Karavirta and Cliff Shaffer",
+    "question_type": "unknown"
   },
   {
     "domain": "sde",
@@ -3550,7 +3616,8 @@
     "question_id": "MCQ_SDE_0067",
     "sub_topic": "LIFO & parentheses",
     "language_tag": "agnostic",
-    "copyright_holder": "Copyright (c) 2011-2025 - Ville Karavirta and Cliff Shaffer"
+    "copyright_holder": "Copyright (c) 2011-2025 - Ville Karavirta and Cliff Shaffer",
+    "question_type": "conceptual"
   },
   {
     "domain": "sde",
@@ -3603,7 +3670,8 @@
     "question_id": "MCQ_SDE_0068",
     "sub_topic": "LIFO & parentheses",
     "language_tag": "agnostic",
-    "copyright_holder": "Copyright (c) 2011-2025 - Ville Karavirta and Cliff Shaffer"
+    "copyright_holder": "Copyright (c) 2011-2025 - Ville Karavirta and Cliff Shaffer",
+    "question_type": "conceptual"
   },
   {
     "domain": "sde",
@@ -3656,7 +3724,8 @@
     "question_id": "MCQ_SDE_0069",
     "sub_topic": "LIFO & parentheses",
     "language_tag": "agnostic",
-    "copyright_holder": "Copyright (c) 2011-2025 - Ville Karavirta and Cliff Shaffer"
+    "copyright_holder": "Copyright (c) 2011-2025 - Ville Karavirta and Cliff Shaffer",
+    "question_type": "conceptual"
   },
   {
     "domain": "sde",
@@ -3709,7 +3778,8 @@
     "question_id": "MCQ_SDE_0070",
     "sub_topic": "LIFO & parentheses",
     "language_tag": "agnostic",
-    "copyright_holder": "Copyright (c) 2011-2025 - Ville Karavirta and Cliff Shaffer"
+    "copyright_holder": "Copyright (c) 2011-2025 - Ville Karavirta and Cliff Shaffer",
+    "question_type": "applied"
   },
   {
     "domain": "sde",
@@ -3762,7 +3832,8 @@
     "question_id": "MCQ_SDE_0071",
     "sub_topic": "LIFO & parentheses",
     "language_tag": "agnostic",
-    "copyright_holder": "Copyright (c) 2011-2025 - Ville Karavirta and Cliff Shaffer"
+    "copyright_holder": "Copyright (c) 2011-2025 - Ville Karavirta and Cliff Shaffer",
+    "question_type": "conceptual"
   },
   {
     "domain": "sde",
@@ -3815,7 +3886,8 @@
     "question_id": "MCQ_SDE_0072",
     "sub_topic": "LIFO & parentheses",
     "language_tag": "agnostic",
-    "copyright_holder": "Copyright (c) 2011-2025 - Ville Karavirta and Cliff Shaffer"
+    "copyright_holder": "Copyright (c) 2011-2025 - Ville Karavirta and Cliff Shaffer",
+    "question_type": "conceptual"
   },
   {
     "domain": "sde",
@@ -3868,7 +3940,8 @@
     "question_id": "MCQ_SDE_0073",
     "sub_topic": "LIFO & parentheses",
     "language_tag": "agnostic",
-    "copyright_holder": "Copyright (c) 2011-2025 - Ville Karavirta and Cliff Shaffer"
+    "copyright_holder": "Copyright (c) 2011-2025 - Ville Karavirta and Cliff Shaffer",
+    "question_type": "conceptual"
   },
   {
     "domain": "sde",
@@ -3921,7 +3994,8 @@
     "question_id": "MCQ_SDE_0074",
     "sub_topic": "LIFO & parentheses",
     "language_tag": "agnostic",
-    "copyright_holder": "Copyright (c) 2011-2025 - Ville Karavirta and Cliff Shaffer"
+    "copyright_holder": "Copyright (c) 2011-2025 - Ville Karavirta and Cliff Shaffer",
+    "question_type": "unknown"
   },
   {
     "domain": "sde",
@@ -3974,7 +4048,8 @@
     "question_id": "MCQ_SDE_0075",
     "sub_topic": "Base cases & recursion tracing",
     "language_tag": "agnostic",
-    "copyright_holder": "Copyright (c) 2011-2025 - Ville Karavirta and Cliff Shaffer"
+    "copyright_holder": "Copyright (c) 2011-2025 - Ville Karavirta and Cliff Shaffer",
+    "question_type": "conceptual"
   },
   {
     "domain": "sde",
@@ -4027,7 +4102,8 @@
     "question_id": "MCQ_SDE_0076",
     "sub_topic": "Base cases & recursion tracing",
     "language_tag": "agnostic",
-    "copyright_holder": "Copyright (c) 2011-2025 - Ville Karavirta and Cliff Shaffer"
+    "copyright_holder": "Copyright (c) 2011-2025 - Ville Karavirta and Cliff Shaffer",
+    "question_type": "unknown"
   },
   {
     "domain": "sde",
@@ -4080,7 +4156,8 @@
     "question_id": "MCQ_SDE_0077",
     "sub_topic": "Base cases & recursion tracing",
     "language_tag": "agnostic",
-    "copyright_holder": "Copyright (c) 2011-2025 - Ville Karavirta and Cliff Shaffer"
+    "copyright_holder": "Copyright (c) 2011-2025 - Ville Karavirta and Cliff Shaffer",
+    "question_type": "applied"
   },
   {
     "domain": "sde",
@@ -4133,7 +4210,8 @@
     "question_id": "MCQ_SDE_0078",
     "sub_topic": "Base cases & recursion tracing",
     "language_tag": "agnostic",
-    "copyright_holder": "Copyright (c) 2011-2025 - Ville Karavirta and Cliff Shaffer"
+    "copyright_holder": "Copyright (c) 2011-2025 - Ville Karavirta and Cliff Shaffer",
+    "question_type": "unknown"
   },
   {
     "domain": "sde",
@@ -4186,7 +4264,8 @@
     "question_id": "MCQ_SDE_0080",
     "sub_topic": "Base cases & recursion tracing",
     "language_tag": "agnostic",
-    "copyright_holder": "Copyright (c) 2011-2025 - Ville Karavirta and Cliff Shaffer"
+    "copyright_holder": "Copyright (c) 2011-2025 - Ville Karavirta and Cliff Shaffer",
+    "question_type": "conceptual"
   },
   {
     "domain": "sde",
@@ -4239,7 +4318,8 @@
     "question_id": "MCQ_SDE_0081",
     "sub_topic": "Base cases & recursion tracing",
     "language_tag": "agnostic",
-    "copyright_holder": "Copyright (c) 2011-2025 - Ville Karavirta and Cliff Shaffer"
+    "copyright_holder": "Copyright (c) 2011-2025 - Ville Karavirta and Cliff Shaffer",
+    "question_type": "conceptual"
   },
   {
     "domain": "sde",
@@ -4292,7 +4372,8 @@
     "question_id": "MCQ_SDE_0082",
     "sub_topic": "Base cases & recursion tracing",
     "language_tag": "agnostic",
-    "copyright_holder": "Copyright (c) 2011-2025 - Ville Karavirta and Cliff Shaffer"
+    "copyright_holder": "Copyright (c) 2011-2025 - Ville Karavirta and Cliff Shaffer",
+    "question_type": "conceptual"
   },
   {
     "domain": "sde",
@@ -4345,7 +4426,8 @@
     "question_id": "MCQ_SDE_0083",
     "sub_topic": "Base cases & recursion tracing",
     "language_tag": "agnostic",
-    "copyright_holder": "Copyright (c) 2011-2025 - Ville Karavirta and Cliff Shaffer"
+    "copyright_holder": "Copyright (c) 2011-2025 - Ville Karavirta and Cliff Shaffer",
+    "question_type": "applied"
   },
   {
     "domain": "sde",
@@ -4398,7 +4480,8 @@
     "question_id": "MCQ_SDE_0084",
     "sub_topic": "Heap/counting sort & stability",
     "language_tag": "agnostic",
-    "copyright_holder": "Copyright (c) 2011-2025 - Ville Karavirta and Cliff Shaffer"
+    "copyright_holder": "Copyright (c) 2011-2025 - Ville Karavirta and Cliff Shaffer",
+    "question_type": "applied"
   },
   {
     "domain": "sde",
@@ -4451,7 +4534,8 @@
     "question_id": "MCQ_SDE_0085",
     "sub_topic": "Heap/counting sort & stability",
     "language_tag": "agnostic",
-    "copyright_holder": "Copyright (c) 2011-2025 - Ville Karavirta and Cliff Shaffer"
+    "copyright_holder": "Copyright (c) 2011-2025 - Ville Karavirta and Cliff Shaffer",
+    "question_type": "conceptual"
   },
   {
     "domain": "sde",
@@ -4504,7 +4588,8 @@
     "question_id": "MCQ_SDE_0086",
     "sub_topic": "Heap/counting sort & stability",
     "language_tag": "agnostic",
-    "copyright_holder": "Copyright (c) 2011-2025 - Ville Karavirta and Cliff Shaffer"
+    "copyright_holder": "Copyright (c) 2011-2025 - Ville Karavirta and Cliff Shaffer",
+    "question_type": "applied"
   },
   {
     "domain": "sde",
@@ -4557,7 +4642,8 @@
     "question_id": "MCQ_SDE_0087",
     "sub_topic": "Quadratic sorts (bubble/selection/insertion)",
     "language_tag": "agnostic",
-    "copyright_holder": "Copyright (c) 2011-2025 - Ville Karavirta and Cliff Shaffer"
+    "copyright_holder": "Copyright (c) 2011-2025 - Ville Karavirta and Cliff Shaffer",
+    "question_type": "conceptual"
   },
   {
     "domain": "sde",
@@ -4610,7 +4696,8 @@
     "question_id": "MCQ_SDE_0088",
     "sub_topic": "Quadratic sorts (bubble/selection/insertion)",
     "language_tag": "agnostic",
-    "copyright_holder": "Copyright (c) 2011-2025 - Ville Karavirta and Cliff Shaffer"
+    "copyright_holder": "Copyright (c) 2011-2025 - Ville Karavirta and Cliff Shaffer",
+    "question_type": "applied"
   },
   {
     "domain": "sde",
@@ -4663,7 +4750,8 @@
     "question_id": "MCQ_SDE_0089",
     "sub_topic": "Quadratic sorts (bubble/selection/insertion)",
     "language_tag": "agnostic",
-    "copyright_holder": "Copyright (c) 2011-2025 - Ville Karavirta and Cliff Shaffer"
+    "copyright_holder": "Copyright (c) 2011-2025 - Ville Karavirta and Cliff Shaffer",
+    "question_type": "applied"
   },
   {
     "domain": "sde",
@@ -4716,7 +4804,8 @@
     "question_id": "MCQ_SDE_0090",
     "sub_topic": "Quadratic sorts (bubble/selection/insertion)",
     "language_tag": "agnostic",
-    "copyright_holder": "Copyright (c) 2011-2025 - Ville Karavirta and Cliff Shaffer"
+    "copyright_holder": "Copyright (c) 2011-2025 - Ville Karavirta and Cliff Shaffer",
+    "question_type": "applied"
   },
   {
     "domain": "sde",
@@ -4769,7 +4858,8 @@
     "question_id": "MCQ_SDE_0091",
     "sub_topic": "Quadratic sorts (bubble/selection/insertion)",
     "language_tag": "agnostic",
-    "copyright_holder": "Copyright (c) 2011-2025 - Ville Karavirta and Cliff Shaffer"
+    "copyright_holder": "Copyright (c) 2011-2025 - Ville Karavirta and Cliff Shaffer",
+    "question_type": "applied"
   },
   {
     "domain": "sde",
@@ -4822,7 +4912,8 @@
     "question_id": "MCQ_SDE_0092",
     "sub_topic": "Quadratic sorts (bubble/selection/insertion)",
     "language_tag": "agnostic",
-    "copyright_holder": "Copyright (c) 2011-2025 - Ville Karavirta and Cliff Shaffer"
+    "copyright_holder": "Copyright (c) 2011-2025 - Ville Karavirta and Cliff Shaffer",
+    "question_type": "conceptual"
   },
   {
     "domain": "sde",
@@ -4877,7 +4968,8 @@
     "question_id": "MCQ_SDE_0093",
     "sub_topic": "Quadratic sorts (bubble/selection/insertion)",
     "language_tag": "agnostic",
-    "copyright_holder": "Copyright (c) 2011-2025 - Ville Karavirta and Cliff Shaffer"
+    "copyright_holder": "Copyright (c) 2011-2025 - Ville Karavirta and Cliff Shaffer",
+    "question_type": "applied"
   },
   {
     "domain": "sde",
@@ -4932,7 +5024,8 @@
     "question_id": "MCQ_SDE_0094",
     "sub_topic": "Merge & quick sort",
     "language_tag": "agnostic",
-    "copyright_holder": "Copyright (c) 2011-2025 - Ville Karavirta and Cliff Shaffer"
+    "copyright_holder": "Copyright (c) 2011-2025 - Ville Karavirta and Cliff Shaffer",
+    "question_type": "applied"
   },
   {
     "domain": "sde",
@@ -4985,7 +5078,8 @@
     "question_id": "MCQ_SDE_0096",
     "sub_topic": "File systems",
     "language_tag": "agnostic",
-    "copyright_holder": "tuandunghcmut (HuggingFace dataset coding-mcq-reasoning contributors)"
+    "copyright_holder": "tuandunghcmut (HuggingFace dataset coding-mcq-reasoning contributors)",
+    "question_type": "conceptual"
   },
   {
     "domain": "sde",
@@ -5038,7 +5132,8 @@
     "question_id": "MCQ_SDE_0097",
     "sub_topic": "Collections / STL / dicts",
     "language_tag": "python",
-    "copyright_holder": "tuandunghcmut (HuggingFace dataset coding-mcq-reasoning contributors)"
+    "copyright_holder": "tuandunghcmut (HuggingFace dataset coding-mcq-reasoning contributors)",
+    "question_type": "applied"
   },
   {
     "domain": "sde",
@@ -5091,7 +5186,8 @@
     "question_id": "MCQ_SDE_0098",
     "sub_topic": "Collections / STL / dicts",
     "language_tag": "python",
-    "copyright_holder": "tuandunghcmut (HuggingFace dataset coding-mcq-reasoning contributors)"
+    "copyright_holder": "tuandunghcmut (HuggingFace dataset coding-mcq-reasoning contributors)",
+    "question_type": "applied"
   },
   {
     "domain": "sde",
@@ -5144,7 +5240,8 @@
     "question_id": "MCQ_SDE_0099",
     "sub_topic": "String manipulation & builders",
     "language_tag": "python",
-    "copyright_holder": "tuandunghcmut (HuggingFace dataset coding-mcq-reasoning contributors)"
+    "copyright_holder": "tuandunghcmut (HuggingFace dataset coding-mcq-reasoning contributors)",
+    "question_type": "applied"
   },
   {
     "domain": "sde",
@@ -5197,7 +5294,8 @@
     "question_id": "MCQ_SDE_0100",
     "sub_topic": "Collections / STL / dicts",
     "language_tag": "python",
-    "copyright_holder": "tuandunghcmut (HuggingFace dataset coding-mcq-reasoning contributors)"
+    "copyright_holder": "tuandunghcmut (HuggingFace dataset coding-mcq-reasoning contributors)",
+    "question_type": "applied"
   },
   {
     "domain": "sde",
@@ -5250,7 +5348,8 @@
     "question_id": "MCQ_SDE_0103",
     "sub_topic": "ER model & normalisation",
     "language_tag": "agnostic",
-    "copyright_holder": "tuandunghcmut (HuggingFace dataset coding-mcq-reasoning contributors)"
+    "copyright_holder": "tuandunghcmut (HuggingFace dataset coding-mcq-reasoning contributors)",
+    "question_type": "unknown"
   },
   {
     "domain": "sde",
@@ -5303,7 +5402,8 @@
     "question_id": "MCQ_SDE_0104",
     "sub_topic": "ER model & normalisation",
     "language_tag": "agnostic",
-    "copyright_holder": "tuandunghcmut (HuggingFace dataset coding-mcq-reasoning contributors)"
+    "copyright_holder": "tuandunghcmut (HuggingFace dataset coding-mcq-reasoning contributors)",
+    "question_type": "conceptual"
   },
   {
     "domain": "sde",
@@ -5356,7 +5456,8 @@
     "question_id": "MCQ_SDE_0106",
     "sub_topic": "SQL joins & GROUP BY",
     "language_tag": "agnostic",
-    "copyright_holder": "tuandunghcmut (HuggingFace dataset coding-mcq-reasoning contributors)"
+    "copyright_holder": "tuandunghcmut (HuggingFace dataset coding-mcq-reasoning contributors)",
+    "question_type": "conceptual"
   },
   {
     "domain": "sde",
@@ -5409,7 +5510,8 @@
     "question_id": "MCQ_SDE_0107",
     "sub_topic": "TCP vs UDP & congestion control",
     "language_tag": "agnostic",
-    "copyright_holder": "tuandunghcmut (HuggingFace dataset coding-mcq-reasoning contributors)"
+    "copyright_holder": "tuandunghcmut (HuggingFace dataset coding-mcq-reasoning contributors)",
+    "question_type": "unknown"
   },
   {
     "domain": "sde",
@@ -5462,7 +5564,8 @@
     "question_id": "MCQ_SDE_0108",
     "sub_topic": "Prefix sums",
     "language_tag": "python",
-    "copyright_holder": "tuandunghcmut (HuggingFace dataset coding-mcq-reasoning contributors)"
+    "copyright_holder": "tuandunghcmut (HuggingFace dataset coding-mcq-reasoning contributors)",
+    "question_type": "applied"
   },
   {
     "domain": "sde",
@@ -5515,7 +5618,8 @@
     "question_id": "MCQ_SDE_0109",
     "sub_topic": "XOR tricks",
     "language_tag": "python",
-    "copyright_holder": "tuandunghcmut (HuggingFace dataset coding-mcq-reasoning contributors)"
+    "copyright_holder": "tuandunghcmut (HuggingFace dataset coding-mcq-reasoning contributors)",
+    "question_type": "applied"
   },
   {
     "domain": "sde",
@@ -5568,7 +5672,8 @@
     "question_id": "MCQ_SDE_0111",
     "sub_topic": "ER model & normalisation",
     "language_tag": "agnostic",
-    "copyright_holder": "tuandunghcmut (HuggingFace dataset coding-mcq-reasoning contributors)"
+    "copyright_holder": "tuandunghcmut (HuggingFace dataset coding-mcq-reasoning contributors)",
+    "question_type": "conceptual"
   },
   {
     "domain": "sde",
@@ -5621,7 +5726,8 @@
     "question_id": "MCQ_SDE_0112",
     "sub_topic": "SQL joins & GROUP BY",
     "language_tag": "agnostic",
-    "copyright_holder": "tuandunghcmut (HuggingFace dataset coding-mcq-reasoning contributors)"
+    "copyright_holder": "tuandunghcmut (HuggingFace dataset coding-mcq-reasoning contributors)",
+    "question_type": "conceptual"
   },
   {
     "domain": "sde",
@@ -5674,7 +5780,8 @@
     "question_id": "MCQ_SDE_0113",
     "sub_topic": "Palindromes & anagrams",
     "language_tag": "python",
-    "copyright_holder": "tuandunghcmut (HuggingFace dataset coding-mcq-reasoning contributors)"
+    "copyright_holder": "tuandunghcmut (HuggingFace dataset coding-mcq-reasoning contributors)",
+    "question_type": "applied"
   },
   {
     "domain": "sde",
@@ -5727,7 +5834,8 @@
     "question_id": "MCQ_SDE_0114",
     "sub_topic": "ER model & normalisation",
     "language_tag": "agnostic",
-    "copyright_holder": "tuandunghcmut (HuggingFace dataset coding-mcq-reasoning contributors)"
+    "copyright_holder": "tuandunghcmut (HuggingFace dataset coding-mcq-reasoning contributors)",
+    "question_type": "conceptual"
   },
   {
     "domain": "sde",
@@ -5780,7 +5888,8 @@
     "question_id": "MCQ_SDE_0115",
     "sub_topic": "Array traversal & in-place ops",
     "language_tag": "python",
-    "copyright_holder": "tuandunghcmut (HuggingFace dataset coding-mcq-reasoning contributors)"
+    "copyright_holder": "tuandunghcmut (HuggingFace dataset coding-mcq-reasoning contributors)",
+    "question_type": "applied"
   },
   {
     "domain": "sde",
@@ -5833,7 +5942,8 @@
     "question_id": "MCQ_SDE_0116",
     "sub_topic": "SQL joins & GROUP BY",
     "language_tag": "agnostic",
-    "copyright_holder": "tuandunghcmut (HuggingFace dataset coding-mcq-reasoning contributors)"
+    "copyright_holder": "tuandunghcmut (HuggingFace dataset coding-mcq-reasoning contributors)",
+    "question_type": "conceptual"
   },
   {
     "domain": "sde",
@@ -5886,7 +5996,8 @@
     "question_id": "MCQ_SDE_0117",
     "sub_topic": "Binary search on answer",
     "language_tag": "python",
-    "copyright_holder": "tuandunghcmut (HuggingFace dataset coding-mcq-reasoning contributors)"
+    "copyright_holder": "tuandunghcmut (HuggingFace dataset coding-mcq-reasoning contributors)",
+    "question_type": "applied"
   },
   {
     "domain": "sde",
@@ -5939,7 +6050,8 @@
     "question_id": "MCQ_SDE_0118",
     "sub_topic": "OOP & SOLID principles",
     "language_tag": "cpp",
-    "copyright_holder": "tuandunghcmut (HuggingFace dataset coding-mcq-reasoning contributors)"
+    "copyright_holder": "tuandunghcmut (HuggingFace dataset coding-mcq-reasoning contributors)",
+    "question_type": "applied"
   },
   {
     "domain": "sde",
@@ -5994,7 +6106,8 @@
     "question_id": "MCQ_SDE_0119",
     "sub_topic": "XOR tricks",
     "language_tag": "python",
-    "copyright_holder": "tuandunghcmut (HuggingFace dataset coding-mcq-reasoning contributors)"
+    "copyright_holder": "tuandunghcmut (HuggingFace dataset coding-mcq-reasoning contributors)",
+    "question_type": "applied"
   },
   {
     "domain": "sde",
@@ -6047,7 +6160,8 @@
     "question_id": "MCQ_SDE_0120",
     "sub_topic": "Lowest common ancestor (LCA) & construction",
     "language_tag": "agnostic",
-    "copyright_holder": "tuandunghcmut (HuggingFace dataset coding-mcq-reasoning contributors)"
+    "copyright_holder": "tuandunghcmut (HuggingFace dataset coding-mcq-reasoning contributors)",
+    "question_type": "unknown"
   },
   {
     "domain": "sde",
@@ -6100,7 +6214,8 @@
     "question_id": "MCQ_SDE_0121",
     "sub_topic": "OSI & TCP/IP layers",
     "language_tag": "agnostic",
-    "copyright_holder": "tuandunghcmut (HuggingFace dataset coding-mcq-reasoning contributors)"
+    "copyright_holder": "tuandunghcmut (HuggingFace dataset coding-mcq-reasoning contributors)",
+    "question_type": "conceptual"
   },
   {
     "domain": "sde",
@@ -6153,7 +6268,8 @@
     "question_id": "MCQ_SDE_0122",
     "sub_topic": "SQL joins & GROUP BY",
     "language_tag": "agnostic",
-    "copyright_holder": "tuandunghcmut (HuggingFace dataset coding-mcq-reasoning contributors)"
+    "copyright_holder": "tuandunghcmut (HuggingFace dataset coding-mcq-reasoning contributors)",
+    "question_type": "applied"
   },
   {
     "domain": "sde",
@@ -6206,7 +6322,8 @@
     "question_id": "MCQ_SDE_0123",
     "sub_topic": "SQL joins & GROUP BY",
     "language_tag": "agnostic",
-    "copyright_holder": "tuandunghcmut (HuggingFace dataset coding-mcq-reasoning contributors)"
+    "copyright_holder": "tuandunghcmut (HuggingFace dataset coding-mcq-reasoning contributors)",
+    "question_type": "unknown"
   },
   {
     "domain": "sde",
@@ -6259,7 +6376,8 @@
     "question_id": "MCQ_SDE_0125",
     "sub_topic": "Prim & Kruskal MST",
     "language_tag": "python",
-    "copyright_holder": "tuandunghcmut (HuggingFace dataset coding-mcq-reasoning contributors)"
+    "copyright_holder": "tuandunghcmut (HuggingFace dataset coding-mcq-reasoning contributors)",
+    "question_type": "applied"
   },
   {
     "domain": "sde",
@@ -6312,7 +6430,8 @@
     "question_id": "MCQ_SDE_0126",
     "sub_topic": "String manipulation & builders",
     "language_tag": "python",
-    "copyright_holder": "tuandunghcmut (HuggingFace dataset coding-mcq-reasoning contributors)"
+    "copyright_holder": "tuandunghcmut (HuggingFace dataset coding-mcq-reasoning contributors)",
+    "question_type": "applied"
   },
   {
     "domain": "sde",
@@ -6365,7 +6484,8 @@
     "question_id": "MCQ_SDE_0127",
     "sub_topic": "String manipulation & builders",
     "language_tag": "python",
-    "copyright_holder": "tuandunghcmut (HuggingFace dataset coding-mcq-reasoning contributors)"
+    "copyright_holder": "tuandunghcmut (HuggingFace dataset coding-mcq-reasoning contributors)",
+    "question_type": "applied"
   },
   {
     "domain": "sde",
@@ -6418,7 +6538,8 @@
     "question_id": "MCQ_SDE_0128",
     "sub_topic": "Dijkstra shortest path",
     "language_tag": "python",
-    "copyright_holder": "tuandunghcmut (HuggingFace dataset coding-mcq-reasoning contributors)"
+    "copyright_holder": "tuandunghcmut (HuggingFace dataset coding-mcq-reasoning contributors)",
+    "question_type": "applied"
   },
   {
     "domain": "sde",
@@ -6471,7 +6592,8 @@
     "question_id": "MCQ_SDE_0129",
     "sub_topic": "String manipulation & builders",
     "language_tag": "python",
-    "copyright_holder": "tuandunghcmut (HuggingFace dataset coding-mcq-reasoning contributors)"
+    "copyright_holder": "tuandunghcmut (HuggingFace dataset coding-mcq-reasoning contributors)",
+    "question_type": "applied"
   },
   {
     "domain": "sde",
@@ -6524,7 +6646,8 @@
     "question_id": "MCQ_SDE_0131",
     "sub_topic": "Height & diameter",
     "language_tag": "agnostic",
-    "copyright_holder": "tuandunghcmut (HuggingFace dataset coding-mcq-reasoning contributors)"
+    "copyright_holder": "tuandunghcmut (HuggingFace dataset coding-mcq-reasoning contributors)",
+    "question_type": "unknown"
   },
   {
     "domain": "sde",
@@ -6577,7 +6700,8 @@
     "question_id": "MCQ_SDE_0132",
     "sub_topic": "Path compression & find/union",
     "language_tag": "python",
-    "copyright_holder": "tuandunghcmut (HuggingFace dataset coding-mcq-reasoning contributors)"
+    "copyright_holder": "tuandunghcmut (HuggingFace dataset coding-mcq-reasoning contributors)",
+    "question_type": "applied"
   },
   {
     "domain": "sde",
@@ -6630,7 +6754,8 @@
     "question_id": "MCQ_SDE_0133",
     "sub_topic": "OSI & TCP/IP layers",
     "language_tag": "agnostic",
-    "copyright_holder": "tuandunghcmut (HuggingFace dataset coding-mcq-reasoning contributors)"
+    "copyright_holder": "tuandunghcmut (HuggingFace dataset coding-mcq-reasoning contributors)",
+    "question_type": "conceptual"
   },
   {
     "domain": "sde",
@@ -6683,7 +6808,8 @@
     "question_id": "MCQ_SDE_0134",
     "sub_topic": "BST search/insert/delete",
     "language_tag": "agnostic",
-    "copyright_holder": "tuandunghcmut (HuggingFace dataset coding-mcq-reasoning contributors)"
+    "copyright_holder": "tuandunghcmut (HuggingFace dataset coding-mcq-reasoning contributors)",
+    "question_type": "conceptual"
   },
   {
     "domain": "sde",
@@ -6736,7 +6862,8 @@
     "question_id": "MCQ_SDE_0135",
     "sub_topic": "OOP & SOLID principles",
     "language_tag": "agnostic",
-    "copyright_holder": "tuandunghcmut (HuggingFace dataset coding-mcq-reasoning contributors)"
+    "copyright_holder": "tuandunghcmut (HuggingFace dataset coding-mcq-reasoning contributors)",
+    "question_type": "conceptual"
   },
   {
     "domain": "sde",
@@ -6789,7 +6916,8 @@
     "question_id": "MCQ_SDE_0136",
     "sub_topic": "Subqueries, CTEs & query optimisation",
     "language_tag": "agnostic",
-    "copyright_holder": "tuandunghcmut (HuggingFace dataset coding-mcq-reasoning contributors)"
+    "copyright_holder": "tuandunghcmut (HuggingFace dataset coding-mcq-reasoning contributors)",
+    "question_type": "conceptual"
   },
   {
     "domain": "sde",
@@ -6842,7 +6970,8 @@
     "question_id": "MCQ_SDE_0137",
     "sub_topic": "Branches & merges",
     "language_tag": "agnostic",
-    "copyright_holder": "tuandunghcmut (HuggingFace dataset coding-mcq-reasoning contributors)"
+    "copyright_holder": "tuandunghcmut (HuggingFace dataset coding-mcq-reasoning contributors)",
+    "question_type": "conceptual"
   },
   {
     "domain": "sde",
@@ -6895,7 +7024,8 @@
     "question_id": "MCQ_SDE_0138",
     "sub_topic": "String manipulation & builders",
     "language_tag": "python",
-    "copyright_holder": "tuandunghcmut (HuggingFace dataset coding-mcq-reasoning contributors)"
+    "copyright_holder": "tuandunghcmut (HuggingFace dataset coding-mcq-reasoning contributors)",
+    "question_type": "applied"
   },
   {
     "domain": "sde",
@@ -6948,7 +7078,8 @@
     "question_id": "MCQ_SDE_0140",
     "sub_topic": "SQL joins & GROUP BY",
     "language_tag": "agnostic",
-    "copyright_holder": "tuandunghcmut (HuggingFace dataset coding-mcq-reasoning contributors)"
+    "copyright_holder": "tuandunghcmut (HuggingFace dataset coding-mcq-reasoning contributors)",
+    "question_type": "unknown"
   },
   {
     "domain": "sde",
@@ -7001,7 +7132,8 @@
     "question_id": "MCQ_SDE_0141",
     "sub_topic": "Min/max heap & heapify",
     "language_tag": "python",
-    "copyright_holder": "tuandunghcmut (HuggingFace dataset coding-mcq-reasoning contributors)"
+    "copyright_holder": "tuandunghcmut (HuggingFace dataset coding-mcq-reasoning contributors)",
+    "question_type": "applied"
   },
   {
     "domain": "sde",
@@ -7054,7 +7186,8 @@
     "question_id": "MCQ_SDE_0142",
     "sub_topic": "Processes, threads & scheduling",
     "language_tag": "java",
-    "copyright_holder": "tuandunghcmut (HuggingFace dataset coding-mcq-reasoning contributors)"
+    "copyright_holder": "tuandunghcmut (HuggingFace dataset coding-mcq-reasoning contributors)",
+    "question_type": "applied"
   },
   {
     "domain": "sde",
@@ -7107,7 +7240,8 @@
     "question_id": "MCQ_SDE_0143",
     "sub_topic": "OSI & TCP/IP layers",
     "language_tag": "agnostic",
-    "copyright_holder": "tuandunghcmut (HuggingFace dataset coding-mcq-reasoning contributors)"
+    "copyright_holder": "tuandunghcmut (HuggingFace dataset coding-mcq-reasoning contributors)",
+    "question_type": "conceptual"
   },
   {
     "domain": "sde",
@@ -7160,7 +7294,8 @@
     "question_id": "MCQ_SDE_0144",
     "sub_topic": "ER model & normalisation",
     "language_tag": "agnostic",
-    "copyright_holder": "tuandunghcmut (HuggingFace dataset coding-mcq-reasoning contributors)"
+    "copyright_holder": "tuandunghcmut (HuggingFace dataset coding-mcq-reasoning contributors)",
+    "question_type": "conceptual"
   },
   {
     "domain": "sde",
@@ -7213,7 +7348,8 @@
     "question_id": "MCQ_SDE_0145",
     "sub_topic": "Transactions & ACID / isolation levels",
     "language_tag": "agnostic",
-    "copyright_holder": "tuandunghcmut (HuggingFace dataset coding-mcq-reasoning contributors)"
+    "copyright_holder": "tuandunghcmut (HuggingFace dataset coding-mcq-reasoning contributors)",
+    "question_type": "conceptual"
   },
   {
     "domain": "sde",
@@ -7266,7 +7402,8 @@
     "question_id": "MCQ_SDE_0146",
     "sub_topic": "SQL joins & GROUP BY",
     "language_tag": "agnostic",
-    "copyright_holder": "tuandunghcmut (HuggingFace dataset coding-mcq-reasoning contributors)"
+    "copyright_holder": "tuandunghcmut (HuggingFace dataset coding-mcq-reasoning contributors)",
+    "question_type": "conceptual"
   },
   {
     "domain": "sde",
@@ -7319,7 +7456,8 @@
     "question_id": "MCQ_SDE_0147",
     "sub_topic": "HTTP/HTTPS & TLS",
     "language_tag": "agnostic",
-    "copyright_holder": "tuandunghcmut (HuggingFace dataset coding-mcq-reasoning contributors)"
+    "copyright_holder": "tuandunghcmut (HuggingFace dataset coding-mcq-reasoning contributors)",
+    "question_type": "conceptual"
   },
   {
     "domain": "sde",
@@ -7372,7 +7510,8 @@
     "question_id": "MCQ_SDE_0148",
     "sub_topic": "SQL joins & GROUP BY",
     "language_tag": "agnostic",
-    "copyright_holder": "tuandunghcmut (HuggingFace dataset coding-mcq-reasoning contributors)"
+    "copyright_holder": "tuandunghcmut (HuggingFace dataset coding-mcq-reasoning contributors)",
+    "question_type": "applied"
   },
   {
     "domain": "sde",
@@ -7425,7 +7564,8 @@
     "question_id": "MCQ_SDE_0149",
     "sub_topic": "OSI & TCP/IP layers",
     "language_tag": "agnostic",
-    "copyright_holder": "tuandunghcmut (HuggingFace dataset coding-mcq-reasoning contributors)"
+    "copyright_holder": "tuandunghcmut (HuggingFace dataset coding-mcq-reasoning contributors)",
+    "question_type": "applied"
   },
   {
     "domain": "sde",
@@ -7478,7 +7618,8 @@
     "question_id": "MCQ_SDE_0150",
     "sub_topic": "Subqueries, CTEs & query optimisation",
     "language_tag": "agnostic",
-    "copyright_holder": "tuandunghcmut (HuggingFace dataset coding-mcq-reasoning contributors)"
+    "copyright_holder": "tuandunghcmut (HuggingFace dataset coding-mcq-reasoning contributors)",
+    "question_type": "conceptual"
   },
   {
     "domain": "sde",
@@ -7531,7 +7672,8 @@
     "question_id": "MCQ_SDE_0151",
     "sub_topic": "Pull requests & remotes",
     "language_tag": "agnostic",
-    "copyright_holder": "tuandunghcmut (HuggingFace dataset coding-mcq-reasoning contributors)"
+    "copyright_holder": "tuandunghcmut (HuggingFace dataset coding-mcq-reasoning contributors)",
+    "question_type": "conceptual"
   },
   {
     "domain": "sde",
@@ -7584,7 +7726,8 @@
     "question_id": "MCQ_SDE_0152",
     "sub_topic": "Fixed-size sliding window",
     "language_tag": "python",
-    "copyright_holder": "tuandunghcmut (HuggingFace dataset coding-mcq-reasoning contributors)"
+    "copyright_holder": "tuandunghcmut (HuggingFace dataset coding-mcq-reasoning contributors)",
+    "question_type": "applied"
   },
   {
     "domain": "sde",
@@ -7637,7 +7780,8 @@
     "question_id": "MCQ_SDE_0153",
     "sub_topic": "Dijkstra shortest path",
     "language_tag": "java",
-    "copyright_holder": "tuandunghcmut (HuggingFace dataset coding-mcq-reasoning contributors)"
+    "copyright_holder": "tuandunghcmut (HuggingFace dataset coding-mcq-reasoning contributors)",
+    "question_type": "applied"
   },
   {
     "domain": "sde",
@@ -7690,7 +7834,8 @@
     "question_id": "MCQ_SDE_0154",
     "sub_topic": "BST search/insert/delete",
     "language_tag": "python",
-    "copyright_holder": "tuandunghcmut (HuggingFace dataset coding-mcq-reasoning contributors)"
+    "copyright_holder": "tuandunghcmut (HuggingFace dataset coding-mcq-reasoning contributors)",
+    "question_type": "applied"
   },
   {
     "domain": "sde",
@@ -7745,7 +7890,8 @@
     "question_id": "MCQ_SDE_0155",
     "sub_topic": "Array traversal & in-place ops",
     "language_tag": "python",
-    "copyright_holder": "tuandunghcmut (HuggingFace dataset coding-mcq-reasoning contributors)"
+    "copyright_holder": "tuandunghcmut (HuggingFace dataset coding-mcq-reasoning contributors)",
+    "question_type": "applied"
   },
   {
     "domain": "sde",
@@ -7798,7 +7944,8 @@
     "question_id": "MCQ_SDE_0156",
     "sub_topic": "Array traversal & in-place ops",
     "language_tag": "python",
-    "copyright_holder": "tuandunghcmut (HuggingFace dataset coding-mcq-reasoning contributors)"
+    "copyright_holder": "tuandunghcmut (HuggingFace dataset coding-mcq-reasoning contributors)",
+    "question_type": "applied"
   },
   {
     "domain": "sde",
@@ -7853,7 +8000,8 @@
     "question_id": "MCQ_SDE_0157",
     "sub_topic": "ER model & normalisation",
     "language_tag": "agnostic",
-    "copyright_holder": "tuandunghcmut (HuggingFace dataset coding-mcq-reasoning contributors)"
+    "copyright_holder": "tuandunghcmut (HuggingFace dataset coding-mcq-reasoning contributors)",
+    "question_type": "conceptual"
   },
   {
     "domain": "sde",
@@ -7906,7 +8054,8 @@
     "question_id": "MCQ_SDE_0158",
     "sub_topic": "Virtual memory & paging",
     "language_tag": "agnostic",
-    "copyright_holder": "tuandunghcmut (HuggingFace dataset coding-mcq-reasoning contributors)"
+    "copyright_holder": "tuandunghcmut (HuggingFace dataset coding-mcq-reasoning contributors)",
+    "question_type": "conceptual"
   },
   {
     "domain": "sde",
@@ -7959,7 +8108,8 @@
     "question_id": "MCQ_SDE_0159",
     "sub_topic": "OSI & TCP/IP layers",
     "language_tag": "agnostic",
-    "copyright_holder": "tuandunghcmut (HuggingFace dataset coding-mcq-reasoning contributors)"
+    "copyright_holder": "tuandunghcmut (HuggingFace dataset coding-mcq-reasoning contributors)",
+    "question_type": "conceptual"
   },
   {
     "domain": "sde",
@@ -8014,7 +8164,8 @@
     "question_id": "MCQ_SDE_0160",
     "sub_topic": "Transactions & ACID / isolation levels",
     "language_tag": "agnostic",
-    "copyright_holder": "tuandunghcmut (HuggingFace dataset coding-mcq-reasoning contributors)"
+    "copyright_holder": "tuandunghcmut (HuggingFace dataset coding-mcq-reasoning contributors)",
+    "question_type": "conceptual"
   },
   {
     "domain": "sde",
@@ -8067,7 +8218,8 @@
     "question_id": "MCQ_SDE_0161",
     "sub_topic": "BST search/insert/delete",
     "language_tag": "python",
-    "copyright_holder": "tuandunghcmut (HuggingFace dataset coding-mcq-reasoning contributors)"
+    "copyright_holder": "tuandunghcmut (HuggingFace dataset coding-mcq-reasoning contributors)",
+    "question_type": "applied"
   },
   {
     "domain": "sde",
@@ -8120,7 +8272,8 @@
     "question_id": "MCQ_SDE_0162",
     "sub_topic": "TCP vs UDP & congestion control",
     "language_tag": "agnostic",
-    "copyright_holder": "tuandunghcmut (HuggingFace dataset coding-mcq-reasoning contributors)"
+    "copyright_holder": "tuandunghcmut (HuggingFace dataset coding-mcq-reasoning contributors)",
+    "question_type": "applied"
   },
   {
     "domain": "sde",
@@ -8173,7 +8326,8 @@
     "question_id": "MCQ_SDE_0163",
     "sub_topic": "Balanced trees (AVL/Red-Black)",
     "language_tag": "agnostic",
-    "copyright_holder": "tuandunghcmut (HuggingFace dataset coding-mcq-reasoning contributors)"
+    "copyright_holder": "tuandunghcmut (HuggingFace dataset coding-mcq-reasoning contributors)",
+    "question_type": "unknown"
   },
   {
     "domain": "sde",
@@ -8226,7 +8380,8 @@
     "question_id": "MCQ_SDE_0164",
     "sub_topic": "OOP & SOLID principles",
     "language_tag": "agnostic",
-    "copyright_holder": "tuandunghcmut (HuggingFace dataset coding-mcq-reasoning contributors)"
+    "copyright_holder": "tuandunghcmut (HuggingFace dataset coding-mcq-reasoning contributors)",
+    "question_type": "conceptual"
   },
   {
     "domain": "sde",
@@ -8279,7 +8434,8 @@
     "question_id": "MCQ_SDE_0165",
     "sub_topic": "GoF design patterns",
     "language_tag": "agnostic",
-    "copyright_holder": "tuandunghcmut (HuggingFace dataset coding-mcq-reasoning contributors)"
+    "copyright_holder": "tuandunghcmut (HuggingFace dataset coding-mcq-reasoning contributors)",
+    "question_type": "conceptual"
   },
   {
     "domain": "sde",
@@ -8332,7 +8488,8 @@
     "question_id": "MCQ_SDE_0166",
     "sub_topic": "BST search/insert/delete",
     "language_tag": "python",
-    "copyright_holder": "tuandunghcmut (HuggingFace dataset coding-mcq-reasoning contributors)"
+    "copyright_holder": "tuandunghcmut (HuggingFace dataset coding-mcq-reasoning contributors)",
+    "question_type": "applied"
   },
   {
     "domain": "sde",
@@ -8385,7 +8542,8 @@
     "question_id": "MCQ_SDE_0167",
     "sub_topic": "Bitwise operators & shifts",
     "language_tag": "python",
-    "copyright_holder": "tuandunghcmut (HuggingFace dataset coding-mcq-reasoning contributors)"
+    "copyright_holder": "tuandunghcmut (HuggingFace dataset coding-mcq-reasoning contributors)",
+    "question_type": "applied"
   },
   {
     "domain": "sde",
@@ -8438,7 +8596,8 @@
     "question_id": "MCQ_SDE_0168",
     "sub_topic": "OOP & SOLID principles",
     "language_tag": "python",
-    "copyright_holder": "tuandunghcmut (HuggingFace dataset coding-mcq-reasoning contributors)"
+    "copyright_holder": "tuandunghcmut (HuggingFace dataset coding-mcq-reasoning contributors)",
+    "question_type": "conceptual"
   },
   {
     "domain": "sde",
@@ -8491,7 +8650,8 @@
     "question_id": "MCQ_SDE_0169",
     "sub_topic": "LCS & edit distance",
     "language_tag": "python",
-    "copyright_holder": "tuandunghcmut (HuggingFace dataset coding-mcq-reasoning contributors)"
+    "copyright_holder": "tuandunghcmut (HuggingFace dataset coding-mcq-reasoning contributors)",
+    "question_type": "applied"
   },
   {
     "domain": "sde",
@@ -8544,7 +8704,8 @@
     "question_id": "MCQ_SDE_0170",
     "sub_topic": "ER model & normalisation",
     "language_tag": "agnostic",
-    "copyright_holder": "tuandunghcmut (HuggingFace dataset coding-mcq-reasoning contributors)"
+    "copyright_holder": "tuandunghcmut (HuggingFace dataset coding-mcq-reasoning contributors)",
+    "question_type": "applied"
   },
   {
     "domain": "sde",
@@ -8597,7 +8758,8 @@
     "question_id": "MCQ_SDE_0171",
     "sub_topic": "ER model & normalisation",
     "language_tag": "agnostic",
-    "copyright_holder": "tuandunghcmut (HuggingFace dataset coding-mcq-reasoning contributors)"
+    "copyright_holder": "tuandunghcmut (HuggingFace dataset coding-mcq-reasoning contributors)",
+    "question_type": "conceptual"
   },
   {
     "domain": "sde",
@@ -8650,7 +8812,8 @@
     "question_id": "MCQ_SDE_0172",
     "sub_topic": "Rotated sorted arrays",
     "language_tag": "python",
-    "copyright_holder": "tuandunghcmut (HuggingFace dataset coding-mcq-reasoning contributors)"
+    "copyright_holder": "tuandunghcmut (HuggingFace dataset coding-mcq-reasoning contributors)",
+    "question_type": "applied"
   },
   {
     "domain": "sde",
@@ -8703,7 +8866,8 @@
     "question_id": "MCQ_SDE_0173",
     "sub_topic": "Commits & staging",
     "language_tag": "agnostic",
-    "copyright_holder": "tuandunghcmut (HuggingFace dataset coding-mcq-reasoning contributors)"
+    "copyright_holder": "tuandunghcmut (HuggingFace dataset coding-mcq-reasoning contributors)",
+    "question_type": "conceptual"
   },
   {
     "domain": "sde",
@@ -8756,7 +8920,8 @@
     "question_id": "MCQ_SDE_0174",
     "sub_topic": "Docker containers & deployment",
     "language_tag": "agnostic",
-    "copyright_holder": "tuandunghcmut (HuggingFace dataset coding-mcq-reasoning contributors)"
+    "copyright_holder": "tuandunghcmut (HuggingFace dataset coding-mcq-reasoning contributors)",
+    "question_type": "conceptual"
   },
   {
     "domain": "sde",
@@ -8809,7 +8974,8 @@
     "question_id": "MCQ_SDE_0175",
     "sub_topic": "Behavioural communication",
     "language_tag": "agnostic",
-    "copyright_holder": "tuandunghcmut (HuggingFace dataset coding-mcq-reasoning contributors)"
+    "copyright_holder": "tuandunghcmut (HuggingFace dataset coding-mcq-reasoning contributors)",
+    "question_type": "conceptual"
   },
   {
     "domain": "sde",
@@ -8862,7 +9028,8 @@
     "question_id": "MCQ_SDE_0176",
     "sub_topic": "Min/max heap & heapify",
     "language_tag": "python",
-    "copyright_holder": "tuandunghcmut (HuggingFace dataset coding-mcq-reasoning contributors)"
+    "copyright_holder": "tuandunghcmut (HuggingFace dataset coding-mcq-reasoning contributors)",
+    "question_type": "applied"
   },
   {
     "domain": "sde",
@@ -8917,7 +9084,8 @@
     "question_id": "MCQ_SDE_0177",
     "sub_topic": "Classic binary search",
     "language_tag": "agnostic",
-    "copyright_holder": "tuandunghcmut (HuggingFace dataset coding-mcq-reasoning contributors)"
+    "copyright_holder": "tuandunghcmut (HuggingFace dataset coding-mcq-reasoning contributors)",
+    "question_type": "conceptual"
   },
   {
     "domain": "sde",
@@ -8970,7 +9138,8 @@
     "question_id": "MCQ_SDE_0179",
     "sub_topic": "DFS/BFS tree traversals",
     "language_tag": "agnostic",
-    "copyright_holder": "tuandunghcmut (HuggingFace dataset coding-mcq-reasoning contributors)"
+    "copyright_holder": "tuandunghcmut (HuggingFace dataset coding-mcq-reasoning contributors)",
+    "question_type": "unknown"
   },
   {
     "domain": "sde",
@@ -9025,7 +9194,8 @@
     "question_id": "MCQ_SDE_0180",
     "sub_topic": "Dijkstra shortest path",
     "language_tag": "agnostic",
-    "copyright_holder": "tuandunghcmut (HuggingFace dataset coding-mcq-reasoning contributors)"
+    "copyright_holder": "tuandunghcmut (HuggingFace dataset coding-mcq-reasoning contributors)",
+    "question_type": "conceptual"
   },
   {
     "domain": "sde",
@@ -9080,7 +9250,8 @@
     "question_id": "MCQ_SDE_0181",
     "sub_topic": "BST search/insert/delete",
     "language_tag": "python",
-    "copyright_holder": "tuandunghcmut (HuggingFace dataset coding-mcq-reasoning contributors)"
+    "copyright_holder": "tuandunghcmut (HuggingFace dataset coding-mcq-reasoning contributors)",
+    "question_type": "applied"
   },
   {
     "domain": "sde",
@@ -9133,7 +9304,8 @@
     "question_id": "MCQ_SDE_0182",
     "sub_topic": "OOP & SOLID principles",
     "language_tag": "cpp",
-    "copyright_holder": "tuandunghcmut (HuggingFace dataset coding-mcq-reasoning contributors)"
+    "copyright_holder": "tuandunghcmut (HuggingFace dataset coding-mcq-reasoning contributors)",
+    "question_type": "applied"
   },
   {
     "domain": "sde",
@@ -9186,7 +9358,8 @@
     "question_id": "MCQ_SDE_0183",
     "sub_topic": "Bitmask subsets",
     "language_tag": "python",
-    "copyright_holder": "tuandunghcmut (HuggingFace dataset coding-mcq-reasoning contributors)"
+    "copyright_holder": "tuandunghcmut (HuggingFace dataset coding-mcq-reasoning contributors)",
+    "question_type": "applied"
   },
   {
     "domain": "sde",
@@ -9241,7 +9414,8 @@
     "question_id": "MCQ_SDE_0184",
     "sub_topic": "Lowest common ancestor (LCA) & construction",
     "language_tag": "python",
-    "copyright_holder": "tuandunghcmut (HuggingFace dataset coding-mcq-reasoning contributors)"
+    "copyright_holder": "tuandunghcmut (HuggingFace dataset coding-mcq-reasoning contributors)",
+    "question_type": "applied"
   },
   {
     "domain": "sde",
@@ -9296,7 +9470,8 @@
     "question_id": "MCQ_SDE_0185",
     "sub_topic": "Recursion complexity",
     "language_tag": "agnostic",
-    "copyright_holder": "tuandunghcmut (HuggingFace dataset coding-mcq-reasoning contributors)"
+    "copyright_holder": "tuandunghcmut (HuggingFace dataset coding-mcq-reasoning contributors)",
+    "question_type": "conceptual"
   },
   {
     "domain": "sde",
@@ -9349,7 +9524,8 @@
     "question_id": "MCQ_SDE_0186",
     "sub_topic": "OOP & SOLID principles",
     "language_tag": "agnostic",
-    "copyright_holder": "tuandunghcmut (HuggingFace dataset coding-mcq-reasoning contributors)"
+    "copyright_holder": "tuandunghcmut (HuggingFace dataset coding-mcq-reasoning contributors)",
+    "question_type": "conceptual"
   },
   {
     "domain": "sde",
@@ -9402,7 +9578,8 @@
     "question_id": "MCQ_SDE_0187",
     "sub_topic": "DFS/BFS tree traversals",
     "language_tag": "agnostic",
-    "copyright_holder": "tuandunghcmut (HuggingFace dataset coding-mcq-reasoning contributors)"
+    "copyright_holder": "tuandunghcmut (HuggingFace dataset coding-mcq-reasoning contributors)",
+    "question_type": "unknown"
   },
   {
     "domain": "sde",
@@ -9455,7 +9632,8 @@
     "question_id": "MCQ_SDE_0188",
     "sub_topic": "Prim & Kruskal MST",
     "language_tag": "agnostic",
-    "copyright_holder": "tuandunghcmut (HuggingFace dataset coding-mcq-reasoning contributors)"
+    "copyright_holder": "tuandunghcmut (HuggingFace dataset coding-mcq-reasoning contributors)",
+    "question_type": "unknown"
   },
   {
     "domain": "sde",
@@ -9508,7 +9686,8 @@
     "question_id": "MCQ_SDE_0189",
     "sub_topic": "XOR tricks",
     "language_tag": "python",
-    "copyright_holder": "tuandunghcmut (HuggingFace dataset coding-mcq-reasoning contributors)"
+    "copyright_holder": "tuandunghcmut (HuggingFace dataset coding-mcq-reasoning contributors)",
+    "question_type": "applied"
   },
   {
     "domain": "sde",
@@ -9561,7 +9740,8 @@
     "question_id": "MCQ_SDE_0190",
     "sub_topic": "Lower & upper bound",
     "language_tag": "java",
-    "copyright_holder": "tuandunghcmut (HuggingFace dataset coding-mcq-reasoning contributors)"
+    "copyright_holder": "tuandunghcmut (HuggingFace dataset coding-mcq-reasoning contributors)",
+    "question_type": "applied"
   },
   {
     "domain": "sde",
@@ -9614,7 +9794,8 @@
     "question_id": "MCQ_SDE_0191",
     "sub_topic": "Memoisation vs tabulation",
     "language_tag": "python",
-    "copyright_holder": "tuandunghcmut (HuggingFace dataset coding-mcq-reasoning contributors)"
+    "copyright_holder": "tuandunghcmut (HuggingFace dataset coding-mcq-reasoning contributors)",
+    "question_type": "applied"
   },
   {
     "domain": "sde",
@@ -9669,7 +9850,8 @@
     "question_id": "MCQ_SDE_0193",
     "sub_topic": "Time vs space complexity",
     "language_tag": "agnostic",
-    "copyright_holder": "tuandunghcmut (HuggingFace dataset coding-mcq-reasoning contributors)"
+    "copyright_holder": "tuandunghcmut (HuggingFace dataset coding-mcq-reasoning contributors)",
+    "question_type": "conceptual"
   },
   {
     "domain": "sde",
@@ -9722,7 +9904,8 @@
     "question_id": "MCQ_SDE_0194",
     "sub_topic": "Array traversal & in-place ops",
     "language_tag": "agnostic",
-    "copyright_holder": "tuandunghcmut (HuggingFace dataset coding-mcq-reasoning contributors)"
+    "copyright_holder": "tuandunghcmut (HuggingFace dataset coding-mcq-reasoning contributors)",
+    "question_type": "applied"
   },
   {
     "domain": "sde",
@@ -9775,7 +9958,8 @@
     "question_id": "MCQ_SDE_0195",
     "sub_topic": "Classic binary search",
     "language_tag": "python",
-    "copyright_holder": "tuandunghcmut (HuggingFace dataset coding-mcq-reasoning contributors)"
+    "copyright_holder": "tuandunghcmut (HuggingFace dataset coding-mcq-reasoning contributors)",
+    "question_type": "applied"
   },
   {
     "domain": "sde",
@@ -9828,7 +10012,8 @@
     "question_id": "MCQ_SDE_0196",
     "sub_topic": "DFS/BFS tree traversals",
     "language_tag": "agnostic",
-    "copyright_holder": "tuandunghcmut (HuggingFace dataset coding-mcq-reasoning contributors)"
+    "copyright_holder": "tuandunghcmut (HuggingFace dataset coding-mcq-reasoning contributors)",
+    "question_type": "unknown"
   },
   {
     "domain": "sde",
@@ -9881,7 +10066,8 @@
     "question_id": "MCQ_SDE_0198",
     "sub_topic": "Balanced trees (AVL/Red-Black)",
     "language_tag": "agnostic",
-    "copyright_holder": "tuandunghcmut (HuggingFace dataset coding-mcq-reasoning contributors)"
+    "copyright_holder": "tuandunghcmut (HuggingFace dataset coding-mcq-reasoning contributors)",
+    "question_type": "conceptual"
   },
   {
     "domain": "sde",
@@ -9936,7 +10122,8 @@
     "question_id": "MCQ_SDE_0199",
     "sub_topic": "Subsets & combinations",
     "language_tag": "agnostic",
-    "copyright_holder": "tuandunghcmut (HuggingFace dataset coding-mcq-reasoning contributors)"
+    "copyright_holder": "tuandunghcmut (HuggingFace dataset coding-mcq-reasoning contributors)",
+    "question_type": "conceptual"
   },
   {
     "domain": "sde",
@@ -9989,7 +10176,8 @@
     "question_id": "MCQ_SDE_0200",
     "sub_topic": "Bitwise operators & shifts",
     "language_tag": "java",
-    "copyright_holder": "tuandunghcmut (HuggingFace dataset coding-mcq-reasoning contributors)"
+    "copyright_holder": "tuandunghcmut (HuggingFace dataset coding-mcq-reasoning contributors)",
+    "question_type": "applied"
   },
   {
     "domain": "sde",
@@ -10042,7 +10230,8 @@
     "question_id": "MCQ_SDE_0201",
     "sub_topic": "Graph representations",
     "language_tag": "agnostic",
-    "copyright_holder": "tuandunghcmut (HuggingFace dataset coding-mcq-reasoning contributors)"
+    "copyright_holder": "tuandunghcmut (HuggingFace dataset coding-mcq-reasoning contributors)",
+    "question_type": "applied"
   },
   {
     "domain": "sde",
@@ -10095,7 +10284,8 @@
     "question_id": "MCQ_SDE_0202",
     "sub_topic": "Dijkstra shortest path",
     "language_tag": "agnostic",
-    "copyright_holder": "tuandunghcmut (HuggingFace dataset coding-mcq-reasoning contributors)"
+    "copyright_holder": "tuandunghcmut (HuggingFace dataset coding-mcq-reasoning contributors)",
+    "question_type": "conceptual"
   },
   {
     "domain": "sde",
@@ -10148,7 +10338,8 @@
     "question_id": "MCQ_SDE_0204",
     "sub_topic": "BST search/insert/delete",
     "language_tag": "agnostic",
-    "copyright_holder": "tuandunghcmut (HuggingFace dataset coding-mcq-reasoning contributors)"
+    "copyright_holder": "tuandunghcmut (HuggingFace dataset coding-mcq-reasoning contributors)",
+    "question_type": "conceptual"
   },
   {
     "domain": "sde",
@@ -10201,7 +10392,8 @@
     "question_id": "MCQ_SDE_0205",
     "sub_topic": "Balanced trees (AVL/Red-Black)",
     "language_tag": "agnostic",
-    "copyright_holder": "tuandunghcmut (HuggingFace dataset coding-mcq-reasoning contributors)"
+    "copyright_holder": "tuandunghcmut (HuggingFace dataset coding-mcq-reasoning contributors)",
+    "question_type": "conceptual"
   },
   {
     "domain": "sde",
@@ -10254,7 +10446,8 @@
     "question_id": "MCQ_SDE_0206",
     "sub_topic": "Kruskal DSU & connected components",
     "language_tag": "java",
-    "copyright_holder": "tuandunghcmut (HuggingFace dataset coding-mcq-reasoning contributors)"
+    "copyright_holder": "tuandunghcmut (HuggingFace dataset coding-mcq-reasoning contributors)",
+    "question_type": "applied"
   },
   {
     "domain": "sde",
@@ -10307,7 +10500,8 @@
     "question_id": "MCQ_SDE_0207",
     "sub_topic": "Commits & staging",
     "language_tag": "agnostic",
-    "copyright_holder": "tuandunghcmut (HuggingFace dataset coding-mcq-reasoning contributors)"
+    "copyright_holder": "tuandunghcmut (HuggingFace dataset coding-mcq-reasoning contributors)",
+    "question_type": "conceptual"
   },
   {
     "domain": "sde",
@@ -10360,7 +10554,8 @@
     "question_id": "MCQ_SDE_0208",
     "sub_topic": "Recursion complexity",
     "language_tag": "python",
-    "copyright_holder": "tuandunghcmut (HuggingFace dataset coding-mcq-reasoning contributors)"
+    "copyright_holder": "tuandunghcmut (HuggingFace dataset coding-mcq-reasoning contributors)",
+    "question_type": "applied"
   },
   {
     "domain": "sde",
@@ -10413,7 +10608,8 @@
     "question_id": "MCQ_SDE_0209",
     "sub_topic": "Bellman-Ford & Floyd-Warshall",
     "language_tag": "agnostic",
-    "copyright_holder": "tuandunghcmut (HuggingFace dataset coding-mcq-reasoning contributors)"
+    "copyright_holder": "tuandunghcmut (HuggingFace dataset coding-mcq-reasoning contributors)",
+    "question_type": "conceptual"
   },
   {
     "domain": "sde",
@@ -10466,7 +10662,8 @@
     "question_id": "MCQ_SDE_0210",
     "sub_topic": "Bellman-Ford & Floyd-Warshall",
     "language_tag": "agnostic",
-    "copyright_holder": "tuandunghcmut (HuggingFace dataset coding-mcq-reasoning contributors)"
+    "copyright_holder": "tuandunghcmut (HuggingFace dataset coding-mcq-reasoning contributors)",
+    "question_type": "conceptual"
   },
   {
     "domain": "sde",
@@ -10519,7 +10716,8 @@
     "question_id": "MCQ_SDE_0211",
     "sub_topic": "Pattern matching (KMP, Rabin-Karp, Z)",
     "language_tag": "python",
-    "copyright_holder": "tuandunghcmut (HuggingFace dataset coding-mcq-reasoning contributors)"
+    "copyright_holder": "tuandunghcmut (HuggingFace dataset coding-mcq-reasoning contributors)",
+    "question_type": "applied"
   },
   {
     "domain": "sde",
@@ -10572,7 +10770,8 @@
     "question_id": "MCQ_SDE_0212",
     "sub_topic": "Virtual memory & paging",
     "language_tag": "agnostic",
-    "copyright_holder": "tuandunghcmut (HuggingFace dataset coding-mcq-reasoning contributors)"
+    "copyright_holder": "tuandunghcmut (HuggingFace dataset coding-mcq-reasoning contributors)",
+    "question_type": "unknown"
   },
   {
     "domain": "sde",
@@ -10627,7 +10826,8 @@
     "question_id": "MCQ_SDE_0213",
     "sub_topic": "String manipulation & builders",
     "language_tag": "agnostic",
-    "copyright_holder": "tuandunghcmut (HuggingFace dataset coding-mcq-reasoning contributors)"
+    "copyright_holder": "tuandunghcmut (HuggingFace dataset coding-mcq-reasoning contributors)",
+    "question_type": "applied"
   },
   {
     "domain": "sde",
@@ -10680,7 +10880,8 @@
     "question_id": "MCQ_SDE_0214",
     "sub_topic": "Min/max heap & heapify",
     "language_tag": "agnostic",
-    "copyright_holder": "tuandunghcmut (HuggingFace dataset coding-mcq-reasoning contributors)"
+    "copyright_holder": "tuandunghcmut (HuggingFace dataset coding-mcq-reasoning contributors)",
+    "question_type": "conceptual"
   },
   {
     "domain": "sde",
@@ -10733,7 +10934,8 @@
     "question_id": "MCQ_SDE_0215",
     "sub_topic": "Memoisation vs tabulation",
     "language_tag": "agnostic",
-    "copyright_holder": "tuandunghcmut (HuggingFace dataset coding-mcq-reasoning contributors)"
+    "copyright_holder": "tuandunghcmut (HuggingFace dataset coding-mcq-reasoning contributors)",
+    "question_type": "conceptual"
   },
   {
     "domain": "sde",
@@ -10786,7 +10988,8 @@
     "question_id": "MCQ_SDE_0216",
     "sub_topic": "Merge K lists & median stream",
     "language_tag": "python",
-    "copyright_holder": "tuandunghcmut (HuggingFace dataset coding-mcq-reasoning contributors)"
+    "copyright_holder": "tuandunghcmut (HuggingFace dataset coding-mcq-reasoning contributors)",
+    "question_type": "applied"
   },
   {
     "domain": "sde",
@@ -10839,7 +11042,8 @@
     "question_id": "MCQ_SDE_0217",
     "sub_topic": "OOP & SOLID principles",
     "language_tag": "agnostic",
-    "copyright_holder": "tuandunghcmut (HuggingFace dataset coding-mcq-reasoning contributors)"
+    "copyright_holder": "tuandunghcmut (HuggingFace dataset coding-mcq-reasoning contributors)",
+    "question_type": "conceptual"
   },
   {
     "domain": "sde",
@@ -10892,7 +11096,8 @@
     "question_id": "MCQ_SDE_0218",
     "sub_topic": "N-Queens, Sudoku & pruning",
     "language_tag": "agnostic",
-    "copyright_holder": "tuandunghcmut (HuggingFace dataset coding-mcq-reasoning contributors)"
+    "copyright_holder": "tuandunghcmut (HuggingFace dataset coding-mcq-reasoning contributors)",
+    "question_type": "conceptual"
   },
   {
     "domain": "sde",
@@ -10945,7 +11150,8 @@
     "question_id": "MCQ_SDE_0219",
     "sub_topic": "Virtual memory & paging",
     "language_tag": "agnostic",
-    "copyright_holder": "tuandunghcmut (HuggingFace dataset coding-mcq-reasoning contributors)"
+    "copyright_holder": "tuandunghcmut (HuggingFace dataset coding-mcq-reasoning contributors)",
+    "question_type": "unknown"
   },
   {
     "domain": "sde",
@@ -10998,7 +11204,8 @@
     "question_id": "MCQ_SDE_0220",
     "sub_topic": "File systems",
     "language_tag": "agnostic",
-    "copyright_holder": "tuandunghcmut (HuggingFace dataset coding-mcq-reasoning contributors)"
+    "copyright_holder": "tuandunghcmut (HuggingFace dataset coding-mcq-reasoning contributors)",
+    "question_type": "conceptual"
   },
   {
     "domain": "sde",
@@ -11051,7 +11258,8 @@
     "question_id": "MCQ_SDE_0221",
     "sub_topic": "Trie structure & insert/search",
     "language_tag": "agnostic",
-    "copyright_holder": "tuandunghcmut (HuggingFace dataset coding-mcq-reasoning contributors)"
+    "copyright_holder": "tuandunghcmut (HuggingFace dataset coding-mcq-reasoning contributors)",
+    "question_type": "conceptual"
   },
   {
     "domain": "sde",
@@ -11104,7 +11312,8 @@
     "question_id": "MCQ_SDE_0222",
     "sub_topic": "Min/max heap & heapify",
     "language_tag": "agnostic",
-    "copyright_holder": "tuandunghcmut (HuggingFace dataset coding-mcq-reasoning contributors)"
+    "copyright_holder": "tuandunghcmut (HuggingFace dataset coding-mcq-reasoning contributors)",
+    "question_type": "conceptual"
   },
   {
     "domain": "sde",
@@ -11157,7 +11366,8 @@
     "question_id": "MCQ_SDE_0223",
     "sub_topic": "File systems",
     "language_tag": "python",
-    "copyright_holder": "tuandunghcmut (HuggingFace dataset coding-mcq-reasoning contributors)"
+    "copyright_holder": "tuandunghcmut (HuggingFace dataset coding-mcq-reasoning contributors)",
+    "question_type": "conceptual"
   },
   {
     "domain": "sde",
@@ -11210,7 +11420,8 @@
     "question_id": "MCQ_SDE_0225",
     "sub_topic": "Trie structure & insert/search",
     "language_tag": "agnostic",
-    "copyright_holder": "tuandunghcmut (HuggingFace dataset coding-mcq-reasoning contributors)"
+    "copyright_holder": "tuandunghcmut (HuggingFace dataset coding-mcq-reasoning contributors)",
+    "question_type": "conceptual"
   },
   {
     "domain": "sde",
@@ -11263,7 +11474,8 @@
     "question_id": "MCQ_SDE_0226",
     "sub_topic": "Memoisation vs tabulation",
     "language_tag": "agnostic",
-    "copyright_holder": "tuandunghcmut (HuggingFace dataset coding-mcq-reasoning contributors)"
+    "copyright_holder": "tuandunghcmut (HuggingFace dataset coding-mcq-reasoning contributors)",
+    "question_type": "conceptual"
   },
   {
     "domain": "sde",
@@ -11316,7 +11528,8 @@
     "question_id": "MCQ_SDE_0227",
     "sub_topic": "Set/clear/toggle bit",
     "language_tag": "cpp",
-    "copyright_holder": "tuandunghcmut (HuggingFace dataset coding-mcq-reasoning contributors)"
+    "copyright_holder": "tuandunghcmut (HuggingFace dataset coding-mcq-reasoning contributors)",
+    "question_type": "unknown"
   },
   {
     "domain": "sde",
@@ -11369,7 +11582,8 @@
     "question_id": "MCQ_SDE_0228",
     "sub_topic": "Commits & staging",
     "language_tag": "agnostic",
-    "copyright_holder": "tuandunghcmut (HuggingFace dataset coding-mcq-reasoning contributors)"
+    "copyright_holder": "tuandunghcmut (HuggingFace dataset coding-mcq-reasoning contributors)",
+    "question_type": "conceptual"
   },
   {
     "domain": "sde",
@@ -11422,7 +11636,8 @@
     "question_id": "MCQ_SDE_0229",
     "sub_topic": "Bitwise operators & shifts",
     "language_tag": "cpp",
-    "copyright_holder": "tuandunghcmut (HuggingFace dataset coding-mcq-reasoning contributors)"
+    "copyright_holder": "tuandunghcmut (HuggingFace dataset coding-mcq-reasoning contributors)",
+    "question_type": "applied"
   },
   {
     "domain": "sde",
@@ -11475,7 +11690,8 @@
     "question_id": "MCQ_SDE_0231",
     "sub_topic": "Bitwise operators & shifts",
     "language_tag": "cpp",
-    "copyright_holder": "tuandunghcmut (HuggingFace dataset coding-mcq-reasoning contributors)"
+    "copyright_holder": "tuandunghcmut (HuggingFace dataset coding-mcq-reasoning contributors)",
+    "question_type": "applied"
   },
   {
     "domain": "sde",
@@ -11528,7 +11744,8 @@
     "question_id": "MCQ_SDE_0232",
     "sub_topic": "Commits & staging",
     "language_tag": "agnostic",
-    "copyright_holder": "tuandunghcmut (HuggingFace dataset coding-mcq-reasoning contributors)"
+    "copyright_holder": "tuandunghcmut (HuggingFace dataset coding-mcq-reasoning contributors)",
+    "question_type": "conceptual"
   },
   {
     "domain": "sde",
@@ -11581,7 +11798,8 @@
     "question_id": "MCQ_SDE_0233",
     "sub_topic": "Pull requests & remotes",
     "language_tag": "agnostic",
-    "copyright_holder": "tuandunghcmut (HuggingFace dataset coding-mcq-reasoning contributors)"
+    "copyright_holder": "tuandunghcmut (HuggingFace dataset coding-mcq-reasoning contributors)",
+    "question_type": "conceptual"
   },
   {
     "domain": "sde",
@@ -11634,7 +11852,8 @@
     "question_id": "MCQ_SDE_0234",
     "sub_topic": "Dijkstra shortest path",
     "language_tag": "agnostic",
-    "copyright_holder": "tuandunghcmut (HuggingFace dataset coding-mcq-reasoning contributors)"
+    "copyright_holder": "tuandunghcmut (HuggingFace dataset coding-mcq-reasoning contributors)",
+    "question_type": "unknown"
   },
   {
     "domain": "sde",
@@ -11687,7 +11906,8 @@
     "question_id": "MCQ_SDE_0235",
     "sub_topic": "Dijkstra shortest path",
     "language_tag": "agnostic",
-    "copyright_holder": "tuandunghcmut (HuggingFace dataset coding-mcq-reasoning contributors)"
+    "copyright_holder": "tuandunghcmut (HuggingFace dataset coding-mcq-reasoning contributors)",
+    "question_type": "applied"
   },
   {
     "domain": "sde",
@@ -11740,7 +11960,8 @@
     "question_id": "MCQ_SDE_0237",
     "sub_topic": "Auth (JWT/OAuth) & DB integration",
     "language_tag": "agnostic",
-    "copyright_holder": "tuandunghcmut (HuggingFace dataset coding-mcq-reasoning contributors)"
+    "copyright_holder": "tuandunghcmut (HuggingFace dataset coding-mcq-reasoning contributors)",
+    "question_type": "conceptual"
   },
   {
     "domain": "sde",
@@ -11793,7 +12014,8 @@
     "question_id": "MCQ_SDE_0238",
     "sub_topic": "Knapsack family & space optimisation",
     "language_tag": "agnostic",
-    "copyright_holder": "tuandunghcmut (HuggingFace dataset coding-mcq-reasoning contributors)"
+    "copyright_holder": "tuandunghcmut (HuggingFace dataset coding-mcq-reasoning contributors)",
+    "question_type": "conceptual"
   },
   {
     "domain": "sde",
@@ -11846,7 +12068,8 @@
     "question_id": "MCQ_SDE_0239",
     "sub_topic": "1D DP recurrences",
     "language_tag": "agnostic",
-    "copyright_holder": "tuandunghcmut (HuggingFace dataset coding-mcq-reasoning contributors)"
+    "copyright_holder": "tuandunghcmut (HuggingFace dataset coding-mcq-reasoning contributors)",
+    "question_type": "unknown"
   },
   {
     "domain": "sde",
@@ -11899,7 +12122,8 @@
     "question_id": "MCQ_SDE_0240",
     "sub_topic": "Commits & staging",
     "language_tag": "agnostic",
-    "copyright_holder": "tuandunghcmut (HuggingFace dataset coding-mcq-reasoning contributors)"
+    "copyright_holder": "tuandunghcmut (HuggingFace dataset coding-mcq-reasoning contributors)",
+    "question_type": "conceptual"
   },
   {
     "domain": "sde",
@@ -11954,7 +12178,8 @@
     "question_id": "MCQ_SDE_0241",
     "sub_topic": "Knapsack family & space optimisation",
     "language_tag": "agnostic",
-    "copyright_holder": "tuandunghcmut (HuggingFace dataset coding-mcq-reasoning contributors)"
+    "copyright_holder": "tuandunghcmut (HuggingFace dataset coding-mcq-reasoning contributors)",
+    "question_type": "conceptual"
   },
   {
     "domain": "sde",
@@ -12007,7 +12232,8 @@
     "question_id": "MCQ_SDE_0242",
     "sub_topic": "Branches & merges",
     "language_tag": "agnostic",
-    "copyright_holder": "tuandunghcmut (HuggingFace dataset coding-mcq-reasoning contributors)"
+    "copyright_holder": "tuandunghcmut (HuggingFace dataset coding-mcq-reasoning contributors)",
+    "question_type": "conceptual"
   },
   {
     "domain": "sde",
@@ -12060,7 +12286,8 @@
     "question_id": "MCQ_SDE_0243",
     "sub_topic": "Auth (JWT/OAuth) & DB integration",
     "language_tag": "agnostic",
-    "copyright_holder": "tuandunghcmut (HuggingFace dataset coding-mcq-reasoning contributors)"
+    "copyright_holder": "tuandunghcmut (HuggingFace dataset coding-mcq-reasoning contributors)",
+    "question_type": "conceptual"
   },
   {
     "domain": "sde",
@@ -12113,7 +12340,8 @@
     "question_id": "MCQ_SDE_0244",
     "sub_topic": "Memoisation vs tabulation",
     "language_tag": "agnostic",
-    "copyright_holder": "tuandunghcmut (HuggingFace dataset coding-mcq-reasoning contributors)"
+    "copyright_holder": "tuandunghcmut (HuggingFace dataset coding-mcq-reasoning contributors)",
+    "question_type": "unknown"
   },
   {
     "domain": "sde",
@@ -12168,7 +12396,8 @@
     "question_id": "MCQ_SDE_0246",
     "sub_topic": "LCS & edit distance",
     "language_tag": "agnostic",
-    "copyright_holder": "tuandunghcmut (HuggingFace dataset coding-mcq-reasoning contributors)"
+    "copyright_holder": "tuandunghcmut (HuggingFace dataset coding-mcq-reasoning contributors)",
+    "question_type": "applied"
   },
   {
     "domain": "sde",
@@ -12223,7 +12452,8 @@
     "question_id": "MCQ_SDE_0247",
     "sub_topic": "String manipulation & builders",
     "language_tag": "agnostic",
-    "copyright_holder": "tuandunghcmut (HuggingFace dataset coding-mcq-reasoning contributors)"
+    "copyright_holder": "tuandunghcmut (HuggingFace dataset coding-mcq-reasoning contributors)",
+    "question_type": "applied"
   },
   {
     "domain": "sde",
@@ -12276,7 +12506,8 @@
     "question_id": "MCQ_SDE_0248",
     "sub_topic": "N-Queens, Sudoku & pruning",
     "language_tag": "agnostic",
-    "copyright_holder": "tuandunghcmut (HuggingFace dataset coding-mcq-reasoning contributors)"
+    "copyright_holder": "tuandunghcmut (HuggingFace dataset coding-mcq-reasoning contributors)",
+    "question_type": "conceptual"
   },
   {
     "domain": "sde",
@@ -12329,7 +12560,8 @@
     "question_id": "MCQ_SDE_0249",
     "sub_topic": "Commits & staging",
     "language_tag": "agnostic",
-    "copyright_holder": "tuandunghcmut (HuggingFace dataset coding-mcq-reasoning contributors)"
+    "copyright_holder": "tuandunghcmut (HuggingFace dataset coding-mcq-reasoning contributors)",
+    "question_type": "conceptual"
   },
   {
     "domain": "sde",
@@ -12382,7 +12614,8 @@
     "question_id": "MCQ_SDE_0250",
     "sub_topic": "Knapsack family & space optimisation",
     "language_tag": "cpp",
-    "copyright_holder": "tuandunghcmut (HuggingFace dataset coding-mcq-reasoning contributors)"
+    "copyright_holder": "tuandunghcmut (HuggingFace dataset coding-mcq-reasoning contributors)",
+    "question_type": "applied"
   },
   {
     "domain": "sde",
@@ -12435,7 +12668,8 @@
     "question_id": "MCQ_SDE_0251",
     "sub_topic": "LCS & edit distance",
     "language_tag": "python",
-    "copyright_holder": "tuandunghcmut (HuggingFace dataset coding-mcq-reasoning contributors)"
+    "copyright_holder": "tuandunghcmut (HuggingFace dataset coding-mcq-reasoning contributors)",
+    "question_type": "applied"
   },
   {
     "domain": "sde",
@@ -12488,7 +12722,8 @@
     "question_id": "MCQ_SDE_0252",
     "sub_topic": "Memoisation vs tabulation",
     "language_tag": "agnostic",
-    "copyright_holder": "tuandunghcmut (HuggingFace dataset coding-mcq-reasoning contributors)"
+    "copyright_holder": "tuandunghcmut (HuggingFace dataset coding-mcq-reasoning contributors)",
+    "question_type": "conceptual"
   },
   {
     "domain": "sde",
@@ -12541,7 +12776,8 @@
     "question_id": "MCQ_SDE_0253",
     "sub_topic": "Path compression & find/union",
     "language_tag": "agnostic",
-    "copyright_holder": "tuandunghcmut (HuggingFace dataset coding-mcq-reasoning contributors)"
+    "copyright_holder": "tuandunghcmut (HuggingFace dataset coding-mcq-reasoning contributors)",
+    "question_type": "conceptual"
   },
   {
     "domain": "sde",
@@ -12594,7 +12830,8 @@
     "question_id": "MCQ_SDE_0254",
     "sub_topic": "Behavioural communication",
     "language_tag": "agnostic",
-    "copyright_holder": "tuandunghcmut (HuggingFace dataset coding-mcq-reasoning contributors)"
+    "copyright_holder": "tuandunghcmut (HuggingFace dataset coding-mcq-reasoning contributors)",
+    "question_type": "unknown"
   },
   {
     "domain": "sde",
@@ -12647,7 +12884,8 @@
     "question_id": "MCQ_SDE_0260",
     "sub_topic": "Collision handling (chaining/probing)",
     "language_tag": "agnostic",
-    "copyright_holder": "Copyright (c) 2011-2025 - Ville Karavirta and Cliff Shaffer"
+    "copyright_holder": "Copyright (c) 2011-2025 - Ville Karavirta and Cliff Shaffer",
+    "question_type": "conceptual"
   },
   {
     "domain": "sde",
@@ -12700,7 +12938,8 @@
     "question_id": "MCQ_SDE_0261",
     "sub_topic": "LIFO & parentheses",
     "language_tag": "agnostic",
-    "copyright_holder": "Copyright (c) 2011-2025 - Ville Karavirta and Cliff Shaffer"
+    "copyright_holder": "Copyright (c) 2011-2025 - Ville Karavirta and Cliff Shaffer",
+    "question_type": "applied"
   },
   {
     "domain": "sde",
@@ -12753,7 +12992,8 @@
     "question_id": "MCQ_SDE_0262",
     "sub_topic": "Quadratic sorts (bubble/selection/insertion)",
     "language_tag": "agnostic",
-    "copyright_holder": "Copyright (c) 2011-2025 - Ville Karavirta and Cliff Shaffer"
+    "copyright_holder": "Copyright (c) 2011-2025 - Ville Karavirta and Cliff Shaffer",
+    "question_type": "applied"
   },
   {
     "domain": "sde",
@@ -12806,7 +13046,8 @@
     "question_id": "MCQ_SDE_0263",
     "sub_topic": "Quadratic sorts (bubble/selection/insertion)",
     "language_tag": "agnostic",
-    "copyright_holder": "Copyright (c) 2011-2025 - Ville Karavirta and Cliff Shaffer"
+    "copyright_holder": "Copyright (c) 2011-2025 - Ville Karavirta and Cliff Shaffer",
+    "question_type": "applied"
   },
   {
     "domain": "sde",
@@ -12859,7 +13100,8 @@
     "question_id": "MCQ_SDE_0264",
     "sub_topic": "Heap/counting sort & stability",
     "language_tag": "agnostic",
-    "copyright_holder": "Copyright (c) 2011-2025 - Ville Karavirta and Cliff Shaffer"
+    "copyright_holder": "Copyright (c) 2011-2025 - Ville Karavirta and Cliff Shaffer",
+    "question_type": "applied"
   },
   {
     "domain": "sde",
@@ -12912,7 +13154,8 @@
     "question_id": "MCQ_SDE_0265",
     "sub_topic": "Merge & quick sort",
     "language_tag": "agnostic",
-    "copyright_holder": "Copyright (c) 2011-2025 - Ville Karavirta and Cliff Shaffer"
+    "copyright_holder": "Copyright (c) 2011-2025 - Ville Karavirta and Cliff Shaffer",
+    "question_type": "conceptual"
   },
   {
     "domain": "sde",
@@ -12965,7 +13208,8 @@
     "question_id": "MCQ_SDE_0266",
     "sub_topic": "BFS & DFS traversal",
     "language_tag": "python",
-    "copyright_holder": "tuandunghcmut (HuggingFace dataset coding-mcq-reasoning contributors)"
+    "copyright_holder": "tuandunghcmut (HuggingFace dataset coding-mcq-reasoning contributors)",
+    "question_type": "applied"
   },
   {
     "domain": "sde",
@@ -13018,7 +13262,8 @@
     "question_id": "MCQ_SDE_0267",
     "sub_topic": "LIFO & parentheses",
     "language_tag": "agnostic",
-    "copyright_holder": "tuandunghcmut (HuggingFace dataset coding-mcq-reasoning contributors)"
+    "copyright_holder": "tuandunghcmut (HuggingFace dataset coding-mcq-reasoning contributors)",
+    "question_type": "applied"
   },
   {
     "domain": "sde",
@@ -13071,7 +13316,8 @@
     "question_id": "MCQ_SDE_0268",
     "sub_topic": "Singly/doubly/circular lists",
     "language_tag": "python",
-    "copyright_holder": "tuandunghcmut (HuggingFace dataset coding-mcq-reasoning contributors)"
+    "copyright_holder": "tuandunghcmut (HuggingFace dataset coding-mcq-reasoning contributors)",
+    "question_type": "applied"
   },
   {
     "domain": "sde",
@@ -13124,7 +13370,8 @@
     "question_id": "MCQ_SDE_0269",
     "sub_topic": "LIFO & parentheses",
     "language_tag": "agnostic",
-    "copyright_holder": "tuandunghcmut (HuggingFace dataset coding-mcq-reasoning contributors)"
+    "copyright_holder": "tuandunghcmut (HuggingFace dataset coding-mcq-reasoning contributors)",
+    "question_type": "applied"
   },
   {
     "domain": "sde",
@@ -13177,7 +13424,8 @@
     "question_id": "MCQ_SDE_0270",
     "sub_topic": "Singly/doubly/circular lists",
     "language_tag": "agnostic",
-    "copyright_holder": "tuandunghcmut (HuggingFace dataset coding-mcq-reasoning contributors)"
+    "copyright_holder": "tuandunghcmut (HuggingFace dataset coding-mcq-reasoning contributors)",
+    "question_type": "conceptual"
   },
   {
     "domain": "sde",
@@ -13230,7 +13478,8 @@
     "question_id": "MCQ_SDE_0271",
     "sub_topic": "Graph representations",
     "language_tag": "agnostic",
-    "copyright_holder": "tuandunghcmut (HuggingFace dataset coding-mcq-reasoning contributors)"
+    "copyright_holder": "tuandunghcmut (HuggingFace dataset coding-mcq-reasoning contributors)",
+    "question_type": "conceptual"
   },
   {
     "domain": "sde",
@@ -13283,7 +13532,8 @@
     "question_id": "MCQ_SDE_0272",
     "sub_topic": "SQL joins & GROUP BY",
     "language_tag": "agnostic",
-    "copyright_holder": "tuandunghcmut (HuggingFace dataset coding-mcq-reasoning contributors)"
+    "copyright_holder": "tuandunghcmut (HuggingFace dataset coding-mcq-reasoning contributors)",
+    "question_type": "conceptual"
   },
   {
     "domain": "sde",
@@ -13336,7 +13586,8 @@
     "question_id": "MCQ_SDE_0273",
     "sub_topic": "Subqueries, CTEs & query optimisation",
     "language_tag": "agnostic",
-    "copyright_holder": "tuandunghcmut (HuggingFace dataset coding-mcq-reasoning contributors)"
+    "copyright_holder": "tuandunghcmut (HuggingFace dataset coding-mcq-reasoning contributors)",
+    "question_type": "conceptual"
   },
   {
     "domain": "sde",
@@ -13389,7 +13640,8 @@
     "question_id": "MCQ_SDE_0274",
     "sub_topic": "SQL joins & GROUP BY",
     "language_tag": "agnostic",
-    "copyright_holder": "tuandunghcmut (HuggingFace dataset coding-mcq-reasoning contributors)"
+    "copyright_holder": "tuandunghcmut (HuggingFace dataset coding-mcq-reasoning contributors)",
+    "question_type": "conceptual"
   },
   {
     "domain": "sde",
@@ -13442,7 +13694,8 @@
     "question_id": "MCQ_SDE_0275",
     "sub_topic": "Hash functions & load factor",
     "language_tag": "java",
-    "copyright_holder": "tuandunghcmut (HuggingFace dataset coding-mcq-reasoning contributors)"
+    "copyright_holder": "tuandunghcmut (HuggingFace dataset coding-mcq-reasoning contributors)",
+    "question_type": "applied"
   },
   {
     "domain": "sde",
@@ -13495,7 +13748,8 @@
     "question_id": "MCQ_SDE_0276",
     "sub_topic": "BFS & DFS traversal",
     "language_tag": "python",
-    "copyright_holder": "tuandunghcmut (HuggingFace dataset coding-mcq-reasoning contributors)"
+    "copyright_holder": "tuandunghcmut (HuggingFace dataset coding-mcq-reasoning contributors)",
+    "question_type": "applied"
   },
   {
     "domain": "sde",
@@ -13548,7 +13802,8 @@
     "question_id": "MCQ_SDE_0277",
     "sub_topic": "OSI & TCP/IP layers",
     "language_tag": "agnostic",
-    "copyright_holder": "tuandunghcmut (HuggingFace dataset coding-mcq-reasoning contributors)"
+    "copyright_holder": "tuandunghcmut (HuggingFace dataset coding-mcq-reasoning contributors)",
+    "question_type": "conceptual"
   },
   {
     "domain": "sde",
@@ -13601,7 +13856,8 @@
     "question_id": "MCQ_SDE_0278",
     "sub_topic": "OSI & TCP/IP layers",
     "language_tag": "agnostic",
-    "copyright_holder": "tuandunghcmut (HuggingFace dataset coding-mcq-reasoning contributors)"
+    "copyright_holder": "tuandunghcmut (HuggingFace dataset coding-mcq-reasoning contributors)",
+    "question_type": "conceptual"
   },
   {
     "domain": "sde",
@@ -13654,7 +13910,8 @@
     "question_id": "MCQ_SDE_0279",
     "sub_topic": "TCP vs UDP & congestion control",
     "language_tag": "agnostic",
-    "copyright_holder": "tuandunghcmut (HuggingFace dataset coding-mcq-reasoning contributors)"
+    "copyright_holder": "tuandunghcmut (HuggingFace dataset coding-mcq-reasoning contributors)",
+    "question_type": "conceptual"
   },
   {
     "domain": "sde",
@@ -13707,7 +13964,8 @@
     "question_id": "MCQ_SDE_0280",
     "sub_topic": "ER model & normalisation",
     "language_tag": "agnostic",
-    "copyright_holder": "tuandunghcmut (HuggingFace dataset coding-mcq-reasoning contributors)"
+    "copyright_holder": "tuandunghcmut (HuggingFace dataset coding-mcq-reasoning contributors)",
+    "question_type": "conceptual"
   },
   {
     "domain": "sde",
@@ -13760,7 +14018,8 @@
     "question_id": "MCQ_SDE_0281",
     "sub_topic": "OSI & TCP/IP layers",
     "language_tag": "agnostic",
-    "copyright_holder": "tuandunghcmut (HuggingFace dataset coding-mcq-reasoning contributors)"
+    "copyright_holder": "tuandunghcmut (HuggingFace dataset coding-mcq-reasoning contributors)",
+    "question_type": "unknown"
   },
   {
     "domain": "sde",
@@ -13813,7 +14072,8 @@
     "question_id": "MCQ_SDE_0283",
     "sub_topic": "OSI & TCP/IP layers",
     "language_tag": "agnostic",
-    "copyright_holder": "tuandunghcmut (HuggingFace dataset coding-mcq-reasoning contributors)"
+    "copyright_holder": "tuandunghcmut (HuggingFace dataset coding-mcq-reasoning contributors)",
+    "question_type": "conceptual"
   },
   {
     "domain": "sde",
@@ -13866,7 +14126,8 @@
     "question_id": "MCQ_SDE_0284",
     "sub_topic": "ER model & normalisation",
     "language_tag": "agnostic",
-    "copyright_holder": "tuandunghcmut (HuggingFace dataset coding-mcq-reasoning contributors)"
+    "copyright_holder": "tuandunghcmut (HuggingFace dataset coding-mcq-reasoning contributors)",
+    "question_type": "unknown"
   },
   {
     "domain": "sde",
@@ -13919,7 +14180,8 @@
     "question_id": "MCQ_SDE_0285",
     "sub_topic": "Transactions & ACID / isolation levels",
     "language_tag": "agnostic",
-    "copyright_holder": "tuandunghcmut (HuggingFace dataset coding-mcq-reasoning contributors)"
+    "copyright_holder": "tuandunghcmut (HuggingFace dataset coding-mcq-reasoning contributors)",
+    "question_type": "conceptual"
   },
   {
     "domain": "sde",
@@ -13972,7 +14234,8 @@
     "question_id": "MCQ_SDE_0286",
     "sub_topic": "ER model & normalisation",
     "language_tag": "agnostic",
-    "copyright_holder": "tuandunghcmut (HuggingFace dataset coding-mcq-reasoning contributors)"
+    "copyright_holder": "tuandunghcmut (HuggingFace dataset coding-mcq-reasoning contributors)",
+    "question_type": "conceptual"
   },
   {
     "domain": "sde",
@@ -14025,7 +14288,8 @@
     "question_id": "MCQ_SDE_0287",
     "sub_topic": "Hash functions & load factor",
     "language_tag": "agnostic",
-    "copyright_holder": "tuandunghcmut (HuggingFace dataset coding-mcq-reasoning contributors)"
+    "copyright_holder": "tuandunghcmut (HuggingFace dataset coding-mcq-reasoning contributors)",
+    "question_type": "conceptual"
   },
   {
     "domain": "sde",
@@ -14078,7 +14342,8 @@
     "question_id": "MCQ_SDE_0288",
     "sub_topic": "DFS/BFS tree traversals",
     "language_tag": "agnostic",
-    "copyright_holder": "tuandunghcmut (HuggingFace dataset coding-mcq-reasoning contributors)"
+    "copyright_holder": "tuandunghcmut (HuggingFace dataset coding-mcq-reasoning contributors)",
+    "question_type": "conceptual"
   },
   {
     "domain": "sde",
@@ -14131,7 +14396,8 @@
     "question_id": "MCQ_SDE_0289",
     "sub_topic": "Reversal & fast-slow pointers",
     "language_tag": "agnostic",
-    "copyright_holder": "tuandunghcmut (HuggingFace dataset coding-mcq-reasoning contributors)"
+    "copyright_holder": "tuandunghcmut (HuggingFace dataset coding-mcq-reasoning contributors)",
+    "question_type": "applied"
   },
   {
     "domain": "sde",
@@ -14184,7 +14450,8 @@
     "question_id": "MCQ_SDE_0290",
     "sub_topic": "Array traversal & in-place ops",
     "language_tag": "agnostic",
-    "copyright_holder": "tuandunghcmut (HuggingFace dataset coding-mcq-reasoning contributors)"
+    "copyright_holder": "tuandunghcmut (HuggingFace dataset coding-mcq-reasoning contributors)",
+    "question_type": "applied"
   },
   {
     "domain": "sde",
@@ -14237,7 +14504,8 @@
     "question_id": "MCQ_SDE_0291",
     "sub_topic": "Lowest common ancestor (LCA) & construction",
     "language_tag": "agnostic",
-    "copyright_holder": "tuandunghcmut (HuggingFace dataset coding-mcq-reasoning contributors)"
+    "copyright_holder": "tuandunghcmut (HuggingFace dataset coding-mcq-reasoning contributors)",
+    "question_type": "applied"
   },
   {
     "domain": "sde",
@@ -14290,7 +14558,8 @@
     "question_id": "MCQ_SDE_0292",
     "sub_topic": "Singly/doubly/circular lists",
     "language_tag": "agnostic",
-    "copyright_holder": "tuandunghcmut (HuggingFace dataset coding-mcq-reasoning contributors)"
+    "copyright_holder": "tuandunghcmut (HuggingFace dataset coding-mcq-reasoning contributors)",
+    "question_type": "conceptual"
   },
   {
     "domain": "sde",
@@ -14343,7 +14612,8 @@
     "question_id": "MCQ_SDE_0293",
     "sub_topic": "Singly/doubly/circular lists",
     "language_tag": "agnostic",
-    "copyright_holder": "tuandunghcmut (HuggingFace dataset coding-mcq-reasoning contributors)"
+    "copyright_holder": "tuandunghcmut (HuggingFace dataset coding-mcq-reasoning contributors)",
+    "question_type": "applied"
   },
   {
     "domain": "sde",
@@ -14396,7 +14666,8 @@
     "question_id": "MCQ_SDE_0294",
     "sub_topic": "Array traversal & in-place ops",
     "language_tag": "python",
-    "copyright_holder": "tuandunghcmut (HuggingFace dataset coding-mcq-reasoning contributors)"
+    "copyright_holder": "tuandunghcmut (HuggingFace dataset coding-mcq-reasoning contributors)",
+    "question_type": "applied"
   },
   {
     "domain": "sde",
@@ -14449,7 +14720,8 @@
     "question_id": "MCQ_SDE_0295",
     "sub_topic": "String manipulation & builders",
     "language_tag": "python",
-    "copyright_holder": "tuandunghcmut (HuggingFace dataset coding-mcq-reasoning contributors)"
+    "copyright_holder": "tuandunghcmut (HuggingFace dataset coding-mcq-reasoning contributors)",
+    "question_type": "applied"
   },
   {
     "domain": "sde",
@@ -14502,7 +14774,8 @@
     "question_id": "MCQ_SDE_0297",
     "sub_topic": "DFS/BFS tree traversals",
     "language_tag": "java",
-    "copyright_holder": "tuandunghcmut (HuggingFace dataset coding-mcq-reasoning contributors)"
+    "copyright_holder": "tuandunghcmut (HuggingFace dataset coding-mcq-reasoning contributors)",
+    "question_type": "applied"
   },
   {
     "domain": "sde",
@@ -14555,7 +14828,8 @@
     "question_id": "MCQ_SDE_0298",
     "sub_topic": "Array traversal & in-place ops",
     "language_tag": "python",
-    "copyright_holder": "tuandunghcmut (HuggingFace dataset coding-mcq-reasoning contributors)"
+    "copyright_holder": "tuandunghcmut (HuggingFace dataset coding-mcq-reasoning contributors)",
+    "question_type": "applied"
   },
   {
     "domain": "sde",
@@ -14608,7 +14882,8 @@
     "question_id": "MCQ_SDE_0299",
     "sub_topic": "DFS/BFS tree traversals",
     "language_tag": "cpp",
-    "copyright_holder": "tuandunghcmut (HuggingFace dataset coding-mcq-reasoning contributors)"
+    "copyright_holder": "tuandunghcmut (HuggingFace dataset coding-mcq-reasoning contributors)",
+    "question_type": "applied"
   },
   {
     "domain": "sde",
@@ -14661,7 +14936,8 @@
     "question_id": "MCQ_SDE_0300",
     "sub_topic": "DFS/BFS tree traversals",
     "language_tag": "agnostic",
-    "copyright_holder": "tuandunghcmut (HuggingFace dataset coding-mcq-reasoning contributors)"
+    "copyright_holder": "tuandunghcmut (HuggingFace dataset coding-mcq-reasoning contributors)",
+    "question_type": "applied"
   },
   {
     "domain": "sde",
@@ -14714,7 +14990,8 @@
     "question_id": "MCQ_SDE_0302",
     "sub_topic": "Validate BST & inorder properties",
     "language_tag": "agnostic",
-    "copyright_holder": "tuandunghcmut (HuggingFace dataset coding-mcq-reasoning contributors)"
+    "copyright_holder": "tuandunghcmut (HuggingFace dataset coding-mcq-reasoning contributors)",
+    "question_type": "applied"
   },
   {
     "domain": "sde",
@@ -14767,7 +15044,8 @@
     "question_id": "MCQ_SDE_0303",
     "sub_topic": "Hash functions & load factor",
     "language_tag": "agnostic",
-    "copyright_holder": "tuandunghcmut (HuggingFace dataset coding-mcq-reasoning contributors)"
+    "copyright_holder": "tuandunghcmut (HuggingFace dataset coding-mcq-reasoning contributors)",
+    "question_type": "conceptual"
   },
   {
     "domain": "sde",
@@ -14820,7 +15098,8 @@
     "question_id": "MCQ_SDE_0304",
     "sub_topic": "Min/max heap & heapify",
     "language_tag": "python",
-    "copyright_holder": "tuandunghcmut (HuggingFace dataset coding-mcq-reasoning contributors)"
+    "copyright_holder": "tuandunghcmut (HuggingFace dataset coding-mcq-reasoning contributors)",
+    "question_type": "applied"
   },
   {
     "domain": "sde",
@@ -14873,7 +15152,8 @@
     "question_id": "MCQ_SDE_0305",
     "sub_topic": "Validate BST & inorder properties",
     "language_tag": "agnostic",
-    "copyright_holder": "tuandunghcmut (HuggingFace dataset coding-mcq-reasoning contributors)"
+    "copyright_holder": "tuandunghcmut (HuggingFace dataset coding-mcq-reasoning contributors)",
+    "question_type": "applied"
   },
   {
     "domain": "sde",
@@ -14926,7 +15206,8 @@
     "question_id": "MCQ_SDE_0306",
     "sub_topic": "OOP & SOLID principles",
     "language_tag": "python",
-    "copyright_holder": "tuandunghcmut (HuggingFace dataset coding-mcq-reasoning contributors)"
+    "copyright_holder": "tuandunghcmut (HuggingFace dataset coding-mcq-reasoning contributors)",
+    "question_type": "conceptual"
   },
   {
     "domain": "sde",
@@ -14979,7 +15260,8 @@
     "question_id": "MCQ_SDE_0307",
     "sub_topic": "Expression evaluation",
     "language_tag": "agnostic",
-    "copyright_holder": "tuandunghcmut (HuggingFace dataset coding-mcq-reasoning contributors)"
+    "copyright_holder": "tuandunghcmut (HuggingFace dataset coding-mcq-reasoning contributors)",
+    "question_type": "applied"
   },
   {
     "domain": "sde",
@@ -15032,7 +15314,8 @@
     "question_id": "MCQ_SDE_0308",
     "sub_topic": "Min/max heap & heapify",
     "language_tag": "python",
-    "copyright_holder": "tuandunghcmut (HuggingFace dataset coding-mcq-reasoning contributors)"
+    "copyright_holder": "tuandunghcmut (HuggingFace dataset coding-mcq-reasoning contributors)",
+    "question_type": "applied"
   },
   {
     "domain": "sde",
@@ -15085,7 +15368,8 @@
     "question_id": "MCQ_SDE_0309",
     "sub_topic": "Bitwise operators & shifts",
     "language_tag": "agnostic",
-    "copyright_holder": "tuandunghcmut (HuggingFace dataset coding-mcq-reasoning contributors)"
+    "copyright_holder": "tuandunghcmut (HuggingFace dataset coding-mcq-reasoning contributors)",
+    "question_type": "applied"
   },
   {
     "domain": "sde",
@@ -15138,7 +15422,8 @@
     "question_id": "MCQ_SDE_0310",
     "sub_topic": "XOR tricks",
     "language_tag": "python",
-    "copyright_holder": "tuandunghcmut (HuggingFace dataset coding-mcq-reasoning contributors)"
+    "copyright_holder": "tuandunghcmut (HuggingFace dataset coding-mcq-reasoning contributors)",
+    "question_type": "conceptual"
   },
   {
     "domain": "sde",
@@ -15191,7 +15476,8 @@
     "question_id": "MCQ_SDE_0311",
     "sub_topic": "OOP & SOLID principles",
     "language_tag": "agnostic",
-    "copyright_holder": "tuandunghcmut (HuggingFace dataset coding-mcq-reasoning contributors)"
+    "copyright_holder": "tuandunghcmut (HuggingFace dataset coding-mcq-reasoning contributors)",
+    "question_type": "conceptual"
   },
   {
     "domain": "sde",
@@ -15244,7 +15530,8 @@
     "question_id": "MCQ_SDE_0312",
     "sub_topic": "OOP & SOLID principles",
     "language_tag": "python",
-    "copyright_holder": "tuandunghcmut (HuggingFace dataset coding-mcq-reasoning contributors)"
+    "copyright_holder": "tuandunghcmut (HuggingFace dataset coding-mcq-reasoning contributors)",
+    "question_type": "conceptual"
   },
   {
     "domain": "sde",
@@ -15297,7 +15584,8 @@
     "question_id": "MCQ_SDE_0313",
     "sub_topic": "Expression evaluation",
     "language_tag": "python",
-    "copyright_holder": "tuandunghcmut (HuggingFace dataset coding-mcq-reasoning contributors)"
+    "copyright_holder": "tuandunghcmut (HuggingFace dataset coding-mcq-reasoning contributors)",
+    "question_type": "applied"
   },
   {
     "domain": "sde",
@@ -15350,7 +15638,8 @@
     "question_id": "MCQ_SDE_0314",
     "sub_topic": "File systems",
     "language_tag": "agnostic",
-    "copyright_holder": "tuandunghcmut (HuggingFace dataset coding-mcq-reasoning contributors)"
+    "copyright_holder": "tuandunghcmut (HuggingFace dataset coding-mcq-reasoning contributors)",
+    "question_type": "unknown"
   },
   {
     "domain": "sde",
@@ -15403,7 +15692,8 @@
     "question_id": "MCQ_SDE_0315",
     "sub_topic": "OOP & SOLID principles",
     "language_tag": "python",
-    "copyright_holder": "tuandunghcmut (HuggingFace dataset coding-mcq-reasoning contributors)"
+    "copyright_holder": "tuandunghcmut (HuggingFace dataset coding-mcq-reasoning contributors)",
+    "question_type": "conceptual"
   },
   {
     "domain": "sde",
@@ -15456,7 +15746,8 @@
     "question_id": "MCQ_SDE_0316",
     "sub_topic": "Min/max heap & heapify",
     "language_tag": "agnostic",
-    "copyright_holder": "tuandunghcmut (HuggingFace dataset coding-mcq-reasoning contributors)"
+    "copyright_holder": "tuandunghcmut (HuggingFace dataset coding-mcq-reasoning contributors)",
+    "question_type": "applied"
   },
   {
     "domain": "sde",
@@ -15509,7 +15800,8 @@
     "question_id": "MCQ_SDE_0317",
     "sub_topic": "Prim & Kruskal MST",
     "language_tag": "agnostic",
-    "copyright_holder": "tuandunghcmut (HuggingFace dataset coding-mcq-reasoning contributors)"
+    "copyright_holder": "tuandunghcmut (HuggingFace dataset coding-mcq-reasoning contributors)",
+    "question_type": "unknown"
   },
   {
     "domain": "sde",
@@ -15562,7 +15854,8 @@
     "question_id": "MCQ_SDE_0318",
     "sub_topic": "Bitmask subsets",
     "language_tag": "python",
-    "copyright_holder": "tuandunghcmut (HuggingFace dataset coding-mcq-reasoning contributors)"
+    "copyright_holder": "tuandunghcmut (HuggingFace dataset coding-mcq-reasoning contributors)",
+    "question_type": "applied"
   },
   {
     "domain": "sde",
@@ -15615,7 +15908,8 @@
     "question_id": "MCQ_SDE_0319",
     "sub_topic": "Branches & merges",
     "language_tag": "agnostic",
-    "copyright_holder": "tuandunghcmut (HuggingFace dataset coding-mcq-reasoning contributors)"
+    "copyright_holder": "tuandunghcmut (HuggingFace dataset coding-mcq-reasoning contributors)",
+    "question_type": "conceptual"
   },
   {
     "domain": "sde",
@@ -15668,7 +15962,8 @@
     "question_id": "MCQ_SDE_0320",
     "sub_topic": "Bitwise operators & shifts",
     "language_tag": "python",
-    "copyright_holder": "tuandunghcmut (HuggingFace dataset coding-mcq-reasoning contributors)"
+    "copyright_holder": "tuandunghcmut (HuggingFace dataset coding-mcq-reasoning contributors)",
+    "question_type": "applied"
   },
   {
     "domain": "sde",
@@ -15721,7 +16016,8 @@
     "question_id": "MCQ_SDE_0321",
     "sub_topic": "XOR tricks",
     "language_tag": "python",
-    "copyright_holder": "tuandunghcmut (HuggingFace dataset coding-mcq-reasoning contributors)"
+    "copyright_holder": "tuandunghcmut (HuggingFace dataset coding-mcq-reasoning contributors)",
+    "question_type": "applied"
   },
   {
     "domain": "sde",
@@ -15774,7 +16070,8 @@
     "question_id": "MCQ_SDE_0322",
     "sub_topic": "Deadlocks & synchronisation",
     "language_tag": "agnostic",
-    "copyright_holder": "tuandunghcmut (HuggingFace dataset coding-mcq-reasoning contributors)"
+    "copyright_holder": "tuandunghcmut (HuggingFace dataset coding-mcq-reasoning contributors)",
+    "question_type": "conceptual"
   },
   {
     "domain": "sde",
@@ -15827,7 +16124,8 @@
     "question_id": "MCQ_SDE_0323",
     "sub_topic": "2D matrices",
     "language_tag": "python",
-    "copyright_holder": "tuandunghcmut (HuggingFace dataset coding-mcq-reasoning contributors)"
+    "copyright_holder": "tuandunghcmut (HuggingFace dataset coding-mcq-reasoning contributors)",
+    "question_type": "applied"
   },
   {
     "domain": "sde",
@@ -15880,7 +16178,8 @@
     "question_id": "MCQ_SDE_0324",
     "sub_topic": "Commits & staging",
     "language_tag": "agnostic",
-    "copyright_holder": "tuandunghcmut (HuggingFace dataset coding-mcq-reasoning contributors)"
+    "copyright_holder": "tuandunghcmut (HuggingFace dataset coding-mcq-reasoning contributors)",
+    "question_type": "conceptual"
   },
   {
     "domain": "sde",
@@ -15933,7 +16232,8 @@
     "question_id": "MCQ_SDE_0325",
     "sub_topic": "File systems",
     "language_tag": "agnostic",
-    "copyright_holder": "tuandunghcmut (HuggingFace dataset coding-mcq-reasoning contributors)"
+    "copyright_holder": "tuandunghcmut (HuggingFace dataset coding-mcq-reasoning contributors)",
+    "question_type": "conceptual"
   },
   {
     "domain": "sde",
@@ -15985,7 +16285,8 @@
     ],
     "question_id": "MCQ_SDE_0328",
     "sub_topic": "Classic binary search",
-    "language_tag": "agnostic"
+    "language_tag": "agnostic",
+    "question_type": "conceptual"
   },
   {
     "domain": "sde",
@@ -16037,7 +16338,8 @@
     ],
     "question_id": "MCQ_SDE_0329",
     "sub_topic": "Classic binary search",
-    "language_tag": "agnostic"
+    "language_tag": "agnostic",
+    "question_type": "conceptual"
   },
   {
     "domain": "sde",
@@ -16089,7 +16391,8 @@
     ],
     "question_id": "MCQ_SDE_0330",
     "sub_topic": "Classic binary search",
-    "language_tag": "python"
+    "language_tag": "python",
+    "question_type": "applied"
   },
   {
     "domain": "sde",
@@ -16141,7 +16444,8 @@
     ],
     "question_id": "MCQ_SDE_0331",
     "sub_topic": "Rotated sorted arrays",
-    "language_tag": "agnostic"
+    "language_tag": "agnostic",
+    "question_type": "applied"
   },
   {
     "domain": "sde",
@@ -16193,7 +16497,8 @@
     ],
     "question_id": "MCQ_SDE_0332",
     "sub_topic": "Binary search on answer",
-    "language_tag": "agnostic"
+    "language_tag": "agnostic",
+    "question_type": "applied"
   },
   {
     "domain": "sde",
@@ -16245,7 +16550,8 @@
     ],
     "question_id": "MCQ_SDE_0333",
     "sub_topic": "Opposite-end pointers",
-    "language_tag": "agnostic"
+    "language_tag": "agnostic",
+    "question_type": "conceptual"
   },
   {
     "domain": "sde",
@@ -16297,7 +16603,8 @@
     ],
     "question_id": "MCQ_SDE_0334",
     "sub_topic": "Sorted-array pair problems",
-    "language_tag": "agnostic"
+    "language_tag": "agnostic",
+    "question_type": "conceptual"
   },
   {
     "domain": "sde",
@@ -16349,7 +16656,8 @@
     ],
     "question_id": "MCQ_SDE_0335",
     "sub_topic": "Opposite-end pointers",
-    "language_tag": "agnostic"
+    "language_tag": "agnostic",
+    "question_type": "conceptual"
   },
   {
     "domain": "sde",
@@ -16401,7 +16709,8 @@
     ],
     "question_id": "MCQ_SDE_0336",
     "sub_topic": "Same-direction / fast-slow pointers",
-    "language_tag": "agnostic"
+    "language_tag": "agnostic",
+    "question_type": "conceptual"
   },
   {
     "domain": "sde",
@@ -16453,7 +16762,8 @@
     ],
     "question_id": "MCQ_SDE_0337",
     "sub_topic": "Sorted-array pair problems",
-    "language_tag": "agnostic"
+    "language_tag": "agnostic",
+    "question_type": "conceptual"
   },
   {
     "domain": "sde",
@@ -16505,7 +16815,8 @@
     ],
     "question_id": "MCQ_SDE_0338",
     "sub_topic": "Opposite-end pointers",
-    "language_tag": "python"
+    "language_tag": "python",
+    "question_type": "applied"
   },
   {
     "domain": "sde",
@@ -16557,7 +16868,8 @@
     ],
     "question_id": "MCQ_SDE_0339",
     "sub_topic": "Same-direction / fast-slow pointers",
-    "language_tag": "agnostic"
+    "language_tag": "agnostic",
+    "question_type": "conceptual"
   },
   {
     "domain": "sde",
@@ -16609,7 +16921,8 @@
     ],
     "question_id": "MCQ_SDE_0340",
     "sub_topic": "Sorted-array pair problems",
-    "language_tag": "agnostic"
+    "language_tag": "agnostic",
+    "question_type": "conceptual"
   },
   {
     "domain": "sde",
@@ -16661,7 +16974,8 @@
     ],
     "question_id": "MCQ_SDE_0341",
     "sub_topic": "Same-direction / fast-slow pointers",
-    "language_tag": "python"
+    "language_tag": "python",
+    "question_type": "applied"
   },
   {
     "domain": "sde",
@@ -16713,7 +17027,8 @@
     ],
     "question_id": "MCQ_SDE_0342",
     "sub_topic": "Opposite-end pointers",
-    "language_tag": "agnostic"
+    "language_tag": "agnostic",
+    "question_type": "applied"
   },
   {
     "domain": "sde",
@@ -16765,7 +17080,8 @@
     ],
     "question_id": "MCQ_SDE_0343",
     "sub_topic": "Fixed-size sliding window",
-    "language_tag": "agnostic"
+    "language_tag": "agnostic",
+    "question_type": "conceptual"
   },
   {
     "domain": "sde",
@@ -16817,7 +17133,8 @@
     ],
     "question_id": "MCQ_SDE_0344",
     "sub_topic": "Variable-size sliding window",
-    "language_tag": "agnostic"
+    "language_tag": "agnostic",
+    "question_type": "unknown"
   },
   {
     "domain": "sde",
@@ -16869,7 +17186,8 @@
     ],
     "question_id": "MCQ_SDE_0345",
     "sub_topic": "Monotonic deque",
-    "language_tag": "agnostic"
+    "language_tag": "agnostic",
+    "question_type": "conceptual"
   },
   {
     "domain": "sde",
@@ -16921,7 +17239,8 @@
     ],
     "question_id": "MCQ_SDE_0346",
     "sub_topic": "Monotonic deque",
-    "language_tag": "agnostic"
+    "language_tag": "agnostic",
+    "question_type": "conceptual"
   },
   {
     "domain": "sde",
@@ -16973,7 +17292,8 @@
     ],
     "question_id": "MCQ_SDE_0347",
     "sub_topic": "Window with hash map",
-    "language_tag": "agnostic"
+    "language_tag": "agnostic",
+    "question_type": "conceptual"
   },
   {
     "domain": "sde",
@@ -17025,7 +17345,8 @@
     ],
     "question_id": "MCQ_SDE_0348",
     "sub_topic": "Fixed-size sliding window",
-    "language_tag": "python"
+    "language_tag": "python",
+    "question_type": "applied"
   },
   {
     "domain": "sde",
@@ -17077,7 +17398,8 @@
     ],
     "question_id": "MCQ_SDE_0349",
     "sub_topic": "Variable-size sliding window",
-    "language_tag": "agnostic"
+    "language_tag": "agnostic",
+    "question_type": "unknown"
   },
   {
     "domain": "sde",
@@ -17129,7 +17451,8 @@
     ],
     "question_id": "MCQ_SDE_0350",
     "sub_topic": "Monotonic deque",
-    "language_tag": "agnostic"
+    "language_tag": "agnostic",
+    "question_type": "conceptual"
   },
   {
     "domain": "sde",
@@ -17181,7 +17504,8 @@
     ],
     "question_id": "MCQ_SDE_0351",
     "sub_topic": "Monotonic deque",
-    "language_tag": "agnostic"
+    "language_tag": "agnostic",
+    "question_type": "conceptual"
   },
   {
     "domain": "sde",
@@ -17233,7 +17557,8 @@
     ],
     "question_id": "MCQ_SDE_0352",
     "sub_topic": "Deque operations",
-    "language_tag": "agnostic"
+    "language_tag": "agnostic",
+    "question_type": "conceptual"
   },
   {
     "domain": "sde",
@@ -17285,7 +17610,8 @@
     ],
     "question_id": "MCQ_SDE_0353",
     "sub_topic": "Queue using stacks & BFS usage",
-    "language_tag": "agnostic"
+    "language_tag": "agnostic",
+    "question_type": "applied"
   },
   {
     "domain": "sde",
@@ -17337,7 +17663,8 @@
     ],
     "question_id": "MCQ_SDE_0354",
     "sub_topic": "Queue using stacks & BFS usage",
-    "language_tag": "agnostic"
+    "language_tag": "agnostic",
+    "question_type": "conceptual"
   },
   {
     "domain": "sde",
@@ -17389,7 +17716,8 @@
     ],
     "question_id": "MCQ_SDE_0355",
     "sub_topic": "FIFO & circular queue",
-    "language_tag": "agnostic"
+    "language_tag": "agnostic",
+    "question_type": "applied"
   },
   {
     "domain": "sde",
@@ -17441,7 +17769,8 @@
     ],
     "question_id": "MCQ_SDE_0356",
     "sub_topic": "N-Queens, Sudoku & pruning",
-    "language_tag": "agnostic"
+    "language_tag": "agnostic",
+    "question_type": "conceptual"
   },
   {
     "domain": "sde",
@@ -17493,7 +17822,8 @@
     ],
     "question_id": "MCQ_SDE_0357",
     "sub_topic": "Subsets & combinations",
-    "language_tag": "agnostic"
+    "language_tag": "agnostic",
+    "question_type": "conceptual"
   },
   {
     "domain": "sde",
@@ -17545,7 +17875,8 @@
     ],
     "question_id": "MCQ_SDE_0358",
     "sub_topic": "N-Queens, Sudoku & pruning",
-    "language_tag": "agnostic"
+    "language_tag": "agnostic",
+    "question_type": "conceptual"
   },
   {
     "domain": "sde",
@@ -17597,7 +17928,8 @@
     ],
     "question_id": "MCQ_SDE_0359",
     "sub_topic": "Permutations",
-    "language_tag": "agnostic"
+    "language_tag": "agnostic",
+    "question_type": "applied"
   },
   {
     "domain": "sde",
@@ -17649,7 +17981,8 @@
     ],
     "question_id": "MCQ_SDE_0360",
     "sub_topic": "Subsets & combinations",
-    "language_tag": "python"
+    "language_tag": "python",
+    "question_type": "applied"
   },
   {
     "domain": "sde",
@@ -17701,7 +18034,8 @@
     ],
     "question_id": "MCQ_SDE_0361",
     "sub_topic": "N-Queens, Sudoku & pruning",
-    "language_tag": "agnostic"
+    "language_tag": "agnostic",
+    "question_type": "conceptual"
   },
   {
     "domain": "sde",
@@ -17753,7 +18087,8 @@
     ],
     "question_id": "MCQ_SDE_0362",
     "sub_topic": "Subsets & combinations",
-    "language_tag": "agnostic"
+    "language_tag": "agnostic",
+    "question_type": "conceptual"
   },
   {
     "domain": "sde",
@@ -17805,7 +18140,8 @@
     ],
     "question_id": "MCQ_SDE_0363",
     "sub_topic": "Subsets & combinations",
-    "language_tag": "agnostic"
+    "language_tag": "agnostic",
+    "question_type": "conceptual"
   },
   {
     "domain": "sde",
@@ -17857,7 +18193,8 @@
     ],
     "question_id": "MCQ_SDE_0364",
     "sub_topic": "Subsets & combinations",
-    "language_tag": "python"
+    "language_tag": "python",
+    "question_type": "applied"
   },
   {
     "domain": "sde",
@@ -17909,7 +18246,8 @@
     ],
     "question_id": "MCQ_SDE_0365",
     "sub_topic": "Permutations",
-    "language_tag": "agnostic"
+    "language_tag": "agnostic",
+    "question_type": "conceptual"
   },
   {
     "domain": "sde",
@@ -17961,7 +18299,8 @@
     ],
     "question_id": "MCQ_SDE_0366",
     "sub_topic": "N-Queens, Sudoku & pruning",
-    "language_tag": "agnostic"
+    "language_tag": "agnostic",
+    "question_type": "unknown"
   },
   {
     "domain": "sde",
@@ -18013,7 +18352,8 @@
     ],
     "question_id": "MCQ_SDE_0367",
     "sub_topic": "Greedy choice & exchange argument",
-    "language_tag": "agnostic"
+    "language_tag": "agnostic",
+    "question_type": "conceptual"
   },
   {
     "domain": "sde",
@@ -18065,7 +18405,8 @@
     ],
     "question_id": "MCQ_SDE_0368",
     "sub_topic": "Interval scheduling & activity selection",
-    "language_tag": "agnostic"
+    "language_tag": "agnostic",
+    "question_type": "unknown"
   },
   {
     "domain": "sde",
@@ -18117,7 +18458,8 @@
     ],
     "question_id": "MCQ_SDE_0369",
     "sub_topic": "Huffman & fractional knapsack",
-    "language_tag": "agnostic"
+    "language_tag": "agnostic",
+    "question_type": "conceptual"
   },
   {
     "domain": "sde",
@@ -18169,7 +18511,8 @@
     ],
     "question_id": "MCQ_SDE_0370",
     "sub_topic": "Huffman & fractional knapsack",
-    "language_tag": "agnostic"
+    "language_tag": "agnostic",
+    "question_type": "conceptual"
   },
   {
     "domain": "sde",
@@ -18221,7 +18564,8 @@
     ],
     "question_id": "MCQ_SDE_0371",
     "sub_topic": "Huffman & fractional knapsack",
-    "language_tag": "agnostic"
+    "language_tag": "agnostic",
+    "question_type": "conceptual"
   },
   {
     "domain": "sde",
@@ -18273,7 +18617,8 @@
     ],
     "question_id": "MCQ_SDE_0372",
     "sub_topic": "Interval scheduling & activity selection",
-    "language_tag": "agnostic"
+    "language_tag": "agnostic",
+    "question_type": "applied"
   },
   {
     "domain": "sde",
@@ -18325,7 +18670,8 @@
     ],
     "question_id": "MCQ_SDE_0373",
     "sub_topic": "Greedy choice & exchange argument",
-    "language_tag": "agnostic"
+    "language_tag": "agnostic",
+    "question_type": "applied"
   },
   {
     "domain": "sde",
@@ -18377,7 +18723,8 @@
     ],
     "question_id": "MCQ_SDE_0374",
     "sub_topic": "Interval scheduling & activity selection",
-    "language_tag": "agnostic"
+    "language_tag": "agnostic",
+    "question_type": "conceptual"
   },
   {
     "domain": "sde",
@@ -18429,7 +18776,8 @@
     ],
     "question_id": "MCQ_SDE_0375",
     "sub_topic": "Interval scheduling & activity selection",
-    "language_tag": "agnostic"
+    "language_tag": "agnostic",
+    "question_type": "conceptual"
   },
   {
     "domain": "sde",
@@ -18481,7 +18829,8 @@
     ],
     "question_id": "MCQ_SDE_0376",
     "sub_topic": "Interval scheduling & activity selection",
-    "language_tag": "agnostic"
+    "language_tag": "agnostic",
+    "question_type": "conceptual"
   },
   {
     "domain": "sde",
@@ -18533,7 +18882,8 @@
     ],
     "question_id": "MCQ_SDE_0377",
     "sub_topic": "Bellman-Ford & Floyd-Warshall",
-    "language_tag": "agnostic"
+    "language_tag": "agnostic",
+    "question_type": "conceptual"
   },
   {
     "domain": "sde",
@@ -18585,7 +18935,8 @@
     ],
     "question_id": "MCQ_SDE_0378",
     "sub_topic": "Prim & Kruskal MST",
-    "language_tag": "agnostic"
+    "language_tag": "agnostic",
+    "question_type": "conceptual"
   },
   {
     "domain": "sde",
@@ -18637,7 +18988,8 @@
     ],
     "question_id": "MCQ_SDE_0379",
     "sub_topic": "Prim & Kruskal MST",
-    "language_tag": "agnostic"
+    "language_tag": "agnostic",
+    "question_type": "conceptual"
   },
   {
     "domain": "sde",
@@ -18689,7 +19041,8 @@
     ],
     "question_id": "MCQ_SDE_0380",
     "sub_topic": "Dijkstra shortest path",
-    "language_tag": "agnostic"
+    "language_tag": "agnostic",
+    "question_type": "conceptual"
   },
   {
     "domain": "sde",
@@ -18741,7 +19094,8 @@
     ],
     "question_id": "MCQ_SDE_0381",
     "sub_topic": "Path compression & find/union",
-    "language_tag": "agnostic"
+    "language_tag": "agnostic",
+    "question_type": "conceptual"
   },
   {
     "domain": "sde",
@@ -18793,7 +19147,8 @@
     ],
     "question_id": "MCQ_SDE_0382",
     "sub_topic": "Path compression & find/union",
-    "language_tag": "agnostic"
+    "language_tag": "agnostic",
+    "question_type": "conceptual"
   },
   {
     "domain": "sde",
@@ -18845,7 +19200,8 @@
     ],
     "question_id": "MCQ_SDE_0383",
     "sub_topic": "Union by rank/size",
-    "language_tag": "agnostic"
+    "language_tag": "agnostic",
+    "question_type": "conceptual"
   },
   {
     "domain": "sde",
@@ -18897,7 +19253,8 @@
     ],
     "question_id": "MCQ_SDE_0384",
     "sub_topic": "Kruskal DSU & connected components",
-    "language_tag": "agnostic"
+    "language_tag": "agnostic",
+    "question_type": "conceptual"
   },
   {
     "domain": "sde",
@@ -18949,7 +19306,8 @@
     ],
     "question_id": "MCQ_SDE_0385",
     "sub_topic": "Path compression & find/union",
-    "language_tag": "agnostic"
+    "language_tag": "agnostic",
+    "question_type": "conceptual"
   },
   {
     "domain": "sde",
@@ -19001,7 +19359,8 @@
     ],
     "question_id": "MCQ_SDE_0386",
     "sub_topic": "Path compression & find/union",
-    "language_tag": "agnostic"
+    "language_tag": "agnostic",
+    "question_type": "conceptual"
   },
   {
     "domain": "sde",
@@ -19053,7 +19412,8 @@
     ],
     "question_id": "MCQ_SDE_0387",
     "sub_topic": "Union by rank/size",
-    "language_tag": "agnostic"
+    "language_tag": "agnostic",
+    "question_type": "conceptual"
   },
   {
     "domain": "sde",
@@ -19105,7 +19465,8 @@
     ],
     "question_id": "MCQ_SDE_0388",
     "sub_topic": "Path compression & find/union",
-    "language_tag": "python"
+    "language_tag": "python",
+    "question_type": "applied"
   },
   {
     "domain": "sde",
@@ -19157,7 +19518,8 @@
     ],
     "question_id": "MCQ_SDE_0389",
     "sub_topic": "Path compression & find/union",
-    "language_tag": "agnostic"
+    "language_tag": "agnostic",
+    "question_type": "applied"
   },
   {
     "domain": "sde",
@@ -19209,7 +19571,8 @@
     ],
     "question_id": "MCQ_SDE_0390",
     "sub_topic": "LCS & edit distance",
-    "language_tag": "agnostic"
+    "language_tag": "agnostic",
+    "question_type": "conceptual"
   },
   {
     "domain": "sde",
@@ -19261,7 +19624,8 @@
     ],
     "question_id": "MCQ_SDE_0391",
     "sub_topic": "LCS & edit distance",
-    "language_tag": "agnostic"
+    "language_tag": "agnostic",
+    "question_type": "conceptual"
   },
   {
     "domain": "sde",
@@ -19313,7 +19677,8 @@
     ],
     "question_id": "MCQ_SDE_0392",
     "sub_topic": "Grid paths DP",
-    "language_tag": "agnostic"
+    "language_tag": "agnostic",
+    "question_type": "conceptual"
   },
   {
     "domain": "sde",
@@ -19365,7 +19730,8 @@
     ],
     "question_id": "MCQ_SDE_0393",
     "sub_topic": "LCS & edit distance",
-    "language_tag": "agnostic"
+    "language_tag": "agnostic",
+    "question_type": "conceptual"
   },
   {
     "domain": "sde",
@@ -19417,7 +19783,8 @@
     ],
     "question_id": "MCQ_SDE_0394",
     "sub_topic": "Grid paths DP",
-    "language_tag": "agnostic"
+    "language_tag": "agnostic",
+    "question_type": "conceptual"
   },
   {
     "domain": "sde",
@@ -19469,7 +19836,8 @@
     ],
     "question_id": "MCQ_SDE_0395",
     "sub_topic": "LCS & edit distance",
-    "language_tag": "python"
+    "language_tag": "python",
+    "question_type": "applied"
   },
   {
     "domain": "sde",
@@ -19521,7 +19889,8 @@
     ],
     "question_id": "MCQ_SDE_0396",
     "sub_topic": "LCS & edit distance",
-    "language_tag": "agnostic"
+    "language_tag": "agnostic",
+    "question_type": "conceptual"
   },
   {
     "domain": "sde",
@@ -19573,7 +19942,8 @@
     ],
     "question_id": "MCQ_SDE_0397",
     "sub_topic": "Interval DP & DP on trees",
-    "language_tag": "agnostic"
+    "language_tag": "agnostic",
+    "question_type": "conceptual"
   },
   {
     "domain": "sde",
@@ -19625,7 +19995,8 @@
     ],
     "question_id": "MCQ_SDE_0398",
     "sub_topic": "Interval DP & DP on trees",
-    "language_tag": "agnostic"
+    "language_tag": "agnostic",
+    "question_type": "conceptual"
   },
   {
     "domain": "sde",
@@ -19677,7 +20048,8 @@
     ],
     "question_id": "MCQ_SDE_0399",
     "sub_topic": "Scaling & load balancing",
-    "language_tag": "agnostic"
+    "language_tag": "agnostic",
+    "question_type": "conceptual"
   },
   {
     "domain": "sde",
@@ -19729,7 +20101,8 @@
     ],
     "question_id": "MCQ_SDE_0400",
     "sub_topic": "Caching & CDN",
-    "language_tag": "agnostic"
+    "language_tag": "agnostic",
+    "question_type": "conceptual"
   },
   {
     "domain": "sde",
@@ -19781,7 +20154,8 @@
     ],
     "question_id": "MCQ_SDE_0401",
     "sub_topic": "Caching & CDN",
-    "language_tag": "agnostic"
+    "language_tag": "agnostic",
+    "question_type": "conceptual"
   },
   {
     "domain": "sde",
@@ -19833,7 +20207,8 @@
     ],
     "question_id": "MCQ_SDE_0402",
     "sub_topic": "CAP theorem & case studies",
-    "language_tag": "agnostic"
+    "language_tag": "agnostic",
+    "question_type": "conceptual"
   },
   {
     "domain": "sde",
@@ -19885,7 +20260,8 @@
     ],
     "question_id": "MCQ_SDE_0403",
     "sub_topic": "Caching & CDN",
-    "language_tag": "agnostic"
+    "language_tag": "agnostic",
+    "question_type": "conceptual"
   },
   {
     "domain": "sde",
@@ -19937,7 +20313,8 @@
     ],
     "question_id": "MCQ_SDE_0404",
     "sub_topic": "Scaling & load balancing",
-    "language_tag": "agnostic"
+    "language_tag": "agnostic",
+    "question_type": "conceptual"
   },
   {
     "domain": "sde",
@@ -19989,7 +20366,8 @@
     ],
     "question_id": "MCQ_SDE_0405",
     "sub_topic": "DB sharding & queues",
-    "language_tag": "agnostic"
+    "language_tag": "agnostic",
+    "question_type": "conceptual"
   },
   {
     "domain": "sde",
@@ -20041,7 +20419,8 @@
     ],
     "question_id": "MCQ_SDE_0406",
     "sub_topic": "Scaling & load balancing",
-    "language_tag": "agnostic"
+    "language_tag": "agnostic",
+    "question_type": "conceptual"
   },
   {
     "domain": "sde",
@@ -20093,7 +20472,8 @@
     ],
     "question_id": "MCQ_SDE_0407",
     "sub_topic": "Scaling & load balancing",
-    "language_tag": "agnostic"
+    "language_tag": "agnostic",
+    "question_type": "conceptual"
   },
   {
     "domain": "sde",
@@ -20145,7 +20525,8 @@
     ],
     "question_id": "MCQ_SDE_0408",
     "sub_topic": "CAP theorem & case studies",
-    "language_tag": "agnostic"
+    "language_tag": "agnostic",
+    "question_type": "conceptual"
   },
   {
     "domain": "sde",
@@ -20197,7 +20578,8 @@
     ],
     "question_id": "MCQ_SDE_0409",
     "sub_topic": "REST APIs & HTTP semantics",
-    "language_tag": "agnostic"
+    "language_tag": "agnostic",
+    "question_type": "conceptual"
   },
   {
     "domain": "sde",
@@ -20249,7 +20631,8 @@
     ],
     "question_id": "MCQ_SDE_0410",
     "sub_topic": "Docker containers & deployment",
-    "language_tag": "agnostic"
+    "language_tag": "agnostic",
+    "question_type": "conceptual"
   },
   {
     "domain": "sde",
@@ -20301,7 +20684,8 @@
     ],
     "question_id": "MCQ_SDE_0411",
     "sub_topic": "Auth (JWT/OAuth) & DB integration",
-    "language_tag": "agnostic"
+    "language_tag": "agnostic",
+    "question_type": "unknown"
   },
   {
     "domain": "sde",
@@ -20353,7 +20737,8 @@
     ],
     "question_id": "MCQ_SDE_0412",
     "sub_topic": "Docker containers & deployment",
-    "language_tag": "agnostic"
+    "language_tag": "agnostic",
+    "question_type": "applied"
   },
   {
     "domain": "sde",
@@ -20405,7 +20790,8 @@
     ],
     "question_id": "MCQ_SDE_0413",
     "sub_topic": "REST APIs & HTTP semantics",
-    "language_tag": "agnostic"
+    "language_tag": "agnostic",
+    "question_type": "conceptual"
   },
   {
     "domain": "sde",
@@ -20457,7 +20843,8 @@
     ],
     "question_id": "MCQ_SDE_0414",
     "sub_topic": "Docker containers & deployment",
-    "language_tag": "agnostic"
+    "language_tag": "agnostic",
+    "question_type": "conceptual"
   },
   {
     "domain": "sde",
@@ -20509,7 +20896,8 @@
     ],
     "question_id": "MCQ_SDE_0415",
     "sub_topic": "Auth (JWT/OAuth) & DB integration",
-    "language_tag": "agnostic"
+    "language_tag": "agnostic",
+    "question_type": "conceptual"
   },
   {
     "domain": "sde",
@@ -20561,7 +20949,8 @@
     ],
     "question_id": "MCQ_SDE_0417",
     "sub_topic": "Auth (JWT/OAuth) & DB integration",
-    "language_tag": "python"
+    "language_tag": "python",
+    "question_type": "unknown"
   },
   {
     "domain": "sde",
@@ -20613,7 +21002,8 @@
     ],
     "question_id": "MCQ_SDE_0419",
     "sub_topic": "Auth (JWT/OAuth) & DB integration",
-    "language_tag": "agnostic"
+    "language_tag": "agnostic",
+    "question_type": "applied"
   },
   {
     "domain": "sde",
@@ -20666,7 +21056,8 @@
     "question_id": "MCQ_SDE_G_23404F92",
     "sub_topic": "2D matrices",
     "language_tag": "agnostic",
-    "is_active": true
+    "is_active": true,
+    "question_type": "conceptual"
   },
   {
     "domain": "sde",
@@ -20719,7 +21110,8 @@
     "question_id": "MCQ_SDE_G_8F48E1D9",
     "sub_topic": "Kadane's algorithm & subarrays",
     "language_tag": "agnostic",
-    "is_active": true
+    "is_active": true,
+    "question_type": "conceptual"
   },
   {
     "domain": "sde",
@@ -20772,7 +21164,8 @@
     "question_id": "MCQ_SDE_G_A3B74D82",
     "sub_topic": "Prefix sums",
     "language_tag": "agnostic",
-    "is_active": true
+    "is_active": true,
+    "question_type": "conceptual"
   },
   {
     "domain": "sde",
@@ -20825,7 +21218,8 @@
     "question_id": "MCQ_SDE_G_6F5A4B06",
     "sub_topic": "Kadane's algorithm & subarrays",
     "language_tag": "python",
-    "is_active": true
+    "is_active": true,
+    "question_type": "applied"
   },
   {
     "domain": "sde",
@@ -20878,7 +21272,8 @@
     "question_id": "MCQ_SDE_G_CA12544A",
     "sub_topic": "Palindromes & anagrams",
     "language_tag": "python",
-    "is_active": true
+    "is_active": true,
+    "question_type": "conceptual"
   },
   {
     "domain": "sde",
@@ -20931,7 +21326,8 @@
     "question_id": "MCQ_SDE_G_4A5466A9",
     "sub_topic": "Pattern matching (KMP, Rabin-Karp, Z)",
     "language_tag": "agnostic",
-    "is_active": true
+    "is_active": true,
+    "question_type": "conceptual"
   },
   {
     "domain": "sde",
@@ -20984,7 +21380,8 @@
     "question_id": "MCQ_SDE_G_8FA0BDDA",
     "sub_topic": "Pattern matching (KMP, Rabin-Karp, Z)",
     "language_tag": "agnostic",
-    "is_active": true
+    "is_active": true,
+    "question_type": "conceptual"
   },
   {
     "domain": "sde",
@@ -21037,7 +21434,8 @@
     "question_id": "MCQ_SDE_G_0E887163",
     "sub_topic": "Frequency maps & two-sum",
     "language_tag": "agnostic",
-    "is_active": true
+    "is_active": true,
+    "question_type": "conceptual"
   },
   {
     "domain": "sde",
@@ -21090,7 +21488,8 @@
     "question_id": "MCQ_SDE_G_61F5A6A0",
     "sub_topic": "Variable-size sliding window",
     "language_tag": "agnostic",
-    "is_active": true
+    "is_active": true,
+    "question_type": "conceptual"
   },
   {
     "domain": "sde",
@@ -21143,7 +21542,8 @@
     "question_id": "MCQ_SDE_G_63B86DC9",
     "sub_topic": "Variable-size sliding window",
     "language_tag": "agnostic",
-    "is_active": true
+    "is_active": true,
+    "question_type": "conceptual"
   },
   {
     "domain": "sde",
@@ -21196,7 +21596,8 @@
     "question_id": "MCQ_SDE_G_71C80279",
     "sub_topic": "Window with hash map",
     "language_tag": "agnostic",
-    "is_active": true
+    "is_active": true,
+    "question_type": "conceptual"
   },
   {
     "domain": "sde",
@@ -21249,7 +21650,8 @@
     "question_id": "MCQ_SDE_G_F4CE5733",
     "sub_topic": "Window with hash map",
     "language_tag": "agnostic",
-    "is_active": true
+    "is_active": true,
+    "question_type": "conceptual"
   },
   {
     "domain": "sde",
@@ -21302,7 +21704,8 @@
     "question_id": "MCQ_SDE_G_B79FB914",
     "sub_topic": "Min stack",
     "language_tag": "agnostic",
-    "is_active": true
+    "is_active": true,
+    "question_type": "applied"
   },
   {
     "domain": "sde",
@@ -21355,7 +21758,8 @@
     "question_id": "MCQ_SDE_G_C8A11CC8",
     "sub_topic": "Monotonic stack & next greater",
     "language_tag": "agnostic",
-    "is_active": true
+    "is_active": true,
+    "question_type": "conceptual"
   },
   {
     "domain": "sde",
@@ -21408,7 +21812,8 @@
     "question_id": "MCQ_SDE_G_9D3AE44B",
     "sub_topic": "Monotonic stack & next greater",
     "language_tag": "agnostic",
-    "is_active": true
+    "is_active": true,
+    "question_type": "conceptual"
   },
   {
     "domain": "sde",
@@ -21461,7 +21866,8 @@
     "question_id": "MCQ_SDE_G_27069C40",
     "sub_topic": "Permutations",
     "language_tag": "agnostic",
-    "is_active": true
+    "is_active": true,
+    "question_type": "conceptual"
   },
   {
     "domain": "sde",
@@ -21514,7 +21920,8 @@
     "question_id": "MCQ_SDE_G_5E849AA0",
     "sub_topic": "Set/clear/toggle bit",
     "language_tag": "agnostic",
-    "is_active": true
+    "is_active": true,
+    "question_type": "applied"
   },
   {
     "domain": "sde",
@@ -21567,7 +21974,8 @@
     "question_id": "MCQ_SDE_G_168F90AC",
     "sub_topic": "Greedy choice & exchange argument",
     "language_tag": "agnostic",
-    "is_active": true
+    "is_active": true,
+    "question_type": "conceptual"
   },
   {
     "domain": "sde",
@@ -21620,7 +22028,8 @@
     "question_id": "MCQ_SDE_G_7F8F95DB",
     "sub_topic": "Greedy choice & exchange argument",
     "language_tag": "agnostic",
-    "is_active": true
+    "is_active": true,
+    "question_type": "applied"
   },
   {
     "domain": "sde",
@@ -21673,7 +22082,8 @@
     "question_id": "MCQ_SDE_G_43CAAA1F",
     "sub_topic": "Interval scheduling & activity selection",
     "language_tag": "agnostic",
-    "is_active": true
+    "is_active": true,
+    "question_type": "conceptual"
   },
   {
     "domain": "sde",
@@ -21726,7 +22136,8 @@
     "question_id": "MCQ_SDE_G_BCBE3CF1",
     "sub_topic": "Huffman & fractional knapsack",
     "language_tag": "agnostic",
-    "is_active": true
+    "is_active": true,
+    "question_type": "conceptual"
   },
   {
     "domain": "sde",
@@ -21779,7 +22190,8 @@
     "question_id": "MCQ_SDE_G_419D268C",
     "sub_topic": "Huffman & fractional knapsack",
     "language_tag": "agnostic",
-    "is_active": true
+    "is_active": true,
+    "question_type": "conceptual"
   },
   {
     "domain": "sde",
@@ -21832,7 +22244,8 @@
     "question_id": "MCQ_SDE_G_47AC31C5",
     "sub_topic": "Trie structure & insert/search",
     "language_tag": "agnostic",
-    "is_active": true
+    "is_active": true,
+    "question_type": "conceptual"
   },
   {
     "domain": "sde",
@@ -21885,7 +22298,8 @@
     "question_id": "MCQ_SDE_G_9E1F1BDF",
     "sub_topic": "Autocomplete & prefix matching",
     "language_tag": "agnostic",
-    "is_active": true
+    "is_active": true,
+    "question_type": "conceptual"
   },
   {
     "domain": "sde",
@@ -21938,7 +22352,8 @@
     "question_id": "MCQ_SDE_G_9C7F1DC6",
     "sub_topic": "Trie structure & insert/search",
     "language_tag": "agnostic",
-    "is_active": true
+    "is_active": true,
+    "question_type": "conceptual"
   },
   {
     "domain": "sde",
@@ -21991,7 +22406,8 @@
     "question_id": "MCQ_SDE_G_E2144438",
     "sub_topic": "Autocomplete & prefix matching",
     "language_tag": "agnostic",
-    "is_active": true
+    "is_active": true,
+    "question_type": "conceptual"
   },
   {
     "domain": "sde",
@@ -22044,7 +22460,8 @@
     "question_id": "MCQ_SDE_G_E17E6CA0",
     "sub_topic": "Autocomplete & prefix matching",
     "language_tag": "agnostic",
-    "is_active": true
+    "is_active": true,
+    "question_type": "conceptual"
   },
   {
     "domain": "sde",
@@ -22097,7 +22514,8 @@
     "question_id": "MCQ_SDE_G_CE621718",
     "sub_topic": "Trie structure & insert/search",
     "language_tag": "agnostic",
-    "is_active": true
+    "is_active": true,
+    "question_type": "conceptual"
   },
   {
     "domain": "sde",
@@ -22150,7 +22568,8 @@
     "question_id": "MCQ_SDE_G_28C9F68C",
     "sub_topic": "Trie structure & insert/search",
     "language_tag": "agnostic",
-    "is_active": true
+    "is_active": true,
+    "question_type": "applied"
   },
   {
     "domain": "sde",
@@ -22203,7 +22622,8 @@
     "question_id": "MCQ_SDE_G_A06DFC3A",
     "sub_topic": "Trie structure & insert/search",
     "language_tag": "agnostic",
-    "is_active": true
+    "is_active": true,
+    "question_type": "applied"
   },
   {
     "domain": "sde",
@@ -22256,7 +22676,8 @@
     "question_id": "MCQ_SDE_G_8458C422",
     "sub_topic": "Word search II & space trade-offs",
     "language_tag": "agnostic",
-    "is_active": true
+    "is_active": true,
+    "question_type": "conceptual"
   },
   {
     "domain": "sde",
@@ -22309,7 +22730,8 @@
     "question_id": "MCQ_SDE_G_F1D3D548",
     "sub_topic": "Word search II & space trade-offs",
     "language_tag": "agnostic",
-    "is_active": true
+    "is_active": true,
+    "question_type": "conceptual"
   },
   {
     "domain": "sde",
@@ -22362,7 +22784,8 @@
     "question_id": "MCQ_SDE_G_B77C18B0",
     "sub_topic": "Bellman-Ford & Floyd-Warshall",
     "language_tag": "agnostic",
-    "is_active": true
+    "is_active": true,
+    "question_type": "conceptual"
   },
   {
     "domain": "sde",
@@ -22415,7 +22838,8 @@
     "question_id": "MCQ_SDE_G_C1113751",
     "sub_topic": "Bellman-Ford & Floyd-Warshall",
     "language_tag": "agnostic",
-    "is_active": true
+    "is_active": true,
+    "question_type": "conceptual"
   },
   {
     "domain": "sde",
@@ -22468,7 +22892,8 @@
     "question_id": "MCQ_SDE_G_45CD87E4",
     "sub_topic": "Kruskal DSU & connected components",
     "language_tag": "agnostic",
-    "is_active": true
+    "is_active": true,
+    "question_type": "conceptual"
   },
   {
     "domain": "sde",
@@ -22521,7 +22946,8 @@
     "question_id": "MCQ_SDE_G_60DD776A",
     "sub_topic": "1D DP recurrences",
     "language_tag": "agnostic",
-    "is_active": true
+    "is_active": true,
+    "question_type": "applied"
   },
   {
     "domain": "sde",
@@ -22574,7 +23000,8 @@
     "question_id": "MCQ_SDE_G_B4E68C33",
     "sub_topic": "Knapsack family & space optimisation",
     "language_tag": "agnostic",
-    "is_active": true
+    "is_active": true,
+    "question_type": "applied"
   },
   {
     "domain": "sde",
@@ -22627,7 +23054,8 @@
     "question_id": "MCQ_SDE_G_166894DE",
     "sub_topic": "1D DP recurrences",
     "language_tag": "agnostic",
-    "is_active": true
+    "is_active": true,
+    "question_type": "applied"
   },
   {
     "domain": "sde",
@@ -22680,7 +23108,8 @@
     "question_id": "MCQ_SDE_G_C13CD064",
     "sub_topic": "1D DP recurrences",
     "language_tag": "agnostic",
-    "is_active": true
+    "is_active": true,
+    "question_type": "applied"
   },
   {
     "domain": "sde",
@@ -22733,7 +23162,8 @@
     "question_id": "MCQ_SDE_G_CB688698",
     "sub_topic": "Knapsack family & space optimisation",
     "language_tag": "agnostic",
-    "is_active": true
+    "is_active": true,
+    "question_type": "applied"
   },
   {
     "domain": "sde",
@@ -22786,7 +23216,8 @@
     "question_id": "MCQ_SDE_G_AE3E2F2C",
     "sub_topic": "Interval DP & DP on trees",
     "language_tag": "agnostic",
-    "is_active": true
+    "is_active": true,
+    "question_type": "applied"
   },
   {
     "domain": "sde",
@@ -22839,7 +23270,8 @@
     "question_id": "MCQ_SDE_G_96E838FD",
     "sub_topic": "Grid paths DP",
     "language_tag": "agnostic",
-    "is_active": true
+    "is_active": true,
+    "question_type": "conceptual"
   },
   {
     "domain": "sde",
@@ -22892,7 +23324,8 @@
     "question_id": "MCQ_SDE_G_43E695E9",
     "sub_topic": "Grid paths DP",
     "language_tag": "agnostic",
-    "is_active": true
+    "is_active": true,
+    "question_type": "conceptual"
   },
   {
     "domain": "sde",
@@ -22945,7 +23378,8 @@
     "question_id": "MCQ_SDE_G_726407BE",
     "sub_topic": "Interval DP & DP on trees",
     "language_tag": "agnostic",
-    "is_active": true
+    "is_active": true,
+    "question_type": "conceptual"
   },
   {
     "domain": "sde",
@@ -22998,7 +23432,8 @@
     "question_id": "MCQ_SDE_G_EBA1A32B",
     "sub_topic": "B+ tree & database indexing",
     "language_tag": "agnostic",
-    "is_active": true
+    "is_active": true,
+    "question_type": "conceptual"
   },
   {
     "domain": "sde",
@@ -23051,7 +23486,8 @@
     "question_id": "MCQ_SDE_G_641E8BC2",
     "sub_topic": "Deadlocks & synchronisation",
     "language_tag": "agnostic",
-    "is_active": true
+    "is_active": true,
+    "question_type": "conceptual"
   },
   {
     "domain": "sde",
@@ -23104,7 +23540,8 @@
     "question_id": "MCQ_SDE_G_80534194",
     "sub_topic": "Processes, threads & scheduling",
     "language_tag": "agnostic",
-    "is_active": true
+    "is_active": true,
+    "question_type": "conceptual"
   },
   {
     "domain": "sde",
@@ -23157,7 +23594,8 @@
     "question_id": "MCQ_SDE_G_A3093B1C",
     "sub_topic": "REST APIs & HTTP semantics",
     "language_tag": "agnostic",
-    "is_active": true
+    "is_active": true,
+    "question_type": "conceptual"
   },
   {
     "domain": "sde",
@@ -23210,7 +23648,8 @@
     "question_id": "MCQ_SDE_G_4000C782",
     "sub_topic": "REST APIs & HTTP semantics",
     "language_tag": "agnostic",
-    "is_active": true
+    "is_active": true,
+    "question_type": "conceptual"
   },
   {
     "domain": "sde",
@@ -23263,7 +23702,8 @@
     "question_id": "MCQ_SDE_G_FCA30055",
     "sub_topic": "REST APIs & HTTP semantics",
     "language_tag": "agnostic",
-    "is_active": true
+    "is_active": true,
+    "question_type": "conceptual"
   },
   {
     "domain": "sde",
@@ -23316,7 +23756,8 @@
     "question_id": "MCQ_SDE_G_FB8ED66F",
     "sub_topic": "Docker containers & deployment",
     "language_tag": "agnostic",
-    "is_active": true
+    "is_active": true,
+    "question_type": "applied"
   },
   {
     "domain": "sde",
@@ -23369,7 +23810,8 @@
     "question_id": "MCQ_SDE_G_4D3567F6",
     "sub_topic": "Frequency maps & two-sum",
     "language_tag": "agnostic",
-    "is_active": true
+    "is_active": true,
+    "question_type": "conceptual"
   },
   {
     "domain": "sde",
@@ -23422,7 +23864,8 @@
     "question_id": "MCQ_SDE_G_AB08B1D9",
     "sub_topic": "Sorted-array pair problems",
     "language_tag": "agnostic",
-    "is_active": true
+    "is_active": true,
+    "question_type": "unknown"
   },
   {
     "domain": "sde",
@@ -23475,7 +23918,8 @@
     "question_id": "MCQ_SDE_G_986269AF",
     "sub_topic": "Sorted-array pair problems",
     "language_tag": "agnostic",
-    "is_active": true
+    "is_active": true,
+    "question_type": "conceptual"
   },
   {
     "domain": "sde",
@@ -23528,7 +23972,8 @@
     "question_id": "MCQ_SDE_G_38ED52AA",
     "sub_topic": "Same-direction / fast-slow pointers",
     "language_tag": "agnostic",
-    "is_active": true
+    "is_active": true,
+    "question_type": "conceptual"
   },
   {
     "domain": "sde",
@@ -23581,7 +24026,8 @@
     "question_id": "MCQ_SDE_G_4F4E945F",
     "sub_topic": "Same-direction / fast-slow pointers",
     "language_tag": "agnostic",
-    "is_active": true
+    "is_active": true,
+    "question_type": "conceptual"
   },
   {
     "domain": "sde",
@@ -23634,7 +24080,8 @@
     "question_id": "MCQ_SDE_G_B129537C",
     "sub_topic": "Opposite-end pointers",
     "language_tag": "agnostic",
-    "is_active": true
+    "is_active": true,
+    "question_type": "conceptual"
   },
   {
     "domain": "sde",
@@ -23687,7 +24134,8 @@
     "question_id": "MCQ_SDE_G_50EB4BFF",
     "sub_topic": "Sorted-array pair problems",
     "language_tag": "agnostic",
-    "is_active": true
+    "is_active": true,
+    "question_type": "conceptual"
   },
   {
     "domain": "sde",
@@ -23740,7 +24188,8 @@
     "question_id": "MCQ_SDE_G_95096F8B",
     "sub_topic": "CAP theorem & case studies",
     "language_tag": "agnostic",
-    "is_active": true
+    "is_active": true,
+    "question_type": "conceptual"
   },
   {
     "domain": "sde",
@@ -23793,7 +24242,8 @@
     "question_id": "MCQ_SDE_G_ED80468F",
     "sub_topic": "DB sharding & queues",
     "language_tag": "agnostic",
-    "is_active": true
+    "is_active": true,
+    "question_type": "applied"
   },
   {
     "domain": "sde",
@@ -23846,7 +24296,8 @@
     "question_id": "MCQ_SDE_G_6F120A8F",
     "sub_topic": "DB sharding & queues",
     "language_tag": "agnostic",
-    "is_active": true
+    "is_active": true,
+    "question_type": "unknown"
   },
   {
     "domain": "sde",
@@ -23899,7 +24350,8 @@
     "question_id": "MCQ_SDE_G_5C890E4E",
     "sub_topic": "Branches & merges",
     "language_tag": "agnostic",
-    "is_active": true
+    "is_active": true,
+    "question_type": "conceptual"
   },
   {
     "domain": "sde",
@@ -23952,7 +24404,8 @@
     "question_id": "MCQ_SDE_G_748113B4",
     "sub_topic": "Branches & merges",
     "language_tag": "agnostic",
-    "is_active": true
+    "is_active": true,
+    "question_type": "applied"
   },
   {
     "domain": "sde",
@@ -24005,7 +24458,8 @@
     "question_id": "MCQ_SDE_G_003C5974",
     "sub_topic": "Pull requests & remotes",
     "language_tag": "agnostic",
-    "is_active": true
+    "is_active": true,
+    "question_type": "conceptual"
   },
   {
     "domain": "sde",
@@ -24058,7 +24512,8 @@
     "question_id": "MCQ_SDE_G_B9E54AC3",
     "sub_topic": "Palindromes & anagrams",
     "language_tag": "agnostic",
-    "is_active": true
+    "is_active": true,
+    "question_type": "conceptual"
   },
   {
     "domain": "sde",
@@ -24111,7 +24566,8 @@
     "question_id": "MCQ_SDE_G_BB7EF2F0",
     "sub_topic": "Fixed-size sliding window",
     "language_tag": "agnostic",
-    "is_active": true
+    "is_active": true,
+    "question_type": "conceptual"
   },
   {
     "domain": "sde",
@@ -24164,7 +24620,8 @@
     "question_id": "MCQ_SDE_G_9E82E0BE",
     "sub_topic": "Deque operations",
     "language_tag": "agnostic",
-    "is_active": true
+    "is_active": true,
+    "question_type": "applied"
   },
   {
     "domain": "sde",
@@ -24217,7 +24674,8 @@
     "question_id": "MCQ_SDE_G_952FE19F",
     "sub_topic": "Autocomplete & prefix matching",
     "language_tag": "agnostic",
-    "is_active": true
+    "is_active": true,
+    "question_type": "conceptual"
   },
   {
     "domain": "sde",
@@ -24270,7 +24728,8 @@
     "question_id": "MCQ_SDE_G_33B4CF67",
     "sub_topic": "Word search II & space trade-offs",
     "language_tag": "agnostic",
-    "is_active": true
+    "is_active": true,
+    "question_type": "conceptual"
   },
   {
     "domain": "sde",
@@ -24323,7 +24782,8 @@
     "question_id": "MCQ_SDE_G_C5522C78",
     "sub_topic": "Word search II & space trade-offs",
     "language_tag": "python",
-    "is_active": true
+    "is_active": true,
+    "question_type": "conceptual"
   },
   {
     "domain": "sde",
@@ -24376,7 +24836,8 @@
     "question_id": "MCQ_SDE_G_29AD1805",
     "sub_topic": "1D DP recurrences",
     "language_tag": "python",
-    "is_active": true
+    "is_active": true,
+    "question_type": "conceptual"
   },
   {
     "domain": "sde",
@@ -24429,7 +24890,8 @@
     "question_id": "MCQ_SDE_G_26745C3A",
     "sub_topic": "Deque operations",
     "language_tag": "agnostic",
-    "is_active": true
+    "is_active": true,
+    "question_type": "conceptual"
   },
   {
     "domain": "sde",
@@ -24482,7 +24944,8 @@
     "question_id": "MCQ_SDE_G_492B7F61",
     "sub_topic": "Balanced trees (AVL/Red-Black)",
     "language_tag": "agnostic",
-    "is_active": true
+    "is_active": true,
+    "question_type": "conceptual"
   },
   {
     "domain": "sde",
@@ -24535,7 +24998,8 @@
     "question_id": "MCQ_SDE_G_780AAB40",
     "sub_topic": "Balanced trees (AVL/Red-Black)",
     "language_tag": "agnostic",
-    "is_active": true
+    "is_active": true,
+    "question_type": "conceptual"
   },
   {
     "domain": "sde",
@@ -24588,7 +25052,8 @@
     "question_id": "MCQ_SDE_G_83725B6B",
     "sub_topic": "Validate BST & inorder properties",
     "language_tag": "python",
-    "is_active": true
+    "is_active": true,
+    "question_type": "applied"
   },
   {
     "domain": "sde",
@@ -24641,7 +25106,8 @@
     "question_id": "MCQ_SDE_G_DDD5418D",
     "sub_topic": "Window functions",
     "language_tag": "agnostic",
-    "is_active": true
+    "is_active": true,
+    "question_type": "applied"
   },
   {
     "domain": "sde",
@@ -24694,7 +25160,8 @@
     "question_id": "MCQ_SDE_G_42FFC9FD",
     "sub_topic": "Window functions",
     "language_tag": "agnostic",
-    "is_active": true
+    "is_active": true,
+    "question_type": "applied"
   },
   {
     "domain": "sde",
@@ -24747,7 +25214,8 @@
     "question_id": "MCQ_SDE_G_91E25C04",
     "sub_topic": "HTTP/HTTPS & TLS",
     "language_tag": "agnostic",
-    "is_active": true
+    "is_active": true,
+    "question_type": "conceptual"
   },
   {
     "domain": "sde",
@@ -24800,7 +25268,8 @@
     "question_id": "MCQ_SDE_G_65D9B382",
     "sub_topic": "Divide and conquer & memoisation",
     "language_tag": "agnostic",
-    "is_active": true
+    "is_active": true,
+    "question_type": "conceptual"
   },
   {
     "domain": "sde",
@@ -24853,7 +25322,8 @@
     "question_id": "MCQ_SDE_G_14316185",
     "sub_topic": "Divide and conquer & memoisation",
     "language_tag": "agnostic",
-    "is_active": true
+    "is_active": true,
+    "question_type": "applied"
   },
   {
     "domain": "sde",
@@ -24906,7 +25376,8 @@
     "question_id": "MCQ_SDE_G_EA0EAA0B",
     "sub_topic": "Recursion tree",
     "language_tag": "python",
-    "is_active": true
+    "is_active": true,
+    "question_type": "applied"
   },
   {
     "domain": "sde",
@@ -24959,7 +25430,8 @@
     "question_id": "MCQ_SDE_G_80B77D2A",
     "sub_topic": "Recursion tree",
     "language_tag": "agnostic",
-    "is_active": true
+    "is_active": true,
+    "question_type": "conceptual"
   },
   {
     "domain": "sde",
@@ -25012,7 +25484,8 @@
     "question_id": "MCQ_SDE_G_6412CC79",
     "sub_topic": "Merge K lists & median stream",
     "language_tag": "agnostic",
-    "is_active": true
+    "is_active": true,
+    "question_type": "conceptual"
   },
   {
     "domain": "sde",
@@ -25065,7 +25538,8 @@
     "question_id": "MCQ_SDE_G_B964423E",
     "sub_topic": "Top-K extraction",
     "language_tag": "agnostic",
-    "is_active": true
+    "is_active": true,
+    "question_type": "conceptual"
   },
   {
     "domain": "sde",
@@ -25118,7 +25592,8 @@
     "question_id": "MCQ_SDE_G_2CB84B6F",
     "sub_topic": "File I/O",
     "language_tag": "python",
-    "is_active": true
+    "is_active": true,
+    "question_type": "applied"
   },
   {
     "domain": "sde",
@@ -25171,7 +25646,8 @@
     "question_id": "MCQ_SDE_G_9D55AE2D",
     "sub_topic": "OOP basics",
     "language_tag": "java",
-    "is_active": true
+    "is_active": true,
+    "question_type": "conceptual"
   },
   {
     "domain": "sde",
@@ -25224,7 +25700,8 @@
     "question_id": "MCQ_SDE_G_56C16986",
     "sub_topic": "Merging lists & LRU cache",
     "language_tag": "agnostic",
-    "is_active": true
+    "is_active": true,
+    "question_type": "applied"
   },
   {
     "domain": "sde",
@@ -25277,7 +25754,8 @@
     "question_id": "MCQ_SDE_G_963A617B",
     "sub_topic": "Merging lists & LRU cache",
     "language_tag": "agnostic",
-    "is_active": true
+    "is_active": true,
+    "question_type": "conceptual"
   },
   {
     "domain": "sde",
@@ -25330,7 +25808,8 @@
     "question_id": "MCQ_SDE_G_C4BD0BA7",
     "sub_topic": "Reversal & fast-slow pointers",
     "language_tag": "agnostic",
-    "is_active": true
+    "is_active": true,
+    "question_type": "applied"
   },
   {
     "domain": "sde",
@@ -25383,7 +25862,8 @@
     "question_id": "MCQ_SDE_G_9A36F705",
     "sub_topic": "Topological sort",
     "language_tag": "agnostic",
-    "is_active": true
+    "is_active": true,
+    "question_type": "conceptual"
   },
   {
     "domain": "sde",
@@ -25436,7 +25916,8 @@
     "question_id": "MCQ_SDE_G_79BFBF01",
     "sub_topic": "Class design & LLD machine coding",
     "language_tag": "agnostic",
-    "is_active": true
+    "is_active": true,
+    "question_type": "conceptual"
   },
   {
     "domain": "sde",
@@ -25489,7 +25970,8 @@
     "question_id": "MCQ_SDE_G_E5541699",
     "sub_topic": "Class design & LLD machine coding",
     "language_tag": "agnostic",
-    "is_active": true
+    "is_active": true,
+    "question_type": "conceptual"
   },
   {
     "domain": "sde",
@@ -25542,7 +26024,8 @@
     "question_id": "MCQ_SDE_G_2C0310EF",
     "sub_topic": "Rotated sorted arrays",
     "language_tag": "python",
-    "is_active": true
+    "is_active": true,
+    "question_type": "conceptual"
   },
   {
     "domain": "sde",
@@ -25595,7 +26078,8 @@
     "question_id": "MCQ_SDE_G_8C2164B4",
     "sub_topic": "Lower & upper bound",
     "language_tag": "python",
-    "is_active": true
+    "is_active": true,
+    "question_type": "applied"
   },
   {
     "domain": "sde",
@@ -25648,7 +26132,8 @@
     "question_id": "MCQ_SDE_G_EDA622DA",
     "sub_topic": "Lower & upper bound",
     "language_tag": "agnostic",
-    "is_active": true
+    "is_active": true,
+    "question_type": "conceptual"
   },
   {
     "domain": "sde",
@@ -25701,7 +26186,8 @@
     "question_id": "MCQ_SDE_G_AE60162D",
     "sub_topic": "Lower & upper bound",
     "language_tag": "agnostic",
-    "is_active": true
+    "is_active": true,
+    "question_type": "conceptual"
   },
   {
     "domain": "sde",
@@ -25754,7 +26240,8 @@
     "question_id": "MCQ_SDE_G_DDB55410",
     "sub_topic": "Binary search on answer",
     "language_tag": "agnostic",
-    "is_active": true
+    "is_active": true,
+    "question_type": "unknown"
   },
   {
     "domain": "sde",
@@ -25807,7 +26294,8 @@
     "question_id": "MCQ_SDE_G_2153C019",
     "sub_topic": "Binary search on answer",
     "language_tag": "agnostic",
-    "is_active": true
+    "is_active": true,
+    "question_type": "conceptual"
   },
   {
     "domain": "sde",
@@ -25861,7 +26349,8 @@
     "sub_topic": "OOP basics",
     "language_tag": "python",
     "is_active": true,
-    "copyright_holder": "tuandunghcmut (HuggingFace dataset coding-mcq-reasoning contributors)"
+    "copyright_holder": "tuandunghcmut (HuggingFace dataset coding-mcq-reasoning contributors)",
+    "question_type": "applied"
   },
   {
     "domain": "sde",
@@ -25915,7 +26404,8 @@
     "sub_topic": "OOP basics",
     "language_tag": "python",
     "is_active": true,
-    "copyright_holder": "tuandunghcmut (HuggingFace dataset coding-mcq-reasoning contributors)"
+    "copyright_holder": "tuandunghcmut (HuggingFace dataset coding-mcq-reasoning contributors)",
+    "question_type": "applied"
   },
   {
     "domain": "sde",
@@ -25969,7 +26459,8 @@
     "sub_topic": "File I/O",
     "language_tag": "python",
     "is_active": true,
-    "copyright_holder": "tuandunghcmut (HuggingFace dataset coding-mcq-reasoning contributors)"
+    "copyright_holder": "tuandunghcmut (HuggingFace dataset coding-mcq-reasoning contributors)",
+    "question_type": "applied"
   },
   {
     "domain": "sde",
@@ -26023,7 +26514,8 @@
     "sub_topic": "Functions & scope",
     "language_tag": "python",
     "is_active": true,
-    "copyright_holder": "Copyright (c) 2023 anu1436"
+    "copyright_holder": "Copyright (c) 2023 anu1436",
+    "question_type": "applied"
   },
   {
     "domain": "sde",
@@ -26077,7 +26569,8 @@
     "sub_topic": "Syntax & control flow",
     "language_tag": "python",
     "is_active": true,
-    "copyright_holder": "Copyright (c) 2023 anu1436"
+    "copyright_holder": "Copyright (c) 2023 anu1436",
+    "question_type": "conceptual"
   },
   {
     "domain": "sde",
@@ -26131,7 +26624,8 @@
     "sub_topic": "Syntax & control flow",
     "language_tag": "python",
     "is_active": true,
-    "copyright_holder": "Copyright (c) 2023 anu1436"
+    "copyright_holder": "Copyright (c) 2023 anu1436",
+    "question_type": "conceptual"
   },
   {
     "domain": "sde",
@@ -26185,7 +26679,8 @@
     "sub_topic": "Syntax & control flow",
     "language_tag": "python",
     "is_active": true,
-    "copyright_holder": "Copyright (c) 2023 anu1436"
+    "copyright_holder": "Copyright (c) 2023 anu1436",
+    "question_type": "applied"
   },
   {
     "domain": "sde",
@@ -26239,7 +26734,8 @@
     "sub_topic": "Functions & scope",
     "language_tag": "python",
     "is_active": true,
-    "copyright_holder": "Copyright (c) 2023 anu1436"
+    "copyright_holder": "Copyright (c) 2023 anu1436",
+    "question_type": "applied"
   },
   {
     "domain": "sde",
@@ -26293,7 +26789,8 @@
     "sub_topic": "Topological sort",
     "language_tag": "java",
     "is_active": true,
-    "copyright_holder": "tuandunghcmut (HuggingFace dataset coding-mcq-reasoning contributors)"
+    "copyright_holder": "tuandunghcmut (HuggingFace dataset coding-mcq-reasoning contributors)",
+    "question_type": "applied"
   },
   {
     "domain": "sde",
@@ -26347,7 +26844,8 @@
     "sub_topic": "Topological sort",
     "language_tag": "python",
     "is_active": true,
-    "copyright_holder": "tuandunghcmut (HuggingFace dataset coding-mcq-reasoning contributors)"
+    "copyright_holder": "tuandunghcmut (HuggingFace dataset coding-mcq-reasoning contributors)",
+    "question_type": "applied"
   },
   {
     "domain": "sde",
@@ -26401,7 +26899,8 @@
     "sub_topic": "B+ tree & database indexing",
     "language_tag": "agnostic",
     "is_active": true,
-    "copyright_holder": "tuandunghcmut (HuggingFace dataset coding-mcq-reasoning contributors)"
+    "copyright_holder": "tuandunghcmut (HuggingFace dataset coding-mcq-reasoning contributors)",
+    "question_type": "conceptual"
   },
   {
     "domain": "sde",
@@ -26455,7 +26954,8 @@
     "sub_topic": "B+ tree & database indexing",
     "language_tag": "agnostic",
     "is_active": true,
-    "copyright_holder": "tuandunghcmut (HuggingFace dataset coding-mcq-reasoning contributors)"
+    "copyright_holder": "tuandunghcmut (HuggingFace dataset coding-mcq-reasoning contributors)",
+    "question_type": "conceptual"
   },
   {
     "domain": "sde",
@@ -26509,7 +27009,8 @@
     "sub_topic": "B+ tree & database indexing",
     "language_tag": "agnostic",
     "is_active": true,
-    "copyright_holder": "tuandunghcmut (HuggingFace dataset coding-mcq-reasoning contributors)"
+    "copyright_holder": "tuandunghcmut (HuggingFace dataset coding-mcq-reasoning contributors)",
+    "question_type": "conceptual"
   },
   {
     "domain": "sde",
@@ -26563,7 +27064,8 @@
     "sub_topic": "B+ tree & database indexing",
     "language_tag": "agnostic",
     "is_active": true,
-    "copyright_holder": "tuandunghcmut (HuggingFace dataset coding-mcq-reasoning contributors)"
+    "copyright_holder": "tuandunghcmut (HuggingFace dataset coding-mcq-reasoning contributors)",
+    "question_type": "unknown"
   },
   {
     "domain": "sde",
@@ -26617,7 +27119,8 @@
     "sub_topic": "B+ tree & database indexing",
     "language_tag": "agnostic",
     "is_active": true,
-    "copyright_holder": "tuandunghcmut (HuggingFace dataset coding-mcq-reasoning contributors)"
+    "copyright_holder": "tuandunghcmut (HuggingFace dataset coding-mcq-reasoning contributors)",
+    "question_type": "conceptual"
   },
   {
     "domain": "sde",
@@ -26671,7 +27174,8 @@
     "sub_topic": "Reversal & fast-slow pointers",
     "language_tag": "python",
     "is_active": true,
-    "copyright_holder": "tuandunghcmut (HuggingFace dataset coding-mcq-reasoning contributors)"
+    "copyright_holder": "tuandunghcmut (HuggingFace dataset coding-mcq-reasoning contributors)",
+    "question_type": "applied"
   },
   {
     "domain": "sde",
@@ -26725,7 +27229,8 @@
     "sub_topic": "Reversal & fast-slow pointers",
     "language_tag": "python",
     "is_active": true,
-    "copyright_holder": "tuandunghcmut (HuggingFace dataset coding-mcq-reasoning contributors)"
+    "copyright_holder": "tuandunghcmut (HuggingFace dataset coding-mcq-reasoning contributors)",
+    "question_type": "applied"
   },
   {
     "domain": "sde",
@@ -26779,7 +27284,8 @@
     "sub_topic": "Subqueries, CTEs & query optimisation",
     "language_tag": "agnostic",
     "is_active": true,
-    "copyright_holder": "tuandunghcmut (HuggingFace dataset coding-mcq-reasoning contributors)"
+    "copyright_holder": "tuandunghcmut (HuggingFace dataset coding-mcq-reasoning contributors)",
+    "question_type": "conceptual"
   },
   {
     "domain": "sde",
@@ -26833,7 +27339,8 @@
     "sub_topic": "DNS & sockets",
     "language_tag": "agnostic",
     "is_active": true,
-    "copyright_holder": "tuandunghcmut (HuggingFace dataset coding-mcq-reasoning contributors)"
+    "copyright_holder": "tuandunghcmut (HuggingFace dataset coding-mcq-reasoning contributors)",
+    "question_type": "conceptual"
   },
   {
     "domain": "sde",
@@ -26887,7 +27394,8 @@
     "sub_topic": "Collision handling (chaining/probing)",
     "language_tag": "agnostic",
     "is_active": true,
-    "copyright_holder": "tuandunghcmut (HuggingFace dataset coding-mcq-reasoning contributors)"
+    "copyright_holder": "tuandunghcmut (HuggingFace dataset coding-mcq-reasoning contributors)",
+    "question_type": "applied"
   },
   {
     "domain": "sde",
@@ -26941,7 +27449,8 @@
     "sub_topic": "Collision handling (chaining/probing)",
     "language_tag": "agnostic",
     "is_active": true,
-    "copyright_holder": "tuandunghcmut (HuggingFace dataset coding-mcq-reasoning contributors)"
+    "copyright_holder": "tuandunghcmut (HuggingFace dataset coding-mcq-reasoning contributors)",
+    "question_type": "conceptual"
   },
   {
     "domain": "sde",
@@ -26995,7 +27504,8 @@
     "sub_topic": "Analysing loops & code snippets",
     "language_tag": "cpp",
     "is_active": true,
-    "copyright_holder": "tuandunghcmut (HuggingFace dataset coding-mcq-reasoning contributors)"
+    "copyright_holder": "tuandunghcmut (HuggingFace dataset coding-mcq-reasoning contributors)",
+    "question_type": "applied"
   },
   {
     "domain": "sde",
@@ -27048,7 +27558,8 @@
     "question_id": "MCQ_SDE_G_1FD61854",
     "sub_topic": "Height & diameter",
     "language_tag": "agnostic",
-    "is_active": true
+    "is_active": true,
+    "question_type": "conceptual"
   },
   {
     "domain": "sde",
@@ -27101,7 +27612,8 @@
     "question_id": "MCQ_SDE_G_5772D927",
     "sub_topic": "Lowest common ancestor (LCA) & construction",
     "language_tag": "agnostic",
-    "is_active": true
+    "is_active": true,
+    "question_type": "applied"
   },
   {
     "domain": "sde",
@@ -27154,7 +27666,8 @@
     "question_id": "MCQ_SDE_G_44F1395E",
     "sub_topic": "Lowest common ancestor (LCA) & construction",
     "language_tag": "python",
-    "is_active": true
+    "is_active": true,
+    "question_type": "unknown"
   },
   {
     "domain": "sde",
@@ -27207,7 +27720,8 @@
     "question_id": "MCQ_SDE_G_2C355432",
     "sub_topic": "DNS & sockets",
     "language_tag": "agnostic",
-    "is_active": true
+    "is_active": true,
+    "question_type": "applied"
   },
   {
     "domain": "sde",
@@ -27260,7 +27774,8 @@
     "question_id": "MCQ_SDE_G_B9D34B6B",
     "sub_topic": "Merge K lists & median stream",
     "language_tag": "python",
-    "is_active": true
+    "is_active": true,
+    "question_type": "conceptual"
   },
   {
     "domain": "sde",
@@ -27313,7 +27828,8 @@
     "question_id": "MCQ_SDE_G_1CCB23F9",
     "sub_topic": "Top-K extraction",
     "language_tag": "python",
-    "is_active": true
+    "is_active": true,
+    "question_type": "conceptual"
   },
   {
     "domain": "sde",
@@ -27366,6 +27882,7 @@
     "question_id": "MCQ_SDE_G_02294945",
     "sub_topic": "Min stack",
     "language_tag": "python",
-    "is_active": true
+    "is_active": true,
+    "question_type": "conceptual"
   }
 ]

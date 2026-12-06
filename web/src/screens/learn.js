@@ -2,15 +2,15 @@ import { celebrateNewlyProven } from '../buddy.js';
 import { api } from '../api/client.js';
 import { pathwayLink } from '../workspace.js';
 import { registerPlanTwins } from '../tracker.js';
-import { plural, esc, badge, skill, needStudent, errorBox, link, md, codeWarning, courseNotes, pageHeader, section, tabs, wireTabs, empty, ring, doneBtn, doneScope, more, itemTitle, repeatLabels, plainText, codeLabel, wsPart, syncDoneButtons } from '../ui.js';
+import { plural, esc, badge, skill, needStudent, errorBox, link, md, codeWarning, courseNotes, pageHeader, section, tabs, wireTabs, empty, ring, doneBtn, doneScope, more, itemTitle, repeatLabels, plainText, codeLabel, wsPart, syncDoneButtons, renderAdaptiveTierBadge, renderAdaptiveOfferCard, renderActiveRevisionBanner, wireAdaptiveActions } from '../ui.js';
 
 // Books the official syllabus lists for a course (additive). No holdings data exists, so nothing claims "in the library".
-const bookList = (title, list) => list.length ? `<div class="small muted" style="margin-top:6px;">${title}</div>
+const bookList = (title, list) => list.length ? `<div class="small muted" style="margin-top:8px;">${title}</div>
   <ol class="book-list">${list.map((b) => `<li>${esc(b)}</li>`).join('')}</ol>` : '';
 const textbooksDropdown = (b) => {
   if (!b) return '';
   const n = (b.textbooks || []).length + (b.references || []).length;
-  if (!n) return '<div class="small muted" style="margin-top:6px;">No textbook list for this course in the syllabus source.</div>';
+  if (!n) return '<div class="small muted" style="margin-top:8px;">No textbook list for this course in the syllabus source.</div>';
   return `<details class="books-dd"><summary>Textbooks (${n})</summary>${bookList('Text books', b.textbooks || [])}${bookList('Reference books', b.references || [])}</details>`;
 };
 const goalBookCard = (r) => `<article class="course-tile">
@@ -22,8 +22,8 @@ const goalBookCard = (r) => `<article class="course-tile">
 const instituteBook = (b) => `<li class="iit-book">
   <div class="proj-title">${esc(b.title)}</div>
   <div class="small muted">${esc(b.authors)}${b.book_title && b.document_type === 'Book Chapter' ? ` · in <em>${esc(b.book_title)}</em>` : ''}</div>
-  <div class="pill-row small" style="margin-top:4px;"><span class="chip">${esc(b.document_type)}</span><span class="chip">${esc(b.school)}</span>${b.doi ? link(b.doi, 'Publisher page') : ''}</div>
-  <div class="small muted" style="margin-top:2px;">Matched words: ${esc((b.matched_words || []).join(', '))}</div></li>`;
+  <div class="pill-row small" style="margin-top:4px;"><span class="chip">${esc(b.document_type)}</span><span class="chip chip-long">${esc(b.school)}</span>${b.doi ? link(b.doi, 'Publisher page') : ''}</div>
+  <div class="small muted" style="margin-top:4px;">Matched words: ${esc((b.matched_words || []).join(', '))}</div></li>`;
 
 function booksSection(bk) {
   if (!bk) return '';
@@ -42,16 +42,66 @@ function booksSection(bk) {
     ])}`, 'from your course syllabus and the library');
 }
 
+// every other resource the KB links to this course, all in view
+const altLinks = (list) => {
+  if (!list || !list.length) return '';
+  const row = (r) => `<li>${link(r.url, r.title)}<span class="small muted"> · ${esc(r.provider || '')}</span></li>`;
+  return `<div class="alt-res"><div class="eyebrow">Also for this course (${list.length})</div><ul>${list.map(row).join('')}</ul></div>`;
+};
+
+// Resources for each skill the goal needs, weakest first: found through the courses that teach the skill.
+const SKILL_STATUS = {
+  demonstrated: ['Proven', 'success'], course_completed_only: ['Course passed, not tested', 'warning'],
+  in_progress: ['In progress', 'info'], self_declared_only: ['Self-rated only', 'neutral'], no_evidence: ['Not started', 'neutral']
+};
+const skillResCard = (g) => {
+  const [label, tone] = SKILL_STATUS[g.status] || ['Not started', 'neutral'];
+  const req = Math.round(g.required_level || 0); const lvl = Math.round(g.estimated_level || 0);
+  const pct = req ? Math.min(100, Math.round((100 * lvl) / req)) : 0;
+  // rows carry only what differs from row to row; where they come from is said once, as the group's heading
+  const row = (r) => `<li class="sr-row${doneScope(`res:${r.url || r.title}`)}">
+      <div class="sr-main"><div class="sr-title">${r.url ? link(r.url, r.title) : `<strong>${esc(r.title)}</strong> ${badge('not confirmed yet', 'warning')}`}</div>
+        <div class="sr-meta">${esc(r.provider || '')}${r.tier ? ` · ${['A', 'B', 'C'].includes(r.tier) ? `Tier ${esc(r.tier)}` : esc(codeLabel(r.tier))}` : ''}</div>
+        ${(r.also_for || []).length ? `<div class="sr-tags">${r.also_for.map((n) => `<span class="chip chip-long">also ${esc(n)}</span>`).join('')}</div>` : ''}</div>
+      ${doneBtn(`res:${r.url || r.title}`, r.title)}</li>`;
+  const groups = [];
+  g.resources.forEach((r) => {
+    const key = r.via_track_phase || (r.via_course_id ? `${r.via_display_code || r.via_course_id} ${r.via_course_title || ''}`.trim() : 'Tagged with this skill');
+    let grp = groups.find((x) => x.key === key);
+    if (!grp) { grp = { key, plan: r.in_your_plan && r.plan_semester ? r.plan_semester : null, rows: [] }; groups.push(grp); }
+    grp.rows.push(r);
+  });
+  const groupHtml = (grp) => `<div class="sr-group"><div class="sr-src"><span class="sr-src-name">${esc(grp.key)}</span>${grp.plan ? `<span class="sr-plan">in your plan · Sem ${grp.plan}</span>` : ''}<span class="sr-src-n">${grp.rows.length}</span></div>
+    <ul class="sr-list">${grp.rows.map(row).join('')}</ul></div>`;
+  return `<article class="card sr-card st-${esc(g.status || 'no_evidence')}${g.status === 'demonstrated' ? ' is-proven' : ''}">
+    <div class="sr-head"><h4>${esc(g.skill_name)}</h4>${badge(label, tone)}</div>
+    ${req ? `<div class="sr-level"><div class="progress" role="progressbar" aria-valuemin="0" aria-valuemax="100" aria-valuenow="${pct}" aria-label="${esc(g.skill_name)}: level ${lvl} of ${req} needed"><span style="width:${pct}%"></span></div>
+      <span class="small muted">level ${lvl} of ${req} needed</span></div>` : ''}
+    ${g.resources.length ? `<div class="small muted">${plural(g.resources.length, 'resource')} from ${plural(groups.length, 'source')}</div>${groups.map(groupHtml).join('')}`
+      : '<p class="small muted">No resource in the knowledge base teaches this skill yet.</p>'}
+  </article>`;
+};
+const goalSkillSection = (d) => {
+  const list = d.goal_skill_resources || [];
+  if (!list.length) return '';
+  const n = new Set(list.flatMap((g) => g.resources.map((r) => r.resource_id))).size;
+  return section('Resources for your goal skills', `
+    <p class="small muted" style="margin-bottom:12px;">Each skill ${esc(d.goal_name)} needs, weakest first, with every resource the knowledge base links to it: your track's resources first, then courses (those in your plan first). A link that helps several skills is tagged with the others.</p>
+    <div class="sr-grid">${list.map(skillResCard).join('')}</div>`,
+    `${plural(n, 'resource')} across ${plural(list.length, 'skill')}`);
+};
+
 const courseTile = (c, books) => `<article class="course-tile${doneScope(`course:${c.course_id}`)}">
-  <div class="done-row"><div class="pill-row"><span class="code">${esc(c.display_code || c.course_id || '')}</span>${c.credits != null ? `<span class="chip">${c.credits} cr</span>` : ''}${c.weekly_hours != null ? `<span class="chip">${c.weekly_hours} h/wk</span>` : ''}</div>${doneBtn(`course:${c.course_id}`, c.title || c.course_id)}</div>
+  <div class="tile-head"><span class="code">${esc(c.display_code || c.course_id || '')}</span>${c.credits != null ? `<span class="chip">${c.credits} cr</span>` : ''}${c.weekly_hours != null ? `<span class="chip">${c.weekly_hours} h/wk</span>` : ''}</div>
   <h4 class="done-title">${esc(c.title || '')}</h4>
   ${codeWarning(c.course_notes)}${courseNotes(c.course_notes)}
-  ${(c.skills || []).length ? `<div class="pill-row">${c.skills.map((s) => `<span class="chip">${skill(s)}</span>`).join('')}</div>` : ''}
+  ${(c.skills || []).length ? `<div class="pill-row">${c.skills.map((s) => `<span class="chip chip-long">${skill(s)}</span>`).join('')}</div>` : ''}
   <div class="res">${c.primary
     ? `<div>${link(c.primary.url, c.primary.title)}</div><div class="small muted">${esc(c.primary.provider)} · ${esc(c.primary.coverage_status)}</div>`
     : '<span class="small muted">No lecture resource in the knowledge base for this course.</span>'}
-    ${c.backups.length ? `<details style="margin-top:6px;"><summary class="small">Alternative resources (${c.backups.length})</summary>${c.backups.map((b) => `<div class="small" style="margin-top:4px;">${link(b.url, b.title)}</div>`).join('')}</details>` : ''}
+    ${altLinks(c.backups)}
     ${books !== undefined ? textbooksDropdown(books) : ''}</div>
+  <div class="tile-foot">${doneBtn(`course:${c.course_id}`, c.title || c.course_id)}</div>
 </article>`;
 
 const questionCard = (q) => `<div class="q-card" id="q-${esc(q.question_id)}">
@@ -67,54 +117,119 @@ const quizLink = (r, quizzes) => {
   return `<div class="quiz-link-row"><a class="btn btn-outline btn-sm quiz-link" href="./quiz.html?resource=${encodeURIComponent(r.resource_id)}" target="_blank" rel="noopener">Take the quiz (${q.n_questions} questions) ↗<span class="sr-only"> (opens in a new tab)</span></a></div>`;
 };
 
+function _videoTestCtaMeta(vt) {
+  const vid = vt.effective_video_id || vt.video_id;
+  if (vt.in_progress_attempt_id) {
+    return {
+      label: 'Resume test',
+      href: `#video-test?video=${encodeURIComponent(vid)}&start=1`,
+      cls: 'btn btn-primary btn-sm',
+    };
+  }
+  if (vt.attempt_count > 0 && vt.latest_submitted_attempt_id) {
+    const scoreStr = vt.latest_score != null ? ` (${Math.round(vt.latest_score)}%)` : '';
+    return {
+      label: `Completed${scoreStr}`,
+      href: `#video-test?review=${encodeURIComponent(vt.latest_submitted_attempt_id)}&video=${encodeURIComponent(vid)}`,
+      cls: 'btn btn-outline btn-sm',
+    };
+  }
+  return {
+    label: 'Open test',
+    href: `#video-test?video=${encodeURIComponent(vid)}`,
+    cls: 'btn btn-primary btn-sm',
+  };
+}
+
+function renderVideoTestAction(vt, cardResId = null) {
+  if (!vt) return '';
+  const actionKey = cardResId || vt.effective_video_id || vt.video_id;
+  if (!vt.is_published) {
+    return `<div class="vt-res-cta" data-vt-action="${esc(actionKey)}"><span class="badge badge-neutral" title="${esc(vt.unpublished_reason || 'No MCQ test configured for this step')}">No test for this step</span></div>`;
+  }
+  const cta = _videoTestCtaMeta(vt);
+  const scorePill = vt.best_score != null
+    ? badge(`Best ${Math.round(vt.best_score)}%`, vt.best_score >= (vt.pass_percentage || 70) ? 'success' : 'warning')
+    : badge(`${vt.question_count} MCQs`, 'info');
+  return `<div class="vt-res-cta" data-vt-action="${esc(actionKey)}"><a class="${cta.cls}" href="${cta.href}" target="_blank" rel="noopener noreferrer">${cta.label}</a>${scorePill}</div>`;
+}
+
+function renderVideoQuizCardInner(vt) {
+  const cta = _videoTestCtaMeta(vt);
+  const resTitle = vt.effective_resource_title || vt.resource_title;
+  const effVid = vt.effective_video_id || vt.video_id;
+  const effUrl = vt.effective_video_url || vt.video_url;
+  return `
+    <div class="vt-cat-top"><strong>${esc(vt.topic_skill || effVid)}</strong><span class="pill-row">${vt.revision_active ? badge('Revision', 'warning') : ''}${vt.on_hold ? badge('On hold', 'neutral') : ''}${!vt.is_published ? badge('No test for this step', 'neutral') : (vt.best_score != null ? badge(`Best ${Math.round(vt.best_score)}%`, vt.best_score >= (vt.pass_percentage || 70) ? 'success' : 'warning') : badge(`${vt.question_count} MCQs`, 'info'))}</span></div>
+    <div class="small muted">${esc(resTitle)} · ${esc(effVid)}${vt.step_number ? ` · Step ${vt.step_number}` : ''}</div>
+    ${vt.revision_active && (vt.weak_subtopics || []).length ? `<div class="small muted" style="margin-top:4px;">Weak sub-topics: ${esc(vt.weak_subtopics.join(', '))}</div>` : ''}
+    ${vt.latest_score != null ? `<div class="small" style="margin-top:4px;">Latest: <strong>${Math.round(vt.latest_score)}%</strong> · Attempts: ${vt.attempt_count}</div>` : ''}
+    <div class="vt-cat-actions">
+      ${vt.is_published ? `<a class="${cta.cls}" href="${cta.href}" target="_blank" rel="noopener noreferrer">${cta.label}</a>` : `<span class="small muted">${esc(vt.unpublished_reason || 'No MCQ test for this step.')}</span>`}
+      ${effUrl ? `<a class="btn btn-outline btn-sm" href="${esc(effUrl)}" target="_blank" rel="noopener noreferrer">Watch ↗</a>` : ''}
+    </div>`;
+}
+
 function trackSection(t, quizzes, videoTests = []) {
   const ph = t.current_phase;
   if (!ph) return section(`${esc(t.track_name)} track`, '<div class="alert alert-success">Every phase of this track is demonstrated.</div>');
   const vtByVid = {};
-  videoTests.forEach((vt) => { vtByVid[vt.video_id] = vt; });
-  const phaseTests = videoTests.filter((vt) => vt.phase_id === ph.phase_id);
-  const videoTestAction = (vt) => {
-    if (!vt) return '';
-    if (!vt.is_published) {
-      return `<div class="vt-res-cta"><span class="badge badge-neutral" title="${esc(vt.unpublished_reason || 'No MCQ test configured for this step')}">No test for this step</span></div>`;
-    }
-    const label = vt.in_progress_attempt_id ? 'Resume Test →' : (vt.attempt_count > 0 ? 'Retake / Review →' : 'Take Test →');
-    const scorePill = vt.best_score != null
-      ? badge(`Best ${Math.round(vt.best_score)}%`, vt.best_score >= (vt.pass_percentage || 70) ? 'success' : 'warning')
-      : badge(`${vt.question_count} MCQs`, 'info');
-    return `<div class="vt-res-cta"><a class="btn btn-primary btn-sm" href="#video-test?video=${encodeURIComponent(vt.video_id)}">${label}</a>${scorePill}</div>`;
-  };
+  videoTests.forEach((vt) => {
+    vtByVid[vt.video_id] = vt;
+    if (vt.effective_video_id) vtByVid[vt.effective_video_id] = vt;
+    (vt.playlist_video_ids || []).forEach((pid) => { vtByVid[pid] = vt; });
+  });
+  const phaseResIds = new Set(ph.resources.map((r) => r.resource_id).filter(Boolean));
+  const phaseTests = phaseResIds.size
+    ? videoTests.filter((vt) => (vt.playlist_video_ids || [vt.video_id]).some((pid) => phaseResIds.has(pid)))
+    : videoTests.filter((vt) => vt.phase_id === ph.phase_id);
   const resources = ph.resources.map((r) => {
     const vt = r.resource_id ? vtByVid[r.resource_id] : null;
+    const revWeak = r.revision_active && Array.isArray(r.weak_subtopics) && r.weak_subtopics.length
+      ? `<div class="small" style="margin-top:4px;color:var(--color-warning);">Revise: ${esc(r.weak_subtopics.join(', '))}</div>`
+      : '';
     return `<div class="card res-card${doneScope(`res:${r.url || r.title}`)}"><div class="done-row"><strong class="done-title">${esc(r.title)}</strong>${doneBtn(`res:${r.url || r.title}`, r.title)}</div>
-      <div class="small muted">${esc(r.provider || 'provider not stated')}${r.topic ? ` · ${esc(r.topic)}` : ''} ${r.tier ? badge(r.tier) : ''}</div>
-      <div class="vt-res-links">${link(r.url, vt ? 'Watch video' : 'Open')}</div>${quizLink(r, quizzes)}${videoTestAction(vt)}${r.usage_guidance ? more(`<span class="small">${esc(plainText(r.usage_guidance))}</span>`, 'How to use it') : ''}</div>`;
+      <div class="small muted">${esc(r.provider || 'provider not stated')}${r.topic ? ` · ${esc(r.topic)}` : ''} ${r.tier ? badge(`Tier ${r.tier}`) : ''} ${r.revision_active ? badge('Revision', 'warning') : ''} ${r.on_hold ? badge('On hold', 'neutral') : ''}</div>
+      ${revWeak}
+      <div class="vt-res-links">${link(r.url, vt ? 'Watch video' : 'Open')}</div>${quizLink(r, quizzes)}${renderVideoTestAction(vt, r.resource_id)}${r.usage_guidance ? more(`<span class="small">${esc(plainText(r.usage_guidance))}</span>`, 'How to use it') : ''}</div>`;
   }).join('');
-  const videoQuizGrid = phaseTests.length ? `<div class="grid-2">${phaseTests.map((vt) => `<div class="card res-card">
-      <div class="vt-cat-top"><strong>${esc(vt.topic_skill || vt.video_id)}</strong>${!vt.is_published ? badge('No test for this step', 'neutral') : (vt.best_score != null ? badge(`Best ${Math.round(vt.best_score)}%`, vt.best_score >= (vt.pass_percentage || 70) ? 'success' : 'warning') : badge(`${vt.question_count} MCQs`, 'info'))}</div>
-      <div class="small muted">${esc(vt.resource_title)} · ${esc(vt.video_id)}${vt.step_number ? ` · Step ${vt.step_number}` : ''}</div>
-      ${vt.latest_score != null ? `<div class="small" style="margin-top:4px;">Latest: <strong>${Math.round(vt.latest_score)}%</strong> · Attempts: ${vt.attempt_count}</div>` : ''}
-      <div class="vt-cat-actions">
-        ${vt.is_published ? `<a class="btn btn-primary btn-sm" href="#video-test?video=${encodeURIComponent(vt.video_id)}">${vt.in_progress_attempt_id ? 'Resume Test →' : (vt.attempt_count > 0 ? 'Take / Review Test →' : 'Take Test →')}</a>` : `<span class="small muted">${esc(vt.unpublished_reason || 'No MCQ test for this step.')}</span>`}
-        ${vt.video_url ? `<a class="btn btn-outline btn-sm" href="${esc(vt.video_url)}" target="_blank" rel="noopener noreferrer">Watch ↗</a>` : ''}
-      </div>
-    </div>`).join('')}</div>` : empty('No video MCQ tests available for this phase yet.');
-  const checkpoints = `<ul style="margin-left:18px;">${ph.checkpoints.map((c, i) => `<li class="small${doneScope(`chk:${ph.phase_id}:${i}`)}" style="margin:4px 0;"><span class="done-title">${esc(c.text)}</span> ${c.type ? badge(codeLabel(c.type)) : ''}${doneBtn(`chk:${ph.phase_id}:${i}`, 'Checkpoint')}</li>`).join('')}</ul>
+  // the rest of this phase (other levels of the same steps), then a look at the next phase: links only, no tests
+  const others = ph.other_resources || [];
+  const tiered = others.some((r) => ['A', 'B', 'C'].includes(r.tier));
+  const resRow = (r) => `<li class="sr-row${doneScope(`res:${r.url || r.title}`)}"><div class="sr-main"><div>${link(r.url, r.title)}</div>
+      <div class="small muted">${esc(r.provider || 'provider not stated')}${r.topic ? ` · ${esc(r.topic)}` : ''}${r.tier ? ` · ${['A', 'B', 'C'].includes(r.tier) ? `Tier ${esc(r.tier)}` : esc(codeLabel(r.tier))}` : ''}</div></div>${doneBtn(`res:${r.url || r.title}`, r.title)}</li>`;
+  const moreRes = others.length ? `<div class="sr-block"><h4>${tiered ? `Same steps at other levels (${others.length})` : `More for this phase (${others.length})`}</h4>
+      ${tiered ? '<p class="small muted">Your level is picked from your tests (cards above). These cover the same steps, easier or harder, for a second explanation.</p>' : ''}<ul class="sr-list">${others.map(resRow).join('')}</ul></div>` : '';
+  // the whole track, phase by phase: every curated row, so the full library is visible
+  const lib = t.library || [];
+  const libCount = lib.reduce((a, p) => a + p.resources.length, 0);
+  const STATUS_WORD = { demonstrated: 'done', in_progress: 'in progress', not_started: 'not started' };
+  const library = lib.map((p) => `<div class="sr-block${p.phase_id === ph.phase_id ? ' is-current' : ''}"><h4>Phase ${p.order}: ${esc(p.name)} <span class="small muted">· ${plural(p.resources.length, 'resource')}${p.phase_id === ph.phase_id ? ' · current' : (p.status && STATUS_WORD[p.status] ? ` · ${STATUS_WORD[p.status]}` : '')}</span></h4>
+      <ul class="sr-list">${p.resources.map(resRow).join('')}</ul></div>`).join('');
+  const videoQuizGrid = phaseTests.length ? `<div class="grid-2">${phaseTests.map((vt) => `<div class="card res-card" data-vt-quiz="${esc(vt.video_id)}">${renderVideoQuizCardInner(vt)}</div>`).join('')}</div>` : empty('No video MCQ tests available for this phase yet.');
+  const checkpoints = `<ul style="margin-left:20px;">${ph.checkpoints.map((c, i) => `<li class="small${doneScope(`chk:${ph.phase_id}:${i}`)}" style="margin:4px 0;"><span class="done-title">${esc(c.text)}</span> ${c.type ? badge(codeLabel(c.type)) : ''}${doneBtn(`chk:${ph.phase_id}:${i}`, 'Checkpoint')}</li>`).join('')}</ul>
     ${ph.projects.length ? `<h4 style="margin-top:12px;">Portfolio projects</h4>${ph.projects.map((p) => `<div class="card${doneScope(`proj:${p.title}`)}" style="margin-top:8px;"><div class="done-row"><strong class="done-title">${esc(p.title)}</strong>${doneBtn(`proj:${p.title}`, p.title)}</div><div class="small">${esc(p.why)}</div>${(p.rubric || []).length ? more(`<span class="small muted">${esc(p.rubric.join('; '))}</span>`, 'Rubric') : ''}</div>`).join('')}` : ''}`;
-  const problems = t.practice_problems.length ? `<ul style="margin-left:18px;">${t.practice_problems.map((p) => `<li class="small${doneScope(`prob:${p.url || p.title}`)}" style="margin:4px 0;"><span class="done-title">${link(p.url, p.title)}</span> ${badge(p.difficulty)} <span class="muted">${esc(p.topic)}</span>${doneBtn(`prob:${p.url || p.title}`, p.title)}</li>`).join('')}</ul>` : empty('No practice problems listed for this phase.');
+  const problems = t.practice_problems.length ? `<ul style="margin-left:20px;">${t.practice_problems.map((p) => `<li class="small${doneScope(`prob:${p.url || p.title}`)}" style="margin:4px 0;"><span class="done-title">${link(p.url, p.title)}</span> ${badge(p.difficulty)} <span class="muted">${esc(p.topic)}</span>${doneBtn(`prob:${p.url || p.title}`, p.title)}</li>`).join('')}</ul>` : empty('No practice problems listed for this phase.');
   const events = `<p class="small muted" style="margin-bottom:8px;">${esc(t.events.message || '')} (${t.events.locked_count} more unlock with later phases). Dates are expected windows, not confirmed: check the organiser's page.</p>
     <div class="grid-2">${t.events.events.map((e) => `<div class="card"><strong>${esc(e.name)}</strong> <div class="pill-row" style="margin:4px 0;">${badge(e.category)} ${e.is_home_campus ? badge('the Institute', 'success') : ''}</div>
       <div class="small muted">${esc(e.organiser)} · expected ${esc(e.window || 'window not stated')}</div></div>`).join('') || empty('Nothing unlocked yet.')}</div>`;
 
+  const adaptive = t.adaptive_state || null;
+  const tierLine = adaptive ? `<div class="pill-row" style="margin-top:6px;">${renderAdaptiveTierBadge(adaptive)}${adaptive.tier !== 'A' ? `<span class="chip">Return streak: ${adaptive.streak_count}/${adaptive.streak_target} at 60%+</span>` : ''}</div>` : '';
+  const adaptiveBanners = `${adaptive && adaptive.pending_offer ? renderAdaptiveOfferCard(adaptive.pending_offer) : ''}${adaptive && adaptive.active_revision ? renderActiveRevisionBanner(adaptive.active_revision) : ''}`;
+
   return section(`${esc(t.track_name)} track`, `
     <div class="phase-card">
       ${ring(Math.round(100 * (t.phase_status || []).filter((x) => x.status === 'demonstrated').length / Math.max(1, (t.phase_status || []).length)), 'phases done', 84)}
-      <div><div class="eyebrow">Current phase ${ph.order}</div><h3 style="margin:2px 0 4px;">${esc(ph.name)}</h3>
+      <div><div class="eyebrow">Current phase ${ph.order}</div><h3 style="margin:4px 0 4px;">${esc(ph.name)}</h3>
         <p class="small">${esc(ph.objective)}</p>
-        <div class="pill-row" style="margin-top:6px;"><span class="chip">~${ph.est_hours} h${ph.hours_basis !== 'source' ? ' (design default)' : ''}</span><span class="chip">checkpoint pass mark ${ph.pass_threshold_pct}%</span></div></div>
+        <div class="pill-row" style="margin-top:8px;"><span class="chip">~${ph.est_hours} h${ph.hours_basis !== 'source' ? ' (design default)' : ''}</span><span class="chip">checkpoint pass mark ${ph.pass_threshold_pct}%</span></div>
+        ${tierLine}</div>
     </div>
-    <div style="margin-top:14px;">${tabs('track', [
-      { id: 'res', label: `Resources (${ph.resources.length})`, html: ph.resources.length ? `<div class="grid-2">${resources}</div>` : empty('No resources for this phase.') },
+    ${adaptiveBanners}
+    <div style="margin-top:16px;">${tabs('track', [
+      { id: 'res', label: `Resources (${ph.resources.length + others.length})`, html: (ph.resources.length ? `<div class="grid-2">${resources}</div>` : empty('No resources for this phase.')) + moreRes },
+      ...(libCount ? [{ id: 'lib', label: `Whole track (${libCount})`, html: `<p class="small muted" style="margin-bottom:12px;">Every resource in the ${esc(t.track_name)} track, phase by phase.</p>${library}` }] : []),
       ...(phaseTests.length ? [{ id: 'vtests', label: `Video Quizzes (${phaseTests.length})`, html: videoQuizGrid }] : []),
       { id: 'chk', label: 'Checkpoints & projects', html: checkpoints },
       { id: 'prob', label: `Practice problems (${t.practice_problems.length})`, html: problems },
@@ -136,9 +251,9 @@ function personaSection(ps) {
 }
 
 // Career goal view (workspace tab): a short line on the goal, and where to go when it has no track here
-const goalIntro = (d) => section('Your career goal', `<div class="card ws-goal"><div class="eyebrow">Learning for your goal</div><h3 style="margin:2px 0 6px;">${esc(d.goal_name)}</h3>
+const goalIntro = (d) => section('Your career goal', `<div class="card ws-goal"><div class="eyebrow">Learning for your goal</div><h3 style="margin:4px 0 8px;">${esc(d.goal_name)}</h3>
   <p class="small">${d.track ? `Work through the <strong>${esc(d.track.track_name)}</strong> track below, current step first. Its resources open first.`
-    : (d.persona ? 'Your roadmap is below: milestones by semester, and resources for each.' : 'There is no learning track for this goal here yet. Your career pathway page has the full roadmap for it.')}</p>
+    : (d.persona ? 'Your roadmap is below: milestones by semester, and resources for each.' : ((d.goal_skill_resources || []).length ? 'There is no step-by-step track for this goal yet, so below are resources for each skill it needs, weakest first. Your career pathway page has the full roadmap.' : 'There is no learning track for this goal here yet. Your career pathway page has the full roadmap for it.'))}</p>
   <div class="filters" style="margin-top:8px;"><a class="btn btn-outline btn-sm" href="#plan">See it in My plan →</a>${pathwayLink(d.goal_family)}</div></div>`, 'what you are working towards');
 
 export function renderLearn(container, state) {
@@ -146,7 +261,7 @@ export function renderLearn(container, state) {
   container.innerHTML = `<div class="screen-card"><div id="learn-body" class="loading-state">Loading resources from the knowledge base…</div></div>`;
   load();
 
-  async function load() {
+  async function load(flash = '') {
     const body = document.getElementById('learn-body');
     try {
       // books are extra: the screen still works if this call fails
@@ -168,20 +283,57 @@ export function renderLearn(container, state) {
           subtitle: 'What to study this semester, and quick checks that prove what you know.',
           actions: '<a class="btn btn-outline" href="#progress">My progress →</a>'
         })}
+        ${flash ? `<div class="alert alert-info" style="margin-bottom:12px;">${esc(flash)}</div>` : ''}
         ${wsPart('academic', 'Do this first', d.remediation.length ? `<div>${((rep) => d.remediation.map((r) => `<div class="priority"><span class="ico" aria-hidden="true">!</span>
           <div class="${doneScope(`plan:${r.item_id || r.title}`)}" style="flex:1;"><div class="done-row"><div><div class="eyebrow" style="color:var(--color-error);">Do this first</div><strong class="done-title">${esc(itemTitle(r) + (rep[r.item_id] || ''))}</strong></div>${doneBtn(`plan:${r.item_id || r.title}`, itemTitle(r))}</div>${more(`<span class="small">${esc(plainText(r.reason.why_this))}</span>`, 'Why?')}
-          ${r.url ? `<div style="margin-top:6px;">${link(r.url, 'Open the course lectures')}</div>` : ''}</div></div>`).join(''))(repeatLabels(d.remediation))}</div>` : '')}
+          ${r.url ? `<div style="margin-top:8px;">${link(r.url, 'Open the course lectures')}</div>` : ''}</div></div>`).join(''))(repeatLabels(d.remediation))}</div>` : '')}
 
         ${wsPart('academic', "This semester's courses", section("This semester's courses", d.courses.length ? `<div class="course-grid">${d.courses.map((c) => courseTile(c, bk ? (booksByCourse[c.course_id] || { textbooks: [], references: [] }) : undefined)).join('')}</div>` : empty('No courses this semester.'), plural(d.courses.length, 'course'))
           + `<p class="small muted" style="margin-top:8px;">${esc(d.disclaimer)}</p>`)}
         ${wsPart('academic', 'Books', booksSection(bk))}
         ${wsPart('career', 'Your goal', goalIntro(d))}
         ${d.track ? wsPart('career', `${d.track.track_name} track`, trackSection(d.track, quizzes, videoTests)) : ''}
-        ${d.persona ? wsPart('career', PERSONA_TITLE[d.persona.persona_id] || 'Career roadmap', personaSection(d.persona)) : ''}`;
+        ${d.persona ? wsPart('career', PERSONA_TITLE[d.persona.persona_id] || 'Career roadmap', personaSection(d.persona)) : ''}
+        ${(d.goal_skill_resources || []).length ? wsPart('career', 'Goal skills', goalSkillSection(d)) : ''}`;
 
       wireTabs(body);
+      wireAdaptiveActions(body, api, state.studentId, (res) => load(res && res.message ? res.message : ''));
       // learn which Learn ticks are the same items as My plan's, then redraw the ticks to match
       api.getPlanV2(state.studentId).then((p) => { registerPlanTwins(p); syncDoneButtons(body); }).catch(() => {});
+
+      let lastRefreshAt = 0;
+      const refreshCardStatuses = async () => {
+        if (!document.body.contains(body)) {
+          window.removeEventListener('focus', refreshCardStatuses);
+          document.removeEventListener('visibilitychange', onVisibilityChange);
+          return;
+        }
+        const now = Date.now();
+        if (now - lastRefreshAt < 300) return;
+        lastRefreshAt = now;
+        try {
+          const fresh = await api.listVideoTests(state.studentId, 'sde');
+          if (!document.body.contains(body)) return;
+          const byId = {};
+          (fresh && fresh.tests || []).forEach((vt) => {
+            byId[vt.video_id] = vt;
+            if (vt.effective_video_id) byId[vt.effective_video_id] = vt;
+            (vt.playlist_video_ids || []).forEach((pid) => { byId[pid] = vt; });
+          });
+          body.querySelectorAll('[data-vt-action]').forEach((el) => {
+            const key = el.dataset.vtAction;
+            const vt = byId[key];
+            if (vt) el.outerHTML = renderVideoTestAction(vt, key);
+          });
+          body.querySelectorAll('[data-vt-quiz]').forEach((el) => {
+            const vt = byId[el.dataset.vtQuiz];
+            if (vt) el.innerHTML = renderVideoQuizCardInner(vt);
+          });
+        } catch (e) { /* keep current rendered state if background refresh fails */ }
+      };
+      const onVisibilityChange = () => { if (!document.hidden) refreshCardStatuses(); };
+      window.addEventListener('focus', refreshCardStatuses);
+      document.addEventListener('visibilitychange', onVisibilityChange);
       body.querySelectorAll('button[data-q]').forEach((b) => b.addEventListener('click', async () => {
         const qid = b.dataset.q; const sel = body.querySelector(`input[name="${CSS.escape(qid)}"]:checked`);
         const fb = b.closest('.q-card').querySelector('.fb');
@@ -190,7 +342,7 @@ export function renderLearn(container, state) {
         try {
           const r = await api.submitPractice(state.studentId, qid, sel.value);
           fb.innerHTML = `<div class="alert ${r.is_correct ? 'alert-success' : 'alert-error'}"><strong>${r.is_correct ? 'Correct.' : `Not quite. Answer: ${esc(r.correct_answer)}.`}</strong> ${esc(r.explanation || '')}
-            <div style="margin-top:6px;" class="small">Your plan was updated.</div>${r.what_changed_and_why ? `<div class="small" style="margin-top:4px;">${md(r.what_changed_and_why)}</div>` : ''}</div>`;
+            <div style="margin-top:8px;" class="small">Your plan was updated.</div>${r.what_changed_and_why ? `<div class="small" style="margin-top:4px;">${md(r.what_changed_and_why)}</div>` : ''}</div>`;
           if (r.is_correct) api.getProgress(state.studentId).then((pg) => celebrateNewlyProven(state.studentId, pg.proficiency.skills)).catch(() => {});
         } catch (err) { fb.innerHTML = errorBox(err); b.disabled = false; }
       }));

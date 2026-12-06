@@ -4,7 +4,7 @@ An adaptive academic buddy for the Institute undergraduates in **B.Tech Electric
 
 A deterministic engine (Python) decides every course, credit load, schedule and mastery verdict. The LLM, reached only through LiteLLM, explains and converses; it never chooses courses. With no API key the app runs fully in an offline deterministic mode.
 
-Submission overview: [`docs/INTER_IIT_MASTER_SUBMISSION.md`](docs/INTER_IIT_MASTER_SUBMISSION.md). Change history of the latest upgrade: [`docs/CHANGELOG_CLAUDE_RUN.md`](docs/CHANGELOG_CLAUDE_RUN.md). How this branch combines `ebuddy-full-upgrade` and `updating-model`: [`docs/MERGE_NOTES.md`](docs/MERGE_NOTES.md).
+Submission overview: [`docs/INTER_IIT_MASTER_SUBMISSION.md`](docs/INTER_IIT_MASTER_SUBMISSION.md). Change history of the latest upgrade: [`docs/CHANGELOG_RUN.md`](docs/CHANGELOG_RUN.md). How this branch combines `ebuddy-full-upgrade` and `updating-model`: [`docs/MERGE_NOTES.md`](docs/MERGE_NOTES.md).
 
 ---
 
@@ -90,7 +90,7 @@ A local PostgreSQL 16 with the user and database from `.env.example` is needed f
 |---|---|
 | Landing page (`#welcome`) | 3D eBuddy mascot (drag to spin, tap to say hi, double-tap or the colour button for a new colour), eight career paths, and the way into the app. The background follows the mascot's colour and the pointer |
 | Get started (`#start`) | Sign-up: a new student fills in branch, semester, CGPA, backlogs, earlier courses (the common first year is marked as assumed) and goal before entering the app |
-| Home | For the selected student: a waving eBuddy greeting, how many things are marked done, one clear next step and three cards (this semester, study time per week, skills proven). Without a student it offers one-click sample students. The six-minute walkthrough for reviewers is under **For reviewers** |
+| Home | For the selected student: a waving eBuddy greeting, how many things are marked done, one clear next step and three cards (this semester, study time per week, skills proven). Without a student it offers one-click sample students |
 | Switch student | Pick one of 75 sample students (filters for branch, year, goal, edge case), switch goal, or add a new student. Also in the top bar (Ctrl+K) |
 | Check my level | Adaptive test, one question at a time; the start comes from past results, self-ratings carry no weight. Ends with before/after bars for the skills that moved and a celebration |
 | My plan | Every remaining semester (current one open): courses with the reason for each, catch-up blocks, career-track steps, each with "Mark as done"; the "What if I had more time?" hours slider; notes and "what changed" in dropdowns; rule checks, evidence and past versions under "Show details" |
@@ -105,7 +105,6 @@ A local PostgreSQL 16 with the user and database from `.env.example` is needed f
 | Core to M.Tech | Computed from the student's profile: GATE eligibility and five post-degree routes, weeks to the exam from the published dates, phased plan and topic priorities, this week's guidance with CGPA protection, mock logging with a score band (2+ mocks) and an honest readiness checklist, a tiered shortlist with excluded programmes explained, milestones, branch-specific interview practice and the after-result re-plan. All M.Tech seed data is SAMPLE and labelled |
 | Core to MBA | Five steps: where you stand (from your semester and today's date), exams, colleges (your CAT percentiles against published minimums), prepare (aptitude check, weekly guidance, mocks), interview. Exam and college facts were collected from official sites on 2026-12-03; none is checked by a person yet |
 | Admin | Tabbed console (see **Admin console** below). Edit profiles, scores, course data and rules with immediate re-processing; **add a new course** (`POST /api/admin/courses`): only that course is processed: tagged against the skill list from its title and syllabus (keyword overlap; an LLM, if configured, may only suggest skills that code then checks), linked to prerequisites, an elective slot and goal relevance, embedded, and only affected students are re-planned. A course that fits no skill is stored as **unmapped**, listed, and never recommended; the admin can extend the skill list instead; reset; re-processing log; link to Adminer; mentor reviews of Core-to-Core work |
-| For reviewers | Six-minute walkthrough, how the buddy decides, and the data caveats |
 
 Every to-do has **Mark as done** (a celebration with confetti; tap again to undo), long text sits behind small dropdowns, and the Ebuddy logo goes back to the landing page.
 
@@ -129,7 +128,7 @@ Open http://localhost:8000/app/#admin (Admin link in the sidebar footer). Each t
 - **Reset undoes:** database and in-memory profiles, scores and plans; added courses; course and rule edits; faculty, MBA and M.Tech edits (including verifications); Core-to-Core submissions and reviews; M.Tech mock results and pending proposals. The re-processing log is kept until restart, with a reset entry added.
 - Faculty, MBA and M.Tech rows live only in memory (loaded from `data/seed/core_to_core`, `mba`, `core_to_mba`, `core_to_mtech`); their edits are not written to PostgreSQL.
 
-Navigation is a short sidebar in learning order (Home, Check my level, My plan, Learn & practise, My progress, What if…?, Ask the buddy, Career pathways) with Switch student, Admin and For reviewers in its footer. Screens use plain language and keep technical detail (rule checks, evidence weights, past versions) behind "Show details". There is a student quick-switcher in the top bar (Ctrl+K), light and dark themes (follows the system, toggle in the top bar) and a mobile navigation drawer. The UI uses no CDN, web font or external script.
+Navigation is a short sidebar in learning order (Home, Check my level, My plan, Learn & practise, My progress, What if…?, Ask the buddy, Career pathways) with New profile, Switch student and Admin in its footer. Screens use plain language and keep technical detail (rule checks, evidence weights, past versions) behind "Show details". There is a student quick-switcher in the top bar (Ctrl+K), light and dark themes (follows the system, toggle in the top bar) and a mobile navigation drawer. The UI uses no CDN, web font or external script.
 
 ---
 
@@ -218,7 +217,7 @@ make tracks
 make profiles
 ```
 
-Known data limits are listed in `docs/DATA_GAPS.md` and in section 10 of `docs/CHANGELOG_CLAUDE_RUN.md`.
+Known data limits are listed in `docs/DATA_GAPS.md` and in section 10 of `docs/CHANGELOG_RUN.md`.
 
 ### Embeddings
 
@@ -764,10 +763,25 @@ python scripts/map_videos_to_concepts.py --min-pool 12 --target-pool 20 --draw-c
   - `PUT /api/v2/students/{student_id}/video-test-attempts/{attempt_id}/answer`
   - `POST /api/v2/students/{student_id}/video-test-attempts/{attempt_id}/submit`
   - `GET /api/v2/students/{student_id}/video-test-attempts/{attempt_id}/review`
+  - `GET /api/v2/students/{student_id}/adaptive-state`
+  - `GET /api/v2/students/{student_id}/offers`
+  - `POST /api/v2/students/{student_id}/offers/{offer_id}/accept`
+  - `POST /api/v2/students/{student_id}/offers/{offer_id}/decline`
+  - `POST /api/v2/students/{student_id}/revision/complete`
+
+### Adaptive Routing Flow (`SDE`, deterministic)
+- Each MCQ in `data/seed/video_tests/questions.json` is rule-tagged via `scripts/audit_items.py` (`conceptual`, `applied`, or `unknown`), stored in `kb.mcq_question.question_type` (Migration `004`). `_draw_balanced_from_pool` draws up to `4` conceptual and `4` applied items per test alongside sub-topic and difficulty balance, falling back cleanly on pools with fewer items of a type.
+- Submitted attempts store `conceptual_pct`, `applied_pct` (`NULL` when `< MIN_TYPE_QUESTIONS`), `conceptual_n`, and `applied_n`. Student tier (`A` | `B` | `C`, default `A`), pending/resolved offers (`student.student_offer`), and active step revisions (`student.student_revision`) persist in PostgreSQL.
+- Post-submit offer rules (strictly excluding Step `27` mixed and Step `35` no-test) evaluate in priority order **`SWITCH -> RETURN -> RELEARN`** (at most one active pending offer, no duplicate `(student, kind)`, higher priority expires older lower-priority pending offers; resolving any offer resets the streak):
+  - **SWITCH:** `STREAK_LEN` consecutive qualifying step tests below `SWITCH_BELOW` (`conceptual_pct < SWITCH_BELOW` -> Tier `B` *Conceptual / alternative explanation*, `applied_pct < SWITCH_BELOW` -> Tier `C` *Practice-oriented*, or overall `< SWITCH_BELOW` fallback if a type has `< MIN_TYPE_QUESTIONS` questions; never offers the active tier).
+  - **RETURN:** On Tier `B` or `C` with `STREAK_LEN` consecutive qualifying step tests `>= RETURN_AT_OR_ABOVE` since the last offer resolution -> Tier `A`.
+  - **RELEARN:** Overall score strictly below `RELEARN_BELOW` -> marks that step for `Revision` with weak sub-topics and places later steps `On hold` until re-attempt or `Done revising, continue` / `Move ahead`.
+- Central thresholds configured in `app/config.py`: `RELEARN_BELOW=30`, `SWITCH_BELOW=50`, `STREAK_LEN=2`, `RETURN_AT_OR_ABOVE=60`, `MIN_TYPE_QUESTIONS=3`.
+
 - Run the feature unit & API test suite:
 
 ```bash
-python -m pytest tests/unit/test_video_mcq_scraper_and_mapping.py tests/unit/test_video_test_scoring.py tests/api/test_video_tests_api.py -v
+python -m pytest tests/unit/test_video_mcq_scraper_and_mapping.py tests/unit/test_video_test_scoring.py tests/unit/test_adaptive_routing.py tests/api/test_video_tests_api.py tests/api/test_adaptive_routing_api.py -v
 ```
 
 
