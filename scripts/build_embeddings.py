@@ -21,6 +21,9 @@ import sys
 
 sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 
+from dotenv import load_dotenv  # noqa: E402
+load_dotenv()
+
 from app.services.embedding_index import EMB_FILE, kb_texts, pack, text_hash, unpack  # noqa: E402
 from app.llm.client import llm_client  # noqa: E402
 

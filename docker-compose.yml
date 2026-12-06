@@ -8,7 +8,7 @@
 #   Adminer   http://localhost:8080           (ADMINER_PORT)  server: db  user/password/database below
 #
 # CPU only (no GPU). No .env file is required: every value has a default and the
-# app runs in offline deterministic mode until LLM_API_KEY is provided (the model defaults to openai/gpt-5-mini).
+# app runs in offline deterministic mode until LLM_API_KEY is provided (the model defaults to openai/gpt-5.4-mini).
 # ==============================================================================
 services:
   db:
@@ -59,9 +59,10 @@ services:
       POSTGRES_USER: ${POSTGRES_USER:-ebuddy_user}
       POSTGRES_DB: ${POSTGRES_DB:-ebuddy}
       ADMINER_PORT: ${ADMINER_PORT:-8080}
-      LLM_MODEL: ${LLM_MODEL:-openai/gpt-5-mini}
+      LLM_MODEL: ${LLM_MODEL:-openai/gpt-5.4-mini}
       LLM_API_KEY: ${LLM_API_KEY:-}
       LLM_API_BASE: ${LLM_API_BASE:-}
+      LLM_REASONING_EFFORT: ${LLM_REASONING_EFFORT:-none}
       EMBEDDING_MODEL: ${EMBEDDING_MODEL:-openai/text-embedding-3-small}
       EMBEDDING_DIMENSIONS: ${EMBEDDING_DIMENSIONS:-768}
       ADMIN_TOKEN: ${ADMIN_TOKEN:-}

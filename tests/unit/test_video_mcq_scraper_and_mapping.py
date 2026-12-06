@@ -238,48 +238,40 @@ def test_publish_gate_rejects_single_question_subtopic(tmp_path):
     assert "< 2" in (step2.get("unpublished_reason") or "")
 
 
-def test_haiku_model_guard_and_model_agnostic_cache(tmp_path, monkeypatch):
+def test_script_llm_guard_and_model_agnostic_cache(tmp_path, monkeypatch):
     import hashlib
     import json
     import pytest
-    from app.llm.client import llm_client, validate_haiku_model
+    from app.llm.client import llm_client
     import scripts.mcq_llm_pipeline as mlp
 
-    assert validate_haiku_model("anthropic/claude-haiku-4-5-20251001") == "anthropic/claude-haiku-4-5-20251001"
-    for bad in ("", "fake", "claude-opus-4-1", "anthropic/claude-3-5-sonnet-latest", "gemini/gemini-3.5-flash-lite", "openai/gpt-4o"):
-        with pytest.raises(RuntimeError):
-            validate_haiku_model(bad)
-
-    monkeypatch.delenv("MCQ_ALLOW_NON_HAIKU", raising=False)
-    monkeypatch.setenv("MCQ_LLM_MODEL", "anthropic/claude-haiku-4-5-20251001")
-    monkeypatch.setenv("MCQ_LLM_API_KEY", "AQ.Ab8NonAnthropicKey")
-    with pytest.raises(RuntimeError):
-        llm_client.script_haiku_config()
-
-    monkeypatch.delenv("MCQ_LLM_API_KEY", raising=False)
-    monkeypatch.setenv("LLM_MODEL", "gemini/gemini-3.5-flash-lite")
-    monkeypatch.setenv("LLM_API_KEY", "AQ.Ab8GeminiKey")
-    with pytest.raises(RuntimeError):
-        llm_client.script_haiku_config()
-
-    monkeypatch.setenv("MCQ_LLM_API_KEY", "sk-ant-test-valid-placeholder")
-    assert llm_client.script_haiku_config()[0] == "anthropic/claude-haiku-4-5-20251001"
-
-    # When MCQ_ALLOW_NON_HAIKU=true, allow configured LLM_MODEL / LLM_API_KEY, still reject fake/missing key
-    monkeypatch.delenv("MCQ_LLM_API_KEY", raising=False)
-    monkeypatch.delenv("ANTHROPIC_API_KEY", raising=False)
-    monkeypatch.setenv("MCQ_ALLOW_NON_HAIKU", "true")
-    model_cfg, key_cfg = llm_client.script_haiku_config()
-    assert model_cfg == "gemini/gemini-3.5-flash-lite" and key_cfg == "AQ.Ab8GeminiKey"
-
+    # Without a live model or credentials, script_llm_config must fail loudly (never fall back to FakeLLM)
     monkeypatch.setenv("LLM_MODEL", "fake")
+    monkeypatch.setenv("LLM_API_KEY", "sk-test-key")
     with pytest.raises(RuntimeError):
-        llm_client.script_haiku_config()
+        llm_client.script_llm_config()
 
-    monkeypatch.setenv("LLM_MODEL", "gemini/gemini-3.5-flash-lite")
-    monkeypatch.setenv("LLM_API_KEY", "")
+    monkeypatch.setenv("LLM_MODEL", "")
     with pytest.raises(RuntimeError):
-        llm_client.script_haiku_config()
+        llm_client.script_llm_config()
+
+    monkeypatch.setenv("LLM_MODEL", "openai/gpt-5.4-mini")
+    monkeypatch.setenv("LLM_API_KEY", "")
+    monkeypatch.delenv("LLM_API_BASE", raising=False)
+    with pytest.raises(RuntimeError):
+        llm_client.script_llm_config()
+
+    # Valid LLM_MODEL + LLM_API_KEY succeeds regardless of provider
+    monkeypatch.setenv("LLM_API_KEY", "sk-test-valid-placeholder")
+    model_cfg, key_cfg, base_cfg = llm_client.script_llm_config()
+    assert model_cfg == "openai/gpt-5.4-mini" and key_cfg == "sk-test-valid-placeholder" and base_cfg is None
+
+    # Local endpoint via LLM_API_BASE works without an API key
+    monkeypatch.setenv("LLM_MODEL", "ollama/qwen2.5")
+    monkeypatch.setenv("LLM_API_KEY", "")
+    monkeypatch.setenv("LLM_API_BASE", "http://localhost:11434")
+    model_cfg, key_cfg, base_cfg = llm_client.script_llm_config()
+    assert model_cfg == "ollama/qwen2.5" and base_cfg == "http://localhost:11434"
 
     monkeypatch.setattr(mlp, "LLM_CACHE_DIR", str(tmp_path))
     mlp._cache_put("rel", "sample_payload", {"relevant": True, "score": 0.95})
@@ -287,7 +279,7 @@ def test_haiku_model_guard_and_model_agnostic_cache(tmp_path, monkeypatch):
     assert expected_agnostic.exists()
     assert mlp._cache_get("rel", "sample_payload")["score"] == 0.95
 
-    # Legacy cache entry keyed with gemini/gemini-3.5-flash-lite stays readable after switching to Haiku
+    # Legacy cache entry keyed with gemini/gemini-3.5-flash-lite stays readable across model switches
     leg_hash = hashlib.sha256(b"rel:gemini/gemini-3.5-flash-lite:legacy_payload").hexdigest()
     (tmp_path / f"rel_{leg_hash}.json").write_text(json.dumps({"relevant": True, "score": 0.91}), encoding="utf-8")
     assert mlp._cache_get("rel", "legacy_payload")["score"] == 0.91

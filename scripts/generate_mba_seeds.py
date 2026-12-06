@@ -157,12 +157,41 @@ def cutoffs():
 
 
 def resources():
-    rows = [("CAT official website", CAT_SITE, "IIMs", "Official site", "MBA-EX-CAT"),
-            ("CAT 2026 information bulletin", CAT_BULLETIN, "IIMs", "Official bulletin", "MBA-EX-CAT"),
-            ("XAT official website", XAT_SITE, "XLRI", "Official site", "MBA-EX-XAT"),
-            ("XAT 2027 bulletin (has links to past papers)", XAT_BULLETIN, "XLRI", "Official bulletin", "MBA-EX-XAT"),
-            ("SNAP official website", SNAP_SITE, "Symbiosis", "Official site", "MBA-EX-SNAP"),
-            ("Statistics and Probability", "https://www.khanacademy.org/math/statistics-probability", "Khan Academy", "Video course", "MBA-EX-CAT;MBA-EX-GMAT")]
+    rows = [
+        # Official exam portals & bulletins
+        ("CAT official website", CAT_SITE, "IIMs", "Official site", "MBA-EX-CAT"),
+        ("CAT 2026 information bulletin", CAT_BULLETIN, "IIMs", "Official bulletin", "MBA-EX-CAT"),
+        ("XAT official website", XAT_SITE, "XLRI", "Official site", "MBA-EX-XAT"),
+        ("XAT 2027 bulletin (has links to past papers)", XAT_BULLETIN, "XLRI", "Official bulletin", "MBA-EX-XAT"),
+        ("SNAP official website", SNAP_SITE, "Symbiosis", "Official site", "MBA-EX-SNAP"),
+        ("Statistics and Probability", "https://www.khanacademy.org/math/statistics-probability", "Khan Academy", "Video course", "MBA-EX-CAT;MBA-EX-GMAT"),
+        ("CAT 2026 official media release (pattern and candidates)", CAT_RELEASE, "IIMs", "Official release", "MBA-EX-CAT"),
+        ("SNAP official exam syllabus", SNAP_SITE + "/snap-exam-syllabus", "Symbiosis", "Official syllabus", "MBA-EX-SNAP"),
+        ("GMAT official website", "https://www.mba.com", "GMAC", "Official site", "MBA-EX-GMAT"),
+        ("GMAT Focus score scale", "https://www.mba.com/exams-and-exam-prep/gmat-exam/gmat-focus-evolving-score-scale/amp", "GMAC", "Official guide", "MBA-EX-GMAT"),
+        # Quantitative Aptitude (QA) & Data Interpretation / Logical Reasoning (DILR)
+        ("NCERT Mathematics textbooks, Classes 6-10 (Arithmetic & Geometry base)", "https://ncert.nic.in/textbook.php", "NCERT", "QA · Textbook", "MBA-EX-CAT;MBA-EX-XAT;MBA-EX-SNAP"),
+        ("Arithmetic (percentages, ratios, rates and number properties)", "https://www.khanacademy.org/math/arithmetic", "Khan Academy", "QA · Video course", "MBA-EX-CAT;MBA-EX-XAT;MBA-EX-SNAP;MBA-EX-GMAT"),
+        ("Algebra (equations, inequalities, functions and progressions)", "https://www.khanacademy.org/math/algebra", "Khan Academy", "QA · Video course", "MBA-EX-CAT;MBA-EX-XAT;MBA-EX-SNAP;MBA-EX-GMAT"),
+        ("Geometry and mensuration (triangles, circles and coordinate geometry)", "https://www.khanacademy.org/math/geometry", "Khan Academy", "QA · Video course", "MBA-EX-CAT;MBA-EX-XAT;MBA-EX-SNAP"),
+        ("Counting, permutations, combinations and sets (Precalculus)", "https://www.khanacademy.org/math/precalculus", "Khan Academy", "QA · Video course", "MBA-EX-CAT;MBA-EX-XAT;MBA-EX-GMAT"),
+        ("OpenIntro Statistics (distributions, charts and inference)", "https://www.openintro.org/book/os/", "OpenIntro", "DILR · Textbook", "MBA-EX-CAT;MBA-EX-XAT;MBA-EX-GMAT"),
+        ("Probability and Statistics – Prof. S. Kumar, IIT Kharagpur", "https://www.youtube.com/playlist?list=PLbMVogVj5nJQrzbAweTVvnH6-vG5A4aN5", "NPTEL", "QA & DILR · Lectures", "MBA-EX-CAT;MBA-EX-GMAT"),
+        # Verbal Ability & Reading Comprehension (VARC)
+        ("Grammar and usage foundations (sentence correction & syntax)", "https://www.khanacademy.org/humanities/grammar", "Khan Academy", "VARC · Video course", "MBA-EX-CAT;MBA-EX-XAT;MBA-EX-SNAP;MBA-EX-GMAT"),
+        ("Aeon Essays (daily long-form reading comprehension practice)", "https://aeon.co/essays", "Aeon", "VARC · Reading", "MBA-EX-CAT;MBA-EX-XAT;MBA-EX-GMAT"),
+        ("Stanford Encyclopedia of Philosophy (dense argument & inference reading)", "https://plato.stanford.edu/", "Stanford University", "VARC · Reading", "MBA-EX-CAT;MBA-EX-XAT;MBA-EX-GMAT"),
+        # Decision Making, Ethics & General Knowledge (XAT / SNAP / WAT-PI)
+        ("Moral Thinking: An Introduction to Values and Ethics – IIT Kanpur", "https://onlinecourses.nptel.ac.in/noc23_hs89/preview", "NPTEL / IIT Kanpur", "Decision Making · Course", "MBA-EX-XAT;MBA-EX-SNAP"),
+        ("Economic Survey and Union Budget documents (economy & policy GK)", "https://www.indiabudget.gov.in/", "Ministry of Finance", "GK & WAT · Portal", "MBA-EX-XAT;MBA-EX-CAT"),
+        ("PRS Legislative Research bill and policy summaries", "https://prsindia.org/", "PRS Legislative Research", "GK & WAT · Portal", "MBA-EX-XAT;MBA-EX-CAT"),
+        ("Press Information Bureau policy releases", "https://pib.gov.in/", "Government of India", "GK & WAT · Portal", "MBA-EX-XAT"),
+        # Written Ability Test (WAT) & Personal Interview (PI)
+        ("Business Fundamentals for Entrepreneurs (Operations) – IIT Bombay", "https://onlinecourses.nptel.ac.in/noc24_mg67/preview", "NPTEL / IIT Bombay", "WAT & PI · Course", "MBA-EX-CAT;MBA-EX-XAT"),
+        ("Indian Economy: Some Contemporary Perspectives – IIT Kanpur", "https://onlinecourses.nptel.ac.in/noc25_ec04/preview", "NPTEL / IIT Kanpur", "WAT & PI · Course", "MBA-EX-CAT;MBA-EX-XAT"),
+        ("Case Study Library & Business Teardowns", "https://www.theproductfolks.com/product-management-case-studies", "The Product Folks", "WAT & PI · Case studies", "MBA-EX-CAT;MBA-EX-XAT"),
+        ("Y Combinator Startup Library (unit economics, GTM and business metrics)", "https://www.ycombinator.com/library", "Y Combinator", "WAT & PI · Reading", "MBA-EX-CAT;MBA-EX-XAT;MBA-EX-GMAT"),
+    ]
     write("mba_resources.csv", "id,title,url,provider,type,exam_ids,free",
           [{"id": f"MBA-R{i:02d}", "title": t, "url": u, "provider": p, "type": k, "exam_ids": e, "free": "TRUE"}
            for i, (t, u, p, k, e) in enumerate(rows, 1)])

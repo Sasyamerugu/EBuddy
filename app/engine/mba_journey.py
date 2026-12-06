@@ -110,6 +110,49 @@ class MBAJourneyEngine:
                 "data_note": DATA_NOTE.format(day=retrieved)}
 
     # ------------------------------------------------------------ facts
+    @staticmethod
+    def _resource_category(res_type: Optional[str]) -> str:
+        t = (res_type or "").strip()
+        tl = t.lower()
+        if tl.startswith("official"):
+            return "Official exams"
+        if "qa & dilr" in tl:
+            return "QA & DILR"
+        if tl.startswith("qa") or tl == "video course":
+            return "QA"
+        if tl.startswith("dilr"):
+            return "DILR"
+        if tl.startswith("varc"):
+            return "VARC"
+        if tl.startswith("decision making") or tl.startswith("gk"):
+            return "Decision Making & GK"
+        if tl.startswith("wat") or "interview" in tl:
+            return "WAT & PI"
+        return "Study material"
+
+    def resources(self) -> Dict[str, Any]:
+        """All MBA exam and section study resources plus learning methods, grouped for the Prepare & Interview tabs."""
+        order = ["QA", "DILR", "QA & DILR", "VARC", "Decision Making & GK", "WAT & PI", "Official exams", "Study material"]
+        items: List[Dict[str, Any]] = []
+        seen_cats = set()
+        for r in self.repo.resources.values():
+            cat = self._resource_category(r.type)
+            seen_cats.add(cat)
+            exam_names = [
+                self.repo.exams[eid].name if eid in self.repo.exams else eid
+                for eid in (r.exam_ids or "").split(";") if eid.strip()
+            ]
+            items.append({**r.model_dump(), "category": cat, "exam_names": exam_names, "verified": False})
+        categories = [c for c in order if c in seen_cats] + sorted(seen_cats - set(order))
+        return {
+            "count": len(items),
+            "categories": categories,
+            "resources": items,
+            "learning_methods": [m.model_dump() for m in self.repo.learning_methods.values()],
+            "note": ("Free and official links collected from exam sites and open educational platforms. "
+                     "Study resources have not yet been reviewed by faculty: open the link directly to check coverage."),
+        }
+
     def exams(self) -> List[Dict[str, Any]]:
         out = []
         for e in self.repo.exams.values():

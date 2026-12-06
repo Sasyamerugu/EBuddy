@@ -54,6 +54,7 @@ class RoadmapOrchestrator:
         self.version_history: Dict[str, List[RoadmapVersionRecord]] = {} # student_id -> [records]
         self.weekly_roadmaps: Dict[str, WeeklyRoadmap] = {} # student_id -> active weekly roadmap
         self.memory_summaries: Dict[str, str] = {} # student_id -> rolling conversation summary
+        self.chat_messages: Dict[str, List[Dict[str, Any]]] = {} # in-memory mirror of persisted turns
         self._chat_session_seen: Dict[str, bool] = {}  # students who chatted since this server started
 
     def _load_memory_summary(self, student_id: str) -> Optional[str]:
@@ -69,7 +70,7 @@ class RoadmapOrchestrator:
 
     def reset(self):
         self.proposals.clear(); self.student_proposals.clear(); self.version_history.clear()
-        self.weekly_roadmaps.clear(); self.memory_summaries.clear(); self._chat_session_seen.clear()
+        self.weekly_roadmaps.clear(); self.memory_summaries.clear(); self.chat_messages.clear(); self._chat_session_seen.clear()
 
     def _record_version(self, student_id: str, plan: Plan, reason: str, proposal_id: Optional[str], diff_summary: str):
         rec = RoadmapVersionRecord(
@@ -198,6 +199,10 @@ class RoadmapOrchestrator:
         mem._learned_now = mem.learn_preferences(message)
         memory = mem.render() or None
 
+        re_engine = plan_service.planner.rule_engine
+        reg_cap = re_engine.regular_credit_cap()
+        prob_cap = re_engine.probation_credit_cap()
+        prob_cgpa = re_engine.probation_cgpa_threshold()
         card = ContextCard(
             student_id=student_id,
             programme_id=student.programme_id if student else "BTECH_EE",
@@ -212,7 +217,15 @@ class RoadmapOrchestrator:
                 {"fact": "Programme Curriculum", "value": "B.Tech Curriculum 2016-17", "verified": True},
             ],
             unverified_advisories=[
-                {"advisory": "Credit Cap Rule", "value": "26 credits per regular semester (unsourced baseline; warning only)", "verified": False},
+                {
+                    "advisory": "Credit Cap Rule",
+                    "value": (
+                        f"Regular cap: {reg_cap:g} credits per semester (RULE_SEM_CREDIT_CAP_REGULAR); "
+                        f"Probation cap (CGPA < {prob_cgpa:g}): {prob_cap:g} credits (RULE_SEM_CREDIT_CAP_PROBATION) "
+                        "(unsourced baseline; warning only)"
+                    ),
+                    "verified": False,
+                },
                 {"advisory": "Examination Dates", "value": "Not confirmed yet (contact Academic Section)", "verified": False}
             ]
         )
@@ -232,6 +245,14 @@ class RoadmapOrchestrator:
         res["awaiting_answer"] = bool(mem.pending)
         self._save_memory_summary(student_id, chat_memory.dump(mem))
 
+        now_iso = datetime.now(timezone.utc).isoformat()
+        buf = self.chat_messages.setdefault(student_id, [])
+        buf.append({"role": "user", "content": message, "created_at": now_iso})
+        buf.append({"role": "assistant", "content": res.get("response", ""), "created_at": now_iso})
+        if len(buf) > 200:
+            self.chat_messages[student_id] = buf[-200:]
+        persistence.append_chat_turn(student_id, message, res.get("response", ""))
+
         raw_prop = res.get("proposal")
         if raw_prop:
             proposal = ChangeProposal.model_validate(raw_prop)
@@ -240,6 +261,14 @@ class RoadmapOrchestrator:
             self._persist_proposal_to_db(proposal)
 
         return res
+
+    def get_chat_history(self, student_id: str, limit: int = 100) -> List[Dict[str, Any]]:
+        """Returns persisted chat messages for a student across page reloads and restarts."""
+        if persistence.db_available():
+            rows = persistence.fetch_chat_history(student_id, limit=limit)
+            if rows:
+                return rows
+        return list(self.chat_messages.get(student_id, []))[-limit:]
 
     @staticmethod
     def _single_question_wording(proposal: ChangeProposal, skill_id: str) -> ChangeProposal:
@@ -321,6 +350,9 @@ class RoadmapOrchestrator:
             replanned = True
         elif approved_prop.proposal_type == "workload_reduction" and mods.get("weekly_hours_cap"):
             onboarding_service.set_constraint(student_id, "weekly_hours", {"max_hours": float(mods["weekly_hours_cap"])})
+            replanned = True
+        elif approved_prop.proposal_type == "elective_swap" and mods.get("avoid_course"):
+            onboarding_service.add_avoid_course(student_id, mods["avoid_course"])
             replanned = True
 
         if replanned:

@@ -46,6 +46,14 @@ GOAL_EXPANSION: Dict[str, List[str]] = {
         "data science", "machine learning", "pattern recognition", "statistics",
         "probability", "artificial intelligence", "data mining", "algorithms", "python"
     ],
+    "data analyst": [
+        "data analyst", "data analytics", "data science", "statistics", "probability",
+        "machine learning", "data mining", "algorithms", "python", "sql"
+    ],
+    "analytics": [
+        "data analytics", "data science", "statistics", "probability",
+        "machine learning", "pattern recognition", "algorithms", "python"
+    ],
     "vlsi": [
         "vlsi", "cmos", "semiconductor", "verilog", "digital logic", "circuit",
         "microelectronics", "asic", "fpga", "chip"

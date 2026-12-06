@@ -59,3 +59,7 @@ def test_routes_answer():
     exams = {e["id"]: e for e in client.get("/api/mba/exams").json()["exams"]}
     assert exams["MBA-EX-XAT"]["cycle"]["reg_close"] == "2026-12-06"
     assert exams["MBA-EX-GMAT"]["cycle"] is None  # nothing could be read from the official site
+    res = client.get("/api/mba/resources").json()
+    assert res["count"] >= 20
+    assert {"QA", "VARC", "WAT & PI", "Official exams"}.issubset(set(res["categories"]))
+    assert len(res["learning_methods"]) == 8

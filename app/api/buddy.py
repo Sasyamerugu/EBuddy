@@ -87,6 +87,17 @@ def _need(student_id: str):
         raise HTTPException(status_code=404, detail=str(e))
 
 
+def _mba_target_skill(res_type: Optional[str]) -> str:
+    tl = (res_type or "").lower()
+    if "varc" in tl:
+        return "SKILL_VERBAL_ABILITY"
+    if "dilr" in tl:
+        return "SKILL_DILR"
+    if tl.startswith("qa") or tl == "video course":
+        return "SKILL_QUANT_APTITUDE"
+    return res_type or "MBA Preparation"
+
+
 def _persona_resources(persona_id: str) -> List[Dict[str, Any]]:
     folder = {"btech_upsc": "upsc", "student_startup": "startup"}.get(persona_id)
     if not folder:
@@ -648,6 +659,21 @@ def learn(student_id: str):
             "incubation_and_club_pointers": [
                 {"title": r["title"], "provider": r.get("provider"), "url": r.get("url"), "note": r.get("note")}
                 for r in res if r.get("verified", "").upper() == "TRUE" and "the institute" in (r.get("provider", "")).lower()],
+            "advisories": pkg.policy.get_advisories(st),
+        }
+    elif pkg and pkg.spec.persona_id == "core_to_mba":
+        from app.kb.core_to_mba_repo import core_to_mba_repo
+        persona_block = {
+            "persona_id": pkg.spec.persona_id,
+            "milestones": pkg.milestones,
+            "resources": [{
+                "resource_id": r.id, "title": r.title, "provider": r.provider, "type": r.type,
+                "target_skill": _mba_target_skill(r.type), "url": r.url,
+                "verified": False, "show_unverified_link": True,
+                "free": r.free, "exam_ids": r.exam_ids,
+                "note": f"{'Free' if r.free else 'Paid'} · {r.type or 'Resource'} (not yet reviewed)",
+            } for r in core_to_mba_repo.resources.values()],
+            "incubation_and_club_pointers": [],
             "advisories": pkg.policy.get_advisories(st),
         }
     return {"student_id": student_id, "goal_name": goal.name, "current_semester": st.current_semester, "courses": course_cards,

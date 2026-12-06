@@ -25,15 +25,32 @@ class FakeLLM:
                 return {"intent": "goal_change", "confidence": 0.95}
             elif "why" in msg_content or "plan" in msg_content or "course" in msg_content:
                 return {"intent": "plan_query", "confidence": 0.98}
-            elif "quiz" in msg_content or "diagnostic" in msg_content:
+            elif "diagnostic" in msg_content or any(p in msg_content for p in ("take a quiz", "start a quiz", "quiz me", "practice quiz")):
                 return {"intent": "diagnostic_request", "confidence": 0.92}
             return {"intent": "off_topic", "confidence": 0.85}
 
         elif "explain" in p_lower or "explainer" in p_lower:
+            plan_reasons: List[str] = []
+            if "plan reasons:" in p_lower:
+                section = prompt.split("Plan Reasons:", 1)[1]
+                for stop in ("Verified Facts:", "Skill Gaps:", "Disclaimer:", "Return JSON"):
+                    if stop in section:
+                        section = section.split(stop, 1)[0]
+                plan_reasons = [
+                    line.lstrip("- ").strip()
+                    for line in section.splitlines()
+                    if line.strip().startswith("-")
+                ]
+            if plan_reasons:
+                return {
+                    "short_summary": plan_reasons[0],
+                    "detailed_rationale": "Stored planner reasons:\n" + "\n".join(f"- {r}" for r in plan_reasons),
+                    "citations": ["Deterministic planner (stored plan reasons)"],
+                }
             return {
-                "short_summary": "Recommended based on your target career goal and prerequisite sequencing.",
-                "detailed_rationale": "This course closes an identified skill gap while strictly complying with academic credit limits and semester parity.",
-                "citations": ["EE_BTech_2016-17_Semester-wise_Curriculum.xlsx"]
+                "short_summary": "No stored planner reasons were supplied in this prompt.",
+                "detailed_rationale": "Open My Plan or ask about a specific course code (e.g. 'why is <COURSE> on my roadmap?') to see the planner's stored reasons.",
+                "citations": [],
             }
 
         elif "grade" in p_lower or "grader" in p_lower:
