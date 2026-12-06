@@ -1,0 +1,19 @@
+phase_id,step_number,topic_skill,checkpoint_type,checkpoint_text,passing_criteria_summary
+STARTUP-PH1,1,Entrepreneurship mindset & should you start up,FOUNDER_CHECKPOINT,Write down why you want to start up and your worst-case scenario,Complete real-world founder checkpoint
+STARTUP-PH1,2,Finding and evaluating startup ideas,FOUNDER_CHECKPOINT,"Shortlist 5 ideas and score each on problem, market and your fit",Complete real-world founder checkpoint
+STARTUP-PH1,3,Customer discovery & validation,FOUNDER_CHECKPOINT,Complete 15 customer interviews and summarise the top 3 pains,Complete real-world founder checkpoint
+STARTUP-PH1,4,Market research & sizing,FOUNDER_CHECKPOINT,Produce a one-page market sizing with sources,Complete real-world founder checkpoint
+STARTUP-PH2,5,"Business model, pricing & lean canvas",FOUNDER_CHECKPOINT,Fill a lean canvas and list your 3 riskiest assumptions,Complete real-world founder checkpoint
+STARTUP-PH2,6,Building an MVP (product & no-code),FOUNDER_CHECKPOINT,Ship a working MVP or clickable prototype to 10 users,Complete real-world founder checkpoint
+STARTUP-PH2,7,"Branding, positioning & design",FOUNDER_CHECKPOINT,Write a one-line positioning statement and design a landing page,Complete real-world founder checkpoint
+STARTUP-PH2,8,Marketing & growth,FOUNDER_CHECKPOINT,Run a small growth experiment and measure the result,Complete real-world founder checkpoint
+STARTUP-PH3,9,Sales & getting early customers,FOUNDER_CHECKPOINT,Close your first 5 paying customers or pilots,Complete real-world founder checkpoint
+STARTUP-PH3,10,Startup finance & unit economics,FOUNDER_CHECKPOINT,Build a 12-month model with runway and unit economics,Complete real-world founder checkpoint
+STARTUP-PH3,11,Pitch deck & storytelling,FOUNDER_CHECKPOINT,Build a 12-slide deck and deliver it in 5 minutes,Complete real-world founder checkpoint
+STARTUP-PH3,12,"Fundraising: angels, VCs & funding in India",FOUNDER_CHECKPOINT,Draw a funding roadmap with realistic amounts and investors,Complete real-world founder checkpoint
+STARTUP-PH4,13,Legal basics & company setup in India,FOUNDER_CHECKPOINT,List the steps and documents to register your company,Complete real-world founder checkpoint
+STARTUP-PH4,14,"Team building, hiring & culture",FOUNDER_CHECKPOINT,Write a hiring plan for your first 3 hires,Complete real-world founder checkpoint
+STARTUP-PH4,15,Product-market fit & metrics,FOUNDER_CHECKPOINT,Define your north-star metric and track it weekly,Complete real-world founder checkpoint
+STARTUP-PH5,16,Scaling & operations,FOUNDER_CHECKPOINT,Identify 3 bottlenecks to scale and a plan for each,Complete real-world founder checkpoint
+STARTUP-PH5,17,Founder leadership & productivity,FOUNDER_CHECKPOINT,Set weekly goals and run 4 weekly reviews,Complete real-world founder checkpoint
+STARTUP-PH5,18,Startup case studies & founder stories,FOUNDER_CHECKPOINT,Write a one-page teardown of one startup you admire,Complete real-world founder checkpoint

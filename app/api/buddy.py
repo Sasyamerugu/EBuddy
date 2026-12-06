@@ -426,7 +426,7 @@ def _select_phase_resources_per_step(
     """
     if not resources:
         return []
-    is_tiered = track_id in ("sde", "da", "upsc") or any((r.get("tier") or "") in ("A", "B", "C") for r in resources)
+    is_tiered = track_id in ("sde", "da", "upsc", "startup") or any((r.get("tier") or "") in ("A", "B", "C") for r in resources)
     if not is_tiered:
         return list(resources[:9])
     completed_map = completed_tiers_by_step or {}
@@ -438,7 +438,7 @@ def _select_phase_resources_per_step(
     order: List[str] = []
     for r in resources:
         rid = str(r.get("resource_id") or "")
-        m = re.match(r"^((?:SDE|DA|UPSC)-R(\d+))[A-Z]$", rid)
+        m = re.match(r"^((?:SDE|DA|UPSC|STARTUP)-R(\d+))[A-Z]$", rid)
         key = m.group(1) if m else (r.get("topic") or rid or str(len(order)))
         step_num = int(m.group(2)) if m else None
         if key not in groups:
