@@ -42,6 +42,7 @@ def pf_client():
         ("upsc", "GOAL_UPSC_CSE"),
         ("startup", "GOAL_STARTUP_FOUNDER"),
         ("hs_ee", "GOAL_EE_RES_HIGHER_STUDIES"),
+        ("hs_mme", "GOAL_MM_RES_HIGHER_STUDIES"),
     ],
 )
 def test_pull_forward_lifecycle_all_tracks(pf_client, monkeypatch, track_id, goal_id):

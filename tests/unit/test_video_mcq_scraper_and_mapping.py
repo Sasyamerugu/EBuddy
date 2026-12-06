@@ -106,10 +106,10 @@ def test_generated_sde_seed_files_are_valid_and_complete():
     summary = validate_video_test_seed(seed_dir)
     assert summary["valid"] is True, summary["errors"]
     counts = summary["counts"]
-    assert counts["concepts"] == 75  # 35 SDE + 20 DA + 20 UPSC
+    assert counts["concepts"] == 102  # 35 SDE + 20 DA + 20 UPSC + 14 HS_EE + 13 HS_MME
     assert counts["questions"] >= 700
-    assert counts["mappings"] == 176  # (SDE 34 + DA 18) x 3 playlists + UPSC 20
-    assert counts["tests"] == 75  # 35 SDE + 20 DA + 20 UPSC
+    assert counts["mappings"] == 257  # (SDE 34 + DA 18 + HS_EE 14 + HS_MME 13) x 3 playlists + UPSC 20
+    assert counts["tests"] == 102  # 35 SDE + 20 DA + 20 UPSC + 14 HS_EE + 13 HS_MME
 
     with open(os.path.join(seed_dir, "concepts.json"), "r", encoding="utf-8") as f:
         concepts = json.load(f)

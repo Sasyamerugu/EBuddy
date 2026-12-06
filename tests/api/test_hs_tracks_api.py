@@ -20,6 +20,7 @@ from app.services.video_test_service import video_test_service
 
 HS_TRACKS = [
     ("hs_ee", "GOAL_EE_RES_HIGHER_STUDIES", "HS_EE"),
+    ("hs_mme", "GOAL_MM_RES_HIGHER_STUDIES", "HS_MME"),
 ]
 
 

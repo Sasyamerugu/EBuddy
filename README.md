@@ -794,6 +794,14 @@ python scripts/map_videos_to_concepts.py --min-pool 12 --target-pool 20 --draw-c
 - **Source & rebuild:** Built deterministically from `data/source/startup/startup_roadmap_playlists.xlsx` (18 steps, 1 playlist per step, `source="user-provided"`) via `python scripts/build_startup_csvs.py` (`startup/output/curriculum/*.csv`).
 - **Behaviour by design:** Startup has **no** quizzes/tests, **no** tiers, and **no** adaptive offers/streaks. `"Mark as done"` (`student.student_resource_done`) and weekly pull-forward (`PULL_FORWARD_ENABLED = True` in `app/config.py`) work identically to other tracks based strictly on done marks.
 
+### Higher Studies (EE) Track (`GOAL_EE_RES_HIGHER_STUDIES`, A/B/C Tiered & Adaptive)
+- **Source files & rebuild:** Built deterministically from `data/source/higher_studies_ee/roadmap_playlists.xlsx` (14 steps × A/B/C = 42 playlists, `source="user-provided"`) and `data/source/higher_studies_ee/quizzes.xlsx` (14 topic sheets × 8 MCQs = 112 `conceptual`/`applied`-tagged items). Rebuild with `python scripts/build_hs_csvs.py --track hs_ee` and `python scripts/build_hs_quizzes.py --track hs_ee`.
+- **Adaptive & pull-forward config:** Uses central thresholds in `app/config.py` (`RELEARN_BELOW=30`, `SWITCH_BELOW=50`, `STREAK_LEN=2`, `RETURN_AT_OR_ABOVE=60`, `MIN_TYPE_QUESTIONS=3`, `PULL_FORWARD_ENABLED=True`), all offer kinds (`relearn`, `switch`, `return`), and Migration `008` (`migrations/008_hs_tracks_support_{up,down}.sql`).
+
+### Higher Studies (MME) Track (`GOAL_MM_RES_HIGHER_STUDIES`, A/B/C Tiered & Adaptive)
+- **Source files & rebuild:** Built deterministically from `data/source/higher_studies_mme/roadmap_playlists.xlsx` (13 steps × A/B/C = 39 playlists, `source="user-provided"`) and `data/source/higher_studies_mme/quizzes.xlsx` (13 topic sheets × 8 MCQs = 104 `conceptual`/`applied`-tagged items). Rebuild with `python scripts/build_hs_csvs.py --track hs_mme` and `python scripts/build_hs_quizzes.py --track hs_mme`.
+- **Adaptive & pull-forward config:** Shares central thresholds in `app/config.py` (`RELEARN_BELOW=30`, `SWITCH_BELOW=50`, `STREAK_LEN=2`, `RETURN_AT_OR_ABOVE=60`, `MIN_TYPE_QUESTIONS=3`, `PULL_FORWARD_ENABLED=True`), all offer kinds (`relearn`, `switch`, `return`), and Migration `008`.
+
 - Run the feature unit & API test suite:
 
 ```bash
