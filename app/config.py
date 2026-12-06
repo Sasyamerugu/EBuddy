@@ -61,10 +61,12 @@ STREAK_LEN = settings.ADAPTIVE_STREAK_LEN
 RETURN_AT_OR_ABOVE = settings.ADAPTIVE_RETURN_AT_OR_ABOVE
 MIN_TYPE_QUESTIONS = settings.ADAPTIVE_MIN_TYPE_QUESTIONS
 
-# Single source of truth for weekly plan pull-forward when this week's videos are finished early
+# Single source of truth for weekly plan flow (pull-forward, carry-over, week boundaries)
 PULL_FORWARD_ENABLED: bool = True
 PULL_FORWARD_TRACK_OVERRIDES: dict[str, bool] = {}
 PULL_FORWARD_DEFAULT_ITEM_HOURS: float = 2.0
+WEEKLY_FLOW_DAYS_PER_WEEK: int = 7
+WEEKLY_FLOW_TODAY_ENV: str = "EBUDDY_TODAY"
 
 
 def is_pull_forward_enabled(track_id: str) -> bool:

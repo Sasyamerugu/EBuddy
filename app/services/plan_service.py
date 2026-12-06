@@ -386,6 +386,17 @@ class PlanService:
             adaptive_ctx = {}
         if tid:
             adaptive_ctx["done_resource_ids"] = resource_done_service.get_done_ids(student_id, tid)
+            old_tr = (old_plan.horizon or {}).get("track") if old_plan else None
+            if old_tr and old_tr.get("track_id") == tid and old_tr.get("weekly_plan"):
+                adaptive_ctx["prev_weekly_plan"] = old_tr["weekly_plan"]
+            for c in constraints:
+                ctype = (getattr(c, "constraint_type", "") or "").lower()
+                if ctype in ("target_date", "exam_date", "deadline"):
+                    params = getattr(c, "params", None) or {}
+                    t_val = params.get("target_date") or params.get("exam_date") or params.get("date") or getattr(c, "value", None)
+                    if t_val:
+                        adaptive_ctx["target_date"] = str(t_val)
+                        break
 
         candidate = self.agent_1.build_roadmap(
             student=student, goal=goal, gaps=gaps, constraints=constraints, preferences=preferences,
@@ -401,8 +412,10 @@ class PlanService:
             auto_reasons = self._explain_input_changes(self.input_snapshots.get(student_id), new_snap)
         else:
             new_snap, auto_reasons = None, []
-        pf_reason = ((((candidate.horizon or {}).get("track") or {}).get("weekly_plan") or {}).get("pull_forward") or {}).get("reason")
-        extra_reasons = [pf_reason] if pf_reason else []
+        wp_cand = ((candidate.horizon or {}).get("track") or {}).get("weekly_plan") or {}
+        pf_reason = (wp_cand.get("pull_forward") or {}).get("reason")
+        co_reason = (wp_cand.get("carry_over") or {}).get("reason")
+        extra_reasons = [r for r in (pf_reason, co_reason) if r]
         all_reasons = list(dict.fromkeys(list(reasons or []) + auto_reasons + extra_reasons))
         diff = self._compute_plan_diff(old_plan, candidate, trigger=trigger, reasons=all_reasons)
         what_changed = self._generate_explanation(old_plan, candidate, diff, candidate.mismatch_warning)
@@ -571,6 +584,16 @@ class PlanService:
                     self.create_or_update_plan(student_id, trigger="course_edit",
                                                reasons=["Course or academic rule data changed; plan rebuilt."])
                     plan = self.plans[student_id]
+        wp = ((plan.horizon or {}).get("track") or {}).get("weekly_plan") if plan else None
+        if wp and wp.get("as_of_date"):
+            from app.core.clock import today as clock_today
+            if wp["as_of_date"] != clock_today().isoformat():
+                with self._lock:
+                    cur_plan = self.plans.get(student_id)
+                    cur_wp = ((cur_plan.horizon or {}).get("track") or {}).get("weekly_plan") if cur_plan else None
+                    if cur_wp and cur_wp.get("as_of_date") != clock_today().isoformat():
+                        self.create_or_update_plan(student_id, trigger="weekly_sync")
+                        plan = self.plans[student_id]
         return plan
 
 plan_service = PlanService()
