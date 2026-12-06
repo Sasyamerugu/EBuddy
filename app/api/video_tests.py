@@ -106,6 +106,8 @@ async def list_video_tests(
 ):
     """List video-wise tests with the student's best/latest score and active attempt status."""
     resolved = _resolve_track_domain(student_id, domain)
+    if resolved == "startup":
+        return {"student_id": student_id, "domain": resolved, "tests": []}
     tests = video_test_service.list_tests_for_student(student_id, domain=resolved, phase_id=phase_id)
     return {"student_id": student_id, "domain": resolved, "tests": tests}
 

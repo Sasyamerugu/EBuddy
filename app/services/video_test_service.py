@@ -335,9 +335,15 @@ class VideoTestService:
         phase_id: Optional[str] = None,
     ) -> List[Dict[str, Any]]:
         """List all video tests with student's best/latest/in-progress stats shared per step."""
+        if domain == "startup":
+            return []
         self._ensure_student_loaded(student_id)
-        active_tier = adaptive_routing_service.get_tier(student_id, track_id=domain)
-        active_rev = adaptive_routing_service.get_active_revision(student_id, track_id=domain)
+        if domain in ("sde", "da", "upsc"):
+            active_tier = adaptive_routing_service.get_tier(student_id, track_id=domain)
+            active_rev = adaptive_routing_service.get_active_revision(student_id, track_id=domain)
+        else:
+            active_tier = "A"
+            active_rev = None
         rev_step = int(active_rev["step_number"]) if active_rev else None
         attempts_by_test: Dict[str, List[Dict[str, Any]]] = defaultdict(list)
         for aid in self._student_attempts.get(student_id, []):
