@@ -1,5 +1,5 @@
 import { api } from '../api/client.js';
-import { esc, needStudent, pageHeader, proposalLabel, proposalWhy, renderMarkdown } from '../ui.js';
+import { esc, needStudent, pageHeader, proposalLabel, proposalWhy } from '../ui.js';
 import { buddy } from '../buddy.js';
 import { renderMarkdown } from '../markdown.js';
 
