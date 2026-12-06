@@ -97,16 +97,19 @@ export function renderVideoTest(container, state, navigate) {
       const res = await api.listVideoTests(state.studentId, reqDomain);
       const tests = res.tests || [];
       const activeDomain = res.domain || reqDomain || 'sde';
+      const domainMeta = {
+        da: ['Data Analyst Topic Quizzes', 'Every Data Analyst step has a reviewable concept-aligned MCQ quiz.'],
+        upsc: ['UPSC Topic Quizzes', 'Every UPSC step has a reviewable topic-aligned MCQ quiz.'],
+        hs_ee: ['Higher Studies (EE) Topic Quizzes', 'Every EE Higher Studies step has a reviewable concept-aligned MCQ quiz.'],
+        hs_mme: ['Higher Studies (MME) Topic Quizzes', 'Every MME Higher Studies step has a reviewable concept-aligned MCQ quiz.'],
+      };
+      const [vtTitle, vtSub] = domainMeta[activeDomain] || ['SDE Topic Quizzes', 'Every SDE video playlist has a reviewable concept-aligned MCQ quiz.'];
       root.className = '';
       root.innerHTML = `
         ${pageHeader({
           eyebrow: 'Video-wise MCQ Tests',
-          title: activeDomain === 'da' ? 'Data Analyst Topic Quizzes' : (activeDomain === 'upsc' ? 'UPSC Topic Quizzes' : 'SDE Topic Quizzes'),
-          subtitle: activeDomain === 'da'
-            ? 'Every Data Analyst step has a reviewable concept-aligned MCQ quiz.'
-            : (activeDomain === 'upsc'
-              ? 'Every UPSC step has a reviewable topic-aligned MCQ quiz.'
-              : 'Every SDE video playlist has a reviewable concept-aligned MCQ quiz.'),
+          title: vtTitle,
+          subtitle: vtSub,
           actions: '<a class="btn btn-outline" href="#learn">← Back to Learn</a>',
         })}
         ${tests.length ? `<div class="grid-2">${tests.slice(0, 105).map((t) => `
