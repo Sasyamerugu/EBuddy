@@ -134,19 +134,19 @@ def test_pull_forward_lifecycle_all_tracks(pf_client, monkeypatch, track_id, goa
 
 @pytest.mark.parametrize(
     "track_id,goal_id",
-    [("sde", "GOAL_TRACK_SDE"), ("da", "GOAL_TRACK_DA"), ("upsc", "GOAL_UPSC_CSE")],
-)
+    [("sde", "GOAL_TRACK_SDE"), ("da", "GOAL_TRACK_DA"), ("upsc", "GOAL_UPSC_CSE"), ("hs_ee", "GOAL_EE_RES_HIGHER_STUDIES"), ("hs_mme", "GOAL_MM_RES_HIGHER_STUDIES")],)
 def test_pull_forward_ignores_failed_tests_and_pending_offers_but_respects_active_revision(pf_client, track_id, goal_id):
     client, s1, s2 = pf_client
     client.post(f"/api/v2/students/{s1}/select", json={"goal_id": goal_id})
     client.post(f"/api/v2/students/{s1}/weekly-hours", json={"weekly_hours": 24})
 
-    # Trigger pending offer (SWITCH for SDE/DA; RELEARN for UPSC) -> must NOT block pull-forward
-    vids = (
-        ("SDE-R01A", "SDE-R03A")
-        if track_id == "sde"
-        else (("DA-R04A", "DA-R02A") if track_id == "da" else ("UPSC-R01A",))
-    )
+    # Trigger pending offer (SWITCH for SDE/DA; RELEARN for UPSC/HS) -> must NOT block pull-forward
+    vids = {
+        "sde": ("SDE-R01A", "SDE-R03A"),
+        "da": ("DA-R04A", "DA-R02A"),
+        "hs_ee": ("HS_EE-R01A",),
+        "hs_mme": ("HS_MME-R01A",),
+    }.get(track_id, ("UPSC-R01A",))
     for vid in vids:
         att = client.post(f"/api/v2/students/{s1}/videos/{vid}/attempts", json={"force_new": True}).json()
         client.post(
