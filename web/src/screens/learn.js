@@ -209,7 +209,7 @@ function trackSection(t, quizzes, videoTests = []) {
     return `<div class="card res-card${doneScope(`res:${r.url || r.title}`)}"><div class="done-row"><strong class="done-title">${esc(r.title)}</strong>${doneBtn(`res:${r.url || r.title}`, r.title)}</div>
       <div class="small muted">${esc(r.provider || 'provider not stated')}${r.topic ? ` · ${esc(r.topic)}` : ''} ${t.tier && r.tier ? badge(`Tier ${r.tier}`) : ''} ${movedBadge} ${r.revision_active ? badge('Revision', 'warning') : ''} ${r.on_hold ? badge('On hold', 'neutral') : ''}</div>
       ${revWeak}
-      <div class="vt-res-links">${link(r.url, vt ? 'Watch video' : 'Open')}${r.resource_id ? ` <button type="button" class="btn btn-sm ${isResDone ? 'btn-success' : 'btn-outline'}" data-res-done="${esc(r.resource_id)}" data-done="${isResDone ? '1' : '0'}">${isResDone ? 'Done ✓' : 'Mark as done'}</button>` : ''}</div>${quizLink(r, quizzes)}${renderVideoTestAction(vt, r.resource_id)}${r.usage_guidance ? more(`<span class="small">${esc(plainText(r.usage_guidance))}</span>`, 'How to use it') : ''}</div>`;
+      <div class="vt-res-links">${link(r.url, vt ? 'Watch video' : 'Open')}${r.resource_id && !r.on_hold ? ` <button type="button" class="btn btn-sm ${isResDone ? 'btn-success' : 'btn-outline'}" data-res-done="${esc(r.resource_id)}" data-done="${isResDone ? '1' : '0'}">${isResDone ? 'Done ✓' : 'Mark as done'}</button>` : ''}</div>${quizLink(r, quizzes)}${renderVideoTestAction(vt, r.resource_id)}${r.usage_guidance ? more(`<span class="small">${esc(plainText(r.usage_guidance))}</span>`, 'How to use it') : ''}</div>`;
   };
   const resources = ph.resources.map((r) => renderResCard(r, false)).join('');
   const pulledHtml = extraPulled.length
@@ -365,8 +365,8 @@ export function renderLearn(container, state) {
         const nextDone = b.dataset.done !== '1';
         b.disabled = true;
         try {
-          await api.setResourceDone(state.studentId, rid, nextDone, trackDomain);
-          await load();
+          const res = await api.setResourceDone(state.studentId, rid, nextDone, trackDomain);
+          await load(res && res.revision_completed && res.message ? res.message : '');
         } catch (err) {
           b.disabled = false;
         }

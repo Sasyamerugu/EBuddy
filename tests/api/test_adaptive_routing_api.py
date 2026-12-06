@@ -231,3 +231,78 @@ def test_migration_004_down_and_up_idempotent():
         from scripts.seed_video_tests import load_video_tests
         load_video_tests(conn)
         conn.commit()
+
+
+@pytest.mark.parametrize(
+    "track_id,goal_id,vid",
+    [("sde", "GOAL_TRACK_SDE", "SDE-R01A"), ("hs_ee", "GOAL_EE_RES_HIGHER_STUDIES", "HS_EE-R01A")],
+)
+def test_marking_revision_step_resource_done_lifts_hold_and_preserves_other_paths(track_id, goal_id, vid):
+    from fastapi.testclient import TestClient
+    from app.main import app
+    from app.kb.video_test_repo import video_test_repo
+    from app.services.onboarding_service import onboarding_service
+    from app.services.resource_done_service import resource_done_service
+
+    client = TestClient(app)
+    sid = f"TEST_REV_DONE_{track_id.upper()}"
+    s_other = f"TEST_REV_OTHER_{track_id.upper()}"
+    prog = "BTECH_EE" if track_id == "hs_ee" else "BTECH_CS"
+    for s in (sid, s_other):
+        onboarding_service.onboard_student(
+            student_id=s, name="Rev Test", programme_id=prog, current_semester=5, cgpa=8.0, backlogs=0, goal_id=goal_id
+        )
+        resource_done_service.set_done(s, vid, track_id, done=False)
+
+    # Trigger active revision on step 1 for both students
+    for s in (sid, s_other):
+        att = client.post(f"/api/v2/students/{s}/videos/{vid}/attempts", json={"force_new": True}).json()
+        sub = client.post(
+            f"/api/v2/students/{s}/video-test-attempts/{att['attempt_id']}/submit",
+            json={"time_taken_seconds": 10, "answers_snapshot": {}},
+        ).json()
+        assert sub["offer"]["kind"] == "relearn"
+        client.post(f"/api/v2/students/{s}/offers/{sub['offer']['offer_id']}/accept")
+
+    learn_before = client.get(f"/api/v2/students/{sid}/learn").json()
+    res_before = learn_before["track"]["current_phase"]["resources"]
+    assert res_before[0]["revision_active"] is True
+    assert res_before[1]["on_hold"] is True
+
+    # Mark step 1 resource done -> lifts hold for sid, leaves s_other untouched
+    r_done = client.post(
+        f"/api/v2/students/{sid}/resources/{vid}/done",
+        json={"done": True, "track_id": track_id},
+    )
+    assert r_done.status_code == 200
+    assert r_done.json()["revision_completed"] is True
+
+    ad_after = client.get(f"/api/v2/students/{sid}/adaptive-state?track_id={track_id}").json()
+    assert ad_after["active_revision"] is None
+    plan_after = client.get(f"/api/v2/students/{sid}/plan").json()
+    assert plan_after["horizon"]["track"]["weekly_plan"]["pull_forward"]["blocked_by_revision"] is False
+    learn_after = client.get(f"/api/v2/students/{sid}/learn").json()
+    assert learn_after["track"]["current_phase"]["resources"][1]["on_hold"] is False
+
+    # Other student still has active revision
+    assert client.get(f"/api/v2/students/{s_other}/adaptive-state?track_id={track_id}").json()["active_revision"] is not None
+
+    # Path 2: "Done revising, continue" button still releases s_other
+    r_comp = client.post(f"/api/v2/students/{s_other}/revision/complete", json={"step_number": 1, "track_id": track_id})
+    assert r_comp.status_code == 200
+    assert r_comp.json()["active_revision"] is None
+
+    # Path 3: New passing attempt on step 1 still releases active revision
+    att_fail = client.post(f"/api/v2/students/{s_other}/videos/{vid}/attempts", json={"force_new": True}).json()
+    sub_fail = client.post(
+        f"/api/v2/students/{s_other}/video-test-attempts/{att_fail['attempt_id']}/submit",
+        json={"time_taken_seconds": 10, "answers_snapshot": {}},
+    ).json()
+    client.post(f"/api/v2/students/{s_other}/offers/{sub_fail['offer']['offer_id']}/accept")
+    att_pass = client.post(f"/api/v2/students/{s_other}/videos/{vid}/attempts", json={"force_new": True}).json()
+    ans_pass = {q["question_id"]: video_test_repo.correct_option_by_question[q["question_id"]] for q in att_pass["questions"]}
+    client.post(
+        f"/api/v2/students/{s_other}/video-test-attempts/{att_pass['attempt_id']}/submit",
+        json={"time_taken_seconds": 10, "answers_snapshot": ans_pass},
+    )
+    assert client.get(f"/api/v2/students/{s_other}/adaptive-state?track_id={track_id}").json()["active_revision"] is None

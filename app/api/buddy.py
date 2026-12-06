@@ -832,7 +832,7 @@ def list_resources_done(student_id: str, track_id: Optional[str] = None):
 
 @router.post("/students/{student_id}/resources/{resource_id}/done")
 def set_resource_done(student_id: str, resource_id: str, req: ResourceDoneRequest = ResourceDoneRequest()):
-    """Mark or unmark a track resource as done without creating skill evidence or affecting adaptation."""
+    """Mark or unmark a track resource as done; completes an active step revision when all step resources are done."""
     _need(student_id)
     res_obj = track_repo.resource(resource_id)
     if not res_obj:
@@ -840,6 +840,37 @@ def set_resource_done(student_id: str, resource_id: str, req: ResourceDoneReques
     goal = onboarding_service.goals.get(student_id)
     tid = (req.track_id or res_obj.get("track_id") or (track_repo.track_id_for_goal(goal.goal_id) if goal else "") or "").lower()
     done_ids = resource_done_service.set_done(student_id, resource_id, tid, done=req.done)
+    revision_completed = False
+    rev_msg = None
+    if req.done and tid in ("sde", "da", "upsc", "hs_ee", "hs_mme"):
+        active_rev = adaptive_routing_service.get_active_revision(student_id, track_id=tid)
+        if active_rev and active_rev.get("step_number") is not None:
+            rev_step = int(active_rev["step_number"])
+            tr = track_repo.get(tid) or {}
+            active_tier = adaptive_routing_service.get_tier(student_id, track_id=tid)
+            tests = video_test_service.list_tests_for_student(student_id, domain=tid)
+            completed_map = {
+                int(t["step_number"]): (t.get("latest_submitted_tier") or "A")
+                for t in tests
+                if t.get("step_number") is not None and (t.get("attempt_count") or 0) > 0
+            }
+            step_rids = [
+                r["resource_id"]
+                for ph in tr.get("phases", [])
+                for r in _select_phase_resources_per_step(
+                    ph.get("resources", []), tid, tier=active_tier,
+                    completed_tiers_by_step=completed_map, active_revision=active_rev,
+                )
+                if r.get("step_number") == rev_step and r.get("resource_id")
+            ]
+            if step_rids and all(rid in done_ids for rid in step_rids):
+                atts = video_test_service.get_student_attempts_snapshot(student_id)
+                rev_res = adaptive_routing_service.complete_revision(
+                    student_id, step_number=rev_step, action="done_revising",
+                    submitted_attempts=atts, track_id=tid,
+                )
+                revision_completed = True
+                rev_msg = rev_res.get("message")
     action_label = "marked done" if req.done else "unmarked"
     plan_res = plan_service.create_or_update_plan(
         student_id,
@@ -853,6 +884,8 @@ def set_resource_done(student_id: str, resource_id: str, req: ResourceDoneReques
         "done": req.done,
         "done_resource_ids": done_ids,
         "plan_version": plan_res.get("version"),
+        "revision_completed": revision_completed,
+        "message": rev_msg,
     }
 
 
