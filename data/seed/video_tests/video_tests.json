@@ -1988,5 +1988,1692 @@
     "question_ids": [],
     "difficulty_breakdown": {},
     "language_breakdown": {}
+  },
+  {
+    "test_id": "STEST_DA_01",
+    "step_number": 1,
+    "video_id": "DA-R01A",
+    "playlist_video_ids": [
+      "DA-R01A",
+      "DA-R01B",
+      "DA-R01C"
+    ],
+    "video_source": "track_resource",
+    "domain": "da",
+    "test_mode": "step",
+    "title": "Step 1: Data analyst role & career overview — Checkpoint Quiz",
+    "description": "Covers: What analysts do, tools used, career path, data analyst vs data scientist vs data engineer. Checkpoint: Write a one-paragraph plan: tools you will learn and 2 target job titles",
+    "subtopics": [
+      "Analyst responsibilities & workflows",
+      "Core tools & tech stack",
+      "Career path & specializations",
+      "DA vs DS vs DE roles"
+    ],
+    "subtopic_coverage": {
+      "Analyst responsibilities & workflows": 4,
+      "Core tools & tech stack": 4,
+      "Career path & specializations": 4,
+      "DA vs DS vs DE roles": 4
+    },
+    "draw_count": 10,
+    "time_limit_seconds": 600,
+    "pass_percentage": 70.0,
+    "is_published": true,
+    "unpublished_reason": null,
+    "question_ids": [
+      "MCQ_DA_G_5554E1E0",
+      "MCQ_DA_G_24B4374A",
+      "MCQ_DA_G_A6CFD160",
+      "MCQ_DA_G_AB1FE76E",
+      "MCQ_DA_G_C890879A",
+      "MCQ_DA_G_3E09E833",
+      "MCQ_DA_G_7829BD2F",
+      "MCQ_DA_G_D1EE6558",
+      "MCQ_DA_G_C94A0995",
+      "MCQ_DA_G_BFACF178",
+      "MCQ_DA_G_6360B91E",
+      "MCQ_DA_G_780D915E",
+      "MCQ_DA_G_5767D4C9",
+      "MCQ_DA_G_1B43FEEA",
+      "MCQ_DA_G_332EAEBE",
+      "MCQ_DA_G_1CA477BE"
+    ],
+    "difficulty_breakdown": {
+      "hard": 4,
+      "easy": 6,
+      "medium": 6
+    },
+    "language_breakdown": {
+      "python": 1,
+      "sql": 2,
+      "agnostic": 13
+    }
+  },
+  {
+    "test_id": "STEST_DA_02",
+    "step_number": 2,
+    "video_id": "DA-R02A",
+    "playlist_video_ids": [
+      "DA-R02A",
+      "DA-R02B",
+      "DA-R02C"
+    ],
+    "video_source": "track_resource",
+    "domain": "da",
+    "test_mode": "step",
+    "title": "Step 2: Excel fundamentals — Checkpoint Quiz",
+    "description": "Covers: Formulas, lookups (VLOOKUP/XLOOKUP), pivot tables, charts, conditional formatting. Checkpoint: Build a pivot-table summary and chart from a sample sales dataset",
+    "subtopics": [
+      "Formulas & cell referencing",
+      "Lookups (VLOOKUP/XLOOKUP)",
+      "Pivot tables",
+      "Charts & conditional formatting"
+    ],
+    "subtopic_coverage": {
+      "Formulas & cell referencing": 4,
+      "Lookups (VLOOKUP/XLOOKUP)": 4,
+      "Pivot tables": 4,
+      "Charts & conditional formatting": 4
+    },
+    "draw_count": 10,
+    "time_limit_seconds": 600,
+    "pass_percentage": 70.0,
+    "is_published": true,
+    "unpublished_reason": null,
+    "question_ids": [
+      "MCQ_DA_L_B39F7182",
+      "MCQ_DA_G_0BE29EAD",
+      "MCQ_DA_L_48F9A55B",
+      "MCQ_DA_G_F65FB24F",
+      "MCQ_DA_G_3DDC23C1",
+      "MCQ_DA_G_75C5A167",
+      "MCQ_DA_G_BED76DA4",
+      "MCQ_DA_G_4048A9EE",
+      "MCQ_DA_L_01C70E62",
+      "MCQ_DA_G_6C2A144D",
+      "MCQ_DA_G_056402B8",
+      "MCQ_DA_G_C54281D1",
+      "MCQ_DA_G_FE82D855",
+      "MCQ_DA_G_81F2816F",
+      "MCQ_DA_G_8E0DC5C8",
+      "MCQ_DA_G_57739FBC"
+    ],
+    "difficulty_breakdown": {
+      "easy": 6,
+      "hard": 4,
+      "medium": 6
+    },
+    "language_breakdown": {
+      "agnostic": 16
+    }
+  },
+  {
+    "test_id": "STEST_DA_03",
+    "step_number": 3,
+    "video_id": "DA-R03A",
+    "playlist_video_ids": [
+      "DA-R03A",
+      "DA-R03B",
+      "DA-R03C"
+    ],
+    "video_source": "track_resource",
+    "domain": "da",
+    "test_mode": "step",
+    "title": "Step 3: Advanced Excel & Power Query — Checkpoint Quiz",
+    "description": "Covers: Power Query, data cleaning in Excel, Power Pivot, Excel dashboards. Checkpoint: Clean a messy file with Power Query and build a one-page dashboard",
+    "subtopics": [
+      "Power Query & ETL transformations",
+      "Data cleaning in Excel",
+      "Power Pivot & data model",
+      "Excel dashboards"
+    ],
+    "subtopic_coverage": {
+      "Power Query & ETL transformations": 4,
+      "Data cleaning in Excel": 4,
+      "Power Pivot & data model": 4,
+      "Excel dashboards": 4
+    },
+    "draw_count": 10,
+    "time_limit_seconds": 600,
+    "pass_percentage": 70.0,
+    "is_published": true,
+    "unpublished_reason": null,
+    "question_ids": [
+      "MCQ_DA_G_E691E71D",
+      "MCQ_DA_G_FD0684BE",
+      "MCQ_DA_G_6359CC9E",
+      "MCQ_DA_G_937BF42D",
+      "MCQ_DA_G_609608E5",
+      "MCQ_DA_G_369D0312",
+      "MCQ_DA_G_A7F2D728",
+      "MCQ_DA_G_AE7FD9F4",
+      "MCQ_DA_G_FF81577B",
+      "MCQ_DA_G_65152A47",
+      "MCQ_DA_G_92225F4E",
+      "MCQ_DA_G_DFC6ACE3",
+      "MCQ_DA_G_66B1B50B",
+      "MCQ_DA_G_7C0C1A33",
+      "MCQ_DA_G_CEF9F894",
+      "MCQ_DA_G_D6A54FE4"
+    ],
+    "difficulty_breakdown": {
+      "easy": 6,
+      "hard": 4,
+      "medium": 6
+    },
+    "language_breakdown": {
+      "agnostic": 16
+    }
+  },
+  {
+    "test_id": "STEST_DA_04",
+    "step_number": 4,
+    "video_id": "DA-R04A",
+    "playlist_video_ids": [
+      "DA-R04A",
+      "DA-R04B",
+      "DA-R04C"
+    ],
+    "video_source": "track_resource",
+    "domain": "da",
+    "test_mode": "step",
+    "title": "Step 4: SQL basics — Checkpoint Quiz",
+    "description": "Covers: SELECT, WHERE, ORDER BY, GROUP BY, aggregates, creating tables, inserting data. Checkpoint: Answer 20 basic queries on a sample database",
+    "subtopics": [
+      "SELECT, WHERE & ORDER BY",
+      "GROUP BY & aggregates",
+      "Creating tables & inserting data"
+    ],
+    "subtopic_coverage": {
+      "SELECT, WHERE & ORDER BY": 9,
+      "GROUP BY & aggregates": 3,
+      "Creating tables & inserting data": 4
+    },
+    "draw_count": 10,
+    "time_limit_seconds": 600,
+    "pass_percentage": 70.0,
+    "is_published": true,
+    "unpublished_reason": null,
+    "question_ids": [
+      "MCQ_SDE_0123",
+      "MCQ_DA_L_9A3DA800",
+      "MCQ_SDE_0116",
+      "MCQ_SDE_0274",
+      "MCQ_DA_G_3414C6A7",
+      "MCQ_DA_G_2F6AF5F3",
+      "MCQ_DA_L_0038E3E3",
+      "MCQ_SDE_0136",
+      "MCQ_SDE_0272",
+      "MCQ_DA_L_D6F9EB73",
+      "MCQ_SDE_0112",
+      "MCQ_DA_G_F5F1C09A",
+      "MCQ_DA_G_1AF21B1A",
+      "MCQ_SDE_0140",
+      "MCQ_SDE_0106",
+      "MCQ_SDE_0150"
+    ],
+    "difficulty_breakdown": {
+      "easy": 11,
+      "medium": 4,
+      "hard": 1
+    },
+    "language_breakdown": {
+      "agnostic": 9,
+      "sql": 7
+    }
+  },
+  {
+    "test_id": "STEST_DA_05",
+    "step_number": 5,
+    "video_id": "DA-R05A",
+    "playlist_video_ids": [
+      "DA-R05A",
+      "DA-R05B",
+      "DA-R05C"
+    ],
+    "video_source": "track_resource",
+    "domain": "da",
+    "test_mode": "step",
+    "title": "Step 5: SQL advanced (joins, window functions, CTEs) — Checkpoint Quiz",
+    "description": "Covers: Joins, subqueries, window functions, CTEs, recursive queries. Checkpoint: Solve 15 problems using window functions and CTEs",
+    "subtopics": [
+      "SQL joins & set operations",
+      "Subqueries & CTEs",
+      "Window functions",
+      "Recursive queries"
+    ],
+    "subtopic_coverage": {
+      "SQL joins & set operations": 4,
+      "Subqueries & CTEs": 4,
+      "Window functions": 4,
+      "Recursive queries": 4
+    },
+    "draw_count": 10,
+    "time_limit_seconds": 600,
+    "pass_percentage": 70.0,
+    "is_published": true,
+    "unpublished_reason": null,
+    "question_ids": [
+      "MCQ_SDE_0146",
+      "MCQ_SDE_0273",
+      "MCQ_SDE_G_42FFC9FD",
+      "MCQ_DA_G_F721969C",
+      "MCQ_DA_L_D66F4AC2",
+      "MCQ_DA_G_A61AF507",
+      "MCQ_DA_G_52143853",
+      "MCQ_DA_G_4CA230F8",
+      "MCQ_DA_G_F06A18CD",
+      "MCQ_DA_G_7FA3D4B4",
+      "MCQ_SDE_G_DDD5418D",
+      "MCQ_DA_G_FA31BFAD",
+      "MCQ_SDE_S_ACB03AA6",
+      "MCQ_DA_G_2D551255",
+      "MCQ_DA_G_B975BA19",
+      "MCQ_DA_G_89416662"
+    ],
+    "difficulty_breakdown": {
+      "easy": 6,
+      "medium": 6,
+      "hard": 4
+    },
+    "language_breakdown": {
+      "agnostic": 6,
+      "sql": 10
+    }
+  },
+  {
+    "test_id": "STEST_DA_06",
+    "step_number": 6,
+    "video_id": "DA-R06A",
+    "playlist_video_ids": [
+      "DA-R06A",
+      "DA-R06B",
+      "DA-R06C"
+    ],
+    "video_source": "track_resource",
+    "domain": "da",
+    "test_mode": "step",
+    "title": "Step 6: SQL interview-style practice — Checkpoint Quiz",
+    "description": "Covers: Top interview queries: second highest, duplicates, running totals, retention, joins puzzles. Checkpoint: Solve 40 interview-style SQL problems",
+    "subtopics": [
+      "Nth/second highest & ranking",
+      "Duplicates & deduplication",
+      "Running totals & retention cohorts",
+      "Multi-join interview puzzles"
+    ],
+    "subtopic_coverage": {
+      "Nth/second highest & ranking": 4,
+      "Duplicates & deduplication": 4,
+      "Running totals & retention cohorts": 4,
+      "Multi-join interview puzzles": 4
+    },
+    "draw_count": 10,
+    "time_limit_seconds": 600,
+    "pass_percentage": 70.0,
+    "is_published": true,
+    "unpublished_reason": null,
+    "question_ids": [
+      "MCQ_DA_L_9D829364",
+      "MCQ_DA_G_FD5006AE",
+      "MCQ_DA_G_207B19AC",
+      "MCQ_DA_G_FAA1B280",
+      "MCQ_DA_G_13698E1C",
+      "MCQ_DA_G_2093403A",
+      "MCQ_DA_G_28B7C9D5",
+      "MCQ_DA_G_4AD201E9",
+      "MCQ_DA_G_4585F426",
+      "MCQ_DA_G_B265D7CA",
+      "MCQ_DA_G_5DACC4DD",
+      "MCQ_DA_G_C3607A60",
+      "MCQ_DA_G_9EDE3363",
+      "MCQ_DA_G_4B2B24D0",
+      "MCQ_DA_G_8E39B783",
+      "MCQ_DA_G_886C0FC0"
+    ],
+    "difficulty_breakdown": {
+      "medium": 6,
+      "easy": 6,
+      "hard": 4
+    },
+    "language_breakdown": {
+      "sql": 16
+    }
+  },
+  {
+    "test_id": "STEST_DA_07",
+    "step_number": 7,
+    "video_id": "DA-R07A",
+    "playlist_video_ids": [
+      "DA-R07A",
+      "DA-R07B",
+      "DA-R07C"
+    ],
+    "video_source": "track_resource",
+    "domain": "da",
+    "test_mode": "step",
+    "title": "Step 7: Statistics for analysts — Checkpoint Quiz",
+    "description": "Covers: Mean/median/mode, variance, distributions, sampling, confidence intervals, hypothesis tests, correlation. Checkpoint: Explain a p-value and a confidence interval in plain words",
+    "subtopics": [
+      "Mean, median, mode & variance",
+      "Distributions & sampling",
+      "Confidence intervals & hypothesis tests",
+      "Correlation vs causation"
+    ],
+    "subtopic_coverage": {
+      "Mean, median, mode & variance": 3,
+      "Distributions & sampling": 4,
+      "Confidence intervals & hypothesis tests": 4,
+      "Correlation vs causation": 4
+    },
+    "draw_count": 10,
+    "time_limit_seconds": 600,
+    "pass_percentage": 70.0,
+    "is_published": true,
+    "unpublished_reason": null,
+    "question_ids": [
+      "MCQ_DA_L_34D43EFB",
+      "MCQ_DA_L_7A1A7C33",
+      "MCQ_DA_L_F53CBBC1",
+      "MCQ_DA_L_2B6F5DFA",
+      "MCQ_DA_G_8D50B212",
+      "MCQ_DA_G_6D37F97D",
+      "MCQ_DA_G_ACC601B0",
+      "MCQ_DA_G_EE41EE0E",
+      "MCQ_DA_G_3508132A",
+      "MCQ_DA_G_E733B12B",
+      "MCQ_DA_G_5FCB17D4",
+      "MCQ_DA_G_80317C27",
+      "MCQ_DA_G_7DE00570",
+      "MCQ_DA_G_8628F11D",
+      "MCQ_DA_G_9B6E2EC3"
+    ],
+    "difficulty_breakdown": {
+      "easy": 6,
+      "medium": 6,
+      "hard": 3
+    },
+    "language_breakdown": {
+      "agnostic": 12,
+      "python": 3
+    }
+  },
+  {
+    "test_id": "STEST_DA_08",
+    "step_number": 8,
+    "video_id": "DA-R08A",
+    "playlist_video_ids": [
+      "DA-R08A",
+      "DA-R08B",
+      "DA-R08C"
+    ],
+    "video_source": "track_resource",
+    "domain": "da",
+    "test_mode": "step",
+    "title": "Step 8: Python basics — Checkpoint Quiz",
+    "description": "Covers: Variables, loops, functions, lists/dicts, file handling, reading CSVs. Checkpoint: Write 3 small scripts that read a CSV and summarise it",
+    "subtopics": [
+      "Syntax & control flow",
+      "Functions & scope",
+      "Collections / STL / dicts",
+      "File I/O"
+    ],
+    "subtopic_coverage": {
+      "Variables, loops & control flow": 3,
+      "Functions & scope": 3,
+      "Lists, dicts & tuples": 6,
+      "File handling & reading CSVs": 2
+    },
+    "draw_count": 10,
+    "time_limit_seconds": 600,
+    "pass_percentage": 70.0,
+    "is_published": true,
+    "unpublished_reason": null,
+    "question_ids": [
+      "MCQ_SDE_S_F21FCFE2",
+      "MCQ_DA_G_002926CA",
+      "MCQ_SDE_0100",
+      "MCQ_SDE_S_77626834",
+      "MCQ_SDE_S_2236E4BE",
+      "MCQ_SDE_S_7794D821",
+      "MCQ_SDE_0097",
+      "MCQ_SDE_G_2CB84B6F",
+      "MCQ_DA_L_5D07801A",
+      "MCQ_SDE_0018",
+      "MCQ_SDE_0019",
+      "MCQ_SDE_S_E2C2F000",
+      "MCQ_SDE_0098",
+      "MCQ_SDE_S_8146FD8C"
+    ],
+    "difficulty_breakdown": {
+      "easy": 9,
+      "hard": 1,
+      "medium": 4
+    },
+    "language_breakdown": {
+      "python": 12,
+      "agnostic": 2
+    }
+  },
+  {
+    "test_id": "STEST_DA_09",
+    "step_number": 9,
+    "video_id": "DA-R09A",
+    "playlist_video_ids": [
+      "DA-R09A",
+      "DA-R09B",
+      "DA-R09C"
+    ],
+    "video_source": "track_resource",
+    "domain": "da",
+    "test_mode": "step",
+    "title": "Step 9: NumPy — Checkpoint Quiz",
+    "description": "Covers: Arrays, indexing, broadcasting, vectorised operations, basic statistics. Checkpoint: Replace 3 loops with NumPy operations",
+    "subtopics": [
+      "Arrays & creation",
+      "Indexing & slicing",
+      "Broadcasting & vectorised ops",
+      "NumPy basic statistics"
+    ],
+    "subtopic_coverage": {
+      "Arrays & creation": 4,
+      "Indexing & slicing": 4,
+      "Broadcasting & vectorised ops": 4,
+      "NumPy basic statistics": 4
+    },
+    "draw_count": 10,
+    "time_limit_seconds": 600,
+    "pass_percentage": 70.0,
+    "is_published": true,
+    "unpublished_reason": null,
+    "question_ids": [
+      "MCQ_DA_G_A213E0EB",
+      "MCQ_DA_G_99CC7A63",
+      "MCQ_DA_G_C056D480",
+      "MCQ_DA_G_4DA09EB4",
+      "MCQ_DA_G_E5E427C0",
+      "MCQ_DA_G_73A3B78D",
+      "MCQ_DA_G_65093A13",
+      "MCQ_DA_G_B9FFB633",
+      "MCQ_DA_G_ED921E0E",
+      "MCQ_DA_G_16CA2FC1",
+      "MCQ_DA_G_984BE597",
+      "MCQ_DA_G_3CD91BD5",
+      "MCQ_DA_G_38B278A0",
+      "MCQ_DA_G_03D87DDF",
+      "MCQ_DA_G_27AB6648",
+      "MCQ_DA_G_00201E56"
+    ],
+    "difficulty_breakdown": {
+      "hard": 4,
+      "easy": 6,
+      "medium": 6
+    },
+    "language_breakdown": {
+      "python": 16
+    }
+  },
+  {
+    "test_id": "STEST_DA_10",
+    "step_number": 10,
+    "video_id": "DA-R10A",
+    "playlist_video_ids": [
+      "DA-R10A",
+      "DA-R10B",
+      "DA-R10C"
+    ],
+    "video_source": "track_resource",
+    "domain": "da",
+    "test_mode": "step",
+    "title": "Step 10: Pandas — Checkpoint Quiz",
+    "description": "Covers: DataFrames, filtering, groupby, merge/join, pivot, time series. Checkpoint: Analyse a real CSV: groupby, merge and a pivot table",
+    "subtopics": [
+      "DataFrames & filtering",
+      "GroupBy aggregations",
+      "Merge, join & concat",
+      "Pivot tables & time series"
+    ],
+    "subtopic_coverage": {
+      "DataFrames & filtering": 4,
+      "GroupBy aggregations": 4,
+      "Merge, join & concat": 4,
+      "Pivot tables & time series": 3
+    },
+    "draw_count": 10,
+    "time_limit_seconds": 600,
+    "pass_percentage": 70.0,
+    "is_published": true,
+    "unpublished_reason": null,
+    "question_ids": [
+      "MCQ_DA_L_7B755AF7",
+      "MCQ_DA_L_2434AB70",
+      "MCQ_DA_L_29BEB761",
+      "MCQ_DA_G_9B73C1BB",
+      "MCQ_DA_G_4AB75540",
+      "MCQ_DA_G_79916F16",
+      "MCQ_DA_G_7C6063F0",
+      "MCQ_DA_G_C0137DC0",
+      "MCQ_DA_G_571D9966",
+      "MCQ_DA_G_E7DA90BE",
+      "MCQ_DA_G_9351F511",
+      "MCQ_DA_G_37CCE5B2",
+      "MCQ_DA_G_8ABA2216",
+      "MCQ_DA_G_DCC1D23F",
+      "MCQ_DA_G_B29A1E81"
+    ],
+    "difficulty_breakdown": {
+      "easy": 6,
+      "medium": 6,
+      "hard": 3
+    },
+    "language_breakdown": {
+      "python": 15
+    }
+  },
+  {
+    "test_id": "STEST_DA_11",
+    "step_number": 11,
+    "video_id": "DA-R11A",
+    "playlist_video_ids": [
+      "DA-R11A",
+      "DA-R11B",
+      "DA-R11C"
+    ],
+    "video_source": "track_resource",
+    "domain": "da",
+    "test_mode": "step",
+    "title": "Step 11: Data cleaning & EDA (Python) — Checkpoint Quiz",
+    "description": "Covers: Missing values, duplicates, outliers, data types, feature creation, summary stats, hypotheses. Checkpoint: Clean and explore one messy dataset and write 5 findings",
+    "subtopics": [
+      "Missing values & duplicates",
+      "Outliers & data types",
+      "Feature creation",
+      "Summary stats & hypotheses"
+    ],
+    "subtopic_coverage": {
+      "Missing values & duplicates": 4,
+      "Outliers & data types": 4,
+      "Feature creation": 4,
+      "Summary stats & hypotheses": 3
+    },
+    "draw_count": 10,
+    "time_limit_seconds": 600,
+    "pass_percentage": 70.0,
+    "is_published": true,
+    "unpublished_reason": null,
+    "question_ids": [
+      "MCQ_DA_L_E99EDD12",
+      "MCQ_DA_L_D661EFB9",
+      "MCQ_DA_G_108F7592",
+      "MCQ_DA_G_B13907DA",
+      "MCQ_DA_G_0075414C",
+      "MCQ_DA_G_61C8F1F2",
+      "MCQ_DA_G_A0C43766",
+      "MCQ_DA_G_B1D4551D",
+      "MCQ_DA_G_D57624D4",
+      "MCQ_DA_G_FBDD9869",
+      "MCQ_DA_L_092295E3",
+      "MCQ_DA_G_69C91B6A",
+      "MCQ_DA_G_8C50CEDC",
+      "MCQ_DA_G_A16DF009",
+      "MCQ_DA_G_EB9B8118"
+    ],
+    "difficulty_breakdown": {
+      "easy": 6,
+      "medium": 6,
+      "hard": 3
+    },
+    "language_breakdown": {
+      "python": 15
+    }
+  },
+  {
+    "test_id": "STEST_DA_12",
+    "step_number": 12,
+    "video_id": "DA-R12A",
+    "playlist_video_ids": [
+      "DA-R12A",
+      "DA-R12B",
+      "DA-R12C"
+    ],
+    "video_source": "track_resource",
+    "domain": "da",
+    "test_mode": "step",
+    "title": "Step 12: Data visualisation in Python (Matplotlib & Seaborn) — Checkpoint Quiz",
+    "description": "Covers: Line, bar, scatter, histogram, box plots, heatmaps, styling. Checkpoint: Produce 6 clear charts for the dataset from the previous step",
+    "subtopics": [
+      "Line & bar charts",
+      "Scatter plots & regression fit",
+      "Histograms & box plots",
+      "Heatmaps & styling"
+    ],
+    "subtopic_coverage": {
+      "Line & bar charts": 4,
+      "Scatter plots & regression fit": 4,
+      "Histograms & box plots": 4,
+      "Heatmaps & styling": 3
+    },
+    "draw_count": 10,
+    "time_limit_seconds": 600,
+    "pass_percentage": 70.0,
+    "is_published": true,
+    "unpublished_reason": null,
+    "question_ids": [
+      "MCQ_DA_G_59941533",
+      "MCQ_DA_L_704AE955",
+      "MCQ_DA_G_C670480E",
+      "MCQ_DA_G_26F91355",
+      "MCQ_DA_G_F337A5F0",
+      "MCQ_DA_G_82FAF1A5",
+      "MCQ_DA_G_03A80AFD",
+      "MCQ_DA_G_6AD4FFD6",
+      "MCQ_DA_G_5D3E7628",
+      "MCQ_DA_G_AB9852EC",
+      "MCQ_DA_G_7011FE6C",
+      "MCQ_DA_G_753BBB93",
+      "MCQ_DA_G_79CAA0EA",
+      "MCQ_DA_G_25962810",
+      "MCQ_DA_G_16143CEE"
+    ],
+    "difficulty_breakdown": {
+      "easy": 6,
+      "medium": 6,
+      "hard": 3
+    },
+    "language_breakdown": {
+      "python": 15
+    }
+  },
+  {
+    "test_id": "STEST_DA_13",
+    "step_number": 13,
+    "video_id": "DA-R13A",
+    "playlist_video_ids": [
+      "DA-R13A",
+      "DA-R13B",
+      "DA-R13C"
+    ],
+    "video_source": "track_resource",
+    "domain": "da",
+    "test_mode": "step",
+    "title": "Step 13: Power BI basics — Checkpoint Quiz",
+    "description": "Covers: Importing data, Power Query editor, visuals, filters, slicers, publishing. Checkpoint: Build a 3-page report from a CSV",
+    "subtopics": [
+      "Importing data & Power Query editor",
+      "Visuals & chart selection",
+      "Filters & slicers",
+      "Publishing & workspace sharing"
+    ],
+    "subtopic_coverage": {
+      "Importing data & Power Query editor": 4,
+      "Visuals & chart selection": 4,
+      "Filters & slicers": 5,
+      "Publishing & workspace sharing": 3
+    },
+    "draw_count": 10,
+    "time_limit_seconds": 600,
+    "pass_percentage": 70.0,
+    "is_published": true,
+    "unpublished_reason": null,
+    "question_ids": [
+      "MCQ_DA_G_6F46377D",
+      "MCQ_DA_L_48AB4559",
+      "MCQ_DA_G_E75EB254",
+      "MCQ_DA_G_01B88A6D",
+      "MCQ_DA_G_27D6B9A9",
+      "MCQ_DA_G_A7DF42A6",
+      "MCQ_DA_G_CBE189F6",
+      "MCQ_DA_G_DB2A301B",
+      "MCQ_DA_G_E0ED5757",
+      "MCQ_DA_G_402E9B96",
+      "MCQ_DA_G_34766E5E",
+      "MCQ_DA_G_3C5E12C8",
+      "MCQ_DA_G_C716FE98",
+      "MCQ_DA_G_AAD2905C",
+      "MCQ_DA_G_3A26813E",
+      "MCQ_DA_G_00F9BCF4"
+    ],
+    "difficulty_breakdown": {
+      "easy": 6,
+      "medium": 6,
+      "hard": 4
+    },
+    "language_breakdown": {
+      "agnostic": 16
+    }
+  },
+  {
+    "test_id": "STEST_DA_14",
+    "step_number": 14,
+    "video_id": "DA-R14A",
+    "playlist_video_ids": [
+      "DA-R14A",
+      "DA-R14B",
+      "DA-R14C"
+    ],
+    "video_source": "track_resource",
+    "domain": "da",
+    "test_mode": "step",
+    "title": "Step 14: Data modelling & DAX (Power BI) — Checkpoint Quiz",
+    "description": "Covers: Star schema, relationships, measures vs columns, CALCULATE, time intelligence. Checkpoint: Create 10 DAX measures, including YTD and previous-year comparison",
+    "subtopics": [
+      "Star schema & relationships",
+      "Measures vs calculated columns",
+      "CALCULATE & filter context",
+      "Time intelligence (YTD/YoY)"
+    ],
+    "subtopic_coverage": {
+      "Star schema & relationships": 4,
+      "Measures vs calculated columns": 4,
+      "CALCULATE & filter context": 4,
+      "Time intelligence (YTD/YoY)": 4
+    },
+    "draw_count": 10,
+    "time_limit_seconds": 600,
+    "pass_percentage": 70.0,
+    "is_published": true,
+    "unpublished_reason": null,
+    "question_ids": [
+      "MCQ_DA_G_56D6922E",
+      "MCQ_DA_L_AEB6DCAF",
+      "MCQ_DA_G_B72921EC",
+      "MCQ_DA_G_556BA3B8",
+      "MCQ_DA_G_125DDEA1",
+      "MCQ_DA_G_01A05390",
+      "MCQ_DA_G_801441FE",
+      "MCQ_DA_G_B519B558",
+      "MCQ_DA_G_14FE108F",
+      "MCQ_DA_G_292C26EC",
+      "MCQ_DA_G_3CF633BA",
+      "MCQ_DA_G_64C5F2C7",
+      "MCQ_DA_G_66DF6949",
+      "MCQ_DA_G_A10B6653",
+      "MCQ_DA_G_AA8E28F1",
+      "MCQ_DA_G_66D692BF"
+    ],
+    "difficulty_breakdown": {
+      "medium": 6,
+      "easy": 6,
+      "hard": 4
+    },
+    "language_breakdown": {
+      "agnostic": 16
+    }
+  },
+  {
+    "test_id": "STEST_DA_15",
+    "step_number": 15,
+    "video_id": "DA-R15A",
+    "playlist_video_ids": [
+      "DA-R15A",
+      "DA-R15B",
+      "DA-R15C"
+    ],
+    "video_source": "track_resource",
+    "domain": "da",
+    "test_mode": "step",
+    "title": "Step 15: Tableau — Checkpoint Quiz",
+    "description": "Covers: Connecting data, dimensions vs measures, calculated fields, dashboards, actions. Checkpoint: Build an interactive dashboard on a public dataset",
+    "subtopics": [
+      "Connecting data & dimensions vs measures",
+      "Calculated fields & level of detail",
+      "Dashboards & layouts",
+      "Interactive actions & filters"
+    ],
+    "subtopic_coverage": {
+      "Connecting data & dimensions vs measures": 4,
+      "Calculated fields & level of detail": 4,
+      "Dashboards & layouts": 4,
+      "Interactive actions & filters": 4
+    },
+    "draw_count": 10,
+    "time_limit_seconds": 600,
+    "pass_percentage": 70.0,
+    "is_published": true,
+    "unpublished_reason": null,
+    "question_ids": [
+      "MCQ_DA_G_AD745DD4",
+      "MCQ_DA_G_9B632C18",
+      "MCQ_DA_G_539CFAA5",
+      "MCQ_DA_G_2F446CD2",
+      "MCQ_DA_G_B3D67F08",
+      "MCQ_DA_G_ACB1AE2E",
+      "MCQ_DA_G_EBDB95F8",
+      "MCQ_DA_G_945D0187",
+      "MCQ_DA_G_0169FA3E",
+      "MCQ_DA_G_89D42AC8",
+      "MCQ_DA_G_A18C4462",
+      "MCQ_DA_G_C25C9724",
+      "MCQ_DA_G_480A5DEC",
+      "MCQ_DA_G_24250706",
+      "MCQ_DA_G_6ABE9147",
+      "MCQ_DA_G_D76BF8AE"
+    ],
+    "difficulty_breakdown": {
+      "easy": 6,
+      "hard": 4,
+      "medium": 6
+    },
+    "language_breakdown": {
+      "agnostic": 16
+    }
+  },
+  {
+    "test_id": "STEST_DA_16",
+    "step_number": 16,
+    "video_id": "DA-R16A",
+    "playlist_video_ids": [
+      "DA-R16A",
+      "DA-R16B",
+      "DA-R16C"
+    ],
+    "video_source": "track_resource",
+    "domain": "da",
+    "test_mode": "step",
+    "title": "Step 16: Data storytelling & dashboard design — Checkpoint Quiz",
+    "description": "Covers: Choosing the right chart, layout, colour, narrative, presenting insights. Checkpoint: Redesign one cluttered chart/dashboard and explain the change",
+    "subtopics": [
+      "Choosing the right chart",
+      "Layout & visual hierarchy",
+      "Colour & clutter reduction",
+      "Narrative & presenting insights"
+    ],
+    "subtopic_coverage": {
+      "Choosing the right chart": 4,
+      "Layout & visual hierarchy": 4,
+      "Colour & clutter reduction": 4,
+      "Narrative & presenting insights": 4
+    },
+    "draw_count": 10,
+    "time_limit_seconds": 600,
+    "pass_percentage": 70.0,
+    "is_published": true,
+    "unpublished_reason": null,
+    "question_ids": [
+      "MCQ_DA_L_0EC23E10",
+      "MCQ_DA_G_933E757B",
+      "MCQ_DA_L_4760C325",
+      "MCQ_DA_L_A87176A2",
+      "MCQ_DA_G_58E67773",
+      "MCQ_DA_G_8FA91B30",
+      "MCQ_DA_G_C6B61AAC",
+      "MCQ_DA_G_D6D1D401",
+      "MCQ_DA_L_EDAFE6AF",
+      "MCQ_DA_G_A623EF59",
+      "MCQ_DA_G_999A1643",
+      "MCQ_DA_G_892413C4",
+      "MCQ_DA_G_097C7E40",
+      "MCQ_DA_G_764BE25F",
+      "MCQ_DA_G_8A021C24",
+      "MCQ_DA_G_105F21E8"
+    ],
+    "difficulty_breakdown": {
+      "easy": 6,
+      "hard": 4,
+      "medium": 6
+    },
+    "language_breakdown": {
+      "agnostic": 16
+    }
+  },
+  {
+    "test_id": "STEST_DA_17",
+    "step_number": 17,
+    "video_id": "DA-R17A",
+    "playlist_video_ids": [
+      "DA-R17A",
+      "DA-R17B",
+      "DA-R17C"
+    ],
+    "video_source": "track_resource",
+    "domain": "da",
+    "test_mode": "step",
+    "title": "Step 17: Business metrics & A/B testing — Checkpoint Quiz",
+    "description": "Covers: KPIs, funnels, retention, cohort analysis, experiment design, significance. Checkpoint: Design an A/B test for a feature and define its success metric",
+    "subtopics": [
+      "KPIs & north-star metrics",
+      "Funnels, retention & cohort analysis",
+      "A/B experiment design",
+      "Statistical significance & peeking"
+    ],
+    "subtopic_coverage": {
+      "KPIs & north-star metrics": 4,
+      "Funnels, retention & cohort analysis": 3,
+      "A/B experiment design": 4,
+      "Statistical significance & peeking": 4
+    },
+    "draw_count": 10,
+    "time_limit_seconds": 600,
+    "pass_percentage": 70.0,
+    "is_published": true,
+    "unpublished_reason": null,
+    "question_ids": [
+      "MCQ_DA_L_85AE7DC4",
+      "MCQ_DA_G_13F92033",
+      "MCQ_DA_G_9CC885CB",
+      "MCQ_DA_L_2EF98822",
+      "MCQ_DA_G_BA53BCCD",
+      "MCQ_DA_G_4C9D2DD5",
+      "MCQ_DA_G_406D9BAD",
+      "MCQ_DA_G_E1C3DE14",
+      "MCQ_DA_G_C7530715",
+      "MCQ_DA_G_0721575E",
+      "MCQ_DA_G_0C5D8EFF",
+      "MCQ_DA_G_BED969DB",
+      "MCQ_DA_G_662A8002",
+      "MCQ_DA_G_2C61198C",
+      "MCQ_DA_G_A7BF7006"
+    ],
+    "difficulty_breakdown": {
+      "medium": 5,
+      "hard": 4,
+      "easy": 6
+    },
+    "language_breakdown": {
+      "agnostic": 13,
+      "python": 2
+    }
+  },
+  {
+    "test_id": "STEST_DA_18",
+    "step_number": 18,
+    "video_id": "DA-R18A",
+    "playlist_video_ids": [
+      "DA-R18A",
+      "DA-R18B",
+      "DA-R18C"
+    ],
+    "video_source": "track_resource",
+    "domain": "da",
+    "test_mode": "step",
+    "title": "Step 18: Git & GitHub for portfolio — Checkpoint Quiz",
+    "description": "Covers: Repos, commits, README files, publishing notebooks and reports. Checkpoint: Publish one analysis with a clear README on GitHub",
+    "subtopics": [
+      "Commits & staging",
+      "Branches & merges",
+      "Pull requests & remotes",
+      "READMEs & publishing notebooks/reports"
+    ],
+    "subtopic_coverage": {
+      "Repos & commits": 6,
+      "Branches, PRs & collaboration": 8,
+      "READMEs & publishing notebooks/reports": 2
+    },
+    "draw_count": 10,
+    "time_limit_seconds": 600,
+    "pass_percentage": 70.0,
+    "is_published": true,
+    "unpublished_reason": null,
+    "question_ids": [
+      "MCQ_SDE_0240",
+      "MCQ_SDE_0242",
+      "MCQ_DA_G_5ABCAB34",
+      "MCQ_SDE_0207",
+      "MCQ_SDE_G_748113B4",
+      "MCQ_DA_G_E99F3430",
+      "MCQ_SDE_0151",
+      "MCQ_SDE_0324",
+      "MCQ_SDE_0319",
+      "MCQ_SDE_0232",
+      "MCQ_SDE_0228",
+      "MCQ_SDE_G_5C890E4E",
+      "MCQ_SDE_G_003C5974",
+      "MCQ_SDE_0137",
+      "MCQ_SDE_0249",
+      "MCQ_SDE_0233"
+    ],
+    "difficulty_breakdown": {
+      "easy": 11,
+      "medium": 4,
+      "hard": 1
+    },
+    "language_breakdown": {
+      "agnostic": 16
+    }
+  },
+  {
+    "test_id": "STEST_DA_19",
+    "step_number": 19,
+    "video_id": "DA-R19A",
+    "playlist_video_ids": [
+      "DA-R19A",
+      "DA-R19B",
+      "DA-R19C"
+    ],
+    "video_source": "track_resource",
+    "domain": "da",
+    "test_mode": "none",
+    "title": "Step 19: Portfolio projects — Checkpoint Quiz",
+    "description": "Covers: End-to-end projects: SQL, Excel, Python, Power BI/Tableau with business questions. Checkpoint: Publish 3 projects (one SQL, one Python, one dashboard)",
+    "subtopics": [
+      "SQL project workflow",
+      "Python EDA project",
+      "BI dashboard storytelling"
+    ],
+    "subtopic_coverage": {
+      "SQL project workflow": 0,
+      "Python EDA project": 0,
+      "BI dashboard storytelling": 0
+    },
+    "draw_count": 0,
+    "time_limit_seconds": 600,
+    "pass_percentage": 70.0,
+    "is_published": false,
+    "unpublished_reason": "Step 19 (Portfolio projects) has no MCQ test by curriculum design.",
+    "question_ids": [],
+    "difficulty_breakdown": {},
+    "language_breakdown": {}
+  },
+  {
+    "test_id": "STEST_DA_20",
+    "step_number": 20,
+    "video_id": "DA-R20A",
+    "playlist_video_ids": [
+      "DA-R20A",
+      "DA-R20B",
+      "DA-R20C"
+    ],
+    "video_source": "track_resource",
+    "domain": "da",
+    "test_mode": "none",
+    "title": "Step 20: Interview preparation — Checkpoint Quiz",
+    "description": "Covers: SQL/Excel/Python questions, case questions, project explanation, resume. Checkpoint: Complete 5 mock interviews and rehearse each project in 2 minutes",
+    "subtopics": [
+      "SQL/Excel/Python prep",
+      "Analytics case questions",
+      "Project walkthroughs & resume"
+    ],
+    "subtopic_coverage": {
+      "SQL/Excel/Python prep": 0,
+      "Analytics case questions": 0,
+      "Project walkthroughs & resume": 0
+    },
+    "draw_count": 0,
+    "time_limit_seconds": 600,
+    "pass_percentage": 70.0,
+    "is_published": false,
+    "unpublished_reason": "Step 20 (Interview preparation) has no MCQ test by curriculum design.",
+    "question_ids": [],
+    "difficulty_breakdown": {},
+    "language_breakdown": {}
+  },
+  {
+    "test_id": "STEST_UPSC_01",
+    "video_id": "UPSC-R01A",
+    "step_number": 1,
+    "playlist_video_ids": [
+      "UPSC-R01A"
+    ],
+    "domain": "upsc",
+    "title": "Exam pattern, syllabus & strategy",
+    "draw_count": 10,
+    "subtopics": [
+      "Exam pattern, syllabus & strategy"
+    ],
+    "time_limit_seconds": 600,
+    "pass_percentage": 70.0,
+    "is_published": true,
+    "question_ids": [
+      "MCQ_UPSC_01_01",
+      "MCQ_UPSC_01_02",
+      "MCQ_UPSC_01_03",
+      "MCQ_UPSC_01_04",
+      "MCQ_UPSC_01_05",
+      "MCQ_UPSC_01_06",
+      "MCQ_UPSC_01_07",
+      "MCQ_UPSC_01_08",
+      "MCQ_UPSC_01_09",
+      "MCQ_UPSC_01_10"
+    ]
+  },
+  {
+    "test_id": "STEST_UPSC_02",
+    "video_id": "UPSC-R02A",
+    "step_number": 2,
+    "playlist_video_ids": [
+      "UPSC-R02A"
+    ],
+    "domain": "upsc",
+    "title": "Ancient India",
+    "draw_count": 10,
+    "subtopics": [
+      "Ancient India"
+    ],
+    "time_limit_seconds": 600,
+    "pass_percentage": 70.0,
+    "is_published": true,
+    "question_ids": [
+      "MCQ_UPSC_02_01",
+      "MCQ_UPSC_02_02",
+      "MCQ_UPSC_02_03",
+      "MCQ_UPSC_02_04",
+      "MCQ_UPSC_02_05",
+      "MCQ_UPSC_02_06",
+      "MCQ_UPSC_02_07",
+      "MCQ_UPSC_02_08",
+      "MCQ_UPSC_02_09",
+      "MCQ_UPSC_02_10"
+    ]
+  },
+  {
+    "test_id": "STEST_UPSC_03",
+    "video_id": "UPSC-R03A",
+    "step_number": 3,
+    "playlist_video_ids": [
+      "UPSC-R03A"
+    ],
+    "domain": "upsc",
+    "title": "Medieval India",
+    "draw_count": 10,
+    "subtopics": [
+      "Medieval India"
+    ],
+    "time_limit_seconds": 600,
+    "pass_percentage": 70.0,
+    "is_published": true,
+    "question_ids": [
+      "MCQ_UPSC_03_01",
+      "MCQ_UPSC_03_02",
+      "MCQ_UPSC_03_03",
+      "MCQ_UPSC_03_04",
+      "MCQ_UPSC_03_05",
+      "MCQ_UPSC_03_06",
+      "MCQ_UPSC_03_07",
+      "MCQ_UPSC_03_08",
+      "MCQ_UPSC_03_09",
+      "MCQ_UPSC_03_10"
+    ]
+  },
+  {
+    "test_id": "STEST_UPSC_04",
+    "video_id": "UPSC-R04A",
+    "step_number": 4,
+    "playlist_video_ids": [
+      "UPSC-R04A"
+    ],
+    "domain": "upsc",
+    "title": "Modern India (1757–1947)",
+    "draw_count": 10,
+    "subtopics": [
+      "Modern India (1757–1947)"
+    ],
+    "time_limit_seconds": 600,
+    "pass_percentage": 70.0,
+    "is_published": true,
+    "question_ids": [
+      "MCQ_UPSC_04_01",
+      "MCQ_UPSC_04_02",
+      "MCQ_UPSC_04_03",
+      "MCQ_UPSC_04_04",
+      "MCQ_UPSC_04_05",
+      "MCQ_UPSC_04_06",
+      "MCQ_UPSC_04_07",
+      "MCQ_UPSC_04_08",
+      "MCQ_UPSC_04_09",
+      "MCQ_UPSC_04_10"
+    ]
+  },
+  {
+    "test_id": "STEST_UPSC_05",
+    "video_id": "UPSC-R05A",
+    "step_number": 5,
+    "playlist_video_ids": [
+      "UPSC-R05A"
+    ],
+    "domain": "upsc",
+    "title": "Art & Culture",
+    "draw_count": 10,
+    "subtopics": [
+      "Art & Culture"
+    ],
+    "time_limit_seconds": 600,
+    "pass_percentage": 70.0,
+    "is_published": true,
+    "question_ids": [
+      "MCQ_UPSC_05_01",
+      "MCQ_UPSC_05_02",
+      "MCQ_UPSC_05_03",
+      "MCQ_UPSC_05_04",
+      "MCQ_UPSC_05_05",
+      "MCQ_UPSC_05_06",
+      "MCQ_UPSC_05_07",
+      "MCQ_UPSC_05_08",
+      "MCQ_UPSC_05_09",
+      "MCQ_UPSC_05_10"
+    ]
+  },
+  {
+    "test_id": "STEST_UPSC_06",
+    "video_id": "UPSC-R06A",
+    "step_number": 6,
+    "playlist_video_ids": [
+      "UPSC-R06A"
+    ],
+    "domain": "upsc",
+    "title": "Polity 1: Constitution basics",
+    "draw_count": 10,
+    "subtopics": [
+      "Polity 1: Constitution basics"
+    ],
+    "time_limit_seconds": 600,
+    "pass_percentage": 70.0,
+    "is_published": true,
+    "question_ids": [
+      "MCQ_UPSC_06_01",
+      "MCQ_UPSC_06_02",
+      "MCQ_UPSC_06_03",
+      "MCQ_UPSC_06_04",
+      "MCQ_UPSC_06_05",
+      "MCQ_UPSC_06_06",
+      "MCQ_UPSC_06_07",
+      "MCQ_UPSC_06_08",
+      "MCQ_UPSC_06_09",
+      "MCQ_UPSC_06_10"
+    ]
+  },
+  {
+    "test_id": "STEST_UPSC_07",
+    "video_id": "UPSC-R07A",
+    "step_number": 7,
+    "playlist_video_ids": [
+      "UPSC-R07A"
+    ],
+    "domain": "upsc",
+    "title": "Polity 2: Union government",
+    "draw_count": 10,
+    "subtopics": [
+      "Polity 2: Union government"
+    ],
+    "time_limit_seconds": 600,
+    "pass_percentage": 70.0,
+    "is_published": true,
+    "question_ids": [
+      "MCQ_UPSC_07_01",
+      "MCQ_UPSC_07_02",
+      "MCQ_UPSC_07_03",
+      "MCQ_UPSC_07_04",
+      "MCQ_UPSC_07_05",
+      "MCQ_UPSC_07_06",
+      "MCQ_UPSC_07_07",
+      "MCQ_UPSC_07_08",
+      "MCQ_UPSC_07_09",
+      "MCQ_UPSC_07_10"
+    ]
+  },
+  {
+    "test_id": "STEST_UPSC_08",
+    "video_id": "UPSC-R08A",
+    "step_number": 8,
+    "playlist_video_ids": [
+      "UPSC-R08A"
+    ],
+    "domain": "upsc",
+    "title": "Polity 3: States, local government & constitutional bodies",
+    "draw_count": 10,
+    "subtopics": [
+      "Polity 3: States, local government & constitutional bodies"
+    ],
+    "time_limit_seconds": 600,
+    "pass_percentage": 70.0,
+    "is_published": true,
+    "question_ids": [
+      "MCQ_UPSC_08_01",
+      "MCQ_UPSC_08_02",
+      "MCQ_UPSC_08_03",
+      "MCQ_UPSC_08_04",
+      "MCQ_UPSC_08_05",
+      "MCQ_UPSC_08_06",
+      "MCQ_UPSC_08_07",
+      "MCQ_UPSC_08_08",
+      "MCQ_UPSC_08_09",
+      "MCQ_UPSC_08_10"
+    ]
+  },
+  {
+    "test_id": "STEST_UPSC_09",
+    "video_id": "UPSC-R09A",
+    "step_number": 9,
+    "playlist_video_ids": [
+      "UPSC-R09A"
+    ],
+    "domain": "upsc",
+    "title": "Indian Geography",
+    "draw_count": 10,
+    "subtopics": [
+      "Indian Geography"
+    ],
+    "time_limit_seconds": 600,
+    "pass_percentage": 70.0,
+    "is_published": true,
+    "question_ids": [
+      "MCQ_UPSC_09_01",
+      "MCQ_UPSC_09_02",
+      "MCQ_UPSC_09_03",
+      "MCQ_UPSC_09_04",
+      "MCQ_UPSC_09_05",
+      "MCQ_UPSC_09_06",
+      "MCQ_UPSC_09_07",
+      "MCQ_UPSC_09_08",
+      "MCQ_UPSC_09_09",
+      "MCQ_UPSC_09_10"
+    ]
+  },
+  {
+    "test_id": "STEST_UPSC_10",
+    "video_id": "UPSC-R10A",
+    "step_number": 10,
+    "playlist_video_ids": [
+      "UPSC-R10A"
+    ],
+    "domain": "upsc",
+    "title": "World & Physical Geography",
+    "draw_count": 10,
+    "subtopics": [
+      "World & Physical Geography"
+    ],
+    "time_limit_seconds": 600,
+    "pass_percentage": 70.0,
+    "is_published": true,
+    "question_ids": [
+      "MCQ_UPSC_10_01",
+      "MCQ_UPSC_10_02",
+      "MCQ_UPSC_10_03",
+      "MCQ_UPSC_10_04",
+      "MCQ_UPSC_10_05",
+      "MCQ_UPSC_10_06",
+      "MCQ_UPSC_10_07",
+      "MCQ_UPSC_10_08",
+      "MCQ_UPSC_10_09",
+      "MCQ_UPSC_10_10"
+    ]
+  },
+  {
+    "test_id": "STEST_UPSC_11",
+    "video_id": "UPSC-R11A",
+    "step_number": 11,
+    "playlist_video_ids": [
+      "UPSC-R11A"
+    ],
+    "domain": "upsc",
+    "title": "Indian Economy 1: Basics",
+    "draw_count": 10,
+    "subtopics": [
+      "Indian Economy 1: Basics"
+    ],
+    "time_limit_seconds": 600,
+    "pass_percentage": 70.0,
+    "is_published": true,
+    "question_ids": [
+      "MCQ_UPSC_11_01",
+      "MCQ_UPSC_11_02",
+      "MCQ_UPSC_11_03",
+      "MCQ_UPSC_11_04",
+      "MCQ_UPSC_11_05",
+      "MCQ_UPSC_11_06",
+      "MCQ_UPSC_11_07",
+      "MCQ_UPSC_11_08",
+      "MCQ_UPSC_11_09",
+      "MCQ_UPSC_11_10"
+    ]
+  },
+  {
+    "test_id": "STEST_UPSC_12",
+    "video_id": "UPSC-R12A",
+    "step_number": 12,
+    "playlist_video_ids": [
+      "UPSC-R12A"
+    ],
+    "domain": "upsc",
+    "title": "Indian Economy 2: Money, banking & budget",
+    "draw_count": 10,
+    "subtopics": [
+      "Indian Economy 2: Money, banking & budget"
+    ],
+    "time_limit_seconds": 600,
+    "pass_percentage": 70.0,
+    "is_published": true,
+    "question_ids": [
+      "MCQ_UPSC_12_01",
+      "MCQ_UPSC_12_02",
+      "MCQ_UPSC_12_03",
+      "MCQ_UPSC_12_04",
+      "MCQ_UPSC_12_05",
+      "MCQ_UPSC_12_06",
+      "MCQ_UPSC_12_07",
+      "MCQ_UPSC_12_08",
+      "MCQ_UPSC_12_09",
+      "MCQ_UPSC_12_10"
+    ]
+  },
+  {
+    "test_id": "STEST_UPSC_13",
+    "video_id": "UPSC-R13A",
+    "step_number": 13,
+    "playlist_video_ids": [
+      "UPSC-R13A"
+    ],
+    "domain": "upsc",
+    "title": "Indian Economy 3: Agriculture, industry & external sector",
+    "draw_count": 10,
+    "subtopics": [
+      "Indian Economy 3: Agriculture, industry & external sector"
+    ],
+    "time_limit_seconds": 600,
+    "pass_percentage": 70.0,
+    "is_published": true,
+    "question_ids": [
+      "MCQ_UPSC_13_01",
+      "MCQ_UPSC_13_02",
+      "MCQ_UPSC_13_03",
+      "MCQ_UPSC_13_04",
+      "MCQ_UPSC_13_05",
+      "MCQ_UPSC_13_06",
+      "MCQ_UPSC_13_07",
+      "MCQ_UPSC_13_08",
+      "MCQ_UPSC_13_09",
+      "MCQ_UPSC_13_10"
+    ]
+  },
+  {
+    "test_id": "STEST_UPSC_14",
+    "video_id": "UPSC-R14A",
+    "step_number": 14,
+    "playlist_video_ids": [
+      "UPSC-R14A"
+    ],
+    "domain": "upsc",
+    "title": "Environment & Ecology",
+    "draw_count": 10,
+    "subtopics": [
+      "Environment & Ecology"
+    ],
+    "time_limit_seconds": 600,
+    "pass_percentage": 70.0,
+    "is_published": true,
+    "question_ids": [
+      "MCQ_UPSC_14_01",
+      "MCQ_UPSC_14_02",
+      "MCQ_UPSC_14_03",
+      "MCQ_UPSC_14_04",
+      "MCQ_UPSC_14_05",
+      "MCQ_UPSC_14_06",
+      "MCQ_UPSC_14_07",
+      "MCQ_UPSC_14_08",
+      "MCQ_UPSC_14_09",
+      "MCQ_UPSC_14_10"
+    ]
+  },
+  {
+    "test_id": "STEST_UPSC_15",
+    "video_id": "UPSC-R15A",
+    "step_number": 15,
+    "playlist_video_ids": [
+      "UPSC-R15A"
+    ],
+    "domain": "upsc",
+    "title": "Science & Technology",
+    "draw_count": 10,
+    "subtopics": [
+      "Science & Technology"
+    ],
+    "time_limit_seconds": 600,
+    "pass_percentage": 70.0,
+    "is_published": true,
+    "question_ids": [
+      "MCQ_UPSC_15_01",
+      "MCQ_UPSC_15_02",
+      "MCQ_UPSC_15_03",
+      "MCQ_UPSC_15_04",
+      "MCQ_UPSC_15_05",
+      "MCQ_UPSC_15_06",
+      "MCQ_UPSC_15_07",
+      "MCQ_UPSC_15_08",
+      "MCQ_UPSC_15_09",
+      "MCQ_UPSC_15_10"
+    ]
+  },
+  {
+    "test_id": "STEST_UPSC_16",
+    "video_id": "UPSC-R16A",
+    "step_number": 16,
+    "playlist_video_ids": [
+      "UPSC-R16A"
+    ],
+    "domain": "upsc",
+    "title": "Governance, social justice & international relations",
+    "draw_count": 10,
+    "subtopics": [
+      "Governance, social justice & international relations"
+    ],
+    "time_limit_seconds": 600,
+    "pass_percentage": 70.0,
+    "is_published": true,
+    "question_ids": [
+      "MCQ_UPSC_16_01",
+      "MCQ_UPSC_16_02",
+      "MCQ_UPSC_16_03",
+      "MCQ_UPSC_16_04",
+      "MCQ_UPSC_16_05",
+      "MCQ_UPSC_16_06",
+      "MCQ_UPSC_16_07",
+      "MCQ_UPSC_16_08",
+      "MCQ_UPSC_16_09",
+      "MCQ_UPSC_16_10"
+    ]
+  },
+  {
+    "test_id": "STEST_UPSC_17",
+    "video_id": "UPSC-R17A",
+    "step_number": 17,
+    "playlist_video_ids": [
+      "UPSC-R17A"
+    ],
+    "domain": "upsc",
+    "title": "Ethics, Integrity & Aptitude (GS4)",
+    "draw_count": 10,
+    "subtopics": [
+      "Ethics, Integrity & Aptitude (GS4)"
+    ],
+    "time_limit_seconds": 600,
+    "pass_percentage": 70.0,
+    "is_published": true,
+    "question_ids": [
+      "MCQ_UPSC_17_01",
+      "MCQ_UPSC_17_02",
+      "MCQ_UPSC_17_03",
+      "MCQ_UPSC_17_04",
+      "MCQ_UPSC_17_05",
+      "MCQ_UPSC_17_06",
+      "MCQ_UPSC_17_07",
+      "MCQ_UPSC_17_08",
+      "MCQ_UPSC_17_09",
+      "MCQ_UPSC_17_10"
+    ]
+  },
+  {
+    "test_id": "STEST_UPSC_18",
+    "video_id": "UPSC-R18A",
+    "step_number": 18,
+    "playlist_video_ids": [
+      "UPSC-R18A"
+    ],
+    "domain": "upsc",
+    "title": "CSAT (Prelims Paper II)",
+    "draw_count": 10,
+    "subtopics": [
+      "CSAT (Prelims Paper II)"
+    ],
+    "time_limit_seconds": 600,
+    "pass_percentage": 70.0,
+    "is_published": true,
+    "question_ids": [
+      "MCQ_UPSC_18_01",
+      "MCQ_UPSC_18_02",
+      "MCQ_UPSC_18_03",
+      "MCQ_UPSC_18_04",
+      "MCQ_UPSC_18_05",
+      "MCQ_UPSC_18_06",
+      "MCQ_UPSC_18_07",
+      "MCQ_UPSC_18_08",
+      "MCQ_UPSC_18_09",
+      "MCQ_UPSC_18_10"
+    ]
+  },
+  {
+    "test_id": "STEST_UPSC_19",
+    "video_id": "UPSC-R19A",
+    "step_number": 19,
+    "playlist_video_ids": [
+      "UPSC-R19A"
+    ],
+    "domain": "upsc",
+    "title": "International organisations & current affairs linkage",
+    "draw_count": 10,
+    "subtopics": [
+      "International organisations & current affairs linkage"
+    ],
+    "time_limit_seconds": 600,
+    "pass_percentage": 70.0,
+    "is_published": true,
+    "question_ids": [
+      "MCQ_UPSC_19_01",
+      "MCQ_UPSC_19_02",
+      "MCQ_UPSC_19_03",
+      "MCQ_UPSC_19_04",
+      "MCQ_UPSC_19_05",
+      "MCQ_UPSC_19_06",
+      "MCQ_UPSC_19_07",
+      "MCQ_UPSC_19_08",
+      "MCQ_UPSC_19_09",
+      "MCQ_UPSC_19_10"
+    ]
+  },
+  {
+    "test_id": "STEST_UPSC_20",
+    "video_id": "UPSC-R20A",
+    "step_number": 20,
+    "playlist_video_ids": [
+      "UPSC-R20A"
+    ],
+    "domain": "upsc",
+    "title": "Essay & answer writing (Mains)",
+    "draw_count": 10,
+    "subtopics": [
+      "Essay & answer writing (Mains)"
+    ],
+    "time_limit_seconds": 600,
+    "pass_percentage": 70.0,
+    "is_published": true,
+    "question_ids": [
+      "MCQ_UPSC_20_01",
+      "MCQ_UPSC_20_02",
+      "MCQ_UPSC_20_03",
+      "MCQ_UPSC_20_04",
+      "MCQ_UPSC_20_05",
+      "MCQ_UPSC_20_06",
+      "MCQ_UPSC_20_07",
+      "MCQ_UPSC_20_08",
+      "MCQ_UPSC_20_09",
+      "MCQ_UPSC_20_10"
+    ]
   }
 ]

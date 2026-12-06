@@ -220,8 +220,9 @@ class VideoTestService:
 
         by_sub: Dict[str, List[str]] = defaultdict(list)
         for qid in eligible:
-            q = video_test_repo.get_question(qid) or {}
-            by_sub[q.get("sub_topic") or ""].append(qid)
+            q = video_test_repo.get_question(qid)
+            st_val = video_test_repo.resolve_subtopic(q, subtopics)
+            by_sub[st_val if st_val != "General" else ""].append(qid)
         for lst in by_sub.values():
             rng.shuffle(lst)
 
@@ -250,8 +251,8 @@ class VideoTestService:
             diff_counts[d] += 1
             qt = q.get("question_type") or "unknown"
             type_counts[qt] += 1
-            st = q.get("sub_topic") or ""
-            if st:
+            st = video_test_repo.resolve_subtopic(q, subtopics)
+            if st and st != "General":
                 covered_subs.add(st)
 
         # 1. Fill question_type balance first (up to 4 conceptual & 4 applied),
@@ -272,7 +273,7 @@ class VideoTestService:
                     break
                 cands.sort(
                     key=lambda qid: (
-                        0 if ((video_test_repo.get_question(qid) or {}).get("sub_topic") or "") not in covered_subs else 1,
+                        0 if video_test_repo.resolve_subtopic(video_test_repo.get_question(qid), subtopics) not in covered_subs else 1,
                         0
                         if diff_counts[(video_test_repo.get_question(qid) or {}).get("difficulty", "medium")]
                         < quotas.get((video_test_repo.get_question(qid) or {}).get("difficulty", "medium"), 0)
@@ -334,9 +335,15 @@ class VideoTestService:
         phase_id: Optional[str] = None,
     ) -> List[Dict[str, Any]]:
         """List all video tests with student's best/latest/in-progress stats shared per step."""
+        if domain == "startup":
+            return []
         self._ensure_student_loaded(student_id)
-        active_tier = adaptive_routing_service.get_tier(student_id)
-        active_rev = adaptive_routing_service.get_active_revision(student_id)
+        if domain in ("sde", "da", "upsc"):
+            active_tier = adaptive_routing_service.get_tier(student_id, track_id=domain)
+            active_rev = adaptive_routing_service.get_active_revision(student_id, track_id=domain)
+        else:
+            active_tier = "A"
+            active_rev = None
         rev_step = int(active_rev["step_number"]) if active_rev else None
         attempts_by_test: Dict[str, List[Dict[str, Any]]] = defaultdict(list)
         for aid in self._student_attempts.get(student_id, []):
@@ -361,8 +368,8 @@ class VideoTestService:
             # Effective video for display: completed steps keep their submitted tier; upcoming steps use active_tier
             eff_tier = latest_tier if submitted else active_tier
             eff_vid = vid
-            if domain == "sde" and step_num is not None:
-                cand_vid = f"SDE-R{int(step_num):02d}{eff_tier}"
+            if domain in ("sde", "da", "upsc") and step_num is not None:
+                cand_vid = f"{domain.upper()}-R{int(step_num):02d}{eff_tier}"
                 if video_test_repo.get_video(cand_vid):
                     eff_vid = cand_vid
             eff_vmeta = video_test_repo.get_video(eff_vid) or vmeta
@@ -439,6 +446,7 @@ class VideoTestService:
             for m in maps
         ]
         is_pub = bool(test.get("is_published", True))
+        valid_subs = list(test.get("subtopics") or [])
         pool_qids = test.get("question_ids", []) if is_pub else []
         questions_meta = []
         for pos, qid in enumerate(pool_qids, start=1):
@@ -449,7 +457,7 @@ class VideoTestService:
                 "position": pos,
                 "question_id": qid,
                 "difficulty": q.get("difficulty", "medium"),
-                "sub_topic": q.get("sub_topic"),
+                "sub_topic": video_test_repo.resolve_subtopic(q, valid_subs),
                 "concept_ids": q.get("concept_ids", []),
             })
         past_attempts = self.list_attempts_for_video(student_id, video_id)
@@ -509,6 +517,8 @@ class VideoTestService:
     def _serialize_attempt_questions(self, att: Dict[str, Any]) -> List[Dict[str, Any]]:
         """Serialize ordered questions & shuffled options for active attempt (NO answers/explanations)."""
         answers = att.get("answers", {})
+        test = video_test_repo.get_test_by_id(att["test_id"]) or {}
+        valid_subs = list(test.get("subtopics") or [])
         out: List[Dict[str, Any]] = []
         for idx, qid in enumerate(att["question_order"], start=1):
             q = video_test_repo.get_question(qid)
@@ -526,7 +536,7 @@ class VideoTestService:
                 "question_id": qid,
                 "stem": q["stem"],
                 "difficulty": q.get("difficulty", "medium"),
-                "sub_topic": q.get("sub_topic"),
+                "sub_topic": video_test_repo.resolve_subtopic(q, valid_subs),
                 "language_tag": q.get("language_tag") or "agnostic",
                 "concept_ids": q.get("concept_ids", []),
                 "concepts": [
@@ -742,6 +752,8 @@ class VideoTestService:
         att: Dict[str, Any],
     ) -> Tuple[Optional[float], Optional[float], int, int, List[Dict[str, Any]]]:
         """Compute conceptual/applied type scores (None if < MIN_TYPE_QUESTIONS) and per-subtopic breakdown."""
+        test = video_test_repo.get_test_by_id(att["test_id"]) or {}
+        valid_subs = list(test.get("subtopics") or [])
         type_totals: Dict[str, int] = {"conceptual": 0, "applied": 0}
         type_correct: Dict[str, int] = {"conceptual": 0, "applied": 0}
         sub_stats: Dict[str, Dict[str, Any]] = {}
@@ -761,7 +773,7 @@ class VideoTestService:
                 if is_corr is True:
                     type_correct[qt] += 1
 
-            sub = q.get("sub_topic") or "General"
+            sub = video_test_repo.resolve_subtopic(q, valid_subs)
             ss = sub_stats.setdefault(sub, {
                 "sub_topic": sub,
                 "total": 0,
@@ -820,6 +832,14 @@ class VideoTestService:
                     f"Video test {att['video_id']} ({att['attempt_id']}) - "
                     f"{corr_cnt}/{tot_cnt} ({round(skill_pct)}%)"
                 )
+                db_id = persistence.insert_evidence(
+                    student_id=student_id,
+                    skill_id=skill_id,
+                    source_type="topic_test",
+                    score=skill_pct,
+                    tier="strong",
+                    notes=notes,
+                )
                 diagnostic_service.add_evidence(
                     student_id=student_id,
                     skill_id=skill_id,
@@ -827,33 +847,16 @@ class VideoTestService:
                     score=skill_pct,
                     notes=notes,
                     reliability_tier="strong",
+                    evidence_id=f"EV_DB_{db_id}" if db_id else None,
                 )
-                persistence.insert_evidence(
-                    student_id=student_id,
-                    skill_id=skill_id,
-                    source_type="topic_test",
-                    score=skill_pct,
-                    notes=notes,
-                )
-                for st in diagnostic_service.skill_states.get(student_id, []):
-                    if st.skill_id == skill_id:
-                        persistence.upsert_skill_state(
-                            student_id=student_id,
-                            skill_id=st.skill_id,
-                            status=st.status.value,
-                            score=st.score,
-                            confidence=st.confidence,
-                            evidence_count=st.evidence_count,
-                        )
-                        break
 
             plan_service.create_or_update_plan(
                 student_id,
                 trigger="evidence:topic_test",
                 reasons=[f"Video quiz {att['video_id']} submitted ({score_pct:.0f}%)"],
             )
-        except Exception as exc:
-            logger.warning("Non-fatal error feeding video test evidence for %s: %s", student_id, exc)
+        except Exception:
+            logger.exception("Error feeding video test evidence for %s", student_id)
 
     def submit_attempt(
         self,
@@ -972,6 +975,7 @@ class VideoTestService:
             raise AttemptConflictError("Attempt must be submitted before viewing solutions and review")
 
         test = video_test_repo.get_test_by_id(att["test_id"]) or {}
+        valid_subs = list(test.get("subtopics") or [])
         vmeta = video_test_repo.get_video(att["video_id"]) or {}
         breakdown, _ = self._compute_concept_breakdown(att)
 
@@ -1006,7 +1010,7 @@ class VideoTestService:
                 "question_id": qid,
                 "stem": q["stem"],
                 "difficulty": q.get("difficulty", "medium"),
-                "sub_topic": q.get("sub_topic"),
+                "sub_topic": video_test_repo.resolve_subtopic(q, valid_subs),
                 "language_tag": q.get("language_tag") or "agnostic",
                 "status": q_status,
                 "selected_option_id": sel_oid,
@@ -1041,7 +1045,8 @@ class VideoTestService:
             for aid in self._student_attempts.get(student_id, [])
             if aid in self._attempts_by_id
         ]
-        adaptive_state = adaptive_routing_service.get_adaptive_state(student_id, all_student_atts)
+        test_domain = test.get("domain") or "sde"
+        adaptive_state = adaptive_routing_service.get_adaptive_state(student_id, all_student_atts, track_id=test_domain)
         matching_offer = next(
             (o for o in adaptive_state.get("pending_offers", []) if o.get("source_attempt_id") == att["attempt_id"]),
             None,

@@ -9,23 +9,25 @@ This package contains the official source workbooks, transformation pipelines, a
 ```text
 data_analyst/
 ├── data/                                 # Raw source Excel workbooks
-│   ├── Data_Analyst_Roadmap.xlsx         # 9 relational sheets (curriculum, skills, modules, projects, rubrics)
+│   ├── Data_Analyst_Roadmap_with_Playlists.xlsx # 20 steps x 3 tiers (A/B/C) curriculum & playlist URLs
 │   ├── Data_Analytics_Hackathons.xlsx    # 35 curated all-India data hackathons & competitions
 │   └── Data_Analyst_Questions.xlsx       # 47 curated assessment questions across 20 skills
+├── archive/legacy_roadmap/               # Preserved legacy pre-rebuild DA workbook/CSVs
 ├── scripts/                              # Automated Python transformation pipelines
 │   ├── build_da_csvs.py                  # Generates curriculum & portfolio CSV datasets
 │   ├── build_da_events_csvs.py           # Generates events master, eligibility gating & recommendation rules
 │   └── build_da_quiz_csvs.py             # Generates question bank, skills map, related skills, pool & checkpoints
 ├── output/                               # Clean, relational CSV files (UTF-8 with BOM)
 │   ├── 01_da_roadmap_overview.csv        # 5-phase overview roadmap with skills in order and outcomes
-│   ├── 02_phase_modules_resources.csv    # 44 curriculum modules joined with learning resources
-│   ├── 03_skills_catalog.csv             # 20 distinct skills with prerequisite chains and levels
+│   ├── 02_phase_learning_content.csv     # 60 tiered learning playlist rows (20 steps x A/B/C tiers)
+│   ├── 03_skills_catalog.csv             # 20 distinct step skills with prerequisite chains and levels
 │   ├── 04_phase_summary_readiness_checkpoints.csv # Phase completion summaries & readiness checkpoints
 │   ├── 05_projects.csv                   # 3 end-to-end portfolio projects with difficulty, rubrics & dataset links
 │   ├── 06_project_rubric_items.csv       # 12 granular rubric evaluation criteria
 │   ├── 07_pacing_templates.csv           # 3 pacing templates (DA-12, DA-6, DA-3) across 5 phases
 │   ├── 08_milestones.csv                 # 6 sequential career and learning milestones
 │   ├── 09_learning_methods.csv           # 6 evidence-based pedagogical study methods
+│   ├── 10_topic_checkpoints.csv          # 20 step checkpoints aligned with Data_Analyst_Roadmap_with_Playlists.xlsx
 │   ├── 01_events_master.csv              # Unified events catalog (12 Hackathons, 23 Competitions)
 │   ├── 02_phase_eligibility.csv          # Stage-wise unlock gating rules (6 stages: NONE_YET to DA-PH5)
 │   ├── 03_recommendation_rules.csv       # Machine-readable recommendation engine rules (R01–R12)

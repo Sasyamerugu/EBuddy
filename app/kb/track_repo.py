@@ -25,6 +25,8 @@ TRACK_GOALS: Dict[str, str] = {
     "sde": "GOAL_TRACK_SDE",
     "da": "GOAL_TRACK_DA",
     "aiml": "GOAL_TRACK_AIML",
+    "upsc": "GOAL_UPSC_CSE",
+    "startup": "GOAL_STARTUP_FOUNDER",
 }
 GOAL_TRACKS: Dict[str, str] = {v: k for k, v in TRACK_GOALS.items()}
 # The legacy cross-branch goal maps onto the SDE roadmap content.
@@ -34,6 +36,8 @@ TRACK_NAMES = {
     "sde": "Software Development Engineer (SDE)",
     "da": "Data Analyst",
     "aiml": "AI & Machine Learning",
+    "upsc": "UPSC Civil Services (CSE)",
+    "startup": "Startup Founder",
 }
 
 # Design default (NOT from source): average self-study hours per SDE roadmap step.
@@ -79,6 +83,8 @@ class TrackRepo:
         self._load_sde()
         self._load_da()
         self._load_aiml()
+        self._load_upsc()
+        self._load_startup()
 
     # ------------------------------------------------------------------ loading
     def _p(self, *parts: str) -> str:
@@ -205,7 +211,8 @@ class TrackRepo:
         overview = _read(os.path.join(cur, "01_da_roadmap_overview.csv"))
         if not overview:
             return
-        modules = _read(os.path.join(cur, "02_phase_modules_resources.csv"))
+        content = _read(os.path.join(cur, "02_phase_learning_content.csv"))
+        topic_cps = _read(os.path.join(cur, "10_topic_checkpoints.csv"))
         skills = {s["skill_id"]: s for s in _read(os.path.join(cur, "03_skills_catalog.csv"))}
         summary = {s["phase_id"]: s for s in _read(os.path.join(cur, "04_phase_summary_readiness_checkpoints.csv"))}
         projects_raw = _read(os.path.join(cur, "05_projects.csv"))
@@ -216,35 +223,52 @@ class TrackRepo:
             pid = r["phase_id"]
             sm = summary.get(pid, {})
             res, seen = [], set()
-            for m in modules:
-                if m["phase_id"] != pid or not m.get("resource_url") or not m.get("resource_id"):
+            mods, seen_steps = [], set()
+            for c in content:
+                if c["phase_id"] != pid or not c.get("url"):
                     continue
-                if m["resource_id"] in seen:
-                    continue
-                seen.add(m["resource_id"])
-                res.append({
-                    "resource_id": m["resource_id"],
-                    "title": m["resource_title"],
-                    "provider": m.get("resource_provider", ""),
-                    "url": m["resource_url"],
-                    "resource_type": m.get("resource_type", ""),
-                    "topic": m.get("skill_name", ""),
-                    "tier": m.get("resource_role", ""),
-                    "tier_meaning": m.get("resource_scope", ""),
-                    "usage_guidance": m.get("module_title", ""),
-                    "link_verified": False,
-                    "is_free": m.get("is_free", ""),
-                    "est_hours": None,
-                })
-            mods, seen_m = [], set()
-            for m in modules:
-                if m["phase_id"] == pid and m["module_id"] not in seen_m:
-                    seen_m.add(m["module_id"])
-                    mods.append({"module_id": m["module_id"], "title": m["module_title"],
-                                 "skill": m["skill_name"], "objective": m.get("what_to_learn_objective", ""),
-                                 "est_hours": _f(m.get("module_est_hours"))})
-            cps = []
-            if sm.get("checkpoint_text"):
+                step_num = int(_f(c["step_number"]))
+                tier = (c.get("tier") or "A").strip()
+                rid = f"DA-R{step_num:02d}{tier}"
+                if rid not in seen:
+                    seen.add(rid)
+                    res.append({
+                        "resource_id": rid,
+                        "title": c["resource_title"],
+                        "provider": c.get("creator", ""),
+                        "url": c["url"],
+                        "resource_type": "video_playlist",
+                        "topic": c.get("topic_skill", ""),
+                        "step_number": step_num,
+                        "tier": tier,
+                        "tier_meaning": c.get("tier_meaning", ""),
+                        "usage_guidance": c.get("usage_guidance", ""),
+                        "link_verified": c.get("link_verified", "FALSE").upper() == "TRUE",
+                        "is_free": "TRUE",
+                        "est_hours": None,
+                    })
+                if step_num not in seen_steps:
+                    seen_steps.add(step_num)
+                    mods.append({
+                        "module_id": f"DA-S{step_num:02d}",
+                        "title": c.get("topic_skill", ""),
+                        "skill": c.get("topic_skill", ""),
+                        "objective": c.get("what_to_learn", ""),
+                        "est_hours": 0.0,
+                    })
+            phase_hrs = _f(sm.get("total_module_hours")) or round(len(mods) * 15.0, 1)
+            if mods:
+                per_step_hrs = round(phase_hrs / len(mods), 1)
+                for m in mods:
+                    m["est_hours"] = per_step_hrs
+
+            cps = [{
+                "text": c["checkpoint_text"],
+                "type": c.get("checkpoint_type", "STEP_MCQ_QUIZ"),
+                "topic": c.get("topic_skill", ""),
+                "pass_criteria": c.get("passing_criteria_summary", ""),
+            } for c in topic_cps if c["phase_id"] == pid]
+            if not cps and sm.get("checkpoint_text"):
                 cps.append({"text": sm["checkpoint_text"], "type": sm.get("checkpoint_type_derived", ""),
                             "topic": r["phase_name"], "pass_criteria": sm.get("readiness_rule_for_phase_derived", "")})
             projs = []
@@ -262,8 +286,8 @@ class TrackRepo:
                 "phase_id": pid, "order": int(_f(r["phase_order"])), "name": r["phase_name"],
                 "objective": r.get("phase_objective_derived", ""), "outcome": r.get("learner_outcome_derived", ""),
                 "topics": _split(r.get("skills_in_order", "")),
-                "est_hours": _f(sm.get("total_module_hours")) or sum(m["est_hours"] for m in mods),
-                "hours_basis": "source",
+                "est_hours": phase_hrs,
+                "hours_basis": "design_default",
                 "resources": res, "modules": mods, "checkpoints": cps, "projects": projs,
                 "kb_skills": self._skills_for("da", pid),
                 "pass_threshold_pct": _f(sm.get("checkpoint_pass_threshold_pct"), 70.0),
@@ -365,9 +389,159 @@ class TrackRepo:
             "source_id": "TRACK_AIML_KB",
         }
 
+    def _load_upsc(self):
+        cur = self._p("upsc", "output", "curriculum")
+        overview = _read(os.path.join(cur, "01_upsc_roadmap_overview.csv"))
+        if not overview:
+            return
+        content = _read(os.path.join(cur, "02_phase_learning_content.csv"))
+        topic_cps = _read(os.path.join(cur, "10_topic_checkpoints.csv"))
+        summary = {s["phase_id"]: s for s in _read(os.path.join(cur, "04_phase_summary_readiness_checkpoints.csv"))}
+
+        phases = []
+        for r in sorted(overview, key=lambda x: int(_f(x["phase_order"]))):
+            pid = r["phase_id"]
+            sm = summary.get(pid, {})
+            res, seen = [], set()
+            mods, seen_steps = [], set()
+            for c in content:
+                if c["phase_id"] != pid or not c.get("url"):
+                    continue
+                step_num = int(_f(c["step_number"]))
+                tier = (c.get("tier") or "A").strip()
+                rid = f"UPSC-R{step_num:02d}{tier}"
+                if rid not in seen:
+                    seen.add(rid)
+                    res.append({
+                        "resource_id": rid,
+                        "title": c["resource_title"],
+                        "provider": c.get("creator", ""),
+                        "url": c["url"],
+                        "resource_type": "video_playlist",
+                        "topic": c.get("topic_skill", ""),
+                        "step_number": step_num,
+                        "tier": tier,
+                        "tier_meaning": c.get("tier_meaning", ""),
+                        "usage_guidance": c.get("usage_guidance", ""),
+                        "link_verified": c.get("link_verified", "FALSE").upper() == "TRUE",
+                        "is_free": "TRUE",
+                        "est_hours": None,
+                    })
+                if step_num not in seen_steps:
+                    seen_steps.add(step_num)
+                    mods.append({
+                        "module_id": f"UPSC-S{step_num:02d}",
+                        "title": c.get("topic_skill", ""),
+                        "skill": c.get("topic_skill", ""),
+                        "objective": c.get("what_to_learn", ""),
+                        "est_hours": 0.0,
+                    })
+            phase_hrs = _f(r.get("est_hours")) or _f(sm.get("total_module_hours")) or round(len(mods) * 15.0, 1)
+            if mods:
+                per_step_hrs = round(phase_hrs / len(mods), 1)
+                for m in mods:
+                    m["est_hours"] = per_step_hrs
+            cps = [{
+                "text": c["checkpoint_text"],
+                "type": c.get("checkpoint_type", "STEP_MCQ_QUIZ"),
+                "topic": c.get("topic_skill", ""),
+                "pass_criteria": c.get("passing_criteria_summary", ""),
+            } for c in topic_cps if c["phase_id"] == pid]
+            phases.append({
+                "phase_id": pid, "order": int(_f(r["phase_order"])), "name": r["phase_name"],
+                "objective": r.get("objective", ""), "outcome": r.get("outcome", ""),
+                "est_hours": phase_hrs, "hours_basis": r.get("hours_basis", "design_default"),
+                "pass_threshold_pct": _f(sm.get("pass_threshold_pct"), 70.0),
+                "topics": [m["title"] for m in mods],
+                "modules": mods, "resources": res, "checkpoints": cps,
+                "projects": [],
+                "kb_skills": self._skills_for("upsc", pid),
+            })
+        self.tracks["upsc"] = {
+            "track_id": "upsc", "goal_id": TRACK_GOALS["upsc"], "name": TRACK_NAMES["upsc"],
+            "phases": phases, "events": [], "questions": [], "practice_problems": [],
+            "pacing": [], "learning_methods": [], "prerequisites": [],
+            "source_id": "TRACK_UPSC_KB",
+        }
+
+    def _load_startup(self):
+        cur = self._p("startup", "output", "curriculum")
+        overview = _read(os.path.join(cur, "01_startup_roadmap_overview.csv"))
+        if not overview:
+            return
+        content = _read(os.path.join(cur, "02_phase_learning_content.csv"))
+        topic_cps = _read(os.path.join(cur, "10_topic_checkpoints.csv"))
+        summary = {s["phase_id"]: s for s in _read(os.path.join(cur, "04_phase_summary_readiness_checkpoints.csv"))}
+
+        phases = []
+        for r in sorted(overview, key=lambda x: int(_f(x["phase_order"]))):
+            pid = r["phase_id"]
+            sm = summary.get(pid, {})
+            res, seen = [], set()
+            mods, seen_steps = [], set()
+            for c in content:
+                if c["phase_id"] != pid or not c.get("url"):
+                    continue
+                step_num = int(_f(c["step_number"]))
+                tier = (c.get("tier") or "A").strip()
+                rid = f"STARTUP-R{step_num:02d}{tier}"
+                if rid not in seen:
+                    seen.add(rid)
+                    res.append({
+                        "resource_id": rid,
+                        "title": c["resource_title"],
+                        "provider": c.get("creator", ""),
+                        "url": c["url"],
+                        "resource_type": "video_playlist",
+                        "topic": c.get("topic_skill", ""),
+                        "step_number": step_num,
+                        "tier": tier,
+                        "tier_meaning": c.get("tier_meaning", ""),
+                        "usage_guidance": c.get("usage_guidance", ""),
+                        "link_verified": c.get("link_verified", "FALSE").upper() == "TRUE",
+                        "is_free": "TRUE",
+                        "est_hours": None,
+                    })
+                if step_num not in seen_steps:
+                    seen_steps.add(step_num)
+                    mods.append({
+                        "module_id": f"STARTUP-S{step_num:02d}",
+                        "title": c.get("topic_skill", ""),
+                        "skill": c.get("topic_skill", ""),
+                        "objective": c.get("what_to_learn", ""),
+                        "est_hours": 0.0,
+                    })
+            phase_hrs = _f(r.get("est_hours")) or _f(sm.get("total_module_hours")) or round(len(mods) * 15.0, 1)
+            if mods:
+                per_step_hrs = round(phase_hrs / len(mods), 1)
+                for m in mods:
+                    m["est_hours"] = per_step_hrs
+            cps = [{
+                "text": c["checkpoint_text"],
+                "type": c.get("checkpoint_type", "FOUNDER_CHECKPOINT"),
+                "topic": c.get("topic_skill", ""),
+                "pass_criteria": c.get("passing_criteria_summary", ""),
+            } for c in topic_cps if c["phase_id"] == pid]
+            phases.append({
+                "phase_id": pid, "order": int(_f(r["phase_order"])), "name": r["phase_name"],
+                "objective": r.get("objective", ""), "outcome": r.get("outcome", ""),
+                "est_hours": phase_hrs, "hours_basis": r.get("hours_basis", "design_default"),
+                "pass_threshold_pct": _f(sm.get("pass_threshold_pct"), 70.0),
+                "topics": [m["title"] for m in mods],
+                "modules": mods, "resources": res, "checkpoints": cps,
+                "projects": [],
+                "kb_skills": self._skills_for("startup", pid),
+            })
+        self.tracks["startup"] = {
+            "track_id": "startup", "goal_id": TRACK_GOALS["startup"], "name": TRACK_NAMES["startup"],
+            "phases": phases, "events": [], "questions": [], "practice_problems": [],
+            "pacing": [], "learning_methods": [], "prerequisites": [],
+            "source_id": "TRACK_STARTUP_KB",
+        }
+
     # ------------------------------------------------------------------ queries
     def list_tracks(self) -> List[Dict[str, Any]]:
-        return [self.tracks[t] for t in ("sde", "da", "aiml") if t in self.tracks]
+        return [self.tracks[t] for t in ("sde", "da", "aiml", "upsc", "startup") if t in self.tracks]
 
     def get(self, track_id: Optional[str]) -> Optional[Dict[str, Any]]:
         return self.tracks.get((track_id or "").lower())

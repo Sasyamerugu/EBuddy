@@ -1,0 +1,6 @@
+phase_id,total_module_hours,pass_threshold_pct,checkpoint_text
+UPSC-PH1,60.0,70.0,Complete Steps 1-4 and score >= 70% on step MCQ checkpoints.
+UPSC-PH2,60.0,70.0,Complete Steps 5-8 and score >= 70% on step MCQ checkpoints.
+UPSC-PH3,60.0,70.0,Complete Steps 9-12 and score >= 70% on step MCQ checkpoints.
+UPSC-PH4,60.0,70.0,Complete Steps 13-16 and score >= 70% on step MCQ checkpoints.
+UPSC-PH5,60.0,70.0,Complete Steps 17-20 and score >= 70% on step MCQ checkpoints.

@@ -65,8 +65,9 @@ export function renderProgress(container, state) {
       const relevant = cc.goal_relevant_completed.length + cc.goal_relevant_in_progress.length;
       const tierCount = (t) => d.evidence.filter((e) => e.reliability_tier === t).length;
       const adaptive = d.adaptive_state || null;
+      const retMark = Math.round((adaptive && adaptive.thresholds && adaptive.thresholds.return_at_or_above) ?? 60);
       const adaptiveBox = adaptive ? `<div class="card" style="margin-bottom:12px;">
-        <div class="pill-row">${renderAdaptiveTierBadge(adaptive)}${adaptive.tier !== 'A' ? `<span class="chip">Return streak: ${adaptive.streak_count}/${adaptive.streak_target} at 60%+</span>` : '<span class="chip">Default path active</span>'}</div>
+        <div class="pill-row">${renderAdaptiveTierBadge(adaptive)}${adaptive.tier !== 'A' ? `<span class="chip">Return streak: ${adaptive.streak_count}/${adaptive.streak_target} at ${retMark}%+</span>` : '<span class="chip">Default path active</span>'}</div>
         ${adaptive.pending_offer ? renderAdaptiveOfferCard(adaptive.pending_offer) : ''}
         ${adaptive.active_revision ? renderActiveRevisionBanner(adaptive.active_revision) : ''}
       </div>` : '';

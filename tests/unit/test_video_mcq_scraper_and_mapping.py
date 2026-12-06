@@ -97,17 +97,29 @@ def test_classify_concepts_matches_sde_topics():
 def test_generated_sde_seed_files_are_valid_and_complete():
     import json
     from scripts.mcq_cleaner import has_cross_domain_marker
-    from scripts.sde_concepts import CONCEPT_BY_ID, DSA_EXCLUSIONS
+    from scripts.da_concepts import DA_STEP_SUBTOPICS
+    from scripts.map_videos_to_concepts import _resolve_q_subtopic
+    from scripts.sde_concepts import CONCEPT_BY_ID, DSA_EXCLUSIONS, STEP_SUBTOPICS
     from scripts.seed_video_tests import validate_video_test_seed
 
     seed_dir = os.path.join("data", "seed", "video_tests")
     summary = validate_video_test_seed(seed_dir)
     assert summary["valid"] is True, summary["errors"]
     counts = summary["counts"]
-    assert counts["concepts"] == 35
-    assert counts["questions"] >= 450
-    assert counts["mappings"] == 102  # Steps 1..34 x 3 playlists (Step 35 unmapped)
-    assert counts["tests"] == 35  # STEST_SDE_01 .. STEST_SDE_35
+    assert counts["concepts"] == 75  # 35 SDE + 20 DA + 20 UPSC
+    assert counts["questions"] >= 700
+    assert counts["mappings"] == 176  # (SDE 34 + DA 18) x 3 playlists + UPSC 20
+    assert counts["tests"] == 75  # 35 SDE + 20 DA + 20 UPSC
+
+    with open(os.path.join(seed_dir, "concepts.json"), "r", encoding="utf-8") as f:
+        concepts = json.load(f)
+    assert sum(1 for c in concepts if c.get("domain") == "sde") == 35
+    assert sum(1 for c in concepts if c.get("domain") == "da") == 20
+
+    with open(os.path.join(seed_dir, "video_concept_map.json"), "r", encoding="utf-8") as f:
+        mappings = json.load(f)
+    assert sum(1 for m in mappings if str(m.get("video_id", "")).startswith("SDE-")) == 102
+    assert sum(1 for m in mappings if str(m.get("video_id", "")).startswith("DA-")) == 54
 
     with open(os.path.join(seed_dir, "questions.json"), "r", encoding="utf-8") as f:
         qs = json.load(f)
@@ -120,7 +132,12 @@ def test_generated_sde_seed_files_are_valid_and_complete():
         assert q.get("explanation", "").strip()
         assert q.get("source_name", "").strip()
         assert q.get("source_url", "").startswith(("http", "ebuddy://"))
-        assert q.get("licence") in {"MIT", "Apache-2.0", "CC0", "CC BY 4.0", "CC BY 4.0 (Generated)"}
+        if q.get("source_name") == "legacy project data (origin not recorded)":
+            assert q.get("licence") == "origin not recorded"
+        elif q.get("source_name") == "user-provided":
+            assert q.get("licence") == "user-provided"
+        else:
+            assert q.get("licence") in {"MIT", "Apache-2.0", "CC0", "CC BY 4.0", "CC BY 4.0 (Generated)"}
         if q.get("licence") == "MIT":
             assert q.get("copyright_holder", "").strip(), f"Missing copyright_holder on MIT item {q['question_id']}"
         assert os.path.exists(os.path.join(seed_dir, "NOTICE.md"))
@@ -140,23 +157,37 @@ def test_generated_sde_seed_files_are_valid_and_complete():
 
     with open(os.path.join(seed_dir, "video_tests.json"), "r", encoding="utf-8") as f:
         tests = json.load(f)
-    published = [t for t in tests if t.get("is_published")]
-    assert len(published) >= 30  # Strictly min_per_subtopic=2 & pool>=12
-    all_pvids = {v for t in tests for v in (t.get("playlist_video_ids") or [t["video_id"]])}
-    assert len(all_pvids) == 105
-    step35 = next(t for t in tests if t.get("step_number") == 35)
+    sde_tests = [t for t in tests if t.get("domain", "sde") == "sde"]
+    da_tests = [t for t in tests if t.get("domain") == "da"]
+    assert len(sde_tests) == 35 and len(da_tests) == 20
+
+    sde_published = [t for t in sde_tests if t.get("is_published")]
+    assert len(sde_published) >= 30  # Strictly min_per_subtopic=2 & pool>=12
+    assert len({v for t in sde_tests for v in (t.get("playlist_video_ids") or [t["video_id"]])}) == 105
+    step35 = next(t for t in sde_tests if t.get("step_number") == 35)
     assert step35["is_published"] is False
-    step27 = next(t for t in tests if t.get("step_number") == 27)
+    step27 = next(t for t in sde_tests if t.get("step_number") == 27)
     assert step27["test_mode"] == "mixed" and len(step27["question_ids"]) >= 12
-    for t in published:
+    for t in sde_published:
         assert 12 <= len(t["question_ids"]) <= 22
         assert t.get("draw_count") == 10
         if t.get("test_mode") == "step":
             cov = t.get("subtopic_coverage") or {}
             assert cov and all(cnt >= 2 for cnt in cov.values()), f"Sub-topic < 2 Qs in {t['test_id']}: {cov}"
-            from scripts.sde_concepts import STEP_SUBTOPICS
             for qid in t["question_ids"]:
-                assert by_id[qid].get("sub_topic") in STEP_SUBTOPICS[t["step_number"]]
+                assert _resolve_q_subtopic(by_id[qid], STEP_SUBTOPICS[t["step_number"]]) in STEP_SUBTOPICS[t["step_number"]]
+
+    da_published = [t for t in da_tests if t.get("is_published")]
+    assert len(da_published) == 18
+    assert len({v for t in da_tests for v in (t.get("playlist_video_ids") or [t["video_id"]])}) == 60
+    assert all(not t["is_published"] for t in da_tests if t["step_number"] in (19, 20))
+    for t in da_published:
+        assert 12 <= len(t["question_ids"]) <= 22
+        assert t.get("draw_count") == 10
+        cov = t.get("subtopic_coverage") or {}
+        assert cov and all(cnt >= 2 for cnt in cov.values()), f"Sub-topic < 2 Qs in {t['test_id']}: {cov}"
+        for qid in t["question_ids"]:
+            assert _resolve_q_subtopic(by_id[qid], DA_STEP_SUBTOPICS[t["step_number"]]) in DA_STEP_SUBTOPICS[t["step_number"]]
 
 
 def test_publish_gate_rejects_single_question_subtopic(tmp_path):

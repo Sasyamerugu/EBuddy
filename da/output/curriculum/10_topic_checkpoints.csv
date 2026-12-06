@@ -1,0 +1,21 @@
+﻿phase_order,phase_id,step_number,topic_skill,checkpoint_text,checkpoint_type,passing_criteria_summary
+1,DA-PH1,1,Data analyst role & career overview,Write a one-paragraph plan: tools you will learn and 2 target job titles,STEP_MCQ_QUIZ,Write a one-paragraph plan: tools you will learn and 2 target job titles
+1,DA-PH1,2,Excel fundamentals,Build a pivot-table summary and chart from a sample sales dataset,STEP_MCQ_QUIZ,Build a pivot-table summary and chart from a sample sales dataset
+1,DA-PH1,3,Advanced Excel & Power Query,Clean a messy file with Power Query and build a one-page dashboard,STEP_MCQ_QUIZ,Clean a messy file with Power Query and build a one-page dashboard
+1,DA-PH1,4,SQL basics,Answer 20 basic queries on a sample database,STEP_MCQ_QUIZ,Answer 20 basic queries on a sample database
+2,DA-PH2,5,"SQL advanced (joins, window functions, CTEs)",Solve 15 problems using window functions and CTEs,STEP_MCQ_QUIZ,Solve 15 problems using window functions and CTEs
+2,DA-PH2,6,SQL interview-style practice,Solve 40 interview-style SQL problems,STEP_MCQ_QUIZ,Solve 40 interview-style SQL problems
+2,DA-PH2,7,Statistics for analysts,Explain a p-value and a confidence interval in plain words,STEP_MCQ_QUIZ,Explain a p-value and a confidence interval in plain words
+3,DA-PH3,8,Python basics,Write 3 small scripts that read a CSV and summarise it,STEP_MCQ_QUIZ,Write 3 small scripts that read a CSV and summarise it
+3,DA-PH3,9,NumPy,Replace 3 loops with NumPy operations,STEP_MCQ_QUIZ,Replace 3 loops with NumPy operations
+3,DA-PH3,10,Pandas,"Analyse a real CSV: groupby, merge and a pivot table",STEP_MCQ_QUIZ,"Analyse a real CSV: groupby, merge and a pivot table"
+3,DA-PH3,11,Data cleaning & EDA (Python),Clean and explore one messy dataset and write 5 findings,STEP_MCQ_QUIZ,Clean and explore one messy dataset and write 5 findings
+3,DA-PH3,12,Data visualisation in Python (Matplotlib & Seaborn),Produce 6 clear charts for the dataset from the previous step,STEP_MCQ_QUIZ,Produce 6 clear charts for the dataset from the previous step
+4,DA-PH4,13,Power BI basics,Build a 3-page report from a CSV,STEP_MCQ_QUIZ,Build a 3-page report from a CSV
+4,DA-PH4,14,Data modelling & DAX (Power BI),"Create 10 DAX measures, including YTD and previous-year comparison",STEP_MCQ_QUIZ,"Create 10 DAX measures, including YTD and previous-year comparison"
+4,DA-PH4,15,Tableau,Build an interactive dashboard on a public dataset,STEP_MCQ_QUIZ,Build an interactive dashboard on a public dataset
+4,DA-PH4,16,Data storytelling & dashboard design,Redesign one cluttered chart/dashboard and explain the change,STEP_MCQ_QUIZ,Redesign one cluttered chart/dashboard and explain the change
+4,DA-PH4,17,Business metrics & A/B testing,Design an A/B test for a feature and define its success metric,STEP_MCQ_QUIZ,Design an A/B test for a feature and define its success metric
+5,DA-PH5,18,Git & GitHub for portfolio,Publish one analysis with a clear README on GitHub,STEP_MCQ_QUIZ,Publish one analysis with a clear README on GitHub
+5,DA-PH5,19,Portfolio projects,"Publish 3 projects (one SQL, one Python, one dashboard)",MOCK_OR_PROJECT,"Publish 3 projects (one SQL, one Python, one dashboard)"
+5,DA-PH5,20,Interview preparation,Complete 5 mock interviews and rehearse each project in 2 minutes,MOCK_OR_PROJECT,Complete 5 mock interviews and rehearse each project in 2 minutes

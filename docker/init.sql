@@ -1867,15 +1867,18 @@ CREATE TABLE IF NOT EXISTS student.video_test_attempt_answer (
 CREATE INDEX IF NOT EXISTS idx_student_attempt_answer_attempt ON student.video_test_attempt_answer (attempt_id);
 
 CREATE TABLE IF NOT EXISTS student.student_tier (
-    student_id VARCHAR(100) PRIMARY KEY REFERENCES student.student(student_id) ON DELETE CASCADE,
+    student_id VARCHAR(100) NOT NULL REFERENCES student.student(student_id) ON DELETE CASCADE,
+    track_id VARCHAR(20) NOT NULL DEFAULT 'sde' CHECK (track_id IN ('sde', 'da', 'upsc')),
     tier VARCHAR(5) NOT NULL DEFAULT 'A' CHECK (tier IN ('A', 'B', 'C')),
     streak_reset_at TIMESTAMP WITH TIME ZONE,
-    updated_at TIMESTAMP WITH TIME ZONE NOT NULL DEFAULT CURRENT_TIMESTAMP
+    updated_at TIMESTAMP WITH TIME ZONE NOT NULL DEFAULT CURRENT_TIMESTAMP,
+    PRIMARY KEY (student_id, track_id)
 );
 
 CREATE TABLE IF NOT EXISTS student.student_offer (
     offer_id VARCHAR(100) PRIMARY KEY,
     student_id VARCHAR(100) NOT NULL REFERENCES student.student(student_id) ON DELETE CASCADE,
+    track_id VARCHAR(20) NOT NULL DEFAULT 'sde' CHECK (track_id IN ('sde', 'da', 'upsc')),
     kind VARCHAR(20) NOT NULL CHECK (kind IN ('relearn', 'switch', 'return')),
     step_number INT,
     payload JSONB NOT NULL DEFAULT '{}',
@@ -1886,13 +1889,26 @@ CREATE TABLE IF NOT EXISTS student.student_offer (
 );
 
 CREATE INDEX IF NOT EXISTS idx_student_offer_student_status ON student.student_offer (student_id, status);
+CREATE INDEX IF NOT EXISTS idx_student_offer_student_track_status ON student.student_offer (student_id, track_id, status);
 
 CREATE TABLE IF NOT EXISTS student.student_revision (
     student_id VARCHAR(100) NOT NULL REFERENCES student.student(student_id) ON DELETE CASCADE,
+    track_id VARCHAR(20) NOT NULL DEFAULT 'sde' CHECK (track_id IN ('sde', 'da', 'upsc')),
     step_number INT NOT NULL,
     status VARCHAR(20) NOT NULL DEFAULT 'active' CHECK (status IN ('active', 'done')),
     weak_subtopics JSONB NOT NULL DEFAULT '[]',
     source_offer_id VARCHAR(100) REFERENCES student.student_offer(offer_id) ON DELETE SET NULL,
     updated_at TIMESTAMP WITH TIME ZONE NOT NULL DEFAULT CURRENT_TIMESTAMP,
-    PRIMARY KEY (student_id, step_number)
+    PRIMARY KEY (student_id, track_id, step_number)
 );
+
+CREATE TABLE IF NOT EXISTS student.student_resource_done (
+    student_id VARCHAR(100) NOT NULL REFERENCES student.student(student_id) ON DELETE CASCADE,
+    resource_id VARCHAR(100) NOT NULL,
+    track_id VARCHAR(20) NOT NULL,
+    marked_at TIMESTAMP WITH TIME ZONE NOT NULL DEFAULT CURRENT_TIMESTAMP,
+    PRIMARY KEY (student_id, resource_id)
+);
+
+CREATE INDEX IF NOT EXISTS idx_student_resource_done_student_track
+    ON student.student_resource_done (student_id, track_id);

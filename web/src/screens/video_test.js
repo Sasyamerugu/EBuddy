@@ -93,14 +93,20 @@ export function renderVideoTest(container, state, navigate) {
   async function loadCatalog() {
     teardown();
     try {
-      const res = await api.listVideoTests(state.studentId, 'sde');
+      const reqDomain = params.get('domain') || null;
+      const res = await api.listVideoTests(state.studentId, reqDomain);
       const tests = res.tests || [];
+      const activeDomain = res.domain || reqDomain || 'sde';
       root.className = '';
       root.innerHTML = `
         ${pageHeader({
           eyebrow: 'Video-wise MCQ Tests',
-          title: 'SDE Topic Quizzes',
-          subtitle: 'Every SDE video playlist has a reviewable concept-aligned MCQ quiz.',
+          title: activeDomain === 'da' ? 'Data Analyst Topic Quizzes' : (activeDomain === 'upsc' ? 'UPSC Topic Quizzes' : 'SDE Topic Quizzes'),
+          subtitle: activeDomain === 'da'
+            ? 'Every Data Analyst step has a reviewable concept-aligned MCQ quiz.'
+            : (activeDomain === 'upsc'
+              ? 'Every UPSC step has a reviewable topic-aligned MCQ quiz.'
+              : 'Every SDE video playlist has a reviewable concept-aligned MCQ quiz.'),
           actions: '<a class="btn btn-outline" href="#learn">← Back to Learn</a>',
         })}
         ${tests.length ? `<div class="grid-2">${tests.slice(0, 105).map((t) => `
@@ -193,7 +199,7 @@ export function renderVideoTest(container, state, navigate) {
 
             <div class="vt-concept-tags">
               <span class="small muted" style="font-weight:600;">Concepts covered:</span>
-              ${(data.concepts || []).map((c) => `<span class="chip">${esc(c.name)}</span>`).join('') || '<span class="small muted">General SDE</span>'}
+              ${(data.concepts || []).map((c) => `<span class="chip">${esc(c.name)}</span>`).join('') || `<span class="small muted">${data.domain === 'da' ? 'General Data Analyst' : 'General SDE'}</span>`}
             </div>
 
             <div class="vt-start-bar">
@@ -624,10 +630,11 @@ export function renderVideoTest(container, state, navigate) {
     function draw() {
       const filtered = questions.filter((q) => filter === 'all' || q.status === filter);
       const adaptiveState = review.adaptive_state || null;
+      const minTypeQs = (adaptiveState && adaptiveState.thresholds && adaptiveState.thresholds.min_type_questions) || 3;
       const conceptLabel = review.conceptual_pct != null ? `${Math.round(review.conceptual_pct)}%` : 'n/a';
-      const conceptSub = review.conceptual_pct != null ? `${review.conceptual_n || 0} conceptual Qs` : `Fewer than 3 Qs (${review.conceptual_n || 0})`;
+      const conceptSub = review.conceptual_pct != null ? `${review.conceptual_n || 0} conceptual Qs` : `Fewer than ${minTypeQs} Qs (${review.conceptual_n || 0})`;
       const appliedLabel = review.applied_pct != null ? `${Math.round(review.applied_pct)}%` : 'n/a';
-      const appliedSub = review.applied_pct != null ? `${review.applied_n || 0} applied Qs` : `Fewer than 3 Qs (${review.applied_n || 0})`;
+      const appliedSub = review.applied_pct != null ? `${review.applied_n || 0} applied Qs` : `Fewer than ${minTypeQs} Qs (${review.applied_n || 0})`;
       root.innerHTML = `
         ${pageHeader({
           eyebrow: `Test Review · ${esc(review.video_id)}`,
@@ -655,8 +662,7 @@ export function renderVideoTest(container, state, navigate) {
           </div>
           <div class="vt-result-kpis">
             ${stat('Overall', `${Math.round(review.score_percentage)}%`, `${review.correct_count}/${review.total_questions} correct`)}
-            ${stat('Conceptual', esc(conceptLabel), esc(conceptSub))}
-            ${stat('Applied', esc(appliedLabel), esc(appliedSub))}
+            ${(adaptiveState && adaptiveState.is_tiered === false) || review.domain === 'upsc' ? '' : `${stat('Conceptual', esc(conceptLabel), esc(conceptSub))}${stat('Applied', esc(appliedLabel), esc(appliedSub))}`}
           </div>
         </div>
 

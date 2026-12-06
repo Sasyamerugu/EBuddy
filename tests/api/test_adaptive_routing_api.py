@@ -195,6 +195,8 @@ def test_migration_004_down_and_up_idempotent():
         down_sql = f.read()
     with open("migrations/004_adaptive_routing_up.sql", "r", encoding="utf-8") as f:
         up_sql = f.read()
+    with open("migrations/005_track_adaptive_routing_up.sql", "r", encoding="utf-8") as f:
+        up005_sql = f.read()
 
     with psycopg.connect(db_url) as conn:
         with conn.cursor() as cur:
@@ -224,6 +226,7 @@ def test_migration_004_down_and_up_idempotent():
                 """
             )
             assert cur.fetchone()[0] == "question_type"
+            cur.execute(up005_sql)
         conn.commit()
         from scripts.seed_video_tests import load_video_tests
         load_video_tests(conn)

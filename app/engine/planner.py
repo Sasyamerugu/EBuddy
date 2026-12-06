@@ -33,6 +33,7 @@ from app.engine.relevance import CourseRelevanceEngine
 from app.engine.skill_state import reliability_tier_for, TIER_WEIGHTS
 from app.kb.repositories import ResourceRepo
 from app.kb.track_repo import TrackRepo
+from app.config import PULL_FORWARD_DEFAULT_ITEM_HOURS, is_pull_forward_enabled
 
 logger = logging.getLogger(__name__)
 
@@ -1230,18 +1231,21 @@ class Planner(IPlanner):
 
     def _plan_track(self, track, goal, student, items, sem_credits, weekly_cap, state_map, semesters, multi, advisories, gaps, adaptive_state: Optional[Dict[str, Any]] = None) -> Dict[str, Any]:
         tid = track["track_id"]
-        adaptive_tier = ((adaptive_state or {}).get("tier") or "A") if tid == "sde" else "A"
-        adaptive_rev = (adaptive_state or {}).get("active_revision") if tid == "sde" else None
-        completed_steps = (adaptive_state or {}).get("completed_steps") or {} if tid == "sde" else {}
+        is_tiered = tid in ("sde", "da")
+        has_adaptive = tid in ("sde", "da", "upsc")
+        adaptive_tier = ((adaptive_state or {}).get("tier") or "A") if is_tiered else "A"
+        adaptive_rev = (adaptive_state or {}).get("active_revision") if has_adaptive else None
+        completed_steps = (adaptive_state or {}).get("completed_steps") or {} if has_adaptive else {}
         rev_step = int(adaptive_rev["step_number"]) if adaptive_rev and adaptive_rev.get("step_number") is not None else None
         rev_phase_order = None
         if rev_step is not None:
+            prefix = f"{tid.upper()}-R{rev_step:02d}"
             for p_item in track["phases"]:
-                if any(str(r.get("resource_id") or "").startswith(f"SDE-R{rev_step:02d}") for r in p_item.get("resources", [])):
+                if any(str(r.get("resource_id") or "").startswith(prefix) for r in p_item.get("resources", [])):
                     rev_phase_order = p_item["order"]
                     break
             advisories.append(
-                f"Revision active on Step {rev_step}: later SDE steps are On hold until you retake Step {rev_step} or choose Done revising / Move ahead."
+                f"Revision active on Step {rev_step}: later {track['name']} steps are On hold until you retake Step {rev_step} or choose Done revising / Move ahead."
             )
         statuses = self.track_phase_status(track, state_map)
         status_by_id = {s["phase_id"]: s for s in statuses}
@@ -1313,14 +1317,16 @@ class Planner(IPlanner):
             if beyond or not (is_now or not multi):
                 continue
             # Current phase: one starting resource (KB link) and one active-practice item
-            if tid == "sde":
+            if tid in ("sde", "da", "upsc"):
                 # Pick first step in phase that isn't completed yet (falling back to first step), honoring student tier
                 res = None
                 step_groups: Dict[int, List[Dict[str, Any]]] = {}
                 step_order_list: List[int] = []
+                prefix_r = f"{tid.upper()}-R"
                 for r in ph["resources"]:
                     rid = str(r.get("resource_id") or "")
-                    sn = int(rid[5:7]) if len(rid) >= 7 and rid.startswith("SDE-R") and rid[5:7].isdigit() else 0
+                    tail = rid[len(prefix_r):len(prefix_r) + 2] if rid.startswith(prefix_r) else ""
+                    sn = int(tail) if len(tail) == 2 and tail.isdigit() else 0
                     if sn not in step_groups:
                         step_groups[sn] = []
                         step_order_list.append(sn)
@@ -1372,16 +1378,153 @@ class Planner(IPlanner):
                                             prerequisite_for=[], rule_compliance=[])))
                 covered.add(sid)
 
+        # Weekly resource schedule + early-finish pull-forward (derived from current done marks)
+        from app.services.resource_done_service import resource_done_service
+        raw_done = (adaptive_state or {}).get("done_resource_ids")
+        done_set = set(raw_done) if raw_done is not None else resource_done_service.get_done_set(student.student_id, tid)
+        ordered_res: List[Dict[str, Any]] = []
+        for ph in pending:
+            ph_skills = [s["skill_id"] for s in ph.get("kb_skills", [])]
+            if is_tiered:
+                step_groups_w: Dict[int, List[Dict[str, Any]]] = {}
+                step_order_w: List[int] = []
+                prefix_w = f"{tid.upper()}-R"
+                for r in ph.get("resources", []):
+                    rid = str(r.get("resource_id") or "")
+                    tail = rid[len(prefix_w):len(prefix_w) + 2] if rid.startswith(prefix_w) else ""
+                    sn = int(tail) if len(tail) == 2 and tail.isdigit() else 0
+                    if sn not in step_groups_w:
+                        step_groups_w[sn] = []
+                        step_order_w.append(sn)
+                    step_groups_w[sn].append(r)
+                for sn in step_order_w:
+                    cands = step_groups_w[sn]
+                    desired_tier = completed_steps.get(sn) or adaptive_tier
+                    chosen = (
+                        next((r for r in cands if (r.get("tier") or "") == desired_tier), None)
+                        or next((r for r in cands if (r.get("tier") or "") == "A"), None)
+                        or cands[0]
+                    )
+                    ordered_res.append({
+                        "resource_id": chosen["resource_id"], "title": chosen["title"], "url": chosen.get("url"),
+                        "provider": chosen.get("provider"), "topic": chosen.get("topic"), "tier": chosen.get("tier"),
+                        "step_number": sn, "phase_id": ph["phase_id"], "phase_name": ph["name"],
+                        "phase_order": ph["order"], "skills": ph_skills,
+                        "est_hours": float(chosen.get("est_hours") or PULL_FORWARD_DEFAULT_ITEM_HOURS),
+                    })
+            else:
+                for idx_r, r in enumerate(ph.get("resources", []), start=1):
+                    if not r.get("resource_id"):
+                        continue
+                    ordered_res.append({
+                        "resource_id": r["resource_id"], "title": r["title"], "url": r.get("url"),
+                        "provider": r.get("provider"), "topic": r.get("topic"), "tier": r.get("tier"),
+                        "step_number": idx_r, "phase_id": ph["phase_id"], "phase_name": ph["name"],
+                        "phase_order": ph["order"], "skills": ph_skills,
+                        "est_hours": float(r.get("est_hours") or PULL_FORWARD_DEFAULT_ITEM_HOURS),
+                    })
+
+        week_cap = goal_hours(current_sem)
+        base_week1: List[Dict[str, Any]] = []
+        base_hours = 0.0
+        split_idx = 0
+        for item_r in ordered_res:
+            if base_hours + item_r["est_hours"] <= week_cap + 1e-9:
+                base_week1.append(item_r)
+                base_hours += item_r["est_hours"]
+                split_idx += 1
+            else:
+                break
+        rest_items = ordered_res[split_idx:]
+        pf_enabled = is_pull_forward_enabled(tid)
+        blocked_by_revision = (rev_step is not None)
+        week1_finished = bool(base_week1) and all(x["resource_id"] in done_set for x in base_week1)
+
+        pulled_items: List[Dict[str, Any]] = []
+        if pf_enabled and not blocked_by_revision:
+            # Candidate pull-forward prefix within week_cap
+            pf_hrs = 0.0
+            pf_prefix: List[Dict[str, Any]] = []
+            for cand in rest_items:
+                if pf_hrs + cand["est_hours"] <= week_cap + 1e-9:
+                    pf_prefix.append(cand)
+                    pf_hrs += cand["est_hours"]
+                else:
+                    break
+            if week1_finished:
+                pulled_items = pf_prefix
+            else:
+                # Reversibility: items already marked done never move back; unmarked items return to next week
+                pulled_items = [x for x in pf_prefix if x["resource_id"] in done_set]
+
+        pulled_ids_set = {x["resource_id"] for x in pulled_items}
+        next_week_items: List[Dict[str, Any]] = []
+        nw_hrs = 0.0
+        for cand in rest_items:
+            if cand["resource_id"] in pulled_ids_set:
+                continue
+            if nw_hrs + cand["est_hours"] <= week_cap + 1e-9:
+                next_week_items.append(cand)
+                nw_hrs += cand["est_hours"]
+            else:
+                break
+
+        existing_item_ids = {it.item_id for it in items}
+        for px in pulled_items:
+            pf_item_id = f"ITEM_TRACKRES_PF_{px['resource_id']}"
+            if pf_item_id not in existing_item_ids and f"ITEM_TRACKRES_{px['resource_id']}" not in existing_item_ids:
+                items.append(PlanItem(
+                    item_id=pf_item_id, item_type="resource", resource_id=px["resource_id"],
+                    title=px["title"], url=px.get("url"), track_id=tid, track_phase_id=px["phase_id"],
+                    semester_number=current_sem, estimated_hours=px["est_hours"],
+                    phase=f"Track Phase {px['phase_order']}: {px['phase_name']}",
+                    planning_status="current",
+                    reason=StructuredReason(
+                        intent="Pulled forward from next week",
+                        target_skills=px["skills"],
+                        why_this=f"Moved up from next week ({px['phase_name']}) because you finished this week's videos early.",
+                        prerequisite_for=[], rule_compliance=["Within weekly-hours cap; preserves step order"],
+                    ),
+                ))
+                existing_item_ids.add(pf_item_id)
+
+        pulled_hours = round(sum(x["est_hours"] for x in pulled_items), 1)
+        pf_reason = (
+            f"You finished this week's videos early: added {pulled_hours:.1f} h ({len(pulled_items)} item(s)) from next week."
+            if (week1_finished and pulled_items) else None
+        )
+        if pf_reason:
+            advisories.append(pf_reason)
+
+        weekly_plan = {
+            "week_cap_hours": week_cap,
+            "base_hours": round(base_hours, 1),
+            "this_week": (
+                [{**x, "done": x["resource_id"] in done_set, "pulled_forward": False} for x in base_week1]
+                + [{**x, "done": x["resource_id"] in done_set, "pulled_forward": True} for x in pulled_items]
+            ),
+            "next_week": [{**x, "done": x["resource_id"] in done_set, "pulled_forward": False} for x in next_week_items],
+            "pull_forward": {
+                "enabled": pf_enabled,
+                "active": bool(week1_finished and pulled_items),
+                "blocked_by_revision": blocked_by_revision,
+                "pulled_count": len(pulled_items),
+                "pulled_hours": pulled_hours,
+                "pulled_resource_ids": [x["resource_id"] for x in pulled_items],
+                "reason": pf_reason,
+            },
+        }
+
         return {
             "track_id": tid, "track_name": track["name"],
-            "tier": adaptive_tier if tid == "sde" else None,
-            "active_revision": adaptive_rev if tid == "sde" else None,
+            "tier": adaptive_tier if is_tiered else None,
+            "active_revision": adaptive_rev if is_tiered else None,
             "phase_status": [
                 {
                     **s,
                     "adaptive_status": (
-                        "revision" if (tid == "sde" and rev_phase_order is not None and s["order"] == rev_phase_order)
-                        else ("on_hold" if (tid == "sde" and rev_phase_order is not None and s["order"] > rev_phase_order) else None)
+                        "revision" if (has_adaptive and rev_phase_order is not None and s["order"] == rev_phase_order)
+                        else ("on_hold" if (has_adaptive and rev_phase_order is not None and s["order"] > rev_phase_order) else None)
                     ),
                 }
                 for s in statuses
@@ -1393,13 +1536,14 @@ class Planner(IPlanner):
                     "phase_id": s["phase"]["phase_id"], "name": s["phase"]["name"], "est_hours": s["phase"]["est_hours"],
                     "start_semester": s["start"], "end_semester": s["end"], "status": s["status"],
                     "adaptive_status": (
-                        "revision" if (tid == "sde" and rev_phase_order is not None and s["phase"]["order"] == rev_phase_order)
-                        else ("on_hold" if (tid == "sde" and rev_phase_order is not None and s["phase"]["order"] > rev_phase_order) else None)
+                        "revision" if (has_adaptive and rev_phase_order is not None and s["phase"]["order"] == rev_phase_order)
+                        else ("on_hold" if (has_adaptive and rev_phase_order is not None and s["phase"]["order"] > rev_phase_order) else None)
                     ),
                 }
                 for s in schedule
             ],
             "weekly_goal_hours_by_semester": {str(s): goal_hours(s) for s in semesters},
+            "weekly_plan": weekly_plan,
         }
 
     # ======================================================================= persona milestones
