@@ -40,6 +40,10 @@ def get_exams():
 def compare_colleges(req: CompareRequest):
     return mba_journey_engine.colleges(req.category, req.model_dump(exclude={"category"}))
 
+@router.get("/resources")
+def get_resources():
+    return mba_journey_engine.resources()
+
 # -------------------------------------------------------------
 # Request Models
 # -------------------------------------------------------------
