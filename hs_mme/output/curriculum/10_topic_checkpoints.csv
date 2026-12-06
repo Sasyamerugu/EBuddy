@@ -1,0 +1,14 @@
+phase_id,step_number,topic_skill,checkpoint_type,checkpoint_text,passing_criteria_summary
+HS_MME-PH1,1,Crystal structure and defects,STEP_MCQ_QUIZ,"Compute atoms per cell, packing factor and Miller indices.",>= 70% on step MCQ quiz
+HS_MME-PH1,2,Thermodynamics of materials,STEP_MCQ_QUIZ,Use Gibbs energy and Ellingham diagrams to judge reactions.,>= 70% on step MCQ quiz
+HS_MME-PH1,3,Diffusion and kinetics,STEP_MCQ_QUIZ,Use Fick's laws and Arrhenius plots for carburising problems.,>= 70% on step MCQ quiz
+HS_MME-PH2,4,Phase diagrams,STEP_MCQ_QUIZ,Read any binary diagram and apply the lever rule.,>= 70% on step MCQ quiz
+HS_MME-PH2,5,Phase transformations and heat treatment,STEP_MCQ_QUIZ,Predict microstructure for a given heat treatment.,>= 70% on step MCQ quiz
+HS_MME-PH2,6,Mechanical behaviour of materials,STEP_MCQ_QUIZ,Interpret stress-strain curves and fatigue data.,>= 70% on step MCQ quiz
+HS_MME-PH3,7,Ironmaking,STEP_MCQ_QUIZ,Do a blast furnace material and heat balance.,>= 70% on step MCQ quiz
+HS_MME-PH3,8,Steelmaking and refining,STEP_MCQ_QUIZ,Explain each steelmaking route and its slag chemistry.,>= 70% on step MCQ quiz
+HS_MME-PH3,9,Non-ferrous extractive metallurgy,STEP_MCQ_QUIZ,"Draw flowsheets for Al, Cu and Zn extraction.",>= 70% on step MCQ quiz
+HS_MME-PH3,10,Corrosion and degradation,STEP_MCQ_QUIZ,Identify corrosion type and choose a protection method.,>= 70% on step MCQ quiz
+HS_MME-PH4,11,Casting and solidification,STEP_MCQ_QUIZ,Design a riser using Chvorinov's rule.,>= 70% on step MCQ quiz
+HS_MME-PH4,12,Welding metallurgy,STEP_MCQ_QUIZ,Choose preheat and avoid cracking in a steel weld.,>= 70% on step MCQ quiz
+HS_MME-PH4,13,Materials characterisation and testing,STEP_MCQ_QUIZ,Pick the right technique for a given question.,>= 70% on step MCQ quiz

@@ -1,0 +1,5 @@
+phase_id,total_module_hours,pass_threshold_pct,checkpoint_text
+HS_MME-PH1,18.0,70.0,Complete Steps 1-3 and score >= 70% on step MCQ checkpoints.
+HS_MME-PH2,18.0,70.0,Complete Steps 4-6 and score >= 70% on step MCQ checkpoints.
+HS_MME-PH3,24.0,70.0,Complete Steps 7-10 and score >= 70% on step MCQ checkpoints.
+HS_MME-PH4,18.0,70.0,Complete Steps 11-13 and score >= 70% on step MCQ checkpoints.

@@ -1,0 +1,14 @@
+skill_id,step_number,phase_id,skill_name
+HS_MME-S01,1,HS_MME-PH1,Crystal structure and defects
+HS_MME-S02,2,HS_MME-PH1,Thermodynamics of materials
+HS_MME-S03,3,HS_MME-PH1,Diffusion and kinetics
+HS_MME-S04,4,HS_MME-PH2,Phase diagrams
+HS_MME-S05,5,HS_MME-PH2,Phase transformations and heat treatment
+HS_MME-S06,6,HS_MME-PH2,Mechanical behaviour of materials
+HS_MME-S07,7,HS_MME-PH3,Ironmaking
+HS_MME-S08,8,HS_MME-PH3,Steelmaking and refining
+HS_MME-S09,9,HS_MME-PH3,Non-ferrous extractive metallurgy
+HS_MME-S10,10,HS_MME-PH3,Corrosion and degradation
+HS_MME-S11,11,HS_MME-PH4,Casting and solidification
+HS_MME-S12,12,HS_MME-PH4,Welding metallurgy
+HS_MME-S13,13,HS_MME-PH4,Materials characterisation and testing

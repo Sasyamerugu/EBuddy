@@ -1231,8 +1231,8 @@ class Planner(IPlanner):
 
     def _plan_track(self, track, goal, student, items, sem_credits, weekly_cap, state_map, semesters, multi, advisories, gaps, adaptive_state: Optional[Dict[str, Any]] = None) -> Dict[str, Any]:
         tid = track["track_id"]
-        is_tiered = tid in ("sde", "da", "hs_ee")
-        has_adaptive = tid in ("sde", "da", "upsc", "hs_ee")
+        is_tiered = tid in ("sde", "da", "hs_ee", "hs_mme")
+        has_adaptive = tid in ("sde", "da", "upsc", "hs_ee", "hs_mme")
         adaptive_tier = ((adaptive_state or {}).get("tier") or "A") if is_tiered else "A"
         adaptive_rev = (adaptive_state or {}).get("active_revision") if has_adaptive else None
         completed_steps = (adaptive_state or {}).get("completed_steps") or {} if has_adaptive else {}
@@ -1317,7 +1317,7 @@ class Planner(IPlanner):
             if beyond or not (is_now or not multi):
                 continue
             # Current phase: one starting resource (KB link) and one active-practice item
-            if tid in ("sde", "da", "upsc", "hs_ee"):
+            if tid in ("sde", "da", "upsc", "hs_ee", "hs_mme"):
                 # Pick first step in phase that isn't completed yet (falling back to first step), honoring student tier
                 res = None
                 step_groups: Dict[int, List[Dict[str, Any]]] = {}

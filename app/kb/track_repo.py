@@ -28,6 +28,7 @@ TRACK_GOALS: Dict[str, str] = {
     "upsc": "GOAL_UPSC_CSE",
     "startup": "GOAL_STARTUP_FOUNDER",
     "hs_ee": "GOAL_EE_RES_HIGHER_STUDIES",
+    "hs_mme": "GOAL_MM_RES_HIGHER_STUDIES",
 }
 GOAL_TRACKS: Dict[str, str] = {v: k for k, v in TRACK_GOALS.items()}
 # The legacy cross-branch goal maps onto the SDE roadmap content.
@@ -40,6 +41,7 @@ TRACK_NAMES = {
     "upsc": "UPSC Civil Services (CSE)",
     "startup": "Startup Founder",
     "hs_ee": "Higher Studies (Electrical)",
+    "hs_mme": "Higher Studies (Metallurgy)",
 }
 
 # Design default (NOT from source): average self-study hours per SDE roadmap step.
@@ -88,6 +90,7 @@ class TrackRepo:
         self._load_upsc()
         self._load_startup()
         self._load_tiered_excel_track("hs_ee", "HS_EE", "TRACK_HS_EE_KB")
+        self._load_tiered_excel_track("hs_mme", "HS_MME", "TRACK_HS_MME_KB")
 
     # ------------------------------------------------------------------ loading
     def _p(self, *parts: str) -> str:
@@ -619,7 +622,7 @@ class TrackRepo:
 
     # ------------------------------------------------------------------ queries
     def list_tracks(self) -> List[Dict[str, Any]]:
-        return [self.tracks[t] for t in ("sde", "da", "aiml", "upsc", "startup", "hs_ee") if t in self.tracks]
+        return [self.tracks[t] for t in ("sde", "da", "aiml", "upsc", "startup", "hs_ee", "hs_mme") if t in self.tracks]
 
     def get(self, track_id: Optional[str]) -> Optional[Dict[str, Any]]:
         return self.tracks.get((track_id or "").lower())
