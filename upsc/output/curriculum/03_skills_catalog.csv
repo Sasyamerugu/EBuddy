@@ -1,0 +1,21 @@
+skill_id,step_number,phase_id,skill_name
+UPSC-S01,1,UPSC-PH1,"Exam pattern, syllabus & strategy"
+UPSC-S02,2,UPSC-PH1,Ancient India
+UPSC-S03,3,UPSC-PH1,Medieval India
+UPSC-S04,4,UPSC-PH1,Modern India (1757–1947)
+UPSC-S05,5,UPSC-PH2,Art & Culture
+UPSC-S06,6,UPSC-PH2,Polity 1: Constitution basics
+UPSC-S07,7,UPSC-PH2,Polity 2: Union government
+UPSC-S08,8,UPSC-PH2,"Polity 3: States, local government & constitutional bodies"
+UPSC-S09,9,UPSC-PH3,Indian Geography
+UPSC-S10,10,UPSC-PH3,World & Physical Geography
+UPSC-S11,11,UPSC-PH3,Indian Economy 1: Basics
+UPSC-S12,12,UPSC-PH3,"Indian Economy 2: Money, banking & budget"
+UPSC-S13,13,UPSC-PH4,"Indian Economy 3: Agriculture, industry & external sector"
+UPSC-S14,14,UPSC-PH4,Environment & Ecology
+UPSC-S15,15,UPSC-PH4,Science & Technology
+UPSC-S16,16,UPSC-PH4,"Governance, social justice & international relations"
+UPSC-S17,17,UPSC-PH5,"Ethics, Integrity & Aptitude (GS4)"
+UPSC-S18,18,UPSC-PH5,CSAT (Prelims Paper II)
+UPSC-S19,19,UPSC-PH5,International organisations & current affairs linkage
+UPSC-S20,20,UPSC-PH5,Essay & answer writing (Mains)

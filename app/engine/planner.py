@@ -1232,9 +1232,10 @@ class Planner(IPlanner):
     def _plan_track(self, track, goal, student, items, sem_credits, weekly_cap, state_map, semesters, multi, advisories, gaps, adaptive_state: Optional[Dict[str, Any]] = None) -> Dict[str, Any]:
         tid = track["track_id"]
         is_tiered = tid in ("sde", "da")
+        has_adaptive = tid in ("sde", "da", "upsc")
         adaptive_tier = ((adaptive_state or {}).get("tier") or "A") if is_tiered else "A"
-        adaptive_rev = (adaptive_state or {}).get("active_revision") if is_tiered else None
-        completed_steps = (adaptive_state or {}).get("completed_steps") or {} if is_tiered else {}
+        adaptive_rev = (adaptive_state or {}).get("active_revision") if has_adaptive else None
+        completed_steps = (adaptive_state or {}).get("completed_steps") or {} if has_adaptive else {}
         rev_step = int(adaptive_rev["step_number"]) if adaptive_rev and adaptive_rev.get("step_number") is not None else None
         rev_phase_order = None
         if rev_step is not None:
@@ -1316,7 +1317,7 @@ class Planner(IPlanner):
             if beyond or not (is_now or not multi):
                 continue
             # Current phase: one starting resource (KB link) and one active-practice item
-            if tid in ("sde", "da"):
+            if tid in ("sde", "da", "upsc"):
                 # Pick first step in phase that isn't completed yet (falling back to first step), honoring student tier
                 res = None
                 step_groups: Dict[int, List[Dict[str, Any]]] = {}
@@ -1522,8 +1523,8 @@ class Planner(IPlanner):
                 {
                     **s,
                     "adaptive_status": (
-                        "revision" if (is_tiered and rev_phase_order is not None and s["order"] == rev_phase_order)
-                        else ("on_hold" if (is_tiered and rev_phase_order is not None and s["order"] > rev_phase_order) else None)
+                        "revision" if (has_adaptive and rev_phase_order is not None and s["order"] == rev_phase_order)
+                        else ("on_hold" if (has_adaptive and rev_phase_order is not None and s["order"] > rev_phase_order) else None)
                     ),
                 }
                 for s in statuses
@@ -1535,8 +1536,8 @@ class Planner(IPlanner):
                     "phase_id": s["phase"]["phase_id"], "name": s["phase"]["name"], "est_hours": s["phase"]["est_hours"],
                     "start_semester": s["start"], "end_semester": s["end"], "status": s["status"],
                     "adaptive_status": (
-                        "revision" if (is_tiered and rev_phase_order is not None and s["phase"]["order"] == rev_phase_order)
-                        else ("on_hold" if (is_tiered and rev_phase_order is not None and s["phase"]["order"] > rev_phase_order) else None)
+                        "revision" if (has_adaptive and rev_phase_order is not None and s["phase"]["order"] == rev_phase_order)
+                        else ("on_hold" if (has_adaptive and rev_phase_order is not None and s["phase"]["order"] > rev_phase_order) else None)
                     ),
                 }
                 for s in schedule

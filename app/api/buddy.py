@@ -396,9 +396,9 @@ def replan(student_id: str):
 
 
 def _sde_adaptive_context(student_id: str, goal_id: str) -> tuple[Optional[Dict[str, Any]], Dict[int, str]]:
-    """Return (adaptive_state, completed_tiers_by_step) for SDE/DA tiered track students, else (None, {})."""
+    """Return (adaptive_state, completed_tiers_by_step) for adaptive track students, else (None, {})."""
     tid = track_repo.track_id_for_goal(goal_id)
-    if tid not in ("sde", "da"):
+    if tid not in ("sde", "da", "upsc"):
         return None, {}
     atts = video_test_service.get_student_attempts_snapshot(student_id)
     state = adaptive_routing_service.get_adaptive_state(student_id, submitted_attempts=atts, track_id=tid)
@@ -426,7 +426,7 @@ def _select_phase_resources_per_step(
     """
     if not resources:
         return []
-    is_tiered = track_id in ("sde", "da") or any((r.get("tier") or "") in ("A", "B", "C") for r in resources)
+    is_tiered = track_id in ("sde", "da", "upsc") or any((r.get("tier") or "") in ("A", "B", "C") for r in resources)
     if not is_tiered:
         return list(resources[:9])
     completed_map = completed_tiers_by_step or {}
@@ -438,7 +438,7 @@ def _select_phase_resources_per_step(
     order: List[str] = []
     for r in resources:
         rid = str(r.get("resource_id") or "")
-        m = re.match(r"^((?:SDE|DA)-R(\d+))[A-Z]$", rid)
+        m = re.match(r"^((?:SDE|DA|UPSC)-R(\d+))[A-Z]$", rid)
         key = m.group(1) if m else (r.get("topic") or rid or str(len(order)))
         step_num = int(m.group(2)) if m else None
         if key not in groups:
@@ -636,7 +636,7 @@ def learn(student_id: str):
         }
     pkg = persona_registry.for_goal(goal.goal_id)
     persona_block = None
-    if pkg and pkg.spec.persona_id in ("btech_upsc", "student_startup"):
+    if pkg and pkg.spec.persona_id in ("btech_upsc", "student_startup") and not track_block:
         res = _persona_resources(pkg.spec.persona_id)
         persona_block = {
             "persona_id": pkg.spec.persona_id,
