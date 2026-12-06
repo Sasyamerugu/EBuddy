@@ -621,7 +621,7 @@ def learn(student_id: str):
                          "status": next((x["status"] for x in statuses if x["phase_id"] == p["phase_id"]), None),
                          "resources": [dict(r) for r in p["resources"]]}
                         for p in sorted((track_repo.phase(tid, x["phase_id"]) for x in (track_repo.get(tid).get("phases") or [])), key=lambda p: p["order"])],
-            "tier": active_tier if tid in ("sde", "da") else None,
+            "tier": active_tier if tid in ("sde", "da", "hs_ee", "hs_mme") else None,
 
             "adaptive_state": adaptive_state,
             "current_phase": ({"phase_id": ph["phase_id"], "name": ph["name"], "order": ph["order"], "objective": ph["objective"],

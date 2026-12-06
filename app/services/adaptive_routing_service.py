@@ -303,7 +303,7 @@ class AdaptiveRoutingService:
         return {
             "student_id": student_id,
             "track_id": tid,
-            "is_tiered": tid in ("sde", "da"),
+            "is_tiered": tid in ("sde", "da", "hs_ee", "hs_mme"),
             "enabled_offer_kinds": sorted(enabled_offer_kinds_for_track(tid)),
             "tier": tier,
             "tier_label": TIER_LABELS.get(tier, TIER_LABELS["A"]),
@@ -340,7 +340,7 @@ class AdaptiveRoutingService:
                     completed_steps[int(sn)] = t.get("latest_submitted_tier") or "A"
 
         return {
-            "is_tiered": tid in ("sde", "da"),
+            "is_tiered": tid in ("sde", "da", "hs_ee", "hs_mme"),
             "enabled_offer_kinds": sorted(enabled_offer_kinds_for_track(tid)),
             "tier": tier,
             "tier_label": TIER_LABELS.get(tier, TIER_LABELS["A"]),
