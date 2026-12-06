@@ -197,7 +197,7 @@ async def get_student_adaptive_state(
     """Return current track-scoped adaptive routing tier, active revision, pending offers, and streak."""
     try:
         tid = _resolve_track_domain(student_id, track_id)
-        if tid not in ("sde", "da", "upsc"):
+        if tid not in ("sde", "da", "upsc", "hs_ee"):
             return {
                 "student_id": student_id,
                 "track_id": tid,
@@ -228,7 +228,7 @@ async def list_student_offers(
     """List pending and historical track adaptive routing offers for a student."""
     try:
         tid = _resolve_track_domain(student_id, track_id)
-        if tid not in ("sde", "da", "upsc"):
+        if tid not in ("sde", "da", "upsc", "hs_ee"):
             return {"student_id": student_id, "track_id": tid, "offers": [], "pending_offers": []}
         offers = adaptive_routing_service.list_offers(student_id, track_id=tid)
         pending = [o for o in offers if o.get("status") == "pending"]

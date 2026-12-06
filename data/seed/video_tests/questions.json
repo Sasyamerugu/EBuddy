@@ -49098,5 +49098,4485 @@
         "is_correct": false
       }
     ]
+  },
+  {
+    "question_id": "MCQ_HS_EE_01_01",
+    "content_hash": "8d3e00ad234075ed38fe7a2e",
+    "domain": "hs_ee",
+    "stem": "Ohm's law says that, at constant temperature, current through a conductor is",
+    "difficulty": "medium",
+    "sub_topic": "Basic electrical and DC circuits",
+    "question_type": "conceptual",
+    "explanation": "With V = IR, current rises in proportion to voltage for fixed R.",
+    "explanation_generated": false,
+    "generated": false,
+    "source_name": "user-provided",
+    "source_url": "ebuddy://user-provided-hs_ee-quizzes",
+    "licence": "user-provided",
+    "concept_ids": [
+      "CONCEPT_HS_EE_01"
+    ],
+    "options": [
+      {
+        "option_id": "MCQ_HS_EE_01_01__OPT_1",
+        "text": "directly proportional to the voltage across it",
+        "is_correct": true
+      },
+      {
+        "option_id": "MCQ_HS_EE_01_01__OPT_2",
+        "text": "proportional to resistance",
+        "is_correct": false
+      },
+      {
+        "option_id": "MCQ_HS_EE_01_01__OPT_3",
+        "text": "inversely proportional to voltage",
+        "is_correct": false
+      },
+      {
+        "option_id": "MCQ_HS_EE_01_01__OPT_4",
+        "text": "independent of voltage",
+        "is_correct": false
+      }
+    ]
+  },
+  {
+    "question_id": "MCQ_HS_EE_01_02",
+    "content_hash": "be76b88109f131a8203fd7bb",
+    "domain": "hs_ee",
+    "stem": "A 6 ohm and a 3 ohm resistor in parallel are in series with 4 ohm. The total resistance is",
+    "difficulty": "medium",
+    "sub_topic": "Basic electrical and DC circuits",
+    "question_type": "applied",
+    "explanation": "6 in parallel with 3 = 2 ohm, plus 4 ohm in series = 6 ohm.",
+    "explanation_generated": false,
+    "generated": false,
+    "source_name": "user-provided",
+    "source_url": "ebuddy://user-provided-hs_ee-quizzes",
+    "licence": "user-provided",
+    "concept_ids": [
+      "CONCEPT_HS_EE_01"
+    ],
+    "options": [
+      {
+        "option_id": "MCQ_HS_EE_01_02__OPT_1",
+        "text": "13 ohm",
+        "is_correct": false
+      },
+      {
+        "option_id": "MCQ_HS_EE_01_02__OPT_2",
+        "text": "6 ohm",
+        "is_correct": true
+      },
+      {
+        "option_id": "MCQ_HS_EE_01_02__OPT_3",
+        "text": "5 ohm",
+        "is_correct": false
+      },
+      {
+        "option_id": "MCQ_HS_EE_01_02__OPT_4",
+        "text": "9 ohm",
+        "is_correct": false
+      }
+    ]
+  },
+  {
+    "question_id": "MCQ_HS_EE_01_03",
+    "content_hash": "37888789d2395bae4e7a03f0",
+    "domain": "hs_ee",
+    "stem": "Kirchhoff's current law is a statement of conservation of",
+    "difficulty": "medium",
+    "sub_topic": "Basic electrical and DC circuits",
+    "question_type": "conceptual",
+    "explanation": "Charge cannot accumulate at a node, so currents entering equal currents leaving.",
+    "explanation_generated": false,
+    "generated": false,
+    "source_name": "user-provided",
+    "source_url": "ebuddy://user-provided-hs_ee-quizzes",
+    "licence": "user-provided",
+    "concept_ids": [
+      "CONCEPT_HS_EE_01"
+    ],
+    "options": [
+      {
+        "option_id": "MCQ_HS_EE_01_03__OPT_1",
+        "text": "charge",
+        "is_correct": true
+      },
+      {
+        "option_id": "MCQ_HS_EE_01_03__OPT_2",
+        "text": "momentum",
+        "is_correct": false
+      },
+      {
+        "option_id": "MCQ_HS_EE_01_03__OPT_3",
+        "text": "energy",
+        "is_correct": false
+      },
+      {
+        "option_id": "MCQ_HS_EE_01_03__OPT_4",
+        "text": "mass",
+        "is_correct": false
+      }
+    ]
+  },
+  {
+    "question_id": "MCQ_HS_EE_01_04",
+    "content_hash": "08778066fdf378ca002daaec",
+    "domain": "hs_ee",
+    "stem": "A 100 W, 220 V lamp has a hot resistance of about",
+    "difficulty": "medium",
+    "sub_topic": "Basic electrical and DC circuits",
+    "question_type": "applied",
+    "explanation": "R = V^2/P = 220^2/100 = 484 ohm.",
+    "explanation_generated": false,
+    "generated": false,
+    "source_name": "user-provided",
+    "source_url": "ebuddy://user-provided-hs_ee-quizzes",
+    "licence": "user-provided",
+    "concept_ids": [
+      "CONCEPT_HS_EE_01"
+    ],
+    "options": [
+      {
+        "option_id": "MCQ_HS_EE_01_04__OPT_1",
+        "text": "2.2 ohm",
+        "is_correct": false
+      },
+      {
+        "option_id": "MCQ_HS_EE_01_04__OPT_2",
+        "text": "48.4 ohm",
+        "is_correct": false
+      },
+      {
+        "option_id": "MCQ_HS_EE_01_04__OPT_3",
+        "text": "484 ohm",
+        "is_correct": true
+      },
+      {
+        "option_id": "MCQ_HS_EE_01_04__OPT_4",
+        "text": "2200 ohm",
+        "is_correct": false
+      }
+    ]
+  },
+  {
+    "question_id": "MCQ_HS_EE_01_05",
+    "content_hash": "988fb90e8d261b7f8a499a4a",
+    "domain": "hs_ee",
+    "stem": "A 10 V source with 1 ohm internal resistance feeds a 2 ohm load. The terminal voltage is",
+    "difficulty": "medium",
+    "sub_topic": "Basic electrical and DC circuits",
+    "question_type": "applied",
+    "explanation": "I = 10/3 A, so V = I x 2 = 6.67 V.",
+    "explanation_generated": false,
+    "generated": false,
+    "source_name": "user-provided",
+    "source_url": "ebuddy://user-provided-hs_ee-quizzes",
+    "licence": "user-provided",
+    "concept_ids": [
+      "CONCEPT_HS_EE_01"
+    ],
+    "options": [
+      {
+        "option_id": "MCQ_HS_EE_01_05__OPT_1",
+        "text": "5 V",
+        "is_correct": false
+      },
+      {
+        "option_id": "MCQ_HS_EE_01_05__OPT_2",
+        "text": "3.33 V",
+        "is_correct": false
+      },
+      {
+        "option_id": "MCQ_HS_EE_01_05__OPT_3",
+        "text": "6.67 V",
+        "is_correct": true
+      },
+      {
+        "option_id": "MCQ_HS_EE_01_05__OPT_4",
+        "text": "10 V",
+        "is_correct": false
+      }
+    ]
+  },
+  {
+    "question_id": "MCQ_HS_EE_01_06",
+    "content_hash": "51eb292a5fa311fa254069b2",
+    "domain": "hs_ee",
+    "stem": "A 2 kW heater runs for 3 hours. Energy used is",
+    "difficulty": "medium",
+    "sub_topic": "Basic electrical and DC circuits",
+    "question_type": "applied",
+    "explanation": "Energy = power x time = 2 x 3 = 6 kWh.",
+    "explanation_generated": false,
+    "generated": false,
+    "source_name": "user-provided",
+    "source_url": "ebuddy://user-provided-hs_ee-quizzes",
+    "licence": "user-provided",
+    "concept_ids": [
+      "CONCEPT_HS_EE_01"
+    ],
+    "options": [
+      {
+        "option_id": "MCQ_HS_EE_01_06__OPT_1",
+        "text": "12 kWh",
+        "is_correct": false
+      },
+      {
+        "option_id": "MCQ_HS_EE_01_06__OPT_2",
+        "text": "3 kWh",
+        "is_correct": false
+      },
+      {
+        "option_id": "MCQ_HS_EE_01_06__OPT_3",
+        "text": "6 kWh",
+        "is_correct": true
+      },
+      {
+        "option_id": "MCQ_HS_EE_01_06__OPT_4",
+        "text": "1.5 kWh",
+        "is_correct": false
+      }
+    ]
+  },
+  {
+    "question_id": "MCQ_HS_EE_01_07",
+    "content_hash": "2d647f2f73f233d77f689b51",
+    "domain": "hs_ee",
+    "stem": "Kirchhoff's voltage law states that the algebraic sum of voltages around any closed loop is",
+    "difficulty": "medium",
+    "sub_topic": "Basic electrical and DC circuits",
+    "question_type": "conceptual",
+    "explanation": "It follows from conservation of energy around a loop.",
+    "explanation_generated": false,
+    "generated": false,
+    "source_name": "user-provided",
+    "source_url": "ebuddy://user-provided-hs_ee-quizzes",
+    "licence": "user-provided",
+    "concept_ids": [
+      "CONCEPT_HS_EE_01"
+    ],
+    "options": [
+      {
+        "option_id": "MCQ_HS_EE_01_07__OPT_1",
+        "text": "zero",
+        "is_correct": true
+      },
+      {
+        "option_id": "MCQ_HS_EE_01_07__OPT_2",
+        "text": "equal to the source current",
+        "is_correct": false
+      },
+      {
+        "option_id": "MCQ_HS_EE_01_07__OPT_3",
+        "text": "equal to total resistance",
+        "is_correct": false
+      },
+      {
+        "option_id": "MCQ_HS_EE_01_07__OPT_4",
+        "text": "infinite",
+        "is_correct": false
+      }
+    ]
+  },
+  {
+    "question_id": "MCQ_HS_EE_01_08",
+    "content_hash": "6868c44e3d129b19e960331d",
+    "domain": "hs_ee",
+    "stem": "Two equal resistors R are connected first in series and then in parallel. The ratio of series to parallel resistance is",
+    "difficulty": "medium",
+    "sub_topic": "Basic electrical and DC circuits",
+    "question_type": "applied",
+    "explanation": "Series = 2R, parallel = R/2, ratio = 4.",
+    "explanation_generated": false,
+    "generated": false,
+    "source_name": "user-provided",
+    "source_url": "ebuddy://user-provided-hs_ee-quizzes",
+    "licence": "user-provided",
+    "concept_ids": [
+      "CONCEPT_HS_EE_01"
+    ],
+    "options": [
+      {
+        "option_id": "MCQ_HS_EE_01_08__OPT_1",
+        "text": "2",
+        "is_correct": false
+      },
+      {
+        "option_id": "MCQ_HS_EE_01_08__OPT_2",
+        "text": "0.25",
+        "is_correct": false
+      },
+      {
+        "option_id": "MCQ_HS_EE_01_08__OPT_3",
+        "text": "4",
+        "is_correct": true
+      },
+      {
+        "option_id": "MCQ_HS_EE_01_08__OPT_4",
+        "text": "1",
+        "is_correct": false
+      }
+    ]
+  },
+  {
+    "question_id": "MCQ_HS_EE_02_01",
+    "content_hash": "eefe71069d5bb97415adac49",
+    "domain": "hs_ee",
+    "stem": "A sinusoidal voltage has a peak of 311 V. Its RMS value is about",
+    "difficulty": "medium",
+    "sub_topic": "AC circuits and three-phase systems",
+    "question_type": "applied",
+    "explanation": "RMS = peak / sqrt(2) = 311/1.414 = 220 V.",
+    "explanation_generated": false,
+    "generated": false,
+    "source_name": "user-provided",
+    "source_url": "ebuddy://user-provided-hs_ee-quizzes",
+    "licence": "user-provided",
+    "concept_ids": [
+      "CONCEPT_HS_EE_02"
+    ],
+    "options": [
+      {
+        "option_id": "MCQ_HS_EE_02_01__OPT_1",
+        "text": "220 V",
+        "is_correct": true
+      },
+      {
+        "option_id": "MCQ_HS_EE_02_01__OPT_2",
+        "text": "311 V",
+        "is_correct": false
+      },
+      {
+        "option_id": "MCQ_HS_EE_02_01__OPT_3",
+        "text": "155 V",
+        "is_correct": false
+      },
+      {
+        "option_id": "MCQ_HS_EE_02_01__OPT_4",
+        "text": "440 V",
+        "is_correct": false
+      }
+    ]
+  },
+  {
+    "question_id": "MCQ_HS_EE_02_02",
+    "content_hash": "6f55e9086d5ee9797e4f91b9",
+    "domain": "hs_ee",
+    "stem": "In a purely inductive circuit the current",
+    "difficulty": "medium",
+    "sub_topic": "AC circuits and three-phase systems",
+    "question_type": "conceptual",
+    "explanation": "Inductor voltage leads current by 90 degrees (ELI the ICE man).",
+    "explanation_generated": false,
+    "generated": false,
+    "source_name": "user-provided",
+    "source_url": "ebuddy://user-provided-hs_ee-quizzes",
+    "licence": "user-provided",
+    "concept_ids": [
+      "CONCEPT_HS_EE_02"
+    ],
+    "options": [
+      {
+        "option_id": "MCQ_HS_EE_02_02__OPT_1",
+        "text": "leads the voltage by 90 degrees",
+        "is_correct": false
+      },
+      {
+        "option_id": "MCQ_HS_EE_02_02__OPT_2",
+        "text": "lags the voltage by 90 degrees",
+        "is_correct": true
+      },
+      {
+        "option_id": "MCQ_HS_EE_02_02__OPT_3",
+        "text": "lags by 45 degrees",
+        "is_correct": false
+      },
+      {
+        "option_id": "MCQ_HS_EE_02_02__OPT_4",
+        "text": "is in phase with the voltage",
+        "is_correct": false
+      }
+    ]
+  },
+  {
+    "question_id": "MCQ_HS_EE_02_03",
+    "content_hash": "a2029ee0dd36bddbfb5db47f",
+    "domain": "hs_ee",
+    "stem": "An RL series circuit has R = 3 ohm and XL = 4 ohm. The power factor is",
+    "difficulty": "medium",
+    "sub_topic": "AC circuits and three-phase systems",
+    "question_type": "applied",
+    "explanation": "Z = 5 ohm, pf = R/Z = 0.6 lagging.",
+    "explanation_generated": false,
+    "generated": false,
+    "source_name": "user-provided",
+    "source_url": "ebuddy://user-provided-hs_ee-quizzes",
+    "licence": "user-provided",
+    "concept_ids": [
+      "CONCEPT_HS_EE_02"
+    ],
+    "options": [
+      {
+        "option_id": "MCQ_HS_EE_02_03__OPT_1",
+        "text": "0.75",
+        "is_correct": false
+      },
+      {
+        "option_id": "MCQ_HS_EE_02_03__OPT_2",
+        "text": "0.8",
+        "is_correct": false
+      },
+      {
+        "option_id": "MCQ_HS_EE_02_03__OPT_3",
+        "text": "1.0",
+        "is_correct": false
+      },
+      {
+        "option_id": "MCQ_HS_EE_02_03__OPT_4",
+        "text": "0.6",
+        "is_correct": true
+      }
+    ]
+  },
+  {
+    "question_id": "MCQ_HS_EE_02_04",
+    "content_hash": "b7776f0b8941b746706ddbca",
+    "domain": "hs_ee",
+    "stem": "The unit of reactive power is",
+    "difficulty": "medium",
+    "sub_topic": "AC circuits and three-phase systems",
+    "question_type": "conceptual",
+    "explanation": "Real power is in W, apparent power in VA, reactive power in VAR.",
+    "explanation_generated": false,
+    "generated": false,
+    "source_name": "user-provided",
+    "source_url": "ebuddy://user-provided-hs_ee-quizzes",
+    "licence": "user-provided",
+    "concept_ids": [
+      "CONCEPT_HS_EE_02"
+    ],
+    "options": [
+      {
+        "option_id": "MCQ_HS_EE_02_04__OPT_1",
+        "text": "VAR",
+        "is_correct": true
+      },
+      {
+        "option_id": "MCQ_HS_EE_02_04__OPT_2",
+        "text": "W",
+        "is_correct": false
+      },
+      {
+        "option_id": "MCQ_HS_EE_02_04__OPT_3",
+        "text": "VA",
+        "is_correct": false
+      },
+      {
+        "option_id": "MCQ_HS_EE_02_04__OPT_4",
+        "text": "J",
+        "is_correct": false
+      }
+    ]
+  },
+  {
+    "question_id": "MCQ_HS_EE_02_05",
+    "content_hash": "6fdf39ad51fab77df3c87267",
+    "domain": "hs_ee",
+    "stem": "In a balanced star connection the line voltage equals",
+    "difficulty": "medium",
+    "sub_topic": "AC circuits and three-phase systems",
+    "question_type": "conceptual",
+    "explanation": "In star, VL = sqrt(3) Vph and IL = Iph.",
+    "explanation_generated": false,
+    "generated": false,
+    "source_name": "user-provided",
+    "source_url": "ebuddy://user-provided-hs_ee-quizzes",
+    "licence": "user-provided",
+    "concept_ids": [
+      "CONCEPT_HS_EE_02"
+    ],
+    "options": [
+      {
+        "option_id": "MCQ_HS_EE_02_05__OPT_1",
+        "text": "3 times the phase voltage",
+        "is_correct": false
+      },
+      {
+        "option_id": "MCQ_HS_EE_02_05__OPT_2",
+        "text": "sqrt(3) times the phase voltage",
+        "is_correct": true
+      },
+      {
+        "option_id": "MCQ_HS_EE_02_05__OPT_3",
+        "text": "phase voltage / sqrt(3)",
+        "is_correct": false
+      },
+      {
+        "option_id": "MCQ_HS_EE_02_05__OPT_4",
+        "text": "the phase voltage",
+        "is_correct": false
+      }
+    ]
+  },
+  {
+    "question_id": "MCQ_HS_EE_02_06",
+    "content_hash": "02f38c955ed8a734acab7739",
+    "domain": "hs_ee",
+    "stem": "A series RLC circuit has L = 1 mH and C = 1 uF. The resonant frequency is about",
+    "difficulty": "medium",
+    "sub_topic": "AC circuits and three-phase systems",
+    "question_type": "applied",
+    "explanation": "f = 1/(2 pi sqrt(LC)) = 1/(2 pi x 3.16e-5) = 5.03 kHz.",
+    "explanation_generated": false,
+    "generated": false,
+    "source_name": "user-provided",
+    "source_url": "ebuddy://user-provided-hs_ee-quizzes",
+    "licence": "user-provided",
+    "concept_ids": [
+      "CONCEPT_HS_EE_02"
+    ],
+    "options": [
+      {
+        "option_id": "MCQ_HS_EE_02_06__OPT_1",
+        "text": "1.59 kHz",
+        "is_correct": false
+      },
+      {
+        "option_id": "MCQ_HS_EE_02_06__OPT_2",
+        "text": "5.03 kHz",
+        "is_correct": true
+      },
+      {
+        "option_id": "MCQ_HS_EE_02_06__OPT_3",
+        "text": "159 Hz",
+        "is_correct": false
+      },
+      {
+        "option_id": "MCQ_HS_EE_02_06__OPT_4",
+        "text": "50.3 kHz",
+        "is_correct": false
+      }
+    ]
+  },
+  {
+    "question_id": "MCQ_HS_EE_02_07",
+    "content_hash": "103fa55a77d25f15e5203757",
+    "domain": "hs_ee",
+    "stem": "A balanced three-phase load has 400 V line voltage, 10 A line current and pf 0.8. Real power is about",
+    "difficulty": "medium",
+    "sub_topic": "AC circuits and three-phase systems",
+    "question_type": "applied",
+    "explanation": "P = sqrt(3) x 400 x 10 x 0.8 = 5543 W.",
+    "explanation_generated": false,
+    "generated": false,
+    "source_name": "user-provided",
+    "source_url": "ebuddy://user-provided-hs_ee-quizzes",
+    "licence": "user-provided",
+    "concept_ids": [
+      "CONCEPT_HS_EE_02"
+    ],
+    "options": [
+      {
+        "option_id": "MCQ_HS_EE_02_07__OPT_1",
+        "text": "6.93 kW",
+        "is_correct": false
+      },
+      {
+        "option_id": "MCQ_HS_EE_02_07__OPT_2",
+        "text": "5.54 kW",
+        "is_correct": true
+      },
+      {
+        "option_id": "MCQ_HS_EE_02_07__OPT_3",
+        "text": "9.6 kW",
+        "is_correct": false
+      },
+      {
+        "option_id": "MCQ_HS_EE_02_07__OPT_4",
+        "text": "3.2 kW",
+        "is_correct": false
+      }
+    ]
+  },
+  {
+    "question_id": "MCQ_HS_EE_02_08",
+    "content_hash": "e6d61b90a3f67c15485fc8ae",
+    "domain": "hs_ee",
+    "stem": "At series resonance the circuit impedance is",
+    "difficulty": "medium",
+    "sub_topic": "AC circuits and three-phase systems",
+    "question_type": "conceptual",
+    "explanation": "XL and XC cancel, leaving only R.",
+    "explanation_generated": false,
+    "generated": false,
+    "source_name": "user-provided",
+    "source_url": "ebuddy://user-provided-hs_ee-quizzes",
+    "licence": "user-provided",
+    "concept_ids": [
+      "CONCEPT_HS_EE_02"
+    ],
+    "options": [
+      {
+        "option_id": "MCQ_HS_EE_02_08__OPT_1",
+        "text": "maximum",
+        "is_correct": false
+      },
+      {
+        "option_id": "MCQ_HS_EE_02_08__OPT_2",
+        "text": "minimum and equal to R",
+        "is_correct": true
+      },
+      {
+        "option_id": "MCQ_HS_EE_02_08__OPT_3",
+        "text": "zero",
+        "is_correct": false
+      },
+      {
+        "option_id": "MCQ_HS_EE_02_08__OPT_4",
+        "text": "infinite",
+        "is_correct": false
+      }
+    ]
+  },
+  {
+    "question_id": "MCQ_HS_EE_03_01",
+    "content_hash": "3d2cd70b51bd0c62ac26bf85",
+    "domain": "hs_ee",
+    "stem": "A Thevenin equivalent circuit consists of",
+    "difficulty": "medium",
+    "sub_topic": "Network theory and theorems",
+    "question_type": "conceptual",
+    "explanation": "Thevenin is Vth in series with Rth; Norton is the parallel current-source form.",
+    "explanation_generated": false,
+    "generated": false,
+    "source_name": "user-provided",
+    "source_url": "ebuddy://user-provided-hs_ee-quizzes",
+    "licence": "user-provided",
+    "concept_ids": [
+      "CONCEPT_HS_EE_03"
+    ],
+    "options": [
+      {
+        "option_id": "MCQ_HS_EE_03_01__OPT_1",
+        "text": "two voltage sources",
+        "is_correct": false
+      },
+      {
+        "option_id": "MCQ_HS_EE_03_01__OPT_2",
+        "text": "a current source in parallel with a resistance",
+        "is_correct": false
+      },
+      {
+        "option_id": "MCQ_HS_EE_03_01__OPT_3",
+        "text": "a voltage source in series with a resistance",
+        "is_correct": true
+      },
+      {
+        "option_id": "MCQ_HS_EE_03_01__OPT_4",
+        "text": "a capacitor and a source",
+        "is_correct": false
+      }
+    ]
+  },
+  {
+    "question_id": "MCQ_HS_EE_03_02",
+    "content_hash": "519ab7e83e7c9dd1d5541055",
+    "domain": "hs_ee",
+    "stem": "Maximum power is delivered to a load when the load resistance equals",
+    "difficulty": "medium",
+    "sub_topic": "Network theory and theorems",
+    "question_type": "conceptual",
+    "explanation": "This is the maximum power transfer theorem.",
+    "explanation_generated": false,
+    "generated": false,
+    "source_name": "user-provided",
+    "source_url": "ebuddy://user-provided-hs_ee-quizzes",
+    "licence": "user-provided",
+    "concept_ids": [
+      "CONCEPT_HS_EE_03"
+    ],
+    "options": [
+      {
+        "option_id": "MCQ_HS_EE_03_02__OPT_1",
+        "text": "half the Thevenin resistance",
+        "is_correct": false
+      },
+      {
+        "option_id": "MCQ_HS_EE_03_02__OPT_2",
+        "text": "the Thevenin resistance of the source",
+        "is_correct": true
+      },
+      {
+        "option_id": "MCQ_HS_EE_03_02__OPT_3",
+        "text": "zero",
+        "is_correct": false
+      },
+      {
+        "option_id": "MCQ_HS_EE_03_02__OPT_4",
+        "text": "infinity",
+        "is_correct": false
+      }
+    ]
+  },
+  {
+    "question_id": "MCQ_HS_EE_03_03",
+    "content_hash": "8c86f398ca895d9d37e0cf01",
+    "domain": "hs_ee",
+    "stem": "A source has Vth = 12 V and Rth = 4 ohm. The maximum power to a load is",
+    "difficulty": "medium",
+    "sub_topic": "Network theory and theorems",
+    "question_type": "applied",
+    "explanation": "Pmax = Vth^2/(4 Rth) = 144/16 = 9 W.",
+    "explanation_generated": false,
+    "generated": false,
+    "source_name": "user-provided",
+    "source_url": "ebuddy://user-provided-hs_ee-quizzes",
+    "licence": "user-provided",
+    "concept_ids": [
+      "CONCEPT_HS_EE_03"
+    ],
+    "options": [
+      {
+        "option_id": "MCQ_HS_EE_03_03__OPT_1",
+        "text": "36 W",
+        "is_correct": false
+      },
+      {
+        "option_id": "MCQ_HS_EE_03_03__OPT_2",
+        "text": "9 W",
+        "is_correct": true
+      },
+      {
+        "option_id": "MCQ_HS_EE_03_03__OPT_3",
+        "text": "6 W",
+        "is_correct": false
+      },
+      {
+        "option_id": "MCQ_HS_EE_03_03__OPT_4",
+        "text": "18 W",
+        "is_correct": false
+      }
+    ]
+  },
+  {
+    "question_id": "MCQ_HS_EE_03_04",
+    "content_hash": "466737912cbaf300d3d3fe21",
+    "domain": "hs_ee",
+    "stem": "The superposition theorem is valid only for",
+    "difficulty": "medium",
+    "sub_topic": "Network theory and theorems",
+    "question_type": "conceptual",
+    "explanation": "Superposition relies on linearity; power is not linear in sources.",
+    "explanation_generated": false,
+    "generated": false,
+    "source_name": "user-provided",
+    "source_url": "ebuddy://user-provided-hs_ee-quizzes",
+    "licence": "user-provided",
+    "concept_ids": [
+      "CONCEPT_HS_EE_03"
+    ],
+    "options": [
+      {
+        "option_id": "MCQ_HS_EE_03_04__OPT_1",
+        "text": "all circuits",
+        "is_correct": false
+      },
+      {
+        "option_id": "MCQ_HS_EE_03_04__OPT_2",
+        "text": "nonlinear circuits",
+        "is_correct": false
+      },
+      {
+        "option_id": "MCQ_HS_EE_03_04__OPT_3",
+        "text": "power calculations",
+        "is_correct": false
+      },
+      {
+        "option_id": "MCQ_HS_EE_03_04__OPT_4",
+        "text": "linear circuits",
+        "is_correct": true
+      }
+    ]
+  },
+  {
+    "question_id": "MCQ_HS_EE_03_05",
+    "content_hash": "9de317ab4760e408350845b3",
+    "domain": "hs_ee",
+    "stem": "A Thevenin source of 10 V with Rth = 5 ohm has a Norton current of",
+    "difficulty": "medium",
+    "sub_topic": "Network theory and theorems",
+    "question_type": "applied",
+    "explanation": "IN = Vth/Rth = 10/5 = 2 A.",
+    "explanation_generated": false,
+    "generated": false,
+    "source_name": "user-provided",
+    "source_url": "ebuddy://user-provided-hs_ee-quizzes",
+    "licence": "user-provided",
+    "concept_ids": [
+      "CONCEPT_HS_EE_03"
+    ],
+    "options": [
+      {
+        "option_id": "MCQ_HS_EE_03_05__OPT_1",
+        "text": "0.5 A",
+        "is_correct": false
+      },
+      {
+        "option_id": "MCQ_HS_EE_03_05__OPT_2",
+        "text": "50 A",
+        "is_correct": false
+      },
+      {
+        "option_id": "MCQ_HS_EE_03_05__OPT_3",
+        "text": "5 A",
+        "is_correct": false
+      },
+      {
+        "option_id": "MCQ_HS_EE_03_05__OPT_4",
+        "text": "2 A",
+        "is_correct": true
+      }
+    ]
+  },
+  {
+    "question_id": "MCQ_HS_EE_03_06",
+    "content_hash": "2266fe5aad733cbb437abee0",
+    "domain": "hs_ee",
+    "stem": "When using superposition, a voltage source not being considered is replaced by",
+    "difficulty": "medium",
+    "sub_topic": "Network theory and theorems",
+    "question_type": "conceptual",
+    "explanation": "Ideal voltage sources become shorts and current sources become opens.",
+    "explanation_generated": false,
+    "generated": false,
+    "source_name": "user-provided",
+    "source_url": "ebuddy://user-provided-hs_ee-quizzes",
+    "licence": "user-provided",
+    "concept_ids": [
+      "CONCEPT_HS_EE_03"
+    ],
+    "options": [
+      {
+        "option_id": "MCQ_HS_EE_03_06__OPT_1",
+        "text": "left unchanged",
+        "is_correct": false
+      },
+      {
+        "option_id": "MCQ_HS_EE_03_06__OPT_2",
+        "text": "a short circuit",
+        "is_correct": true
+      },
+      {
+        "option_id": "MCQ_HS_EE_03_06__OPT_3",
+        "text": "double its value",
+        "is_correct": false
+      },
+      {
+        "option_id": "MCQ_HS_EE_03_06__OPT_4",
+        "text": "an open circuit",
+        "is_correct": false
+      }
+    ]
+  },
+  {
+    "question_id": "MCQ_HS_EE_03_07",
+    "content_hash": "19dd93e54dd6b1782b636c60",
+    "domain": "hs_ee",
+    "stem": "An RC circuit with R = 1 kohm and C = 1 uF has a time constant of",
+    "difficulty": "medium",
+    "sub_topic": "Network theory and theorems",
+    "question_type": "applied",
+    "explanation": "tau = RC = 1000 x 1e-6 = 1e-3 s.",
+    "explanation_generated": false,
+    "generated": false,
+    "source_name": "user-provided",
+    "source_url": "ebuddy://user-provided-hs_ee-quizzes",
+    "licence": "user-provided",
+    "concept_ids": [
+      "CONCEPT_HS_EE_03"
+    ],
+    "options": [
+      {
+        "option_id": "MCQ_HS_EE_03_07__OPT_1",
+        "text": "1 ms",
+        "is_correct": true
+      },
+      {
+        "option_id": "MCQ_HS_EE_03_07__OPT_2",
+        "text": "1 us",
+        "is_correct": false
+      },
+      {
+        "option_id": "MCQ_HS_EE_03_07__OPT_3",
+        "text": "1000 s",
+        "is_correct": false
+      },
+      {
+        "option_id": "MCQ_HS_EE_03_07__OPT_4",
+        "text": "1 s",
+        "is_correct": false
+      }
+    ]
+  },
+  {
+    "question_id": "MCQ_HS_EE_03_08",
+    "content_hash": "71ec2efcc660d38d19258ae5",
+    "domain": "hs_ee",
+    "stem": "At t = 0+ in an RL circuit with zero initial current, a DC step is applied. The inductor behaves like",
+    "difficulty": "medium",
+    "sub_topic": "Network theory and theorems",
+    "question_type": "conceptual",
+    "explanation": "Inductor current cannot change instantly, so it initially carries no current.",
+    "explanation_generated": false,
+    "generated": false,
+    "source_name": "user-provided",
+    "source_url": "ebuddy://user-provided-hs_ee-quizzes",
+    "licence": "user-provided",
+    "concept_ids": [
+      "CONCEPT_HS_EE_03"
+    ],
+    "options": [
+      {
+        "option_id": "MCQ_HS_EE_03_08__OPT_1",
+        "text": "an open circuit",
+        "is_correct": true
+      },
+      {
+        "option_id": "MCQ_HS_EE_03_08__OPT_2",
+        "text": "a short circuit",
+        "is_correct": false
+      },
+      {
+        "option_id": "MCQ_HS_EE_03_08__OPT_3",
+        "text": "a resistor",
+        "is_correct": false
+      },
+      {
+        "option_id": "MCQ_HS_EE_03_08__OPT_4",
+        "text": "a capacitor",
+        "is_correct": false
+      }
+    ]
+  },
+  {
+    "question_id": "MCQ_HS_EE_04_01",
+    "content_hash": "659f2eb6c27f21e178dcc305",
+    "domain": "hs_ee",
+    "stem": "Gauss's law relates the electric flux through a closed surface to",
+    "difficulty": "medium",
+    "sub_topic": "Electromagnetic fields",
+    "question_type": "conceptual",
+    "explanation": "Flux = Q_enclosed / epsilon0.",
+    "explanation_generated": false,
+    "generated": false,
+    "source_name": "user-provided",
+    "source_url": "ebuddy://user-provided-hs_ee-quizzes",
+    "licence": "user-provided",
+    "concept_ids": [
+      "CONCEPT_HS_EE_04"
+    ],
+    "options": [
+      {
+        "option_id": "MCQ_HS_EE_04_01__OPT_1",
+        "text": "the enclosed charge",
+        "is_correct": true
+      },
+      {
+        "option_id": "MCQ_HS_EE_04_01__OPT_2",
+        "text": "the current",
+        "is_correct": false
+      },
+      {
+        "option_id": "MCQ_HS_EE_04_01__OPT_3",
+        "text": "the magnetic flux",
+        "is_correct": false
+      },
+      {
+        "option_id": "MCQ_HS_EE_04_01__OPT_4",
+        "text": "the external charge",
+        "is_correct": false
+      }
+    ]
+  },
+  {
+    "question_id": "MCQ_HS_EE_04_02",
+    "content_hash": "e87dc33cac82554c0ea619c0",
+    "domain": "hs_ee",
+    "stem": "The SI unit of electric field is",
+    "difficulty": "medium",
+    "sub_topic": "Electromagnetic fields",
+    "question_type": "conceptual",
+    "explanation": "Field is force per unit charge, equivalently volts per metre.",
+    "explanation_generated": false,
+    "generated": false,
+    "source_name": "user-provided",
+    "source_url": "ebuddy://user-provided-hs_ee-quizzes",
+    "licence": "user-provided",
+    "concept_ids": [
+      "CONCEPT_HS_EE_04"
+    ],
+    "options": [
+      {
+        "option_id": "MCQ_HS_EE_04_02__OPT_1",
+        "text": "T",
+        "is_correct": false
+      },
+      {
+        "option_id": "MCQ_HS_EE_04_02__OPT_2",
+        "text": "V/m",
+        "is_correct": true
+      },
+      {
+        "option_id": "MCQ_HS_EE_04_02__OPT_3",
+        "text": "F/m",
+        "is_correct": false
+      },
+      {
+        "option_id": "MCQ_HS_EE_04_02__OPT_4",
+        "text": "A/m",
+        "is_correct": false
+      }
+    ]
+  },
+  {
+    "question_id": "MCQ_HS_EE_04_03",
+    "content_hash": "a9d242abb96614ba93bc98fd",
+    "domain": "hs_ee",
+    "stem": "The force between two 1 uC charges 1 m apart in air is about",
+    "difficulty": "medium",
+    "sub_topic": "Electromagnetic fields",
+    "question_type": "applied",
+    "explanation": "F = 9e9 x 1e-6 x 1e-6 / 1 = 9e-3 N.",
+    "explanation_generated": false,
+    "generated": false,
+    "source_name": "user-provided",
+    "source_url": "ebuddy://user-provided-hs_ee-quizzes",
+    "licence": "user-provided",
+    "concept_ids": [
+      "CONCEPT_HS_EE_04"
+    ],
+    "options": [
+      {
+        "option_id": "MCQ_HS_EE_04_03__OPT_1",
+        "text": "9 N",
+        "is_correct": false
+      },
+      {
+        "option_id": "MCQ_HS_EE_04_03__OPT_2",
+        "text": "9 uN",
+        "is_correct": false
+      },
+      {
+        "option_id": "MCQ_HS_EE_04_03__OPT_3",
+        "text": "9 mN",
+        "is_correct": true
+      },
+      {
+        "option_id": "MCQ_HS_EE_04_03__OPT_4",
+        "text": "0.9 mN",
+        "is_correct": false
+      }
+    ]
+  },
+  {
+    "question_id": "MCQ_HS_EE_04_04",
+    "content_hash": "138a136b5f5011fbf0173cee",
+    "domain": "hs_ee",
+    "stem": "Faraday's law says induced emf is proportional to",
+    "difficulty": "medium",
+    "sub_topic": "Electromagnetic fields",
+    "question_type": "conceptual",
+    "explanation": "emf = -d(lambda)/dt.",
+    "explanation_generated": false,
+    "generated": false,
+    "source_name": "user-provided",
+    "source_url": "ebuddy://user-provided-hs_ee-quizzes",
+    "licence": "user-provided",
+    "concept_ids": [
+      "CONCEPT_HS_EE_04"
+    ],
+    "options": [
+      {
+        "option_id": "MCQ_HS_EE_04_04__OPT_1",
+        "text": "the resistance",
+        "is_correct": false
+      },
+      {
+        "option_id": "MCQ_HS_EE_04_04__OPT_2",
+        "text": "the rate of change of flux linkage",
+        "is_correct": true
+      },
+      {
+        "option_id": "MCQ_HS_EE_04_04__OPT_3",
+        "text": "the current",
+        "is_correct": false
+      },
+      {
+        "option_id": "MCQ_HS_EE_04_04__OPT_4",
+        "text": "the flux itself",
+        "is_correct": false
+      }
+    ]
+  },
+  {
+    "question_id": "MCQ_HS_EE_04_05",
+    "content_hash": "c6b45868d2c41ebeb29b7786",
+    "domain": "hs_ee",
+    "stem": "The equation div B = 0 implies",
+    "difficulty": "medium",
+    "sub_topic": "Electromagnetic fields",
+    "question_type": "conceptual",
+    "explanation": "Magnetic field lines form closed loops.",
+    "explanation_generated": false,
+    "generated": false,
+    "source_name": "user-provided",
+    "source_url": "ebuddy://user-provided-hs_ee-quizzes",
+    "licence": "user-provided",
+    "concept_ids": [
+      "CONCEPT_HS_EE_04"
+    ],
+    "options": [
+      {
+        "option_id": "MCQ_HS_EE_04_05__OPT_1",
+        "text": "there is no current",
+        "is_correct": false
+      },
+      {
+        "option_id": "MCQ_HS_EE_04_05__OPT_2",
+        "text": "there are no magnetic monopoles",
+        "is_correct": true
+      },
+      {
+        "option_id": "MCQ_HS_EE_04_05__OPT_3",
+        "text": "electric fields vanish",
+        "is_correct": false
+      },
+      {
+        "option_id": "MCQ_HS_EE_04_05__OPT_4",
+        "text": "fields are static",
+        "is_correct": false
+      }
+    ]
+  },
+  {
+    "question_id": "MCQ_HS_EE_04_06",
+    "content_hash": "6e8e1b9ed8588d9ccf58382e",
+    "domain": "hs_ee",
+    "stem": "A 100-turn coil sees flux fall from 0.02 Wb to 0 in 0.1 s. The average emf is",
+    "difficulty": "medium",
+    "sub_topic": "Electromagnetic fields",
+    "question_type": "applied",
+    "explanation": "emf = N x dPhi/dt = 100 x 0.02/0.1 = 20 V.",
+    "explanation_generated": false,
+    "generated": false,
+    "source_name": "user-provided",
+    "source_url": "ebuddy://user-provided-hs_ee-quizzes",
+    "licence": "user-provided",
+    "concept_ids": [
+      "CONCEPT_HS_EE_04"
+    ],
+    "options": [
+      {
+        "option_id": "MCQ_HS_EE_04_06__OPT_1",
+        "text": "0.2 V",
+        "is_correct": false
+      },
+      {
+        "option_id": "MCQ_HS_EE_04_06__OPT_2",
+        "text": "200 V",
+        "is_correct": false
+      },
+      {
+        "option_id": "MCQ_HS_EE_04_06__OPT_3",
+        "text": "2 V",
+        "is_correct": false
+      },
+      {
+        "option_id": "MCQ_HS_EE_04_06__OPT_4",
+        "text": "20 V",
+        "is_correct": true
+      }
+    ]
+  },
+  {
+    "question_id": "MCQ_HS_EE_04_07",
+    "content_hash": "20f1b636f7b143006a24dcba",
+    "domain": "hs_ee",
+    "stem": "The Maxwell equation that added displacement current is",
+    "difficulty": "medium",
+    "sub_topic": "Electromagnetic fields",
+    "question_type": "conceptual",
+    "explanation": "Maxwell added the displacement current term to Ampere's law.",
+    "explanation_generated": false,
+    "generated": false,
+    "source_name": "user-provided",
+    "source_url": "ebuddy://user-provided-hs_ee-quizzes",
+    "licence": "user-provided",
+    "concept_ids": [
+      "CONCEPT_HS_EE_04"
+    ],
+    "options": [
+      {
+        "option_id": "MCQ_HS_EE_04_07__OPT_1",
+        "text": "Ampere-Maxwell law",
+        "is_correct": true
+      },
+      {
+        "option_id": "MCQ_HS_EE_04_07__OPT_2",
+        "text": "Gauss's law for magnetism",
+        "is_correct": false
+      },
+      {
+        "option_id": "MCQ_HS_EE_04_07__OPT_3",
+        "text": "Gauss's law for electricity",
+        "is_correct": false
+      },
+      {
+        "option_id": "MCQ_HS_EE_04_07__OPT_4",
+        "text": "Faraday's law",
+        "is_correct": false
+      }
+    ]
+  },
+  {
+    "question_id": "MCQ_HS_EE_04_08",
+    "content_hash": "d3fda1fa02f79167199976c0",
+    "domain": "hs_ee",
+    "stem": "The speed of electromagnetic waves in free space is about",
+    "difficulty": "medium",
+    "sub_topic": "Electromagnetic fields",
+    "question_type": "conceptual",
+    "explanation": "c = 1/sqrt(mu0 epsilon0), about 3e8 m/s.",
+    "explanation_generated": false,
+    "generated": false,
+    "source_name": "user-provided",
+    "source_url": "ebuddy://user-provided-hs_ee-quizzes",
+    "licence": "user-provided",
+    "concept_ids": [
+      "CONCEPT_HS_EE_04"
+    ],
+    "options": [
+      {
+        "option_id": "MCQ_HS_EE_04_08__OPT_1",
+        "text": "3 x 10^5 m/s",
+        "is_correct": false
+      },
+      {
+        "option_id": "MCQ_HS_EE_04_08__OPT_2",
+        "text": "3 x 10^8 m/s",
+        "is_correct": true
+      },
+      {
+        "option_id": "MCQ_HS_EE_04_08__OPT_3",
+        "text": "3 x 10^10 m/s",
+        "is_correct": false
+      },
+      {
+        "option_id": "MCQ_HS_EE_04_08__OPT_4",
+        "text": "3 x 10^6 m/s",
+        "is_correct": false
+      }
+    ]
+  },
+  {
+    "question_id": "MCQ_HS_EE_05_01",
+    "content_hash": "b9808136b44c0d41fc7f51de",
+    "domain": "hs_ee",
+    "stem": "A transformer works on the principle of",
+    "difficulty": "medium",
+    "sub_topic": "Transformers",
+    "question_type": "conceptual",
+    "explanation": "A changing primary flux induces emf in the secondary.",
+    "explanation_generated": false,
+    "generated": false,
+    "source_name": "user-provided",
+    "source_url": "ebuddy://user-provided-hs_ee-quizzes",
+    "licence": "user-provided",
+    "concept_ids": [
+      "CONCEPT_HS_EE_05"
+    ],
+    "options": [
+      {
+        "option_id": "MCQ_HS_EE_05_01__OPT_1",
+        "text": "self induction only",
+        "is_correct": false
+      },
+      {
+        "option_id": "MCQ_HS_EE_05_01__OPT_2",
+        "text": "the Hall effect",
+        "is_correct": false
+      },
+      {
+        "option_id": "MCQ_HS_EE_05_01__OPT_3",
+        "text": "mutual induction",
+        "is_correct": true
+      },
+      {
+        "option_id": "MCQ_HS_EE_05_01__OPT_4",
+        "text": "static charge",
+        "is_correct": false
+      }
+    ]
+  },
+  {
+    "question_id": "MCQ_HS_EE_05_02",
+    "content_hash": "ce0e265d636b514e7b3c4427",
+    "domain": "hs_ee",
+    "stem": "A 2200/220 V transformer has 1000 primary turns. Secondary turns are",
+    "difficulty": "medium",
+    "sub_topic": "Transformers",
+    "question_type": "applied",
+    "explanation": "N2 = N1 x V2/V1 = 1000 x 0.1 = 100.",
+    "explanation_generated": false,
+    "generated": false,
+    "source_name": "user-provided",
+    "source_url": "ebuddy://user-provided-hs_ee-quizzes",
+    "licence": "user-provided",
+    "concept_ids": [
+      "CONCEPT_HS_EE_05"
+    ],
+    "options": [
+      {
+        "option_id": "MCQ_HS_EE_05_02__OPT_1",
+        "text": "1000",
+        "is_correct": false
+      },
+      {
+        "option_id": "MCQ_HS_EE_05_02__OPT_2",
+        "text": "10000",
+        "is_correct": false
+      },
+      {
+        "option_id": "MCQ_HS_EE_05_02__OPT_3",
+        "text": "10",
+        "is_correct": false
+      },
+      {
+        "option_id": "MCQ_HS_EE_05_02__OPT_4",
+        "text": "100",
+        "is_correct": true
+      }
+    ]
+  },
+  {
+    "question_id": "MCQ_HS_EE_05_03",
+    "content_hash": "a717dc3d7ac3cb5404050d9d",
+    "domain": "hs_ee",
+    "stem": "Core (iron) loss in a transformer is practically",
+    "difficulty": "medium",
+    "sub_topic": "Transformers",
+    "question_type": "conceptual",
+    "explanation": "Core loss depends on supply voltage and frequency, not load.",
+    "explanation_generated": false,
+    "generated": false,
+    "source_name": "user-provided",
+    "source_url": "ebuddy://user-provided-hs_ee-quizzes",
+    "licence": "user-provided",
+    "concept_ids": [
+      "CONCEPT_HS_EE_05"
+    ],
+    "options": [
+      {
+        "option_id": "MCQ_HS_EE_05_03__OPT_1",
+        "text": "proportional to load",
+        "is_correct": false
+      },
+      {
+        "option_id": "MCQ_HS_EE_05_03__OPT_2",
+        "text": "proportional to load current squared",
+        "is_correct": false
+      },
+      {
+        "option_id": "MCQ_HS_EE_05_03__OPT_3",
+        "text": "zero at no load",
+        "is_correct": false
+      },
+      {
+        "option_id": "MCQ_HS_EE_05_03__OPT_4",
+        "text": "constant from no load to full load",
+        "is_correct": true
+      }
+    ]
+  },
+  {
+    "question_id": "MCQ_HS_EE_05_04",
+    "content_hash": "0c8d160cfb7b63292d559434",
+    "domain": "hs_ee",
+    "stem": "Transformer efficiency is maximum when",
+    "difficulty": "medium",
+    "sub_topic": "Transformers",
+    "question_type": "conceptual",
+    "explanation": "Differentiating efficiency with respect to load gives equal losses.",
+    "explanation_generated": false,
+    "generated": false,
+    "source_name": "user-provided",
+    "source_url": "ebuddy://user-provided-hs_ee-quizzes",
+    "licence": "user-provided",
+    "concept_ids": [
+      "CONCEPT_HS_EE_05"
+    ],
+    "options": [
+      {
+        "option_id": "MCQ_HS_EE_05_04__OPT_1",
+        "text": "iron loss equals copper loss",
+        "is_correct": true
+      },
+      {
+        "option_id": "MCQ_HS_EE_05_04__OPT_2",
+        "text": "load is zero",
+        "is_correct": false
+      },
+      {
+        "option_id": "MCQ_HS_EE_05_04__OPT_3",
+        "text": "iron loss is zero",
+        "is_correct": false
+      },
+      {
+        "option_id": "MCQ_HS_EE_05_04__OPT_4",
+        "text": "copper loss is zero",
+        "is_correct": false
+      }
+    ]
+  },
+  {
+    "question_id": "MCQ_HS_EE_05_05",
+    "content_hash": "ed87a8370a93fb3414574128",
+    "domain": "hs_ee",
+    "stem": "A 10 kVA transformer has 100 W iron loss and 200 W full-load copper loss. Full-load efficiency at unity pf is about",
+    "difficulty": "medium",
+    "sub_topic": "Transformers",
+    "question_type": "applied",
+    "explanation": "10000/(10000 + 100 + 200) = 97.09 percent.",
+    "explanation_generated": false,
+    "generated": false,
+    "source_name": "user-provided",
+    "source_url": "ebuddy://user-provided-hs_ee-quizzes",
+    "licence": "user-provided",
+    "concept_ids": [
+      "CONCEPT_HS_EE_05"
+    ],
+    "options": [
+      {
+        "option_id": "MCQ_HS_EE_05_05__OPT_1",
+        "text": "96.8 percent",
+        "is_correct": false
+      },
+      {
+        "option_id": "MCQ_HS_EE_05_05__OPT_2",
+        "text": "97.1 percent",
+        "is_correct": true
+      },
+      {
+        "option_id": "MCQ_HS_EE_05_05__OPT_3",
+        "text": "98.0 percent",
+        "is_correct": false
+      },
+      {
+        "option_id": "MCQ_HS_EE_05_05__OPT_4",
+        "text": "99.0 percent",
+        "is_correct": false
+      }
+    ]
+  },
+  {
+    "question_id": "MCQ_HS_EE_05_06",
+    "content_hash": "3976cc4cb7337c9667f36ceb",
+    "domain": "hs_ee",
+    "stem": "The open-circuit test of a transformer is mainly used to find",
+    "difficulty": "medium",
+    "sub_topic": "Transformers",
+    "question_type": "conceptual",
+    "explanation": "At rated voltage and no load, input power is almost all core loss.",
+    "explanation_generated": false,
+    "generated": false,
+    "source_name": "user-provided",
+    "source_url": "ebuddy://user-provided-hs_ee-quizzes",
+    "licence": "user-provided",
+    "concept_ids": [
+      "CONCEPT_HS_EE_05"
+    ],
+    "options": [
+      {
+        "option_id": "MCQ_HS_EE_05_06__OPT_1",
+        "text": "core loss and magnetising branch",
+        "is_correct": true
+      },
+      {
+        "option_id": "MCQ_HS_EE_05_06__OPT_2",
+        "text": "temperature rise",
+        "is_correct": false
+      },
+      {
+        "option_id": "MCQ_HS_EE_05_06__OPT_3",
+        "text": "copper loss",
+        "is_correct": false
+      },
+      {
+        "option_id": "MCQ_HS_EE_05_06__OPT_4",
+        "text": "leakage impedance",
+        "is_correct": false
+      }
+    ]
+  },
+  {
+    "question_id": "MCQ_HS_EE_05_07",
+    "content_hash": "0dbe907205a4ebe377fa971d",
+    "domain": "hs_ee",
+    "stem": "A transformer at rated voltage is moved from 50 Hz to 60 Hz. The core flux",
+    "difficulty": "medium",
+    "sub_topic": "Transformers",
+    "question_type": "applied",
+    "explanation": "V = 4.44 f N Phi, so for fixed V flux varies as 1/f.",
+    "explanation_generated": false,
+    "generated": false,
+    "source_name": "user-provided",
+    "source_url": "ebuddy://user-provided-hs_ee-quizzes",
+    "licence": "user-provided",
+    "concept_ids": [
+      "CONCEPT_HS_EE_05"
+    ],
+    "options": [
+      {
+        "option_id": "MCQ_HS_EE_05_07__OPT_1",
+        "text": "stays the same",
+        "is_correct": false
+      },
+      {
+        "option_id": "MCQ_HS_EE_05_07__OPT_2",
+        "text": "doubles",
+        "is_correct": false
+      },
+      {
+        "option_id": "MCQ_HS_EE_05_07__OPT_3",
+        "text": "increases",
+        "is_correct": false
+      },
+      {
+        "option_id": "MCQ_HS_EE_05_07__OPT_4",
+        "text": "decreases",
+        "is_correct": true
+      }
+    ]
+  },
+  {
+    "question_id": "MCQ_HS_EE_05_08",
+    "content_hash": "de470482c1b9bc3b7384ebe6",
+    "domain": "hs_ee",
+    "stem": "An autotransformer saves copper because",
+    "difficulty": "medium",
+    "sub_topic": "Transformers",
+    "question_type": "conceptual",
+    "explanation": "The common winding carries only the difference current.",
+    "explanation_generated": false,
+    "generated": false,
+    "source_name": "user-provided",
+    "source_url": "ebuddy://user-provided-hs_ee-quizzes",
+    "licence": "user-provided",
+    "concept_ids": [
+      "CONCEPT_HS_EE_05"
+    ],
+    "options": [
+      {
+        "option_id": "MCQ_HS_EE_05_08__OPT_1",
+        "text": "part of its winding is common to primary and secondary",
+        "is_correct": true
+      },
+      {
+        "option_id": "MCQ_HS_EE_05_08__OPT_2",
+        "text": "it has no core",
+        "is_correct": false
+      },
+      {
+        "option_id": "MCQ_HS_EE_05_08__OPT_3",
+        "text": "it uses DC",
+        "is_correct": false
+      },
+      {
+        "option_id": "MCQ_HS_EE_05_08__OPT_4",
+        "text": "it has no secondary",
+        "is_correct": false
+      }
+    ]
+  },
+  {
+    "question_id": "MCQ_HS_EE_06_01",
+    "content_hash": "95d6ed4d0bf7fe06dc8b9b98",
+    "domain": "hs_ee",
+    "stem": "Back emf in a DC motor",
+    "difficulty": "medium",
+    "sub_topic": "DC machines",
+    "question_type": "conceptual",
+    "explanation": "Eb is proportional to speed and opposes the supply.",
+    "explanation_generated": false,
+    "generated": false,
+    "source_name": "user-provided",
+    "source_url": "ebuddy://user-provided-hs_ee-quizzes",
+    "licence": "user-provided",
+    "concept_ids": [
+      "CONCEPT_HS_EE_06"
+    ],
+    "options": [
+      {
+        "option_id": "MCQ_HS_EE_06_01__OPT_1",
+        "text": "is maximum at standstill",
+        "is_correct": false
+      },
+      {
+        "option_id": "MCQ_HS_EE_06_01__OPT_2",
+        "text": "aids the supply",
+        "is_correct": false
+      },
+      {
+        "option_id": "MCQ_HS_EE_06_01__OPT_3",
+        "text": "is independent of speed",
+        "is_correct": false
+      },
+      {
+        "option_id": "MCQ_HS_EE_06_01__OPT_4",
+        "text": "opposes the applied voltage",
+        "is_correct": true
+      }
+    ]
+  },
+  {
+    "question_id": "MCQ_HS_EE_06_02",
+    "content_hash": "b2b707c3cbfaaf597f2f541d",
+    "domain": "hs_ee",
+    "stem": "A starter is needed for a DC motor because",
+    "difficulty": "medium",
+    "sub_topic": "DC machines",
+    "question_type": "conceptual",
+    "explanation": "At start Ia = V/Ra, which can be 10-20 times rated.",
+    "explanation_generated": false,
+    "generated": false,
+    "source_name": "user-provided",
+    "source_url": "ebuddy://user-provided-hs_ee-quizzes",
+    "licence": "user-provided",
+    "concept_ids": [
+      "CONCEPT_HS_EE_06"
+    ],
+    "options": [
+      {
+        "option_id": "MCQ_HS_EE_06_02__OPT_1",
+        "text": "speed is low",
+        "is_correct": false
+      },
+      {
+        "option_id": "MCQ_HS_EE_06_02__OPT_2",
+        "text": "torque is high",
+        "is_correct": false
+      },
+      {
+        "option_id": "MCQ_HS_EE_06_02__OPT_3",
+        "text": "flux is low",
+        "is_correct": false
+      },
+      {
+        "option_id": "MCQ_HS_EE_06_02__OPT_4",
+        "text": "back emf is zero at standstill, so starting current would be very high",
+        "is_correct": true
+      }
+    ]
+  },
+  {
+    "question_id": "MCQ_HS_EE_06_03",
+    "content_hash": "c45d701b822a8d57bd03a653",
+    "domain": "hs_ee",
+    "stem": "Speed of a DC shunt motor above base speed is raised by",
+    "difficulty": "medium",
+    "sub_topic": "DC machines",
+    "question_type": "conceptual",
+    "explanation": "N is proportional to Eb/Phi, so lower flux raises speed.",
+    "explanation_generated": false,
+    "generated": false,
+    "source_name": "user-provided",
+    "source_url": "ebuddy://user-provided-hs_ee-quizzes",
+    "licence": "user-provided",
+    "concept_ids": [
+      "CONCEPT_HS_EE_06"
+    ],
+    "options": [
+      {
+        "option_id": "MCQ_HS_EE_06_03__OPT_1",
+        "text": "increasing supply frequency",
+        "is_correct": false
+      },
+      {
+        "option_id": "MCQ_HS_EE_06_03__OPT_2",
+        "text": "weakening the field",
+        "is_correct": true
+      },
+      {
+        "option_id": "MCQ_HS_EE_06_03__OPT_3",
+        "text": "adding a series capacitor",
+        "is_correct": false
+      },
+      {
+        "option_id": "MCQ_HS_EE_06_03__OPT_4",
+        "text": "raising armature resistance",
+        "is_correct": false
+      }
+    ]
+  },
+  {
+    "question_id": "MCQ_HS_EE_06_04",
+    "content_hash": "ee8ae0fc5b7298cd011a44c1",
+    "domain": "hs_ee",
+    "stem": "Torque of a DC motor is proportional to",
+    "difficulty": "medium",
+    "sub_topic": "DC machines",
+    "question_type": "conceptual",
+    "explanation": "T = K Phi Ia.",
+    "explanation_generated": false,
+    "generated": false,
+    "source_name": "user-provided",
+    "source_url": "ebuddy://user-provided-hs_ee-quizzes",
+    "licence": "user-provided",
+    "concept_ids": [
+      "CONCEPT_HS_EE_06"
+    ],
+    "options": [
+      {
+        "option_id": "MCQ_HS_EE_06_04__OPT_1",
+        "text": "flux times armature current",
+        "is_correct": true
+      },
+      {
+        "option_id": "MCQ_HS_EE_06_04__OPT_2",
+        "text": "flux divided by armature current",
+        "is_correct": false
+      },
+      {
+        "option_id": "MCQ_HS_EE_06_04__OPT_3",
+        "text": "armature current squared over flux",
+        "is_correct": false
+      },
+      {
+        "option_id": "MCQ_HS_EE_06_04__OPT_4",
+        "text": "speed",
+        "is_correct": false
+      }
+    ]
+  },
+  {
+    "question_id": "MCQ_HS_EE_06_05",
+    "content_hash": "2e67dcc261e5161dd28e0b9e",
+    "domain": "hs_ee",
+    "stem": "A 220 V DC motor with Ra = 0.5 ohm draws 20 A. The back emf is",
+    "difficulty": "medium",
+    "sub_topic": "DC machines",
+    "question_type": "applied",
+    "explanation": "Eb = V - Ia Ra = 220 - 10 = 210 V.",
+    "explanation_generated": false,
+    "generated": false,
+    "source_name": "user-provided",
+    "source_url": "ebuddy://user-provided-hs_ee-quizzes",
+    "licence": "user-provided",
+    "concept_ids": [
+      "CONCEPT_HS_EE_06"
+    ],
+    "options": [
+      {
+        "option_id": "MCQ_HS_EE_06_05__OPT_1",
+        "text": "220 V",
+        "is_correct": false
+      },
+      {
+        "option_id": "MCQ_HS_EE_06_05__OPT_2",
+        "text": "200 V",
+        "is_correct": false
+      },
+      {
+        "option_id": "MCQ_HS_EE_06_05__OPT_3",
+        "text": "230 V",
+        "is_correct": false
+      },
+      {
+        "option_id": "MCQ_HS_EE_06_05__OPT_4",
+        "text": "210 V",
+        "is_correct": true
+      }
+    ]
+  },
+  {
+    "question_id": "MCQ_HS_EE_06_06",
+    "content_hash": "78305be2e40ff4ddb5664e5d",
+    "domain": "hs_ee",
+    "stem": "A DC series motor should not be started without load because",
+    "difficulty": "medium",
+    "sub_topic": "DC machines",
+    "question_type": "conceptual",
+    "explanation": "With no load, flux is very small, so speed runs away.",
+    "explanation_generated": false,
+    "generated": false,
+    "source_name": "user-provided",
+    "source_url": "ebuddy://user-provided-hs_ee-quizzes",
+    "licence": "user-provided",
+    "concept_ids": [
+      "CONCEPT_HS_EE_06"
+    ],
+    "options": [
+      {
+        "option_id": "MCQ_HS_EE_06_06__OPT_1",
+        "text": "current would be zero",
+        "is_correct": false
+      },
+      {
+        "option_id": "MCQ_HS_EE_06_06__OPT_2",
+        "text": "flux would be too high",
+        "is_correct": false
+      },
+      {
+        "option_id": "MCQ_HS_EE_06_06__OPT_3",
+        "text": "speed would rise to a dangerous level",
+        "is_correct": true
+      },
+      {
+        "option_id": "MCQ_HS_EE_06_06__OPT_4",
+        "text": "the armature would overheat at standstill",
+        "is_correct": false
+      }
+    ]
+  },
+  {
+    "question_id": "MCQ_HS_EE_06_07",
+    "content_hash": "af023a286e67ea19ec2ee49e",
+    "domain": "hs_ee",
+    "stem": "The commutator of a DC generator",
+    "difficulty": "medium",
+    "sub_topic": "DC machines",
+    "question_type": "conceptual",
+    "explanation": "It rectifies the emf mechanically.",
+    "explanation_generated": false,
+    "generated": false,
+    "source_name": "user-provided",
+    "source_url": "ebuddy://user-provided-hs_ee-quizzes",
+    "licence": "user-provided",
+    "concept_ids": [
+      "CONCEPT_HS_EE_06"
+    ],
+    "options": [
+      {
+        "option_id": "MCQ_HS_EE_06_07__OPT_1",
+        "text": "supplies the field",
+        "is_correct": false
+      },
+      {
+        "option_id": "MCQ_HS_EE_06_07__OPT_2",
+        "text": "converts the alternating armature emf to unidirectional output",
+        "is_correct": true
+      },
+      {
+        "option_id": "MCQ_HS_EE_06_07__OPT_3",
+        "text": "increases the flux",
+        "is_correct": false
+      },
+      {
+        "option_id": "MCQ_HS_EE_06_07__OPT_4",
+        "text": "reduces core loss",
+        "is_correct": false
+      }
+    ]
+  },
+  {
+    "question_id": "MCQ_HS_EE_06_08",
+    "content_hash": "eeec8e9abccea361c4c5e144",
+    "domain": "hs_ee",
+    "stem": "A motor has an input of 2.2 kW and efficiency of 90 percent. Output power is",
+    "difficulty": "medium",
+    "sub_topic": "DC machines",
+    "question_type": "applied",
+    "explanation": "Output = 0.9 x 2.2 = 1.98 kW.",
+    "explanation_generated": false,
+    "generated": false,
+    "source_name": "user-provided",
+    "source_url": "ebuddy://user-provided-hs_ee-quizzes",
+    "licence": "user-provided",
+    "concept_ids": [
+      "CONCEPT_HS_EE_06"
+    ],
+    "options": [
+      {
+        "option_id": "MCQ_HS_EE_06_08__OPT_1",
+        "text": "1.98 kW",
+        "is_correct": true
+      },
+      {
+        "option_id": "MCQ_HS_EE_06_08__OPT_2",
+        "text": "2.44 kW",
+        "is_correct": false
+      },
+      {
+        "option_id": "MCQ_HS_EE_06_08__OPT_3",
+        "text": "1.80 kW",
+        "is_correct": false
+      },
+      {
+        "option_id": "MCQ_HS_EE_06_08__OPT_4",
+        "text": "2.20 kW",
+        "is_correct": false
+      }
+    ]
+  },
+  {
+    "question_id": "MCQ_HS_EE_07_01",
+    "content_hash": "7b13827cca6ff7757acadc2f",
+    "domain": "hs_ee",
+    "stem": "The synchronous speed of a 4-pole motor on 50 Hz supply is",
+    "difficulty": "medium",
+    "sub_topic": "Induction and synchronous machines",
+    "question_type": "applied",
+    "explanation": "Ns = 120 f / P = 120 x 50 / 4 = 1500 rpm.",
+    "explanation_generated": false,
+    "generated": false,
+    "source_name": "user-provided",
+    "source_url": "ebuddy://user-provided-hs_ee-quizzes",
+    "licence": "user-provided",
+    "concept_ids": [
+      "CONCEPT_HS_EE_07"
+    ],
+    "options": [
+      {
+        "option_id": "MCQ_HS_EE_07_01__OPT_1",
+        "text": "3000 rpm",
+        "is_correct": false
+      },
+      {
+        "option_id": "MCQ_HS_EE_07_01__OPT_2",
+        "text": "750 rpm",
+        "is_correct": false
+      },
+      {
+        "option_id": "MCQ_HS_EE_07_01__OPT_3",
+        "text": "1500 rpm",
+        "is_correct": true
+      },
+      {
+        "option_id": "MCQ_HS_EE_07_01__OPT_4",
+        "text": "1000 rpm",
+        "is_correct": false
+      }
+    ]
+  },
+  {
+    "question_id": "MCQ_HS_EE_07_02",
+    "content_hash": "4719d4de321cd9b73c1804ec",
+    "domain": "hs_ee",
+    "stem": "A 4-pole, 50 Hz induction motor runs at 1440 rpm. Slip is",
+    "difficulty": "medium",
+    "sub_topic": "Induction and synchronous machines",
+    "question_type": "applied",
+    "explanation": "s = (1500 - 1440)/1500 = 0.04.",
+    "explanation_generated": false,
+    "generated": false,
+    "source_name": "user-provided",
+    "source_url": "ebuddy://user-provided-hs_ee-quizzes",
+    "licence": "user-provided",
+    "concept_ids": [
+      "CONCEPT_HS_EE_07"
+    ],
+    "options": [
+      {
+        "option_id": "MCQ_HS_EE_07_02__OPT_1",
+        "text": "0.06",
+        "is_correct": false
+      },
+      {
+        "option_id": "MCQ_HS_EE_07_02__OPT_2",
+        "text": "0.04",
+        "is_correct": true
+      },
+      {
+        "option_id": "MCQ_HS_EE_07_02__OPT_3",
+        "text": "0.4",
+        "is_correct": false
+      },
+      {
+        "option_id": "MCQ_HS_EE_07_02__OPT_4",
+        "text": "0.02",
+        "is_correct": false
+      }
+    ]
+  },
+  {
+    "question_id": "MCQ_HS_EE_07_03",
+    "content_hash": "b92447fc2ada66f4971f5fcf",
+    "domain": "hs_ee",
+    "stem": "As a motor, the rotor of an induction machine always runs",
+    "difficulty": "medium",
+    "sub_topic": "Induction and synchronous machines",
+    "question_type": "conceptual",
+    "explanation": "Without slip there is no rotor emf and no torque.",
+    "explanation_generated": false,
+    "generated": false,
+    "source_name": "user-provided",
+    "source_url": "ebuddy://user-provided-hs_ee-quizzes",
+    "licence": "user-provided",
+    "concept_ids": [
+      "CONCEPT_HS_EE_07"
+    ],
+    "options": [
+      {
+        "option_id": "MCQ_HS_EE_07_03__OPT_1",
+        "text": "at zero speed",
+        "is_correct": false
+      },
+      {
+        "option_id": "MCQ_HS_EE_07_03__OPT_2",
+        "text": "slower than synchronous speed",
+        "is_correct": true
+      },
+      {
+        "option_id": "MCQ_HS_EE_07_03__OPT_3",
+        "text": "faster than synchronous speed",
+        "is_correct": false
+      },
+      {
+        "option_id": "MCQ_HS_EE_07_03__OPT_4",
+        "text": "at synchronous speed",
+        "is_correct": false
+      }
+    ]
+  },
+  {
+    "question_id": "MCQ_HS_EE_07_04",
+    "content_hash": "dbcddd0cd74b4e38a2c22a75",
+    "domain": "hs_ee",
+    "stem": "Rotor current frequency at slip s is",
+    "difficulty": "medium",
+    "sub_topic": "Induction and synchronous machines",
+    "question_type": "conceptual",
+    "explanation": "Relative speed between field and rotor is s Ns.",
+    "explanation_generated": false,
+    "generated": false,
+    "source_name": "user-provided",
+    "source_url": "ebuddy://user-provided-hs_ee-quizzes",
+    "licence": "user-provided",
+    "concept_ids": [
+      "CONCEPT_HS_EE_07"
+    ],
+    "options": [
+      {
+        "option_id": "MCQ_HS_EE_07_04__OPT_1",
+        "text": "equal to supply frequency",
+        "is_correct": false
+      },
+      {
+        "option_id": "MCQ_HS_EE_07_04__OPT_2",
+        "text": "s times supply frequency",
+        "is_correct": true
+      },
+      {
+        "option_id": "MCQ_HS_EE_07_04__OPT_3",
+        "text": "(1 - s) times supply frequency",
+        "is_correct": false
+      },
+      {
+        "option_id": "MCQ_HS_EE_07_04__OPT_4",
+        "text": "supply frequency / s",
+        "is_correct": false
+      }
+    ]
+  },
+  {
+    "question_id": "MCQ_HS_EE_07_05",
+    "content_hash": "89e4ad3de36277baa4145884",
+    "domain": "hs_ee",
+    "stem": "Maximum torque of an induction motor occurs at slip equal to",
+    "difficulty": "medium",
+    "sub_topic": "Induction and synchronous machines",
+    "question_type": "conceptual",
+    "explanation": "s_m = R2/X2 in the standard equivalent circuit.",
+    "explanation_generated": false,
+    "generated": false,
+    "source_name": "user-provided",
+    "source_url": "ebuddy://user-provided-hs_ee-quizzes",
+    "licence": "user-provided",
+    "concept_ids": [
+      "CONCEPT_HS_EE_07"
+    ],
+    "options": [
+      {
+        "option_id": "MCQ_HS_EE_07_05__OPT_1",
+        "text": "R2 x X2",
+        "is_correct": false
+      },
+      {
+        "option_id": "MCQ_HS_EE_07_05__OPT_2",
+        "text": "X2/R2",
+        "is_correct": false
+      },
+      {
+        "option_id": "MCQ_HS_EE_07_05__OPT_3",
+        "text": "R2/X2",
+        "is_correct": true
+      },
+      {
+        "option_id": "MCQ_HS_EE_07_05__OPT_4",
+        "text": "1",
+        "is_correct": false
+      }
+    ]
+  },
+  {
+    "question_id": "MCQ_HS_EE_07_06",
+    "content_hash": "922fbfacdfbbbbad223dc566",
+    "domain": "hs_ee",
+    "stem": "Starting torque of a slip-ring motor can be improved by",
+    "difficulty": "medium",
+    "sub_topic": "Induction and synchronous machines",
+    "question_type": "conceptual",
+    "explanation": "Added rotor resistance shifts the maximum torque toward standstill.",
+    "explanation_generated": false,
+    "generated": false,
+    "source_name": "user-provided",
+    "source_url": "ebuddy://user-provided-hs_ee-quizzes",
+    "licence": "user-provided",
+    "concept_ids": [
+      "CONCEPT_HS_EE_07"
+    ],
+    "options": [
+      {
+        "option_id": "MCQ_HS_EE_07_06__OPT_1",
+        "text": "reducing poles",
+        "is_correct": false
+      },
+      {
+        "option_id": "MCQ_HS_EE_07_06__OPT_2",
+        "text": "reducing supply voltage",
+        "is_correct": false
+      },
+      {
+        "option_id": "MCQ_HS_EE_07_06__OPT_3",
+        "text": "adding external rotor resistance",
+        "is_correct": true
+      },
+      {
+        "option_id": "MCQ_HS_EE_07_06__OPT_4",
+        "text": "removing the stator",
+        "is_correct": false
+      }
+    ]
+  },
+  {
+    "question_id": "MCQ_HS_EE_07_07",
+    "content_hash": "8a9915a4b441bc35f8e08399",
+    "domain": "hs_ee",
+    "stem": "A synchronous motor",
+    "difficulty": "medium",
+    "sub_topic": "Induction and synchronous machines",
+    "question_type": "conceptual",
+    "explanation": "Torque is zero at standstill without a damper winding or other means.",
+    "explanation_generated": false,
+    "generated": false,
+    "source_name": "user-provided",
+    "source_url": "ebuddy://user-provided-hs_ee-quizzes",
+    "licence": "user-provided",
+    "concept_ids": [
+      "CONCEPT_HS_EE_07"
+    ],
+    "options": [
+      {
+        "option_id": "MCQ_HS_EE_07_07__OPT_1",
+        "text": "is not self-starting and needs a starting method",
+        "is_correct": true
+      },
+      {
+        "option_id": "MCQ_HS_EE_07_07__OPT_2",
+        "text": "always runs with slip",
+        "is_correct": false
+      },
+      {
+        "option_id": "MCQ_HS_EE_07_07__OPT_3",
+        "text": "has no field winding",
+        "is_correct": false
+      },
+      {
+        "option_id": "MCQ_HS_EE_07_07__OPT_4",
+        "text": "is self-starting",
+        "is_correct": false
+      }
+    ]
+  },
+  {
+    "question_id": "MCQ_HS_EE_07_08",
+    "content_hash": "e573eda7ca52948aaaed6fc9",
+    "domain": "hs_ee",
+    "stem": "A 6-pole alternator generating 50 Hz must run at",
+    "difficulty": "medium",
+    "sub_topic": "Induction and synchronous machines",
+    "question_type": "applied",
+    "explanation": "N = 120 x 50 / 6 = 1000 rpm.",
+    "explanation_generated": false,
+    "generated": false,
+    "source_name": "user-provided",
+    "source_url": "ebuddy://user-provided-hs_ee-quizzes",
+    "licence": "user-provided",
+    "concept_ids": [
+      "CONCEPT_HS_EE_07"
+    ],
+    "options": [
+      {
+        "option_id": "MCQ_HS_EE_07_08__OPT_1",
+        "text": "1500 rpm",
+        "is_correct": false
+      },
+      {
+        "option_id": "MCQ_HS_EE_07_08__OPT_2",
+        "text": "500 rpm",
+        "is_correct": false
+      },
+      {
+        "option_id": "MCQ_HS_EE_07_08__OPT_3",
+        "text": "3000 rpm",
+        "is_correct": false
+      },
+      {
+        "option_id": "MCQ_HS_EE_07_08__OPT_4",
+        "text": "1000 rpm",
+        "is_correct": true
+      }
+    ]
+  },
+  {
+    "question_id": "MCQ_HS_EE_08_01",
+    "content_hash": "6ff257ad409d80d95c59d593",
+    "domain": "hs_ee",
+    "stem": "The forward voltage drop of a silicon diode is about",
+    "difficulty": "medium",
+    "sub_topic": "Analog electronics",
+    "question_type": "conceptual",
+    "explanation": "Silicon begins conducting near 0.6 - 0.7 V.",
+    "explanation_generated": false,
+    "generated": false,
+    "source_name": "user-provided",
+    "source_url": "ebuddy://user-provided-hs_ee-quizzes",
+    "licence": "user-provided",
+    "concept_ids": [
+      "CONCEPT_HS_EE_08"
+    ],
+    "options": [
+      {
+        "option_id": "MCQ_HS_EE_08_01__OPT_1",
+        "text": "0.3 V",
+        "is_correct": false
+      },
+      {
+        "option_id": "MCQ_HS_EE_08_01__OPT_2",
+        "text": "1.2 V",
+        "is_correct": false
+      },
+      {
+        "option_id": "MCQ_HS_EE_08_01__OPT_3",
+        "text": "5 V",
+        "is_correct": false
+      },
+      {
+        "option_id": "MCQ_HS_EE_08_01__OPT_4",
+        "text": "0.7 V",
+        "is_correct": true
+      }
+    ]
+  },
+  {
+    "question_id": "MCQ_HS_EE_08_02",
+    "content_hash": "52371c8d6318beb1600b694e",
+    "domain": "hs_ee",
+    "stem": "A half-wave rectifier with Vm = 10 V has average output about",
+    "difficulty": "medium",
+    "sub_topic": "Analog electronics",
+    "question_type": "applied",
+    "explanation": "Vdc = Vm / pi = 3.18 V.",
+    "explanation_generated": false,
+    "generated": false,
+    "source_name": "user-provided",
+    "source_url": "ebuddy://user-provided-hs_ee-quizzes",
+    "licence": "user-provided",
+    "concept_ids": [
+      "CONCEPT_HS_EE_08"
+    ],
+    "options": [
+      {
+        "option_id": "MCQ_HS_EE_08_02__OPT_1",
+        "text": "3.18 V",
+        "is_correct": true
+      },
+      {
+        "option_id": "MCQ_HS_EE_08_02__OPT_2",
+        "text": "7.07 V",
+        "is_correct": false
+      },
+      {
+        "option_id": "MCQ_HS_EE_08_02__OPT_3",
+        "text": "6.37 V",
+        "is_correct": false
+      },
+      {
+        "option_id": "MCQ_HS_EE_08_02__OPT_4",
+        "text": "10 V",
+        "is_correct": false
+      }
+    ]
+  },
+  {
+    "question_id": "MCQ_HS_EE_08_03",
+    "content_hash": "9a512542a98e838126404894",
+    "domain": "hs_ee",
+    "stem": "A Zener diode is used as a",
+    "difficulty": "medium",
+    "sub_topic": "Analog electronics",
+    "question_type": "conceptual",
+    "explanation": "It holds nearly constant voltage in breakdown.",
+    "explanation_generated": false,
+    "generated": false,
+    "source_name": "user-provided",
+    "source_url": "ebuddy://user-provided-hs_ee-quizzes",
+    "licence": "user-provided",
+    "concept_ids": [
+      "CONCEPT_HS_EE_08"
+    ],
+    "options": [
+      {
+        "option_id": "MCQ_HS_EE_08_03__OPT_1",
+        "text": "oscillator",
+        "is_correct": false
+      },
+      {
+        "option_id": "MCQ_HS_EE_08_03__OPT_2",
+        "text": "forward-biased amplifier",
+        "is_correct": false
+      },
+      {
+        "option_id": "MCQ_HS_EE_08_03__OPT_3",
+        "text": "voltage regulator in reverse breakdown",
+        "is_correct": true
+      },
+      {
+        "option_id": "MCQ_HS_EE_08_03__OPT_4",
+        "text": "rectifier",
+        "is_correct": false
+      }
+    ]
+  },
+  {
+    "question_id": "MCQ_HS_EE_08_04",
+    "content_hash": "701e5db813487aaad07c672d",
+    "domain": "hs_ee",
+    "stem": "An ideal op-amp has",
+    "difficulty": "medium",
+    "sub_topic": "Analog electronics",
+    "question_type": "conceptual",
+    "explanation": "Ideal op-amp: infinite Zin, zero Zout, infinite gain.",
+    "explanation_generated": false,
+    "generated": false,
+    "source_name": "user-provided",
+    "source_url": "ebuddy://user-provided-hs_ee-quizzes",
+    "licence": "user-provided",
+    "concept_ids": [
+      "CONCEPT_HS_EE_08"
+    ],
+    "options": [
+      {
+        "option_id": "MCQ_HS_EE_08_04__OPT_1",
+        "text": "infinite output impedance",
+        "is_correct": false
+      },
+      {
+        "option_id": "MCQ_HS_EE_08_04__OPT_2",
+        "text": "infinite input impedance",
+        "is_correct": true
+      },
+      {
+        "option_id": "MCQ_HS_EE_08_04__OPT_3",
+        "text": "zero input impedance",
+        "is_correct": false
+      },
+      {
+        "option_id": "MCQ_HS_EE_08_04__OPT_4",
+        "text": "zero gain",
+        "is_correct": false
+      }
+    ]
+  },
+  {
+    "question_id": "MCQ_HS_EE_08_05",
+    "content_hash": "d59b5ca645b5a0b04e4a2243",
+    "domain": "hs_ee",
+    "stem": "An inverting amplifier has Rf = 100 kohm and Rin = 10 kohm. The gain is",
+    "difficulty": "medium",
+    "sub_topic": "Analog electronics",
+    "question_type": "applied",
+    "explanation": "Gain = -Rf/Rin.",
+    "explanation_generated": false,
+    "generated": false,
+    "source_name": "user-provided",
+    "source_url": "ebuddy://user-provided-hs_ee-quizzes",
+    "licence": "user-provided",
+    "concept_ids": [
+      "CONCEPT_HS_EE_08"
+    ],
+    "options": [
+      {
+        "option_id": "MCQ_HS_EE_08_05__OPT_1",
+        "text": "0.1",
+        "is_correct": false
+      },
+      {
+        "option_id": "MCQ_HS_EE_08_05__OPT_2",
+        "text": "10",
+        "is_correct": false
+      },
+      {
+        "option_id": "MCQ_HS_EE_08_05__OPT_3",
+        "text": "-11",
+        "is_correct": false
+      },
+      {
+        "option_id": "MCQ_HS_EE_08_05__OPT_4",
+        "text": "-10",
+        "is_correct": true
+      }
+    ]
+  },
+  {
+    "question_id": "MCQ_HS_EE_08_06",
+    "content_hash": "03962d48e08ff5a8da45fc24",
+    "domain": "hs_ee",
+    "stem": "A non-inverting amplifier has Rf = 9 kohm and Rin = 1 kohm. The gain is",
+    "difficulty": "medium",
+    "sub_topic": "Analog electronics",
+    "question_type": "applied",
+    "explanation": "Gain = 1 + Rf/Rin = 10.",
+    "explanation_generated": false,
+    "generated": false,
+    "source_name": "user-provided",
+    "source_url": "ebuddy://user-provided-hs_ee-quizzes",
+    "licence": "user-provided",
+    "concept_ids": [
+      "CONCEPT_HS_EE_08"
+    ],
+    "options": [
+      {
+        "option_id": "MCQ_HS_EE_08_06__OPT_1",
+        "text": "9",
+        "is_correct": false
+      },
+      {
+        "option_id": "MCQ_HS_EE_08_06__OPT_2",
+        "text": "10",
+        "is_correct": true
+      },
+      {
+        "option_id": "MCQ_HS_EE_08_06__OPT_3",
+        "text": "11",
+        "is_correct": false
+      },
+      {
+        "option_id": "MCQ_HS_EE_08_06__OPT_4",
+        "text": "8",
+        "is_correct": false
+      }
+    ]
+  },
+  {
+    "question_id": "MCQ_HS_EE_08_07",
+    "content_hash": "7064ab11dcb5efea7f0fd328",
+    "domain": "hs_ee",
+    "stem": "The 'virtual short' in an op-amp with negative feedback means",
+    "difficulty": "medium",
+    "sub_topic": "Analog electronics",
+    "question_type": "conceptual",
+    "explanation": "High open-loop gain forces V+ ~ V-.",
+    "explanation_generated": false,
+    "generated": false,
+    "source_name": "user-provided",
+    "source_url": "ebuddy://user-provided-hs_ee-quizzes",
+    "licence": "user-provided",
+    "concept_ids": [
+      "CONCEPT_HS_EE_08"
+    ],
+    "options": [
+      {
+        "option_id": "MCQ_HS_EE_08_07__OPT_1",
+        "text": "gain is zero",
+        "is_correct": false
+      },
+      {
+        "option_id": "MCQ_HS_EE_08_07__OPT_2",
+        "text": "input current is large",
+        "is_correct": false
+      },
+      {
+        "option_id": "MCQ_HS_EE_08_07__OPT_3",
+        "text": "the two inputs are at nearly the same voltage",
+        "is_correct": true
+      },
+      {
+        "option_id": "MCQ_HS_EE_08_07__OPT_4",
+        "text": "the output equals the input",
+        "is_correct": false
+      }
+    ]
+  },
+  {
+    "question_id": "MCQ_HS_EE_08_08",
+    "content_hash": "8e4364f00c1cbe816276a2b0",
+    "domain": "hs_ee",
+    "stem": "A BJT operates in the active region when",
+    "difficulty": "medium",
+    "sub_topic": "Analog electronics",
+    "question_type": "conceptual",
+    "explanation": "This is the amplifier region.",
+    "explanation_generated": false,
+    "generated": false,
+    "source_name": "user-provided",
+    "source_url": "ebuddy://user-provided-hs_ee-quizzes",
+    "licence": "user-provided",
+    "concept_ids": [
+      "CONCEPT_HS_EE_08"
+    ],
+    "options": [
+      {
+        "option_id": "MCQ_HS_EE_08_08__OPT_1",
+        "text": "both junctions forward biased",
+        "is_correct": false
+      },
+      {
+        "option_id": "MCQ_HS_EE_08_08__OPT_2",
+        "text": "emitter-base is forward and collector-base is reverse biased",
+        "is_correct": true
+      },
+      {
+        "option_id": "MCQ_HS_EE_08_08__OPT_3",
+        "text": "emitter-base is reverse and collector-base is forward biased",
+        "is_correct": false
+      },
+      {
+        "option_id": "MCQ_HS_EE_08_08__OPT_4",
+        "text": "both junctions reverse biased",
+        "is_correct": false
+      }
+    ]
+  },
+  {
+    "question_id": "MCQ_HS_EE_09_01",
+    "content_hash": "b8aa660e0c38f5ec6d741dcc",
+    "domain": "hs_ee",
+    "stem": "Binary 1101 equals decimal",
+    "difficulty": "medium",
+    "sub_topic": "Digital electronics",
+    "question_type": "applied",
+    "explanation": "8 + 4 + 0 + 1 = 13.",
+    "explanation_generated": false,
+    "generated": false,
+    "source_name": "user-provided",
+    "source_url": "ebuddy://user-provided-hs_ee-quizzes",
+    "licence": "user-provided",
+    "concept_ids": [
+      "CONCEPT_HS_EE_09"
+    ],
+    "options": [
+      {
+        "option_id": "MCQ_HS_EE_09_01__OPT_1",
+        "text": "11",
+        "is_correct": false
+      },
+      {
+        "option_id": "MCQ_HS_EE_09_01__OPT_2",
+        "text": "13",
+        "is_correct": true
+      },
+      {
+        "option_id": "MCQ_HS_EE_09_01__OPT_3",
+        "text": "14",
+        "is_correct": false
+      },
+      {
+        "option_id": "MCQ_HS_EE_09_01__OPT_4",
+        "text": "12",
+        "is_correct": false
+      }
+    ]
+  },
+  {
+    "question_id": "MCQ_HS_EE_09_02",
+    "content_hash": "d12e42e007cb2e722ed3bd29",
+    "domain": "hs_ee",
+    "stem": "NAND is called a universal gate because",
+    "difficulty": "medium",
+    "sub_topic": "Digital electronics",
+    "question_type": "conceptual",
+    "explanation": "NOT, AND and OR can all be made from NANDs.",
+    "explanation_generated": false,
+    "generated": false,
+    "source_name": "user-provided",
+    "source_url": "ebuddy://user-provided-hs_ee-quizzes",
+    "licence": "user-provided",
+    "concept_ids": [
+      "CONCEPT_HS_EE_09"
+    ],
+    "options": [
+      {
+        "option_id": "MCQ_HS_EE_09_02__OPT_1",
+        "text": "it is the fastest",
+        "is_correct": false
+      },
+      {
+        "option_id": "MCQ_HS_EE_09_02__OPT_2",
+        "text": "it uses fewer pins",
+        "is_correct": false
+      },
+      {
+        "option_id": "MCQ_HS_EE_09_02__OPT_3",
+        "text": "any logic function can be built from NAND gates alone",
+        "is_correct": true
+      },
+      {
+        "option_id": "MCQ_HS_EE_09_02__OPT_4",
+        "text": "it is the simplest",
+        "is_correct": false
+      }
+    ]
+  },
+  {
+    "question_id": "MCQ_HS_EE_09_03",
+    "content_hash": "2a42ef1d3a2bdc66c6cb0255",
+    "domain": "hs_ee",
+    "stem": "By De Morgan's theorem, (A + B)' equals",
+    "difficulty": "medium",
+    "sub_topic": "Digital electronics",
+    "question_type": "conceptual",
+    "explanation": "The complement of a sum is the product of complements.",
+    "explanation_generated": false,
+    "generated": false,
+    "source_name": "user-provided",
+    "source_url": "ebuddy://user-provided-hs_ee-quizzes",
+    "licence": "user-provided",
+    "concept_ids": [
+      "CONCEPT_HS_EE_09"
+    ],
+    "options": [
+      {
+        "option_id": "MCQ_HS_EE_09_03__OPT_1",
+        "text": "A' . B'",
+        "is_correct": true
+      },
+      {
+        "option_id": "MCQ_HS_EE_09_03__OPT_2",
+        "text": "A . B",
+        "is_correct": false
+      },
+      {
+        "option_id": "MCQ_HS_EE_09_03__OPT_3",
+        "text": "A' + B'",
+        "is_correct": false
+      },
+      {
+        "option_id": "MCQ_HS_EE_09_03__OPT_4",
+        "text": "A + B",
+        "is_correct": false
+      }
+    ]
+  },
+  {
+    "question_id": "MCQ_HS_EE_09_04",
+    "content_hash": "ee17886d2f1a8e0c3214e1b8",
+    "domain": "hs_ee",
+    "stem": "The minimum number of flip-flops for a mod-16 counter is",
+    "difficulty": "medium",
+    "sub_topic": "Digital electronics",
+    "question_type": "applied",
+    "explanation": "2^4 = 16.",
+    "explanation_generated": false,
+    "generated": false,
+    "source_name": "user-provided",
+    "source_url": "ebuddy://user-provided-hs_ee-quizzes",
+    "licence": "user-provided",
+    "concept_ids": [
+      "CONCEPT_HS_EE_09"
+    ],
+    "options": [
+      {
+        "option_id": "MCQ_HS_EE_09_04__OPT_1",
+        "text": "2",
+        "is_correct": false
+      },
+      {
+        "option_id": "MCQ_HS_EE_09_04__OPT_2",
+        "text": "3",
+        "is_correct": false
+      },
+      {
+        "option_id": "MCQ_HS_EE_09_04__OPT_3",
+        "text": "16",
+        "is_correct": false
+      },
+      {
+        "option_id": "MCQ_HS_EE_09_04__OPT_4",
+        "text": "4",
+        "is_correct": true
+      }
+    ]
+  },
+  {
+    "question_id": "MCQ_HS_EE_09_05",
+    "content_hash": "d779eb9e57dc3dadd5b5e443",
+    "domain": "hs_ee",
+    "stem": "A full adder has",
+    "difficulty": "medium",
+    "sub_topic": "Digital electronics",
+    "question_type": "conceptual",
+    "explanation": "Inputs A, B, Cin; outputs Sum and Cout.",
+    "explanation_generated": false,
+    "generated": false,
+    "source_name": "user-provided",
+    "source_url": "ebuddy://user-provided-hs_ee-quizzes",
+    "licence": "user-provided",
+    "concept_ids": [
+      "CONCEPT_HS_EE_09"
+    ],
+    "options": [
+      {
+        "option_id": "MCQ_HS_EE_09_05__OPT_1",
+        "text": "3 inputs and 1 output",
+        "is_correct": false
+      },
+      {
+        "option_id": "MCQ_HS_EE_09_05__OPT_2",
+        "text": "2 inputs and 2 outputs",
+        "is_correct": false
+      },
+      {
+        "option_id": "MCQ_HS_EE_09_05__OPT_3",
+        "text": "2 inputs and 1 output",
+        "is_correct": false
+      },
+      {
+        "option_id": "MCQ_HS_EE_09_05__OPT_4",
+        "text": "3 inputs and 2 outputs",
+        "is_correct": true
+      }
+    ]
+  },
+  {
+    "question_id": "MCQ_HS_EE_09_06",
+    "content_hash": "129bb12f36d134de6e8affc7",
+    "domain": "hs_ee",
+    "stem": "A 4:1 multiplexer needs how many select lines",
+    "difficulty": "medium",
+    "sub_topic": "Digital electronics",
+    "question_type": "applied",
+    "explanation": "log2(4) = 2.",
+    "explanation_generated": false,
+    "generated": false,
+    "source_name": "user-provided",
+    "source_url": "ebuddy://user-provided-hs_ee-quizzes",
+    "licence": "user-provided",
+    "concept_ids": [
+      "CONCEPT_HS_EE_09"
+    ],
+    "options": [
+      {
+        "option_id": "MCQ_HS_EE_09_06__OPT_1",
+        "text": "2",
+        "is_correct": true
+      },
+      {
+        "option_id": "MCQ_HS_EE_09_06__OPT_2",
+        "text": "3",
+        "is_correct": false
+      },
+      {
+        "option_id": "MCQ_HS_EE_09_06__OPT_3",
+        "text": "1",
+        "is_correct": false
+      },
+      {
+        "option_id": "MCQ_HS_EE_09_06__OPT_4",
+        "text": "4",
+        "is_correct": false
+      }
+    ]
+  },
+  {
+    "question_id": "MCQ_HS_EE_09_07",
+    "content_hash": "6dbbd9758524dd2214fa3f4f",
+    "domain": "hs_ee",
+    "stem": "A positive-edge D flip-flop's output Q after the clock edge equals",
+    "difficulty": "medium",
+    "sub_topic": "Digital electronics",
+    "question_type": "conceptual",
+    "explanation": "It samples D at the clock edge.",
+    "explanation_generated": false,
+    "generated": false,
+    "source_name": "user-provided",
+    "source_url": "ebuddy://user-provided-hs_ee-quizzes",
+    "licence": "user-provided",
+    "concept_ids": [
+      "CONCEPT_HS_EE_09"
+    ],
+    "options": [
+      {
+        "option_id": "MCQ_HS_EE_09_07__OPT_1",
+        "text": "the complement of D",
+        "is_correct": false
+      },
+      {
+        "option_id": "MCQ_HS_EE_09_07__OPT_2",
+        "text": "the previous Q",
+        "is_correct": false
+      },
+      {
+        "option_id": "MCQ_HS_EE_09_07__OPT_3",
+        "text": "zero",
+        "is_correct": false
+      },
+      {
+        "option_id": "MCQ_HS_EE_09_07__OPT_4",
+        "text": "the D input at the edge",
+        "is_correct": true
+      }
+    ]
+  },
+  {
+    "question_id": "MCQ_HS_EE_09_08",
+    "content_hash": "f68a738c14802e5e185d3f8b",
+    "domain": "hs_ee",
+    "stem": "Decimal 25 in binary is",
+    "difficulty": "medium",
+    "sub_topic": "Digital electronics",
+    "question_type": "applied",
+    "explanation": "16 + 8 + 1 = 25.",
+    "explanation_generated": false,
+    "generated": false,
+    "source_name": "user-provided",
+    "source_url": "ebuddy://user-provided-hs_ee-quizzes",
+    "licence": "user-provided",
+    "concept_ids": [
+      "CONCEPT_HS_EE_09"
+    ],
+    "options": [
+      {
+        "option_id": "MCQ_HS_EE_09_08__OPT_1",
+        "text": "11001",
+        "is_correct": true
+      },
+      {
+        "option_id": "MCQ_HS_EE_09_08__OPT_2",
+        "text": "10101",
+        "is_correct": false
+      },
+      {
+        "option_id": "MCQ_HS_EE_09_08__OPT_3",
+        "text": "10011",
+        "is_correct": false
+      },
+      {
+        "option_id": "MCQ_HS_EE_09_08__OPT_4",
+        "text": "11100",
+        "is_correct": false
+      }
+    ]
+  },
+  {
+    "question_id": "MCQ_HS_EE_10_01",
+    "content_hash": "ffcff9089a753e42908c9aa3",
+    "domain": "hs_ee",
+    "stem": "A signal with finite energy has",
+    "difficulty": "medium",
+    "sub_topic": "Signals and systems",
+    "question_type": "conceptual",
+    "explanation": "Finite-energy signals have zero average power over infinite time.",
+    "explanation_generated": false,
+    "generated": false,
+    "source_name": "user-provided",
+    "source_url": "ebuddy://user-provided-hs_ee-quizzes",
+    "licence": "user-provided",
+    "concept_ids": [
+      "CONCEPT_HS_EE_10"
+    ],
+    "options": [
+      {
+        "option_id": "MCQ_HS_EE_10_01__OPT_1",
+        "text": "zero average power (an energy signal)",
+        "is_correct": true
+      },
+      {
+        "option_id": "MCQ_HS_EE_10_01__OPT_2",
+        "text": "infinite energy",
+        "is_correct": false
+      },
+      {
+        "option_id": "MCQ_HS_EE_10_01__OPT_3",
+        "text": "nonzero average power",
+        "is_correct": false
+      },
+      {
+        "option_id": "MCQ_HS_EE_10_01__OPT_4",
+        "text": "to be periodic",
+        "is_correct": false
+      }
+    ]
+  },
+  {
+    "question_id": "MCQ_HS_EE_10_02",
+    "content_hash": "cab4ad827147ced00fc5d159",
+    "domain": "hs_ee",
+    "stem": "Convolving x(t) with a unit impulse gives",
+    "difficulty": "medium",
+    "sub_topic": "Signals and systems",
+    "question_type": "conceptual",
+    "explanation": "The impulse is the identity of convolution.",
+    "explanation_generated": false,
+    "generated": false,
+    "source_name": "user-provided",
+    "source_url": "ebuddy://user-provided-hs_ee-quizzes",
+    "licence": "user-provided",
+    "concept_ids": [
+      "CONCEPT_HS_EE_10"
+    ],
+    "options": [
+      {
+        "option_id": "MCQ_HS_EE_10_02__OPT_1",
+        "text": "delta(t)",
+        "is_correct": false
+      },
+      {
+        "option_id": "MCQ_HS_EE_10_02__OPT_2",
+        "text": "0",
+        "is_correct": false
+      },
+      {
+        "option_id": "MCQ_HS_EE_10_02__OPT_3",
+        "text": "x(-t)",
+        "is_correct": false
+      },
+      {
+        "option_id": "MCQ_HS_EE_10_02__OPT_4",
+        "text": "x(t)",
+        "is_correct": true
+      }
+    ]
+  },
+  {
+    "question_id": "MCQ_HS_EE_10_03",
+    "content_hash": "4aa508318c32add4417e32dd",
+    "domain": "hs_ee",
+    "stem": "The system y(t) = x(2t) is",
+    "difficulty": "medium",
+    "sub_topic": "Signals and systems",
+    "question_type": "conceptual",
+    "explanation": "Time scaling means a shifted input does not give a simply shifted output.",
+    "explanation_generated": false,
+    "generated": false,
+    "source_name": "user-provided",
+    "source_url": "ebuddy://user-provided-hs_ee-quizzes",
+    "licence": "user-provided",
+    "concept_ids": [
+      "CONCEPT_HS_EE_10"
+    ],
+    "options": [
+      {
+        "option_id": "MCQ_HS_EE_10_03__OPT_1",
+        "text": "time varying",
+        "is_correct": true
+      },
+      {
+        "option_id": "MCQ_HS_EE_10_03__OPT_2",
+        "text": "time invariant",
+        "is_correct": false
+      },
+      {
+        "option_id": "MCQ_HS_EE_10_03__OPT_3",
+        "text": "memoryless",
+        "is_correct": false
+      },
+      {
+        "option_id": "MCQ_HS_EE_10_03__OPT_4",
+        "text": "always causal",
+        "is_correct": false
+      }
+    ]
+  },
+  {
+    "question_id": "MCQ_HS_EE_10_04",
+    "content_hash": "2f8dfdbc958e0319724cef3c",
+    "domain": "hs_ee",
+    "stem": "A signal with maximum frequency 4 kHz has Nyquist rate",
+    "difficulty": "medium",
+    "sub_topic": "Signals and systems",
+    "question_type": "applied",
+    "explanation": "Nyquist rate = 2 fmax.",
+    "explanation_generated": false,
+    "generated": false,
+    "source_name": "user-provided",
+    "source_url": "ebuddy://user-provided-hs_ee-quizzes",
+    "licence": "user-provided",
+    "concept_ids": [
+      "CONCEPT_HS_EE_10"
+    ],
+    "options": [
+      {
+        "option_id": "MCQ_HS_EE_10_04__OPT_1",
+        "text": "8 kHz",
+        "is_correct": true
+      },
+      {
+        "option_id": "MCQ_HS_EE_10_04__OPT_2",
+        "text": "2 kHz",
+        "is_correct": false
+      },
+      {
+        "option_id": "MCQ_HS_EE_10_04__OPT_3",
+        "text": "4 kHz",
+        "is_correct": false
+      },
+      {
+        "option_id": "MCQ_HS_EE_10_04__OPT_4",
+        "text": "16 kHz",
+        "is_correct": false
+      }
+    ]
+  },
+  {
+    "question_id": "MCQ_HS_EE_10_05",
+    "content_hash": "297493437380c215444510fe",
+    "domain": "hs_ee",
+    "stem": "The Fourier transform of delta(t) is",
+    "difficulty": "medium",
+    "sub_topic": "Signals and systems",
+    "question_type": "conceptual",
+    "explanation": "An impulse contains all frequencies equally.",
+    "explanation_generated": false,
+    "generated": false,
+    "source_name": "user-provided",
+    "source_url": "ebuddy://user-provided-hs_ee-quizzes",
+    "licence": "user-provided",
+    "concept_ids": [
+      "CONCEPT_HS_EE_10"
+    ],
+    "options": [
+      {
+        "option_id": "MCQ_HS_EE_10_05__OPT_1",
+        "text": "j omega",
+        "is_correct": false
+      },
+      {
+        "option_id": "MCQ_HS_EE_10_05__OPT_2",
+        "text": "0",
+        "is_correct": false
+      },
+      {
+        "option_id": "MCQ_HS_EE_10_05__OPT_3",
+        "text": "delta(omega)",
+        "is_correct": false
+      },
+      {
+        "option_id": "MCQ_HS_EE_10_05__OPT_4",
+        "text": "1",
+        "is_correct": true
+      }
+    ]
+  },
+  {
+    "question_id": "MCQ_HS_EE_10_06",
+    "content_hash": "d557662e205af07d5c0a5044",
+    "domain": "hs_ee",
+    "stem": "An LTI system is BIBO stable if its impulse response is",
+    "difficulty": "medium",
+    "sub_topic": "Signals and systems",
+    "question_type": "conceptual",
+    "explanation": "Absolute integrability is necessary and sufficient.",
+    "explanation_generated": false,
+    "generated": false,
+    "source_name": "user-provided",
+    "source_url": "ebuddy://user-provided-hs_ee-quizzes",
+    "licence": "user-provided",
+    "concept_ids": [
+      "CONCEPT_HS_EE_10"
+    ],
+    "options": [
+      {
+        "option_id": "MCQ_HS_EE_10_06__OPT_1",
+        "text": "absolutely integrable",
+        "is_correct": true
+      },
+      {
+        "option_id": "MCQ_HS_EE_10_06__OPT_2",
+        "text": "finite in length only",
+        "is_correct": false
+      },
+      {
+        "option_id": "MCQ_HS_EE_10_06__OPT_3",
+        "text": "periodic",
+        "is_correct": false
+      },
+      {
+        "option_id": "MCQ_HS_EE_10_06__OPT_4",
+        "text": "zero",
+        "is_correct": false
+      }
+    ]
+  },
+  {
+    "question_id": "MCQ_HS_EE_10_07",
+    "content_hash": "9c11d8f60a556c455b6be28a",
+    "domain": "hs_ee",
+    "stem": "The Laplace transform of the unit step u(t) is",
+    "difficulty": "medium",
+    "sub_topic": "Signals and systems",
+    "question_type": "conceptual",
+    "explanation": "Integral of e^(-st) from 0 to infinity = 1/s.",
+    "explanation_generated": false,
+    "generated": false,
+    "source_name": "user-provided",
+    "source_url": "ebuddy://user-provided-hs_ee-quizzes",
+    "licence": "user-provided",
+    "concept_ids": [
+      "CONCEPT_HS_EE_10"
+    ],
+    "options": [
+      {
+        "option_id": "MCQ_HS_EE_10_07__OPT_1",
+        "text": "1/s^2",
+        "is_correct": false
+      },
+      {
+        "option_id": "MCQ_HS_EE_10_07__OPT_2",
+        "text": "1/s",
+        "is_correct": true
+      },
+      {
+        "option_id": "MCQ_HS_EE_10_07__OPT_3",
+        "text": "s",
+        "is_correct": false
+      },
+      {
+        "option_id": "MCQ_HS_EE_10_07__OPT_4",
+        "text": "1",
+        "is_correct": false
+      }
+    ]
+  },
+  {
+    "question_id": "MCQ_HS_EE_10_08",
+    "content_hash": "9a656f41f7a65b9e5cdf6fe3",
+    "domain": "hs_ee",
+    "stem": "The fundamental period of cos(100 pi t) is",
+    "difficulty": "medium",
+    "sub_topic": "Signals and systems",
+    "question_type": "applied",
+    "explanation": "T = 2 pi / omega = 2 pi / (100 pi) = 0.02 s.",
+    "explanation_generated": false,
+    "generated": false,
+    "source_name": "user-provided",
+    "source_url": "ebuddy://user-provided-hs_ee-quizzes",
+    "licence": "user-provided",
+    "concept_ids": [
+      "CONCEPT_HS_EE_10"
+    ],
+    "options": [
+      {
+        "option_id": "MCQ_HS_EE_10_08__OPT_1",
+        "text": "0.05 s",
+        "is_correct": false
+      },
+      {
+        "option_id": "MCQ_HS_EE_10_08__OPT_2",
+        "text": "0.01 s",
+        "is_correct": false
+      },
+      {
+        "option_id": "MCQ_HS_EE_10_08__OPT_3",
+        "text": "0.02 s",
+        "is_correct": true
+      },
+      {
+        "option_id": "MCQ_HS_EE_10_08__OPT_4",
+        "text": "0.2 s",
+        "is_correct": false
+      }
+    ]
+  },
+  {
+    "question_id": "MCQ_HS_EE_11_01",
+    "content_hash": "b9497d72cea4a9b503460227",
+    "domain": "hs_ee",
+    "stem": "Negative feedback generally",
+    "difficulty": "medium",
+    "sub_topic": "Control systems",
+    "question_type": "conceptual",
+    "explanation": "Feedback trades gain for lower sensitivity and better disturbance rejection.",
+    "explanation_generated": false,
+    "generated": false,
+    "source_name": "user-provided",
+    "source_url": "ebuddy://user-provided-hs_ee-quizzes",
+    "licence": "user-provided",
+    "concept_ids": [
+      "CONCEPT_HS_EE_11"
+    ],
+    "options": [
+      {
+        "option_id": "MCQ_HS_EE_11_01__OPT_1",
+        "text": "reduces sensitivity to parameter changes",
+        "is_correct": true
+      },
+      {
+        "option_id": "MCQ_HS_EE_11_01__OPT_2",
+        "text": "makes systems unstable",
+        "is_correct": false
+      },
+      {
+        "option_id": "MCQ_HS_EE_11_01__OPT_3",
+        "text": "removes all errors",
+        "is_correct": false
+      },
+      {
+        "option_id": "MCQ_HS_EE_11_01__OPT_4",
+        "text": "increases gain",
+        "is_correct": false
+      }
+    ]
+  },
+  {
+    "question_id": "MCQ_HS_EE_11_02",
+    "content_hash": "f52e7cc4fb1a6f371dce3cc2",
+    "domain": "hs_ee",
+    "stem": "A transfer function is defined with",
+    "difficulty": "medium",
+    "sub_topic": "Control systems",
+    "question_type": "conceptual",
+    "explanation": "It is the Laplace ratio of output to input for zero initial conditions.",
+    "explanation_generated": false,
+    "generated": false,
+    "source_name": "user-provided",
+    "source_url": "ebuddy://user-provided-hs_ee-quizzes",
+    "licence": "user-provided",
+    "concept_ids": [
+      "CONCEPT_HS_EE_11"
+    ],
+    "options": [
+      {
+        "option_id": "MCQ_HS_EE_11_02__OPT_1",
+        "text": "zero initial conditions",
+        "is_correct": true
+      },
+      {
+        "option_id": "MCQ_HS_EE_11_02__OPT_2",
+        "text": "an impulse only",
+        "is_correct": false
+      },
+      {
+        "option_id": "MCQ_HS_EE_11_02__OPT_3",
+        "text": "a ramp input",
+        "is_correct": false
+      },
+      {
+        "option_id": "MCQ_HS_EE_11_02__OPT_4",
+        "text": "nonzero initial conditions",
+        "is_correct": false
+      }
+    ]
+  },
+  {
+    "question_id": "MCQ_HS_EE_11_03",
+    "content_hash": "3dae4c0a087f08091dbbc56b",
+    "domain": "hs_ee",
+    "stem": "The system type of G(s) = 10/(s(s+2)) is",
+    "difficulty": "medium",
+    "sub_topic": "Control systems",
+    "question_type": "applied",
+    "explanation": "Type equals the number of poles at the origin.",
+    "explanation_generated": false,
+    "generated": false,
+    "source_name": "user-provided",
+    "source_url": "ebuddy://user-provided-hs_ee-quizzes",
+    "licence": "user-provided",
+    "concept_ids": [
+      "CONCEPT_HS_EE_11"
+    ],
+    "options": [
+      {
+        "option_id": "MCQ_HS_EE_11_03__OPT_1",
+        "text": "2",
+        "is_correct": false
+      },
+      {
+        "option_id": "MCQ_HS_EE_11_03__OPT_2",
+        "text": "1",
+        "is_correct": true
+      },
+      {
+        "option_id": "MCQ_HS_EE_11_03__OPT_3",
+        "text": "3",
+        "is_correct": false
+      },
+      {
+        "option_id": "MCQ_HS_EE_11_03__OPT_4",
+        "text": "0",
+        "is_correct": false
+      }
+    ]
+  },
+  {
+    "question_id": "MCQ_HS_EE_11_04",
+    "content_hash": "5a96d53010356425d94fdea6",
+    "domain": "hs_ee",
+    "stem": "A closed-loop system has poles at -1 and -2. It is",
+    "difficulty": "medium",
+    "sub_topic": "Control systems",
+    "question_type": "applied",
+    "explanation": "Both poles are in the left half plane.",
+    "explanation_generated": false,
+    "generated": false,
+    "source_name": "user-provided",
+    "source_url": "ebuddy://user-provided-hs_ee-quizzes",
+    "licence": "user-provided",
+    "concept_ids": [
+      "CONCEPT_HS_EE_11"
+    ],
+    "options": [
+      {
+        "option_id": "MCQ_HS_EE_11_04__OPT_1",
+        "text": "oscillatory",
+        "is_correct": false
+      },
+      {
+        "option_id": "MCQ_HS_EE_11_04__OPT_2",
+        "text": "marginally stable",
+        "is_correct": false
+      },
+      {
+        "option_id": "MCQ_HS_EE_11_04__OPT_3",
+        "text": "stable",
+        "is_correct": true
+      },
+      {
+        "option_id": "MCQ_HS_EE_11_04__OPT_4",
+        "text": "unstable",
+        "is_correct": false
+      }
+    ]
+  },
+  {
+    "question_id": "MCQ_HS_EE_11_05",
+    "content_hash": "e51cbd0f88460f74b75cfb67",
+    "domain": "hs_ee",
+    "stem": "A second-order system with damping ratio 0 shows",
+    "difficulty": "medium",
+    "sub_topic": "Control systems",
+    "question_type": "conceptual",
+    "explanation": "Poles lie on the imaginary axis.",
+    "explanation_generated": false,
+    "generated": false,
+    "source_name": "user-provided",
+    "source_url": "ebuddy://user-provided-hs_ee-quizzes",
+    "licence": "user-provided",
+    "concept_ids": [
+      "CONCEPT_HS_EE_11"
+    ],
+    "options": [
+      {
+        "option_id": "MCQ_HS_EE_11_05__OPT_1",
+        "text": "sustained oscillation",
+        "is_correct": true
+      },
+      {
+        "option_id": "MCQ_HS_EE_11_05__OPT_2",
+        "text": "overdamped response",
+        "is_correct": false
+      },
+      {
+        "option_id": "MCQ_HS_EE_11_05__OPT_3",
+        "text": "decaying oscillation",
+        "is_correct": false
+      },
+      {
+        "option_id": "MCQ_HS_EE_11_05__OPT_4",
+        "text": "critical damping",
+        "is_correct": false
+      }
+    ]
+  },
+  {
+    "question_id": "MCQ_HS_EE_11_06",
+    "content_hash": "9432d697185514e7df39bc66",
+    "domain": "hs_ee",
+    "stem": "A second-order system with zeta = 0.5 has peak overshoot about",
+    "difficulty": "medium",
+    "sub_topic": "Control systems",
+    "question_type": "applied",
+    "explanation": "Mp = exp(-pi zeta / sqrt(1 - zeta^2)) = 0.163.",
+    "explanation_generated": false,
+    "generated": false,
+    "source_name": "user-provided",
+    "source_url": "ebuddy://user-provided-hs_ee-quizzes",
+    "licence": "user-provided",
+    "concept_ids": [
+      "CONCEPT_HS_EE_11"
+    ],
+    "options": [
+      {
+        "option_id": "MCQ_HS_EE_11_06__OPT_1",
+        "text": "50 percent",
+        "is_correct": false
+      },
+      {
+        "option_id": "MCQ_HS_EE_11_06__OPT_2",
+        "text": "4.3 percent",
+        "is_correct": false
+      },
+      {
+        "option_id": "MCQ_HS_EE_11_06__OPT_3",
+        "text": "16.3 percent",
+        "is_correct": true
+      },
+      {
+        "option_id": "MCQ_HS_EE_11_06__OPT_4",
+        "text": "37 percent",
+        "is_correct": false
+      }
+    ]
+  },
+  {
+    "question_id": "MCQ_HS_EE_11_07",
+    "content_hash": "455d271f82996966b667dd33",
+    "domain": "hs_ee",
+    "stem": "A positive phase margin indicates",
+    "difficulty": "medium",
+    "sub_topic": "Control systems",
+    "question_type": "conceptual",
+    "explanation": "Positive PM at gain crossover means a stable closed loop for typical systems.",
+    "explanation_generated": false,
+    "generated": false,
+    "source_name": "user-provided",
+    "source_url": "ebuddy://user-provided-hs_ee-quizzes",
+    "licence": "user-provided",
+    "concept_ids": [
+      "CONCEPT_HS_EE_11"
+    ],
+    "options": [
+      {
+        "option_id": "MCQ_HS_EE_11_07__OPT_1",
+        "text": "an open circuit",
+        "is_correct": false
+      },
+      {
+        "option_id": "MCQ_HS_EE_11_07__OPT_2",
+        "text": "instability",
+        "is_correct": false
+      },
+      {
+        "option_id": "MCQ_HS_EE_11_07__OPT_3",
+        "text": "zero gain",
+        "is_correct": false
+      },
+      {
+        "option_id": "MCQ_HS_EE_11_07__OPT_4",
+        "text": "closed-loop stability (with adequate margin)",
+        "is_correct": true
+      }
+    ]
+  },
+  {
+    "question_id": "MCQ_HS_EE_11_08",
+    "content_hash": "826b0b9dd9f2e012c4aa53b0",
+    "domain": "hs_ee",
+    "stem": "A PD controller mainly adds",
+    "difficulty": "medium",
+    "sub_topic": "Control systems",
+    "question_type": "conceptual",
+    "explanation": "The derivative action gives phase lead.",
+    "explanation_generated": false,
+    "generated": false,
+    "source_name": "user-provided",
+    "source_url": "ebuddy://user-provided-hs_ee-quizzes",
+    "licence": "user-provided",
+    "concept_ids": [
+      "CONCEPT_HS_EE_11"
+    ],
+    "options": [
+      {
+        "option_id": "MCQ_HS_EE_11_08__OPT_1",
+        "text": "a time delay",
+        "is_correct": false
+      },
+      {
+        "option_id": "MCQ_HS_EE_11_08__OPT_2",
+        "text": "a zero that improves transient response",
+        "is_correct": true
+      },
+      {
+        "option_id": "MCQ_HS_EE_11_08__OPT_3",
+        "text": "an integrator",
+        "is_correct": false
+      },
+      {
+        "option_id": "MCQ_HS_EE_11_08__OPT_4",
+        "text": "a pole at the origin",
+        "is_correct": false
+      }
+    ]
+  },
+  {
+    "question_id": "MCQ_HS_EE_12_01",
+    "content_hash": "f60c529856c5102fca195182",
+    "domain": "hs_ee",
+    "stem": "With a 100 MVA base, a 50 MVA quantity in per unit is",
+    "difficulty": "medium",
+    "sub_topic": "Power systems",
+    "question_type": "applied",
+    "explanation": "pu = actual / base.",
+    "explanation_generated": false,
+    "generated": false,
+    "source_name": "user-provided",
+    "source_url": "ebuddy://user-provided-hs_ee-quizzes",
+    "licence": "user-provided",
+    "concept_ids": [
+      "CONCEPT_HS_EE_12"
+    ],
+    "options": [
+      {
+        "option_id": "MCQ_HS_EE_12_01__OPT_1",
+        "text": "0.2",
+        "is_correct": false
+      },
+      {
+        "option_id": "MCQ_HS_EE_12_01__OPT_2",
+        "text": "0.5",
+        "is_correct": true
+      },
+      {
+        "option_id": "MCQ_HS_EE_12_01__OPT_3",
+        "text": "50",
+        "is_correct": false
+      },
+      {
+        "option_id": "MCQ_HS_EE_12_01__OPT_4",
+        "text": "2",
+        "is_correct": false
+      }
+    ]
+  },
+  {
+    "question_id": "MCQ_HS_EE_12_02",
+    "content_hash": "7264bbe42b73df8e05508398",
+    "domain": "hs_ee",
+    "stem": "Transmitting at higher voltage reduces losses because",
+    "difficulty": "medium",
+    "sub_topic": "Power systems",
+    "question_type": "conceptual",
+    "explanation": "I = P / (sqrt(3) V pf), and loss = I^2 R.",
+    "explanation_generated": false,
+    "generated": false,
+    "source_name": "user-provided",
+    "source_url": "ebuddy://user-provided-hs_ee-quizzes",
+    "licence": "user-provided",
+    "concept_ids": [
+      "CONCEPT_HS_EE_12"
+    ],
+    "options": [
+      {
+        "option_id": "MCQ_HS_EE_12_02__OPT_1",
+        "text": "the current for the same power is lower",
+        "is_correct": true
+      },
+      {
+        "option_id": "MCQ_HS_EE_12_02__OPT_2",
+        "text": "frequency increases",
+        "is_correct": false
+      },
+      {
+        "option_id": "MCQ_HS_EE_12_02__OPT_3",
+        "text": "capacitance falls",
+        "is_correct": false
+      },
+      {
+        "option_id": "MCQ_HS_EE_12_02__OPT_4",
+        "text": "resistance is higher",
+        "is_correct": false
+      }
+    ]
+  },
+  {
+    "question_id": "MCQ_HS_EE_12_03",
+    "content_hash": "17e437d52a3173bf125f8892",
+    "domain": "hs_ee",
+    "stem": "The most common fault in a power system is",
+    "difficulty": "medium",
+    "sub_topic": "Power systems",
+    "question_type": "conceptual",
+    "explanation": "Most faults are insulator flashovers to ground.",
+    "explanation_generated": false,
+    "generated": false,
+    "source_name": "user-provided",
+    "source_url": "ebuddy://user-provided-hs_ee-quizzes",
+    "licence": "user-provided",
+    "concept_ids": [
+      "CONCEPT_HS_EE_12"
+    ],
+    "options": [
+      {
+        "option_id": "MCQ_HS_EE_12_03__OPT_1",
+        "text": "double line to ground",
+        "is_correct": false
+      },
+      {
+        "option_id": "MCQ_HS_EE_12_03__OPT_2",
+        "text": "single line to ground",
+        "is_correct": true
+      },
+      {
+        "option_id": "MCQ_HS_EE_12_03__OPT_3",
+        "text": "line to line",
+        "is_correct": false
+      },
+      {
+        "option_id": "MCQ_HS_EE_12_03__OPT_4",
+        "text": "three-phase fault",
+        "is_correct": false
+      }
+    ]
+  },
+  {
+    "question_id": "MCQ_HS_EE_12_04",
+    "content_hash": "38f67f77e50a05b232d8ed56",
+    "domain": "hs_ee",
+    "stem": "Transmission line inductance decreases when",
+    "difficulty": "medium",
+    "sub_topic": "Power systems",
+    "question_type": "conceptual",
+    "explanation": "L is proportional to ln(GMD/GMR).",
+    "explanation_generated": false,
+    "generated": false,
+    "source_name": "user-provided",
+    "source_url": "ebuddy://user-provided-hs_ee-quizzes",
+    "licence": "user-provided",
+    "concept_ids": [
+      "CONCEPT_HS_EE_12"
+    ],
+    "options": [
+      {
+        "option_id": "MCQ_HS_EE_12_04__OPT_1",
+        "text": "spacing increases",
+        "is_correct": false
+      },
+      {
+        "option_id": "MCQ_HS_EE_12_04__OPT_2",
+        "text": "conductor GMR increases",
+        "is_correct": true
+      },
+      {
+        "option_id": "MCQ_HS_EE_12_04__OPT_3",
+        "text": "frequency falls",
+        "is_correct": false
+      },
+      {
+        "option_id": "MCQ_HS_EE_12_04__OPT_4",
+        "text": "line length increases",
+        "is_correct": false
+      }
+    ]
+  },
+  {
+    "question_id": "MCQ_HS_EE_12_05",
+    "content_hash": "cd2924ad27288b418d7ff5b7",
+    "domain": "hs_ee",
+    "stem": "Skin effect makes",
+    "difficulty": "medium",
+    "sub_topic": "Power systems",
+    "question_type": "conceptual",
+    "explanation": "Current crowds toward the conductor surface.",
+    "explanation_generated": false,
+    "generated": false,
+    "source_name": "user-provided",
+    "source_url": "ebuddy://user-provided-hs_ee-quizzes",
+    "licence": "user-provided",
+    "concept_ids": [
+      "CONCEPT_HS_EE_12"
+    ],
+    "options": [
+      {
+        "option_id": "MCQ_HS_EE_12_05__OPT_1",
+        "text": "DC resistance rise",
+        "is_correct": false
+      },
+      {
+        "option_id": "MCQ_HS_EE_12_05__OPT_2",
+        "text": "capacitance fall",
+        "is_correct": false
+      },
+      {
+        "option_id": "MCQ_HS_EE_12_05__OPT_3",
+        "text": "current flow uniform",
+        "is_correct": false
+      },
+      {
+        "option_id": "MCQ_HS_EE_12_05__OPT_4",
+        "text": "AC resistance rise with frequency",
+        "is_correct": true
+      }
+    ]
+  },
+  {
+    "question_id": "MCQ_HS_EE_12_06",
+    "content_hash": "d8845459d1cd4febcbfad2d9",
+    "domain": "hs_ee",
+    "stem": "A 3-phase, 11 kV line carries 100 A. The apparent power is about",
+    "difficulty": "medium",
+    "sub_topic": "Power systems",
+    "question_type": "applied",
+    "explanation": "S = sqrt(3) x 11 kV x 100 A = 1905 kVA.",
+    "explanation_generated": false,
+    "generated": false,
+    "source_name": "user-provided",
+    "source_url": "ebuddy://user-provided-hs_ee-quizzes",
+    "licence": "user-provided",
+    "concept_ids": [
+      "CONCEPT_HS_EE_12"
+    ],
+    "options": [
+      {
+        "option_id": "MCQ_HS_EE_12_06__OPT_1",
+        "text": "3.3 MVA",
+        "is_correct": false
+      },
+      {
+        "option_id": "MCQ_HS_EE_12_06__OPT_2",
+        "text": "1.1 MVA",
+        "is_correct": false
+      },
+      {
+        "option_id": "MCQ_HS_EE_12_06__OPT_3",
+        "text": "1.9 MVA",
+        "is_correct": true
+      },
+      {
+        "option_id": "MCQ_HS_EE_12_06__OPT_4",
+        "text": "19 MVA",
+        "is_correct": false
+      }
+    ]
+  },
+  {
+    "question_id": "MCQ_HS_EE_12_07",
+    "content_hash": "3174dcfb66155fcad747bee9",
+    "domain": "hs_ee",
+    "stem": "A circuit breaker is meant to",
+    "difficulty": "medium",
+    "sub_topic": "Power systems",
+    "question_type": "conceptual",
+    "explanation": "It opens the circuit under fault conditions.",
+    "explanation_generated": false,
+    "generated": false,
+    "source_name": "user-provided",
+    "source_url": "ebuddy://user-provided-hs_ee-quizzes",
+    "licence": "user-provided",
+    "concept_ids": [
+      "CONCEPT_HS_EE_12"
+    ],
+    "options": [
+      {
+        "option_id": "MCQ_HS_EE_12_07__OPT_1",
+        "text": "store energy",
+        "is_correct": false
+      },
+      {
+        "option_id": "MCQ_HS_EE_12_07__OPT_2",
+        "text": "measure current",
+        "is_correct": false
+      },
+      {
+        "option_id": "MCQ_HS_EE_12_07__OPT_3",
+        "text": "interrupt fault current safely",
+        "is_correct": true
+      },
+      {
+        "option_id": "MCQ_HS_EE_12_07__OPT_4",
+        "text": "step up voltage",
+        "is_correct": false
+      }
+    ]
+  },
+  {
+    "question_id": "MCQ_HS_EE_12_08",
+    "content_hash": "cf2ebf5b01ab0170232f39e7",
+    "domain": "hs_ee",
+    "stem": "The Ferranti effect is",
+    "difficulty": "medium",
+    "sub_topic": "Power systems",
+    "question_type": "conceptual",
+    "explanation": "Charging current through line inductance raises voltage.",
+    "explanation_generated": false,
+    "generated": false,
+    "source_name": "user-provided",
+    "source_url": "ebuddy://user-provided-hs_ee-quizzes",
+    "licence": "user-provided",
+    "concept_ids": [
+      "CONCEPT_HS_EE_12"
+    ],
+    "options": [
+      {
+        "option_id": "MCQ_HS_EE_12_08__OPT_1",
+        "text": "a rise in loss",
+        "is_correct": false
+      },
+      {
+        "option_id": "MCQ_HS_EE_12_08__OPT_2",
+        "text": "a change in frequency",
+        "is_correct": false
+      },
+      {
+        "option_id": "MCQ_HS_EE_12_08__OPT_3",
+        "text": "a rise in receiving-end voltage on a lightly loaded long line",
+        "is_correct": true
+      },
+      {
+        "option_id": "MCQ_HS_EE_12_08__OPT_4",
+        "text": "a fall in receiving-end voltage",
+        "is_correct": false
+      }
+    ]
+  },
+  {
+    "question_id": "MCQ_HS_EE_13_01",
+    "content_hash": "73ee4c64d8ed072e8591e796",
+    "domain": "hs_ee",
+    "stem": "An SCR is turned on by",
+    "difficulty": "medium",
+    "sub_topic": "Power electronics and drives",
+    "question_type": "conceptual",
+    "explanation": "A thyristor needs forward bias plus gate current to latch on.",
+    "explanation_generated": false,
+    "generated": false,
+    "source_name": "user-provided",
+    "source_url": "ebuddy://user-provided-hs_ee-quizzes",
+    "licence": "user-provided",
+    "concept_ids": [
+      "CONCEPT_HS_EE_13"
+    ],
+    "options": [
+      {
+        "option_id": "MCQ_HS_EE_13_01__OPT_1",
+        "text": "increasing resistance",
+        "is_correct": false
+      },
+      {
+        "option_id": "MCQ_HS_EE_13_01__OPT_2",
+        "text": "removing the anode",
+        "is_correct": false
+      },
+      {
+        "option_id": "MCQ_HS_EE_13_01__OPT_3",
+        "text": "reverse voltage",
+        "is_correct": false
+      },
+      {
+        "option_id": "MCQ_HS_EE_13_01__OPT_4",
+        "text": "a gate pulse while forward biased",
+        "is_correct": true
+      }
+    ]
+  },
+  {
+    "question_id": "MCQ_HS_EE_13_02",
+    "content_hash": "41fad420ad31caa380e5b35b",
+    "domain": "hs_ee",
+    "stem": "A single-phase full-wave rectifier with Vm = 100 V has average output",
+    "difficulty": "medium",
+    "sub_topic": "Power electronics and drives",
+    "question_type": "applied",
+    "explanation": "Vdc = 2 Vm / pi = 63.7 V.",
+    "explanation_generated": false,
+    "generated": false,
+    "source_name": "user-provided",
+    "source_url": "ebuddy://user-provided-hs_ee-quizzes",
+    "licence": "user-provided",
+    "concept_ids": [
+      "CONCEPT_HS_EE_13"
+    ],
+    "options": [
+      {
+        "option_id": "MCQ_HS_EE_13_02__OPT_1",
+        "text": "63.7 V",
+        "is_correct": true
+      },
+      {
+        "option_id": "MCQ_HS_EE_13_02__OPT_2",
+        "text": "70.7 V",
+        "is_correct": false
+      },
+      {
+        "option_id": "MCQ_HS_EE_13_02__OPT_3",
+        "text": "31.8 V",
+        "is_correct": false
+      },
+      {
+        "option_id": "MCQ_HS_EE_13_02__OPT_4",
+        "text": "100 V",
+        "is_correct": false
+      }
+    ]
+  },
+  {
+    "question_id": "MCQ_HS_EE_13_03",
+    "content_hash": "85c160f5c14f8ff7e8cf39d2",
+    "domain": "hs_ee",
+    "stem": "A buck converter with Vin = 50 V and D = 0.4 gives about",
+    "difficulty": "medium",
+    "sub_topic": "Power electronics and drives",
+    "question_type": "applied",
+    "explanation": "Vout = D Vin = 20 V.",
+    "explanation_generated": false,
+    "generated": false,
+    "source_name": "user-provided",
+    "source_url": "ebuddy://user-provided-hs_ee-quizzes",
+    "licence": "user-provided",
+    "concept_ids": [
+      "CONCEPT_HS_EE_13"
+    ],
+    "options": [
+      {
+        "option_id": "MCQ_HS_EE_13_03__OPT_1",
+        "text": "20 V",
+        "is_correct": true
+      },
+      {
+        "option_id": "MCQ_HS_EE_13_03__OPT_2",
+        "text": "80 V",
+        "is_correct": false
+      },
+      {
+        "option_id": "MCQ_HS_EE_13_03__OPT_3",
+        "text": "30 V",
+        "is_correct": false
+      },
+      {
+        "option_id": "MCQ_HS_EE_13_03__OPT_4",
+        "text": "125 V",
+        "is_correct": false
+      }
+    ]
+  },
+  {
+    "question_id": "MCQ_HS_EE_13_04",
+    "content_hash": "653b45be36c5bf2a770f24c3",
+    "domain": "hs_ee",
+    "stem": "A boost converter with Vin = 12 V and D = 0.5 gives",
+    "difficulty": "medium",
+    "sub_topic": "Power electronics and drives",
+    "question_type": "applied",
+    "explanation": "Vout = Vin / (1 - D) = 24 V.",
+    "explanation_generated": false,
+    "generated": false,
+    "source_name": "user-provided",
+    "source_url": "ebuddy://user-provided-hs_ee-quizzes",
+    "licence": "user-provided",
+    "concept_ids": [
+      "CONCEPT_HS_EE_13"
+    ],
+    "options": [
+      {
+        "option_id": "MCQ_HS_EE_13_04__OPT_1",
+        "text": "24 V",
+        "is_correct": true
+      },
+      {
+        "option_id": "MCQ_HS_EE_13_04__OPT_2",
+        "text": "36 V",
+        "is_correct": false
+      },
+      {
+        "option_id": "MCQ_HS_EE_13_04__OPT_3",
+        "text": "6 V",
+        "is_correct": false
+      },
+      {
+        "option_id": "MCQ_HS_EE_13_04__OPT_4",
+        "text": "12 V",
+        "is_correct": false
+      }
+    ]
+  },
+  {
+    "question_id": "MCQ_HS_EE_13_05",
+    "content_hash": "87fd26b039d1b39f82e64a68",
+    "domain": "hs_ee",
+    "stem": "An IGBT combines",
+    "difficulty": "medium",
+    "sub_topic": "Power electronics and drives",
+    "question_type": "conceptual",
+    "explanation": "The insulated gate makes it easy to drive; the BJT gives low conduction loss.",
+    "explanation_generated": false,
+    "generated": false,
+    "source_name": "user-provided",
+    "source_url": "ebuddy://user-provided-hs_ee-quizzes",
+    "licence": "user-provided",
+    "concept_ids": [
+      "CONCEPT_HS_EE_13"
+    ],
+    "options": [
+      {
+        "option_id": "MCQ_HS_EE_13_05__OPT_1",
+        "text": "MOSFET-type gate drive with BJT-type conduction",
+        "is_correct": true
+      },
+      {
+        "option_id": "MCQ_HS_EE_13_05__OPT_2",
+        "text": "two diodes",
+        "is_correct": false
+      },
+      {
+        "option_id": "MCQ_HS_EE_13_05__OPT_3",
+        "text": "two BJTs",
+        "is_correct": false
+      },
+      {
+        "option_id": "MCQ_HS_EE_13_05__OPT_4",
+        "text": "an SCR with a diode",
+        "is_correct": false
+      }
+    ]
+  },
+  {
+    "question_id": "MCQ_HS_EE_13_06",
+    "content_hash": "1f90385b0baec3fabad447c1",
+    "domain": "hs_ee",
+    "stem": "A freewheeling diode in a chopper",
+    "difficulty": "medium",
+    "sub_topic": "Power electronics and drives",
+    "question_type": "conceptual",
+    "explanation": "It gives the inductor current a path.",
+    "explanation_generated": false,
+    "generated": false,
+    "source_name": "user-provided",
+    "source_url": "ebuddy://user-provided-hs_ee-quizzes",
+    "licence": "user-provided",
+    "concept_ids": [
+      "CONCEPT_HS_EE_13"
+    ],
+    "options": [
+      {
+        "option_id": "MCQ_HS_EE_13_06__OPT_1",
+        "text": "bypasses the supply",
+        "is_correct": false
+      },
+      {
+        "option_id": "MCQ_HS_EE_13_06__OPT_2",
+        "text": "rectifies AC",
+        "is_correct": false
+      },
+      {
+        "option_id": "MCQ_HS_EE_13_06__OPT_3",
+        "text": "boosts output",
+        "is_correct": false
+      },
+      {
+        "option_id": "MCQ_HS_EE_13_06__OPT_4",
+        "text": "carries inductive load current when the switch opens, limiting voltage spikes",
+        "is_correct": true
+      }
+    ]
+  },
+  {
+    "question_id": "MCQ_HS_EE_13_07",
+    "content_hash": "50ba1de90a094366de838120",
+    "domain": "hs_ee",
+    "stem": "An inverter converts",
+    "difficulty": "medium",
+    "sub_topic": "Power electronics and drives",
+    "question_type": "conceptual",
+    "explanation": "That is the definition of an inverter.",
+    "explanation_generated": false,
+    "generated": false,
+    "source_name": "user-provided",
+    "source_url": "ebuddy://user-provided-hs_ee-quizzes",
+    "licence": "user-provided",
+    "concept_ids": [
+      "CONCEPT_HS_EE_13"
+    ],
+    "options": [
+      {
+        "option_id": "MCQ_HS_EE_13_07__OPT_1",
+        "text": "DC to DC",
+        "is_correct": false
+      },
+      {
+        "option_id": "MCQ_HS_EE_13_07__OPT_2",
+        "text": "AC to AC",
+        "is_correct": false
+      },
+      {
+        "option_id": "MCQ_HS_EE_13_07__OPT_3",
+        "text": "AC to DC",
+        "is_correct": false
+      },
+      {
+        "option_id": "MCQ_HS_EE_13_07__OPT_4",
+        "text": "DC to AC",
+        "is_correct": true
+      }
+    ]
+  },
+  {
+    "question_id": "MCQ_HS_EE_13_08",
+    "content_hash": "942cf2d29db0deda04aa4188",
+    "domain": "hs_ee",
+    "stem": "In a controlled rectifier, raising the firing angle",
+    "difficulty": "medium",
+    "sub_topic": "Power electronics and drives",
+    "question_type": "conceptual",
+    "explanation": "Vdc is proportional to cos(alpha).",
+    "explanation_generated": false,
+    "generated": false,
+    "source_name": "user-provided",
+    "source_url": "ebuddy://user-provided-hs_ee-quizzes",
+    "licence": "user-provided",
+    "concept_ids": [
+      "CONCEPT_HS_EE_13"
+    ],
+    "options": [
+      {
+        "option_id": "MCQ_HS_EE_13_08__OPT_1",
+        "text": "decreases average output voltage",
+        "is_correct": true
+      },
+      {
+        "option_id": "MCQ_HS_EE_13_08__OPT_2",
+        "text": "doubles it",
+        "is_correct": false
+      },
+      {
+        "option_id": "MCQ_HS_EE_13_08__OPT_3",
+        "text": "increases it",
+        "is_correct": false
+      },
+      {
+        "option_id": "MCQ_HS_EE_13_08__OPT_4",
+        "text": "leaves it unchanged",
+        "is_correct": false
+      }
+    ]
+  },
+  {
+    "question_id": "MCQ_HS_EE_14_01",
+    "content_hash": "bc653b4540c11d6a6edefe53",
+    "domain": "hs_ee",
+    "stem": "An ammeter shunt is connected",
+    "difficulty": "medium",
+    "sub_topic": "Measurements and instrumentation",
+    "question_type": "conceptual",
+    "explanation": "It bypasses most of the current.",
+    "explanation_generated": false,
+    "generated": false,
+    "source_name": "user-provided",
+    "source_url": "ebuddy://user-provided-hs_ee-quizzes",
+    "licence": "user-provided",
+    "concept_ids": [
+      "CONCEPT_HS_EE_14"
+    ],
+    "options": [
+      {
+        "option_id": "MCQ_HS_EE_14_01__OPT_1",
+        "text": "in series with it",
+        "is_correct": false
+      },
+      {
+        "option_id": "MCQ_HS_EE_14_01__OPT_2",
+        "text": "in a bridge",
+        "is_correct": false
+      },
+      {
+        "option_id": "MCQ_HS_EE_14_01__OPT_3",
+        "text": "in parallel with the meter movement",
+        "is_correct": true
+      },
+      {
+        "option_id": "MCQ_HS_EE_14_01__OPT_4",
+        "text": "across the supply only",
+        "is_correct": false
+      }
+    ]
+  },
+  {
+    "question_id": "MCQ_HS_EE_14_02",
+    "content_hash": "283c19b3160991f1bc16cd87",
+    "domain": "hs_ee",
+    "stem": "A voltmeter multiplier is connected",
+    "difficulty": "medium",
+    "sub_topic": "Measurements and instrumentation",
+    "question_type": "conceptual",
+    "explanation": "It drops the extra voltage.",
+    "explanation_generated": false,
+    "generated": false,
+    "source_name": "user-provided",
+    "source_url": "ebuddy://user-provided-hs_ee-quizzes",
+    "licence": "user-provided",
+    "concept_ids": [
+      "CONCEPT_HS_EE_14"
+    ],
+    "options": [
+      {
+        "option_id": "MCQ_HS_EE_14_02__OPT_1",
+        "text": "in parallel with it",
+        "is_correct": false
+      },
+      {
+        "option_id": "MCQ_HS_EE_14_02__OPT_2",
+        "text": "in a bridge",
+        "is_correct": false
+      },
+      {
+        "option_id": "MCQ_HS_EE_14_02__OPT_3",
+        "text": "across the load",
+        "is_correct": false
+      },
+      {
+        "option_id": "MCQ_HS_EE_14_02__OPT_4",
+        "text": "in series with the meter movement",
+        "is_correct": true
+      }
+    ]
+  },
+  {
+    "question_id": "MCQ_HS_EE_14_03",
+    "content_hash": "7401e37b3759a16abab7eab9",
+    "domain": "hs_ee",
+    "stem": "A 1 mA, 100 ohm meter movement is to read 10 V full scale. The series resistance needed is",
+    "difficulty": "medium",
+    "sub_topic": "Measurements and instrumentation",
+    "question_type": "applied",
+    "explanation": "Total R = 10 V / 1 mA = 10 kohm, minus 100 ohm = 9.9 kohm.",
+    "explanation_generated": false,
+    "generated": false,
+    "source_name": "user-provided",
+    "source_url": "ebuddy://user-provided-hs_ee-quizzes",
+    "licence": "user-provided",
+    "concept_ids": [
+      "CONCEPT_HS_EE_14"
+    ],
+    "options": [
+      {
+        "option_id": "MCQ_HS_EE_14_03__OPT_1",
+        "text": "10 kohm",
+        "is_correct": false
+      },
+      {
+        "option_id": "MCQ_HS_EE_14_03__OPT_2",
+        "text": "100 ohm",
+        "is_correct": false
+      },
+      {
+        "option_id": "MCQ_HS_EE_14_03__OPT_3",
+        "text": "9.9 kohm",
+        "is_correct": true
+      },
+      {
+        "option_id": "MCQ_HS_EE_14_03__OPT_4",
+        "text": "1 kohm",
+        "is_correct": false
+      }
+    ]
+  },
+  {
+    "question_id": "MCQ_HS_EE_14_04",
+    "content_hash": "a11d38e52c153cd06c895cfd",
+    "domain": "hs_ee",
+    "stem": "A 1 mA, 100 ohm meter is to read 101 mA full scale. The shunt resistance is",
+    "difficulty": "medium",
+    "sub_topic": "Measurements and instrumentation",
+    "question_type": "applied",
+    "explanation": "Ish = 100 mA, so Rsh = (1 mA x 100) / 100 mA = 1 ohm.",
+    "explanation_generated": false,
+    "generated": false,
+    "source_name": "user-provided",
+    "source_url": "ebuddy://user-provided-hs_ee-quizzes",
+    "licence": "user-provided",
+    "concept_ids": [
+      "CONCEPT_HS_EE_14"
+    ],
+    "options": [
+      {
+        "option_id": "MCQ_HS_EE_14_04__OPT_1",
+        "text": "1 ohm",
+        "is_correct": true
+      },
+      {
+        "option_id": "MCQ_HS_EE_14_04__OPT_2",
+        "text": "10 ohm",
+        "is_correct": false
+      },
+      {
+        "option_id": "MCQ_HS_EE_14_04__OPT_3",
+        "text": "100 ohm",
+        "is_correct": false
+      },
+      {
+        "option_id": "MCQ_HS_EE_14_04__OPT_4",
+        "text": "0.1 ohm",
+        "is_correct": false
+      }
+    ]
+  },
+  {
+    "question_id": "MCQ_HS_EE_14_05",
+    "content_hash": "628d66172c96f6eeae17ebe3",
+    "domain": "hs_ee",
+    "stem": "A Wheatstone bridge is balanced when",
+    "difficulty": "medium",
+    "sub_topic": "Measurements and instrumentation",
+    "question_type": "conceptual",
+    "explanation": "At balance the bridge ratio arms satisfy P/Q = R/S.",
+    "explanation_generated": false,
+    "generated": false,
+    "source_name": "user-provided",
+    "source_url": "ebuddy://user-provided-hs_ee-quizzes",
+    "licence": "user-provided",
+    "concept_ids": [
+      "CONCEPT_HS_EE_14"
+    ],
+    "options": [
+      {
+        "option_id": "MCQ_HS_EE_14_05__OPT_1",
+        "text": "galvanometer current is zero and P/Q = R/S",
+        "is_correct": true
+      },
+      {
+        "option_id": "MCQ_HS_EE_14_05__OPT_2",
+        "text": "supply is zero",
+        "is_correct": false
+      },
+      {
+        "option_id": "MCQ_HS_EE_14_05__OPT_3",
+        "text": "all resistors are equal",
+        "is_correct": false
+      },
+      {
+        "option_id": "MCQ_HS_EE_14_05__OPT_4",
+        "text": "galvanometer current is maximum",
+        "is_correct": false
+      }
+    ]
+  },
+  {
+    "question_id": "MCQ_HS_EE_14_06",
+    "content_hash": "3b58bf5e5c37308e6bc09202",
+    "domain": "hs_ee",
+    "stem": "A wattmeter measures",
+    "difficulty": "medium",
+    "sub_topic": "Measurements and instrumentation",
+    "question_type": "conceptual",
+    "explanation": "Its deflection depends on V I cos(phi).",
+    "explanation_generated": false,
+    "generated": false,
+    "source_name": "user-provided",
+    "source_url": "ebuddy://user-provided-hs_ee-quizzes",
+    "licence": "user-provided",
+    "concept_ids": [
+      "CONCEPT_HS_EE_14"
+    ],
+    "options": [
+      {
+        "option_id": "MCQ_HS_EE_14_06__OPT_1",
+        "text": "apparent power",
+        "is_correct": false
+      },
+      {
+        "option_id": "MCQ_HS_EE_14_06__OPT_2",
+        "text": "current",
+        "is_correct": false
+      },
+      {
+        "option_id": "MCQ_HS_EE_14_06__OPT_3",
+        "text": "real power",
+        "is_correct": true
+      },
+      {
+        "option_id": "MCQ_HS_EE_14_06__OPT_4",
+        "text": "energy",
+        "is_correct": false
+      }
+    ]
+  },
+  {
+    "question_id": "MCQ_HS_EE_14_07",
+    "content_hash": "73f5cc559e409752fa1cf768",
+    "domain": "hs_ee",
+    "stem": "An energy meter reads in",
+    "difficulty": "medium",
+    "sub_topic": "Measurements and instrumentation",
+    "question_type": "conceptual",
+    "explanation": "It integrates power over time.",
+    "explanation_generated": false,
+    "generated": false,
+    "source_name": "user-provided",
+    "source_url": "ebuddy://user-provided-hs_ee-quizzes",
+    "licence": "user-provided",
+    "concept_ids": [
+      "CONCEPT_HS_EE_14"
+    ],
+    "options": [
+      {
+        "option_id": "MCQ_HS_EE_14_07__OPT_1",
+        "text": "A",
+        "is_correct": false
+      },
+      {
+        "option_id": "MCQ_HS_EE_14_07__OPT_2",
+        "text": "kWh",
+        "is_correct": true
+      },
+      {
+        "option_id": "MCQ_HS_EE_14_07__OPT_3",
+        "text": "kW",
+        "is_correct": false
+      },
+      {
+        "option_id": "MCQ_HS_EE_14_07__OPT_4",
+        "text": "VA",
+        "is_correct": false
+      }
+    ]
+  },
+  {
+    "question_id": "MCQ_HS_EE_14_08",
+    "content_hash": "65295ee84035a4bee2170c40",
+    "domain": "hs_ee",
+    "stem": "An instrument reads 98 V for a true 100 V. The percentage error is",
+    "difficulty": "medium",
+    "sub_topic": "Measurements and instrumentation",
+    "question_type": "applied",
+    "explanation": "(98 - 100) / 100 = -2 percent.",
+    "explanation_generated": false,
+    "generated": false,
+    "source_name": "user-provided",
+    "source_url": "ebuddy://user-provided-hs_ee-quizzes",
+    "licence": "user-provided",
+    "concept_ids": [
+      "CONCEPT_HS_EE_14"
+    ],
+    "options": [
+      {
+        "option_id": "MCQ_HS_EE_14_08__OPT_1",
+        "text": "-0.2 percent",
+        "is_correct": false
+      },
+      {
+        "option_id": "MCQ_HS_EE_14_08__OPT_2",
+        "text": "98 percent",
+        "is_correct": false
+      },
+      {
+        "option_id": "MCQ_HS_EE_14_08__OPT_3",
+        "text": "+2 percent",
+        "is_correct": false
+      },
+      {
+        "option_id": "MCQ_HS_EE_14_08__OPT_4",
+        "text": "-2 percent",
+        "is_correct": true
+      }
+    ]
   }
 ]

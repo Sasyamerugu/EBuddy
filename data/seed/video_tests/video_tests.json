@@ -3675,5 +3675,411 @@
       "MCQ_UPSC_20_09",
       "MCQ_UPSC_20_10"
     ]
+  },
+  {
+    "test_id": "STEST_HS_EE_01",
+    "video_id": "HS_EE-R01A",
+    "step_number": 1,
+    "playlist_video_ids": [
+      "HS_EE-R01A",
+      "HS_EE-R01B",
+      "HS_EE-R01C"
+    ],
+    "domain": "hs_ee",
+    "title": "Basic electrical and DC circuits",
+    "draw_count": 8,
+    "subtopics": [
+      "Basic electrical and DC circuits"
+    ],
+    "time_limit_seconds": 600,
+    "pass_percentage": 70.0,
+    "is_published": true,
+    "question_ids": [
+      "MCQ_HS_EE_01_01",
+      "MCQ_HS_EE_01_02",
+      "MCQ_HS_EE_01_03",
+      "MCQ_HS_EE_01_04",
+      "MCQ_HS_EE_01_05",
+      "MCQ_HS_EE_01_06",
+      "MCQ_HS_EE_01_07",
+      "MCQ_HS_EE_01_08"
+    ]
+  },
+  {
+    "test_id": "STEST_HS_EE_02",
+    "video_id": "HS_EE-R02A",
+    "step_number": 2,
+    "playlist_video_ids": [
+      "HS_EE-R02A",
+      "HS_EE-R02B",
+      "HS_EE-R02C"
+    ],
+    "domain": "hs_ee",
+    "title": "AC circuits and three-phase systems",
+    "draw_count": 8,
+    "subtopics": [
+      "AC circuits and three-phase systems"
+    ],
+    "time_limit_seconds": 600,
+    "pass_percentage": 70.0,
+    "is_published": true,
+    "question_ids": [
+      "MCQ_HS_EE_02_01",
+      "MCQ_HS_EE_02_02",
+      "MCQ_HS_EE_02_03",
+      "MCQ_HS_EE_02_04",
+      "MCQ_HS_EE_02_05",
+      "MCQ_HS_EE_02_06",
+      "MCQ_HS_EE_02_07",
+      "MCQ_HS_EE_02_08"
+    ]
+  },
+  {
+    "test_id": "STEST_HS_EE_03",
+    "video_id": "HS_EE-R03A",
+    "step_number": 3,
+    "playlist_video_ids": [
+      "HS_EE-R03A",
+      "HS_EE-R03B",
+      "HS_EE-R03C"
+    ],
+    "domain": "hs_ee",
+    "title": "Network theory and theorems",
+    "draw_count": 8,
+    "subtopics": [
+      "Network theory and theorems"
+    ],
+    "time_limit_seconds": 600,
+    "pass_percentage": 70.0,
+    "is_published": true,
+    "question_ids": [
+      "MCQ_HS_EE_03_01",
+      "MCQ_HS_EE_03_02",
+      "MCQ_HS_EE_03_03",
+      "MCQ_HS_EE_03_04",
+      "MCQ_HS_EE_03_05",
+      "MCQ_HS_EE_03_06",
+      "MCQ_HS_EE_03_07",
+      "MCQ_HS_EE_03_08"
+    ]
+  },
+  {
+    "test_id": "STEST_HS_EE_04",
+    "video_id": "HS_EE-R04A",
+    "step_number": 4,
+    "playlist_video_ids": [
+      "HS_EE-R04A",
+      "HS_EE-R04B",
+      "HS_EE-R04C"
+    ],
+    "domain": "hs_ee",
+    "title": "Electromagnetic fields",
+    "draw_count": 8,
+    "subtopics": [
+      "Electromagnetic fields"
+    ],
+    "time_limit_seconds": 600,
+    "pass_percentage": 70.0,
+    "is_published": true,
+    "question_ids": [
+      "MCQ_HS_EE_04_01",
+      "MCQ_HS_EE_04_02",
+      "MCQ_HS_EE_04_03",
+      "MCQ_HS_EE_04_04",
+      "MCQ_HS_EE_04_05",
+      "MCQ_HS_EE_04_06",
+      "MCQ_HS_EE_04_07",
+      "MCQ_HS_EE_04_08"
+    ]
+  },
+  {
+    "test_id": "STEST_HS_EE_05",
+    "video_id": "HS_EE-R05A",
+    "step_number": 5,
+    "playlist_video_ids": [
+      "HS_EE-R05A",
+      "HS_EE-R05B",
+      "HS_EE-R05C"
+    ],
+    "domain": "hs_ee",
+    "title": "Transformers",
+    "draw_count": 8,
+    "subtopics": [
+      "Transformers"
+    ],
+    "time_limit_seconds": 600,
+    "pass_percentage": 70.0,
+    "is_published": true,
+    "question_ids": [
+      "MCQ_HS_EE_05_01",
+      "MCQ_HS_EE_05_02",
+      "MCQ_HS_EE_05_03",
+      "MCQ_HS_EE_05_04",
+      "MCQ_HS_EE_05_05",
+      "MCQ_HS_EE_05_06",
+      "MCQ_HS_EE_05_07",
+      "MCQ_HS_EE_05_08"
+    ]
+  },
+  {
+    "test_id": "STEST_HS_EE_06",
+    "video_id": "HS_EE-R06A",
+    "step_number": 6,
+    "playlist_video_ids": [
+      "HS_EE-R06A",
+      "HS_EE-R06B",
+      "HS_EE-R06C"
+    ],
+    "domain": "hs_ee",
+    "title": "DC machines",
+    "draw_count": 8,
+    "subtopics": [
+      "DC machines"
+    ],
+    "time_limit_seconds": 600,
+    "pass_percentage": 70.0,
+    "is_published": true,
+    "question_ids": [
+      "MCQ_HS_EE_06_01",
+      "MCQ_HS_EE_06_02",
+      "MCQ_HS_EE_06_03",
+      "MCQ_HS_EE_06_04",
+      "MCQ_HS_EE_06_05",
+      "MCQ_HS_EE_06_06",
+      "MCQ_HS_EE_06_07",
+      "MCQ_HS_EE_06_08"
+    ]
+  },
+  {
+    "test_id": "STEST_HS_EE_07",
+    "video_id": "HS_EE-R07A",
+    "step_number": 7,
+    "playlist_video_ids": [
+      "HS_EE-R07A",
+      "HS_EE-R07B",
+      "HS_EE-R07C"
+    ],
+    "domain": "hs_ee",
+    "title": "Induction and synchronous machines",
+    "draw_count": 8,
+    "subtopics": [
+      "Induction and synchronous machines"
+    ],
+    "time_limit_seconds": 600,
+    "pass_percentage": 70.0,
+    "is_published": true,
+    "question_ids": [
+      "MCQ_HS_EE_07_01",
+      "MCQ_HS_EE_07_02",
+      "MCQ_HS_EE_07_03",
+      "MCQ_HS_EE_07_04",
+      "MCQ_HS_EE_07_05",
+      "MCQ_HS_EE_07_06",
+      "MCQ_HS_EE_07_07",
+      "MCQ_HS_EE_07_08"
+    ]
+  },
+  {
+    "test_id": "STEST_HS_EE_08",
+    "video_id": "HS_EE-R08A",
+    "step_number": 8,
+    "playlist_video_ids": [
+      "HS_EE-R08A",
+      "HS_EE-R08B",
+      "HS_EE-R08C"
+    ],
+    "domain": "hs_ee",
+    "title": "Analog electronics",
+    "draw_count": 8,
+    "subtopics": [
+      "Analog electronics"
+    ],
+    "time_limit_seconds": 600,
+    "pass_percentage": 70.0,
+    "is_published": true,
+    "question_ids": [
+      "MCQ_HS_EE_08_01",
+      "MCQ_HS_EE_08_02",
+      "MCQ_HS_EE_08_03",
+      "MCQ_HS_EE_08_04",
+      "MCQ_HS_EE_08_05",
+      "MCQ_HS_EE_08_06",
+      "MCQ_HS_EE_08_07",
+      "MCQ_HS_EE_08_08"
+    ]
+  },
+  {
+    "test_id": "STEST_HS_EE_09",
+    "video_id": "HS_EE-R09A",
+    "step_number": 9,
+    "playlist_video_ids": [
+      "HS_EE-R09A",
+      "HS_EE-R09B",
+      "HS_EE-R09C"
+    ],
+    "domain": "hs_ee",
+    "title": "Digital electronics",
+    "draw_count": 8,
+    "subtopics": [
+      "Digital electronics"
+    ],
+    "time_limit_seconds": 600,
+    "pass_percentage": 70.0,
+    "is_published": true,
+    "question_ids": [
+      "MCQ_HS_EE_09_01",
+      "MCQ_HS_EE_09_02",
+      "MCQ_HS_EE_09_03",
+      "MCQ_HS_EE_09_04",
+      "MCQ_HS_EE_09_05",
+      "MCQ_HS_EE_09_06",
+      "MCQ_HS_EE_09_07",
+      "MCQ_HS_EE_09_08"
+    ]
+  },
+  {
+    "test_id": "STEST_HS_EE_10",
+    "video_id": "HS_EE-R10A",
+    "step_number": 10,
+    "playlist_video_ids": [
+      "HS_EE-R10A",
+      "HS_EE-R10B",
+      "HS_EE-R10C"
+    ],
+    "domain": "hs_ee",
+    "title": "Signals and systems",
+    "draw_count": 8,
+    "subtopics": [
+      "Signals and systems"
+    ],
+    "time_limit_seconds": 600,
+    "pass_percentage": 70.0,
+    "is_published": true,
+    "question_ids": [
+      "MCQ_HS_EE_10_01",
+      "MCQ_HS_EE_10_02",
+      "MCQ_HS_EE_10_03",
+      "MCQ_HS_EE_10_04",
+      "MCQ_HS_EE_10_05",
+      "MCQ_HS_EE_10_06",
+      "MCQ_HS_EE_10_07",
+      "MCQ_HS_EE_10_08"
+    ]
+  },
+  {
+    "test_id": "STEST_HS_EE_11",
+    "video_id": "HS_EE-R11A",
+    "step_number": 11,
+    "playlist_video_ids": [
+      "HS_EE-R11A",
+      "HS_EE-R11B",
+      "HS_EE-R11C"
+    ],
+    "domain": "hs_ee",
+    "title": "Control systems",
+    "draw_count": 8,
+    "subtopics": [
+      "Control systems"
+    ],
+    "time_limit_seconds": 600,
+    "pass_percentage": 70.0,
+    "is_published": true,
+    "question_ids": [
+      "MCQ_HS_EE_11_01",
+      "MCQ_HS_EE_11_02",
+      "MCQ_HS_EE_11_03",
+      "MCQ_HS_EE_11_04",
+      "MCQ_HS_EE_11_05",
+      "MCQ_HS_EE_11_06",
+      "MCQ_HS_EE_11_07",
+      "MCQ_HS_EE_11_08"
+    ]
+  },
+  {
+    "test_id": "STEST_HS_EE_12",
+    "video_id": "HS_EE-R12A",
+    "step_number": 12,
+    "playlist_video_ids": [
+      "HS_EE-R12A",
+      "HS_EE-R12B",
+      "HS_EE-R12C"
+    ],
+    "domain": "hs_ee",
+    "title": "Power systems",
+    "draw_count": 8,
+    "subtopics": [
+      "Power systems"
+    ],
+    "time_limit_seconds": 600,
+    "pass_percentage": 70.0,
+    "is_published": true,
+    "question_ids": [
+      "MCQ_HS_EE_12_01",
+      "MCQ_HS_EE_12_02",
+      "MCQ_HS_EE_12_03",
+      "MCQ_HS_EE_12_04",
+      "MCQ_HS_EE_12_05",
+      "MCQ_HS_EE_12_06",
+      "MCQ_HS_EE_12_07",
+      "MCQ_HS_EE_12_08"
+    ]
+  },
+  {
+    "test_id": "STEST_HS_EE_13",
+    "video_id": "HS_EE-R13A",
+    "step_number": 13,
+    "playlist_video_ids": [
+      "HS_EE-R13A",
+      "HS_EE-R13B",
+      "HS_EE-R13C"
+    ],
+    "domain": "hs_ee",
+    "title": "Power electronics and drives",
+    "draw_count": 8,
+    "subtopics": [
+      "Power electronics and drives"
+    ],
+    "time_limit_seconds": 600,
+    "pass_percentage": 70.0,
+    "is_published": true,
+    "question_ids": [
+      "MCQ_HS_EE_13_01",
+      "MCQ_HS_EE_13_02",
+      "MCQ_HS_EE_13_03",
+      "MCQ_HS_EE_13_04",
+      "MCQ_HS_EE_13_05",
+      "MCQ_HS_EE_13_06",
+      "MCQ_HS_EE_13_07",
+      "MCQ_HS_EE_13_08"
+    ]
+  },
+  {
+    "test_id": "STEST_HS_EE_14",
+    "video_id": "HS_EE-R14A",
+    "step_number": 14,
+    "playlist_video_ids": [
+      "HS_EE-R14A",
+      "HS_EE-R14B",
+      "HS_EE-R14C"
+    ],
+    "domain": "hs_ee",
+    "title": "Measurements and instrumentation",
+    "draw_count": 8,
+    "subtopics": [
+      "Measurements and instrumentation"
+    ],
+    "time_limit_seconds": 600,
+    "pass_percentage": 70.0,
+    "is_published": true,
+    "question_ids": [
+      "MCQ_HS_EE_14_01",
+      "MCQ_HS_EE_14_02",
+      "MCQ_HS_EE_14_03",
+      "MCQ_HS_EE_14_04",
+      "MCQ_HS_EE_14_05",
+      "MCQ_HS_EE_14_06",
+      "MCQ_HS_EE_14_07",
+      "MCQ_HS_EE_14_08"
+    ]
   }
 ]

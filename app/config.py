@@ -82,6 +82,7 @@ ENABLED_OFFER_KINDS_BY_TRACK: dict[str, frozenset[str]] = {
     "sde": frozenset({"relearn", "switch", "return"}),
     "da": frozenset({"relearn", "switch", "return"}),
     "upsc": frozenset({"relearn"}),
+    "hs_ee": frozenset({"relearn", "switch", "return"}),
 }
 
 

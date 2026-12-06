@@ -613,5 +613,89 @@
     "name": "Essay & answer writing (Mains)",
     "domain": "upsc",
     "kb_skill_id": "SKILL_UPSC_GS4_ETHICS_CASES"
+  },
+  {
+    "concept_id": "CONCEPT_HS_EE_01",
+    "name": "Basic electrical and DC circuits",
+    "domain": "hs_ee",
+    "kb_skill_id": "SKILL_PROBABILITY_STATS"
+  },
+  {
+    "concept_id": "CONCEPT_HS_EE_02",
+    "name": "AC circuits and three-phase systems",
+    "domain": "hs_ee",
+    "kb_skill_id": "SKILL_PROBABILITY_STATS"
+  },
+  {
+    "concept_id": "CONCEPT_HS_EE_03",
+    "name": "Network theory and theorems",
+    "domain": "hs_ee",
+    "kb_skill_id": "SKILL_PROBABILITY_STATS"
+  },
+  {
+    "concept_id": "CONCEPT_HS_EE_04",
+    "name": "Electromagnetic fields",
+    "domain": "hs_ee",
+    "kb_skill_id": "SKILL_EM_FIELDS"
+  },
+  {
+    "concept_id": "CONCEPT_HS_EE_05",
+    "name": "Transformers",
+    "domain": "hs_ee",
+    "kb_skill_id": "SKILL_EM_FIELDS"
+  },
+  {
+    "concept_id": "CONCEPT_HS_EE_06",
+    "name": "DC machines",
+    "domain": "hs_ee",
+    "kb_skill_id": "SKILL_EM_FIELDS"
+  },
+  {
+    "concept_id": "CONCEPT_HS_EE_07",
+    "name": "Induction and synchronous machines",
+    "domain": "hs_ee",
+    "kb_skill_id": "SKILL_EM_FIELDS"
+  },
+  {
+    "concept_id": "CONCEPT_HS_EE_08",
+    "name": "Analog electronics",
+    "domain": "hs_ee",
+    "kb_skill_id": "SKILL_SIGNALS_SYSTEMS"
+  },
+  {
+    "concept_id": "CONCEPT_HS_EE_09",
+    "name": "Digital electronics",
+    "domain": "hs_ee",
+    "kb_skill_id": "SKILL_SIGNALS_SYSTEMS"
+  },
+  {
+    "concept_id": "CONCEPT_HS_EE_10",
+    "name": "Signals and systems",
+    "domain": "hs_ee",
+    "kb_skill_id": "SKILL_SIGNALS_SYSTEMS"
+  },
+  {
+    "concept_id": "CONCEPT_HS_EE_11",
+    "name": "Control systems",
+    "domain": "hs_ee",
+    "kb_skill_id": "SKILL_SIGNALS_SYSTEMS"
+  },
+  {
+    "concept_id": "CONCEPT_HS_EE_12",
+    "name": "Power systems",
+    "domain": "hs_ee",
+    "kb_skill_id": "SKILL_EM_FIELDS"
+  },
+  {
+    "concept_id": "CONCEPT_HS_EE_13",
+    "name": "Power electronics and drives",
+    "domain": "hs_ee",
+    "kb_skill_id": "SKILL_EM_FIELDS"
+  },
+  {
+    "concept_id": "CONCEPT_HS_EE_14",
+    "name": "Measurements and instrumentation",
+    "domain": "hs_ee",
+    "kb_skill_id": "SKILL_EM_FIELDS"
   }
 ]

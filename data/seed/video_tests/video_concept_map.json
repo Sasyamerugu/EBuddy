@@ -1834,5 +1834,257 @@
     "concept_id": "CONCEPT_UPSC_20",
     "confidence": 1.0,
     "verified": true
+  },
+  {
+    "video_id": "HS_EE-R01A",
+    "concept_id": "CONCEPT_HS_EE_01",
+    "confidence": 1.0,
+    "verified": true
+  },
+  {
+    "video_id": "HS_EE-R01B",
+    "concept_id": "CONCEPT_HS_EE_01",
+    "confidence": 1.0,
+    "verified": true
+  },
+  {
+    "video_id": "HS_EE-R01C",
+    "concept_id": "CONCEPT_HS_EE_01",
+    "confidence": 1.0,
+    "verified": true
+  },
+  {
+    "video_id": "HS_EE-R02A",
+    "concept_id": "CONCEPT_HS_EE_02",
+    "confidence": 1.0,
+    "verified": true
+  },
+  {
+    "video_id": "HS_EE-R02B",
+    "concept_id": "CONCEPT_HS_EE_02",
+    "confidence": 1.0,
+    "verified": true
+  },
+  {
+    "video_id": "HS_EE-R02C",
+    "concept_id": "CONCEPT_HS_EE_02",
+    "confidence": 1.0,
+    "verified": true
+  },
+  {
+    "video_id": "HS_EE-R03A",
+    "concept_id": "CONCEPT_HS_EE_03",
+    "confidence": 1.0,
+    "verified": true
+  },
+  {
+    "video_id": "HS_EE-R03B",
+    "concept_id": "CONCEPT_HS_EE_03",
+    "confidence": 1.0,
+    "verified": true
+  },
+  {
+    "video_id": "HS_EE-R03C",
+    "concept_id": "CONCEPT_HS_EE_03",
+    "confidence": 1.0,
+    "verified": true
+  },
+  {
+    "video_id": "HS_EE-R04A",
+    "concept_id": "CONCEPT_HS_EE_04",
+    "confidence": 1.0,
+    "verified": true
+  },
+  {
+    "video_id": "HS_EE-R04B",
+    "concept_id": "CONCEPT_HS_EE_04",
+    "confidence": 1.0,
+    "verified": true
+  },
+  {
+    "video_id": "HS_EE-R04C",
+    "concept_id": "CONCEPT_HS_EE_04",
+    "confidence": 1.0,
+    "verified": true
+  },
+  {
+    "video_id": "HS_EE-R05A",
+    "concept_id": "CONCEPT_HS_EE_05",
+    "confidence": 1.0,
+    "verified": true
+  },
+  {
+    "video_id": "HS_EE-R05B",
+    "concept_id": "CONCEPT_HS_EE_05",
+    "confidence": 1.0,
+    "verified": true
+  },
+  {
+    "video_id": "HS_EE-R05C",
+    "concept_id": "CONCEPT_HS_EE_05",
+    "confidence": 1.0,
+    "verified": true
+  },
+  {
+    "video_id": "HS_EE-R06A",
+    "concept_id": "CONCEPT_HS_EE_06",
+    "confidence": 1.0,
+    "verified": true
+  },
+  {
+    "video_id": "HS_EE-R06B",
+    "concept_id": "CONCEPT_HS_EE_06",
+    "confidence": 1.0,
+    "verified": true
+  },
+  {
+    "video_id": "HS_EE-R06C",
+    "concept_id": "CONCEPT_HS_EE_06",
+    "confidence": 1.0,
+    "verified": true
+  },
+  {
+    "video_id": "HS_EE-R07A",
+    "concept_id": "CONCEPT_HS_EE_07",
+    "confidence": 1.0,
+    "verified": true
+  },
+  {
+    "video_id": "HS_EE-R07B",
+    "concept_id": "CONCEPT_HS_EE_07",
+    "confidence": 1.0,
+    "verified": true
+  },
+  {
+    "video_id": "HS_EE-R07C",
+    "concept_id": "CONCEPT_HS_EE_07",
+    "confidence": 1.0,
+    "verified": true
+  },
+  {
+    "video_id": "HS_EE-R08A",
+    "concept_id": "CONCEPT_HS_EE_08",
+    "confidence": 1.0,
+    "verified": true
+  },
+  {
+    "video_id": "HS_EE-R08B",
+    "concept_id": "CONCEPT_HS_EE_08",
+    "confidence": 1.0,
+    "verified": true
+  },
+  {
+    "video_id": "HS_EE-R08C",
+    "concept_id": "CONCEPT_HS_EE_08",
+    "confidence": 1.0,
+    "verified": true
+  },
+  {
+    "video_id": "HS_EE-R09A",
+    "concept_id": "CONCEPT_HS_EE_09",
+    "confidence": 1.0,
+    "verified": true
+  },
+  {
+    "video_id": "HS_EE-R09B",
+    "concept_id": "CONCEPT_HS_EE_09",
+    "confidence": 1.0,
+    "verified": true
+  },
+  {
+    "video_id": "HS_EE-R09C",
+    "concept_id": "CONCEPT_HS_EE_09",
+    "confidence": 1.0,
+    "verified": true
+  },
+  {
+    "video_id": "HS_EE-R10A",
+    "concept_id": "CONCEPT_HS_EE_10",
+    "confidence": 1.0,
+    "verified": true
+  },
+  {
+    "video_id": "HS_EE-R10B",
+    "concept_id": "CONCEPT_HS_EE_10",
+    "confidence": 1.0,
+    "verified": true
+  },
+  {
+    "video_id": "HS_EE-R10C",
+    "concept_id": "CONCEPT_HS_EE_10",
+    "confidence": 1.0,
+    "verified": true
+  },
+  {
+    "video_id": "HS_EE-R11A",
+    "concept_id": "CONCEPT_HS_EE_11",
+    "confidence": 1.0,
+    "verified": true
+  },
+  {
+    "video_id": "HS_EE-R11B",
+    "concept_id": "CONCEPT_HS_EE_11",
+    "confidence": 1.0,
+    "verified": true
+  },
+  {
+    "video_id": "HS_EE-R11C",
+    "concept_id": "CONCEPT_HS_EE_11",
+    "confidence": 1.0,
+    "verified": true
+  },
+  {
+    "video_id": "HS_EE-R12A",
+    "concept_id": "CONCEPT_HS_EE_12",
+    "confidence": 1.0,
+    "verified": true
+  },
+  {
+    "video_id": "HS_EE-R12B",
+    "concept_id": "CONCEPT_HS_EE_12",
+    "confidence": 1.0,
+    "verified": true
+  },
+  {
+    "video_id": "HS_EE-R12C",
+    "concept_id": "CONCEPT_HS_EE_12",
+    "confidence": 1.0,
+    "verified": true
+  },
+  {
+    "video_id": "HS_EE-R13A",
+    "concept_id": "CONCEPT_HS_EE_13",
+    "confidence": 1.0,
+    "verified": true
+  },
+  {
+    "video_id": "HS_EE-R13B",
+    "concept_id": "CONCEPT_HS_EE_13",
+    "confidence": 1.0,
+    "verified": true
+  },
+  {
+    "video_id": "HS_EE-R13C",
+    "concept_id": "CONCEPT_HS_EE_13",
+    "confidence": 1.0,
+    "verified": true
+  },
+  {
+    "video_id": "HS_EE-R14A",
+    "concept_id": "CONCEPT_HS_EE_14",
+    "confidence": 1.0,
+    "verified": true
+  },
+  {
+    "video_id": "HS_EE-R14B",
+    "concept_id": "CONCEPT_HS_EE_14",
+    "confidence": 1.0,
+    "verified": true
+  },
+  {
+    "video_id": "HS_EE-R14C",
+    "concept_id": "CONCEPT_HS_EE_14",
+    "confidence": 1.0,
+    "verified": true
   }
 ]
