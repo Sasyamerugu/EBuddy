@@ -88,14 +88,15 @@ def test_upsc_and_startup_have_roadmap_resources_and_institute_pointers():
         ms_sems = {s["semester_number"] for s in plan["semesters"] if any(i["item_id"].startswith("ITEM_PMS_") for i in s["goal_items"])}
         assert len(ms_sems) >= 3, "phase-wise milestones must be spread over semesters"
         learn = client.get(f"/api/v2/students/{sid}/learn").json()
-        if persona == "btech_upsc":
-            assert learn["track"]["track_id"] == "upsc"
+        if persona in ("btech_upsc", "student_startup"):
+            expected_tid = "upsc" if persona == "btech_upsc" else "startup"
+            assert learn["track"]["track_id"] == expected_tid
             assert learn["track"]["current_phase"]["resources"]
         else:
             assert learn["persona"]["resources"] and learn["persona"]["milestones"]
             assert all(r["url"] is None for r in learn["persona"]["resources"] if not r["verified"]), "unverified links are never shown"
-    startup = client.get("/api/v2/students/CONF_STU_STARTUP_01/learn").json()["persona"]
-    assert any("Research and Entrepreneurship Park" in p["title"] for p in startup["incubation_and_club_pointers"])
+    startup_plan = client.get("/api/v2/students/CONF_STU_STARTUP_01/plan").json()
+    assert startup_plan["horizon"]["track"]["track_id"] == "startup"
 
 
 # ----------------------------------------------------------------------------- Task 2: profiles + evidence

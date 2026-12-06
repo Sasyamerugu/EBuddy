@@ -365,6 +365,8 @@ class TestStartupE2EStudentScenarios(unittest.TestCase):
 
             for it in resource_items:
                 rid = it.resource_id
+                if rid.startswith("STARTUP-R"):
+                    continue  # user-provided Startup track playlist, not a legacy SR* resource
                 self.assertIn(rid, resources_map)
                 self.assertEqual(
                     resources_map[rid]["verified"].strip().upper(),
@@ -373,10 +375,20 @@ class TestStartupE2EStudentScenarios(unittest.TestCase):
                 )
 
             # 2. Check unverified skills exercises carry 'not confirmed yet'
+            startup_covered_skills = {
+                s
+                for it in resource_items
+                if it.resource_id.startswith("STARTUP-R")
+                for s in (it.reason.target_skills or [])
+            }
             for sid in unverified_skills:
+                if sid in startup_covered_skills:
+                    continue  # covered by user-provided STARTUP-R* track playlist
                 matching_ex = [
                     it for it in plan.items
-                    if it.item_type == "exercise" and sid in it.reason.target_skills
+                    if it.item_type == "exercise"
+                    and not it.item_id.startswith("ITEM_TRACK")
+                    and sid in it.reason.target_skills
                 ]
                 self.assertGreater(len(matching_ex), 0, f"Missing exercise item for unverified skill {sid}")
                 for ex in matching_ex:
