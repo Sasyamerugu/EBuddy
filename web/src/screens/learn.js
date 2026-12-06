@@ -246,7 +246,7 @@ function trackSection(t, quizzes, videoTests = []) {
       ${ring(Math.round(100 * (t.phase_status || []).filter((x) => x.status === 'demonstrated').length / Math.max(1, (t.phase_status || []).length)), 'phases done', 84)}
       <div><div class="eyebrow">Current phase ${ph.order}</div><h3 style="margin:4px 0 4px;">${esc(ph.name)}</h3>
         <p class="small">${esc(ph.objective)}</p>
-        <div class="pill-row" style="margin-top:8px;"><span class="chip">~${ph.est_hours} h${ph.hours_basis !== 'source' ? ' (design default)' : ''}</span><span class="chip">checkpoint pass mark ${ph.pass_threshold_pct}%</span></div>
+        <div class="pill-row" style="margin-top:8px;"><span class="chip">~${ph.est_hours} h${ph.hours_basis !== 'source' ? ' (design default)' : ''}</span></div>
         ${tierLine}</div>
     </div>
     ${adaptiveBanners}

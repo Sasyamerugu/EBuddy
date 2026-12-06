@@ -655,7 +655,6 @@ export function renderVideoTest(container, state, navigate) {
             ${ring(review.score_percentage, review.passed ? 'Passed' : 'Keep practising', 112)}
             <div>
               <div class="pill-row" style="margin-bottom:8px;">
-                ${badge(review.passed ? `Passed (>= ${Math.round(review.pass_percentage)}%)` : `Below ${Math.round(review.pass_percentage)}% target`, review.passed ? 'success' : 'warning')}
                 ${badge('Synced to Progress & Plan', 'info')}
                 ${renderAdaptiveTierBadge(adaptiveState)}
               </div>
