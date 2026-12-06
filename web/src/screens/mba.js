@@ -190,10 +190,11 @@ export function renderMBA(container, state, navigate) {
   // ---------------------------------------------------------------- 4. prepare
   async function prepare(view) {
     const diag = recall(diagKey);
-    const [plan, band, resData] = await Promise.all([
+    const [plan, band, resData, quizData] = await Promise.all([
       call('/api/mba/plan', { student_id: sid, branch, current_cgpa: cgpa, backlogs, free_hours_per_week: hours, total_weeks: 16, verbal_gap: !!(diag && diag.verbal_gap) }),
       call(`/api/mba/mocks/band/${encodeURIComponent(sid)}`),
-      call('/api/mba/resources').catch(() => ({ resources: [], categories: [], learning_methods: [], note: '' }))
+      call('/api/mba/resources').catch(() => ({ resources: [], categories: [], learning_methods: [], note: '' })),
+      call(`/api/mba/quiz/${encodeURIComponent(sid)}`).catch(() => ({ quizzes: [], note: '' }))
     ]);
     const allRes = resData.resources || [];
     const cats = resData.categories || [];
@@ -215,6 +216,13 @@ export function renderMBA(container, state, navigate) {
       ${section('Aptitude check', `<div class="card"><p class="small">Up to 15 questions across QA, DILR and VARC. It finds your weakest section; it is not a percentile prediction.</p>
         <div id="d-area" style="margin-top:8px;"><button class="btn btn-primary" id="d-start">${diag ? 'Take it again' : 'Start the check'}</button>
         ${diag ? `<span class="small muted" style="margin-left:8px;">Last result: ${diag.verbal_gap ? 'verbal gap found' : 'no verbal gap'}</span>` : ''}</div></div>`)}
+      ${section('Practice quizzes', (quizData.quizzes || []).length ? `<div class="grid grid-2">${quizData.quizzes.map((q) => `<div class="card">
+          <div class="flex-between"><h4>${esc(q.title)}</h4><span class="pill-row">${badge(q.section, 'info')}${q.last_percent !== null ? badge(`last ${q.last_percent}%`, q.last_percent >= 60 ? 'success' : 'warning') : ''}</span></div>
+          <p class="small muted">${esc(q.description)}</p>
+          <p class="small">${esc(q.n_questions)} questions · about ${esc(q.minutes)} min${q.attempts ? ` · taken ${esc(q.attempts)}×, best ${esc(q.best_percent)}%` : ''}</p>
+          <p class="filters"><button class="btn btn-primary btn-sm" data-quiz="${esc(q.id)}">${q.open_attempt_id ? 'Resume quiz' : (q.attempts ? 'Take it again' : 'Start quiz')}</button></p></div>`).join('')}</div>
+        ${note(`Answers and full solutions appear after you submit, for every question, right or wrong. ${esc(quizData.note || '')}`)}
+        <div id="q-history"></div>` : empty('No quizzes are loaded.'), 'Scored after you submit; kept to track your progress')}
       ${section('Study resources', allRes.length ? `<div class="filters" id="r-filters" style="margin-bottom:10px;">
         <button type="button" class="btn btn-primary btn-sm" data-cat="All">All (${allRes.length})</button>
         ${cats.map((c) => `<button type="button" class="btn btn-outline btn-sm" data-cat="${esc(c)}">${esc(c)} (${allRes.filter((r) => r.category === c).length})</button>`).join('')}
@@ -256,6 +264,8 @@ export function renderMBA(container, state, navigate) {
         question(await call('/api/mba/diagnostic/answer', { session_id: data.session_id, question_id: q.id, user_answer: answer }));
       });
     };
+    on(view, '[data-quiz]', async (el) => runQuiz(view, el.dataset.quiz));
+    quizHistory(view.querySelector('#q-history'));
     on(view, '#d-start', async () => question(await call('/api/mba/diagnostic/start', { student_id: sid, exam_id: 'MBA-EX-CAT' })));
     on(view, '#m-save', async () => {
       const raw = view.querySelector('#m-pct').value;
@@ -264,6 +274,95 @@ export function renderMBA(container, state, navigate) {
       await call('/api/mba/mocks/record', { student_id: sid, exam_id: 'MBA-EX-CAT', mock_name: view.querySelector('#m-name').value || 'Mock', raw_score: Number(view.querySelector('#m-score').value) || 0, percentile: pct });
       await load();
     });
+  }
+
+  // ---------------------------------------------------------------- practice quizzes (inside step 4)
+  const quizKey = (attemptId) => `ebuddy_mbaquiz_${sid}_${attemptId}`;
+  const clock = (sec) => `${Math.floor(sec / 60)} min ${String(sec % 60).padStart(2, '0')} s`;
+
+  // a shared passage, table or puzzle is shown once above the questions that use it
+  function context(text) {
+    if (!text) return '';
+    const rows = text.split('\n');
+    const tableRows = rows.filter((r) => r.includes(' | '));
+    if (tableRows.length >= 2) {
+      const cells = tableRows.map((r) => r.split(' | ').map((c) => c.trim()));
+      const lead = rows.filter((r) => !r.includes(' | ')).join(' ');
+      return `<div class="card" style="margin-bottom:8px;">${lead ? `<p class="small"><strong>${esc(lead)}</strong></p>` : ''}
+        <div style="overflow-x:auto;"><table class="table"><thead><tr>${cells[0].map((c) => `<th>${esc(c)}</th>`).join('')}</tr></thead>
+        <tbody>${cells.slice(1).map((r) => `<tr>${r.map((c) => `<td>${esc(c)}</td>`).join('')}</tr>`).join('')}</tbody></table></div></div>`;
+    }
+    return `<div class="card" style="margin-bottom:8px;"><p class="small" style="white-space:pre-line;">${esc(text)}</p></div>`;
+  }
+
+  async function quizHistory(box) {
+    if (!box) return;
+    try {
+      const h = await call(`/api/mba/quiz/${encodeURIComponent(sid)}/history`);
+      if (!h.attempts.length) return;
+      box.innerHTML = more(h.attempts.slice(0, 15).map((a) => `<div class="criterion"><span>${esc(a.title)} · ${esc(new Date(a.submitted_at).toLocaleDateString('en-IN', { day: 'numeric', month: 'short' }))}</span>
+        <span class="pill-row">${esc(a.score)} / ${esc(a.total)} (${esc(a.percent)}%) <button class="btn btn-outline btn-sm" data-review="${esc(a.attempt_id)}">Review</button></span></div>`).join(''), `Your quiz attempts (${h.attempts.length})`);
+      on(box, '[data-review]', async (el) => showResult(box.closest('#mba-body > div') || body, await call(`/api/mba/quiz/${encodeURIComponent(sid)}/attempts/${el.dataset.review}`)));
+    } catch (e) { /* history is optional */ }
+  }
+
+  async function runQuiz(view, quizId) {
+    const attempt = await call(`/api/mba/quiz/${encodeURIComponent(sid)}/${encodeURIComponent(quizId)}/start`, {});
+    const answers = recall(quizKey(attempt.attempt_id)) || {};
+    const qs = attempt.questions;
+    let lastGroup = null;
+    const field_ = (q, i) => {
+      const head = q.group && q.group !== lastGroup ? context(q.context) : '';
+      lastGroup = q.group || null;
+      const input = q.type === 'mcq'
+        ? Object.entries(q.options).map(([k, v]) => `<label class="small" style="display:block;margin:4px 0;"><input type="radio" name="q-${esc(q.id)}" value="${k}" ${answers[q.id] === k ? 'checked' : ''}> <strong>${k}.</strong> ${esc(v)}</label>`).join('')
+        : `<input type="text" inputmode="decimal" name="q-${esc(q.id)}" value="${esc(answers[q.id] || '')}" placeholder="Type your answer (a number)" aria-label="Answer to question ${i + 1}" style="max-width:260px;">`;
+      return `${head}<div class="q-card"><div class="pill-row"><span class="chip">Question ${i + 1}</span><span class="chip">${esc(q.topic)}</span></div><p class="stem" style="white-space:pre-line;">${esc(q.stem)}</p>${input}</div>`;
+    };
+    view.innerHTML = `<p class="filters"><button class="btn btn-outline btn-sm" id="q-back">← Back to Prepare</button><span class="small muted">${esc(attempt.title)} · about ${esc(attempt.minutes)} min. No answers or solutions are shown until you submit.</span></p>
+      ${qs.map(field_).join('')}
+      <div class="card"><p class="small" id="q-count"></p><p class="filters"><button class="btn btn-primary" id="q-submit">Submit and see solutions</button></p>${note(esc(attempt.note))}</div>`;
+    const count = () => { view.querySelector('#q-count').textContent = `${Object.values(answers).filter((a) => String(a).trim()).length} of ${qs.length} answered. You can submit with questions left blank.`; };
+    count();
+    view.querySelectorAll('input[type=radio], input[type=text]').forEach((el) => el.addEventListener('input', () => {
+      answers[el.name.slice(2)] = el.value; remember(quizKey(attempt.attempt_id), answers); count();
+    }));
+    view.querySelector('#q-back').addEventListener('click', () => load());
+    on(view, '#q-submit', async () => {
+      const done = Object.values(answers).filter((a) => String(a).trim()).length;
+      if (done < qs.length && !window.confirm(`${qs.length - done} question(s) are blank. Submit anyway?`)) return;
+      const result = await call(`/api/mba/quiz/${encodeURIComponent(sid)}/attempts/${attempt.attempt_id}/submit`, { answers });
+      try { localStorage.removeItem(quizKey(attempt.attempt_id)); } catch (e) { /* storage blocked */ }
+      showResult(view, result);
+    });
+  }
+
+  // score first, then EVERY question with the right answer and its solution, whether it was answered correctly or not
+  function showResult(view, r) {
+    const bar = (c, t) => `<div class="progress" style="margin-top:4px;"><span style="width:${t ? Math.round(100 * c / t) : 0}%"></span></div>`;
+    let lastGroup = null;
+    const card = (q, i) => {
+      const head = q.group && q.group !== lastGroup ? context(q.context) : '';
+      lastGroup = q.group || null;
+      const kind = { correct: 'success', wrong: 'error', skipped: 'neutral' }[q.status];
+      const yours = q.status === 'skipped' ? 'not answered' : (q.type === 'mcq' ? `${q.your_answer}${q.your_answer_text ? `. ${q.your_answer_text}` : ''}` : q.your_answer);
+      const right = q.type === 'mcq' ? `${q.correct_answer}. ${q.correct_answer_text}` : q.correct_answer;
+      const opts = q.type === 'mcq' ? `<div class="small muted">${Object.entries(q.options).map(([k, v]) => `${k}. ${esc(v)}`).join(' &nbsp;·&nbsp; ')}</div>` : '';
+      return `${head}<div class="q-card"><div class="pill-row"><span class="chip">Question ${i + 1}</span><span class="chip">${esc(q.topic)}</span>${badge(q.status === 'correct' ? 'Correct' : (q.status === 'wrong' ? 'Wrong' : 'Not answered'), kind)}</div>
+        <p class="stem" style="white-space:pre-line;">${esc(q.stem)}</p>${opts}
+        <div class="criterion" style="margin-top:8px;"><span>Your answer</span><span>${esc(yours)}</span></div>
+        <div class="criterion"><span>Correct answer</span><span><strong>${esc(right)}</strong></span></div>
+        <div class="alert alert-info small" style="margin-top:8px;"><strong>Solution.</strong> ${esc(q.solution)}</div></div>`;
+    };
+    view.innerHTML = `<p class="filters"><button class="btn btn-outline btn-sm" id="q-back">← Back to Prepare</button></p>
+      <div class="card"><h3>${esc(r.title)}</h3>
+        <div class="stat-row">${stat('Score', `${esc(r.score)} / ${esc(r.total)}`, `${esc(r.percent)}%`)}${stat('Correct', esc(r.correct))}${stat('Wrong', esc(r.wrong))}${stat('Not answered', esc(r.skipped))}${stat('Time', clock(r.seconds_taken))}</div>
+        <h4 style="margin-top:12px;">By topic</h4>${r.by_topic.map((t) => `<div class="small"><div class="flex-between"><span>${esc(t.topic)}</span><span>${esc(t.correct)} / ${esc(t.total)}</span></div>${bar(t.correct, t.total)}</div>`).join('')}
+        ${note(esc(r.note))}
+        <p class="filters"><button class="btn btn-primary btn-sm" id="q-again">Take it again</button><a class="btn btn-outline btn-sm" href="#progress">See my progress</a></p></div>
+      ${section('Answers and solutions', `<p class="small muted">Shown for every question, whether you got it right or not.</p>${r.review.map(card).join('')}`)}`;
+    view.querySelector('#q-back').addEventListener('click', () => load());
+    on(view, '#q-again', async () => runQuiz(view, r.quiz_id));
   }
 
   // ---------------------------------------------------------------- 5. interview
