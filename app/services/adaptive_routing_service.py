@@ -49,10 +49,11 @@ EXCLUDED_STEPS_BY_TRACK: Dict[str, frozenset[int]] = {
     "da": frozenset({19, 20}),
     "upsc": frozenset(),
     "hs_ee": frozenset(),
+    "hs_mme": frozenset(),
 }
 EXCLUDED_STEPS = EXCLUDED_STEPS_BY_TRACK["sde"]
 SUPPORTED_TRACKS = frozenset(EXCLUDED_STEPS_BY_TRACK.keys())
-TRACK_DISPLAY_NAMES: Dict[str, str] = {"sde": "SDE", "da": "Data Analyst", "upsc": "UPSC", "hs_ee": "Higher Studies (EE)"}
+TRACK_DISPLAY_NAMES: Dict[str, str] = {"sde": "SDE", "da": "Data Analyst", "upsc": "UPSC", "hs_ee": "Higher Studies (EE)", "hs_mme": "Higher Studies (MME)"}
 
 
 def _repo():

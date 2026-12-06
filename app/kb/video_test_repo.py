@@ -18,6 +18,7 @@ DEFAULT_SDE_CSV = os.path.join(BASE_DIR, "sde", "output", "curriculum", "02_phas
 DEFAULT_DA_CSV = os.path.join(BASE_DIR, "da", "output", "curriculum", "02_phase_learning_content.csv")
 DEFAULT_UPSC_CSV = os.path.join(BASE_DIR, "upsc", "output", "curriculum", "02_phase_learning_content.csv")
 DEFAULT_HS_EE_CSV = os.path.join(BASE_DIR, "hs_ee", "output", "curriculum", "02_phase_learning_content.csv")
+DEFAULT_HS_MME_CSV = os.path.join(BASE_DIR, "hs_mme", "output", "curriculum", "02_phase_learning_content.csv")
 
 
 def _read_json(path: str) -> Any:
@@ -37,12 +38,14 @@ class VideoTestRepository:
         da_csv: str = DEFAULT_DA_CSV,
         upsc_csv: str = DEFAULT_UPSC_CSV,
         hs_ee_csv: str = DEFAULT_HS_EE_CSV,
+        hs_mme_csv: str = DEFAULT_HS_MME_CSV,
     ) -> None:
         self.seed_dir = seed_dir
         self.sde_csv = sde_csv
         self.da_csv = da_csv
         self.upsc_csv = upsc_csv
         self.hs_ee_csv = hs_ee_csv
+        self.hs_mme_csv = hs_mme_csv
         self.concepts_by_id: Dict[str, Dict[str, Any]] = {}
         self.questions_by_id: Dict[str, Dict[str, Any]] = {}
         self.options_by_id: Dict[str, Dict[str, Any]] = {}
@@ -106,6 +109,7 @@ class VideoTestRepository:
         self._load_track_videos(self.da_csv, "DA", "da")
         self._load_track_videos(self.upsc_csv, "UPSC", "upsc")
         self._load_track_videos(self.hs_ee_csv, "HS_EE", "hs_ee")
+        self._load_track_videos(self.hs_mme_csv, "HS_MME", "hs_mme")
 
     def _load_track_videos(self, csv_path: str, prefix: str, domain: str) -> None:
         if not csv_path or not os.path.exists(csv_path):

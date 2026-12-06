@@ -697,5 +697,83 @@
     "name": "Measurements and instrumentation",
     "domain": "hs_ee",
     "kb_skill_id": "SKILL_EM_FIELDS"
+  },
+  {
+    "concept_id": "CONCEPT_HS_MME_01",
+    "name": "Crystal structure and defects",
+    "domain": "hs_mme",
+    "kb_skill_id": "SKILL_THERMODYNAMICS_MAT"
+  },
+  {
+    "concept_id": "CONCEPT_HS_MME_02",
+    "name": "Thermodynamics of materials",
+    "domain": "hs_mme",
+    "kb_skill_id": "SKILL_THERMODYNAMICS_MAT"
+  },
+  {
+    "concept_id": "CONCEPT_HS_MME_03",
+    "name": "Diffusion and kinetics",
+    "domain": "hs_mme",
+    "kb_skill_id": "SKILL_THERMODYNAMICS_MAT"
+  },
+  {
+    "concept_id": "CONCEPT_HS_MME_04",
+    "name": "Phase diagrams",
+    "domain": "hs_mme",
+    "kb_skill_id": "SKILL_PHYSICAL_METALLURGY"
+  },
+  {
+    "concept_id": "CONCEPT_HS_MME_05",
+    "name": "Phase transformations and heat treatment",
+    "domain": "hs_mme",
+    "kb_skill_id": "SKILL_PHYSICAL_METALLURGY"
+  },
+  {
+    "concept_id": "CONCEPT_HS_MME_06",
+    "name": "Mechanical behaviour of materials",
+    "domain": "hs_mme",
+    "kb_skill_id": "SKILL_PHYSICAL_METALLURGY"
+  },
+  {
+    "concept_id": "CONCEPT_HS_MME_07",
+    "name": "Ironmaking",
+    "domain": "hs_mme",
+    "kb_skill_id": "SKILL_PHYSICAL_METALLURGY"
+  },
+  {
+    "concept_id": "CONCEPT_HS_MME_08",
+    "name": "Steelmaking and refining",
+    "domain": "hs_mme",
+    "kb_skill_id": "SKILL_PHYSICAL_METALLURGY"
+  },
+  {
+    "concept_id": "CONCEPT_HS_MME_09",
+    "name": "Non-ferrous extractive metallurgy",
+    "domain": "hs_mme",
+    "kb_skill_id": "SKILL_PHYSICAL_METALLURGY"
+  },
+  {
+    "concept_id": "CONCEPT_HS_MME_10",
+    "name": "Corrosion and degradation",
+    "domain": "hs_mme",
+    "kb_skill_id": "SKILL_PHYSICAL_METALLURGY"
+  },
+  {
+    "concept_id": "CONCEPT_HS_MME_11",
+    "name": "Casting and solidification",
+    "domain": "hs_mme",
+    "kb_skill_id": "SKILL_MATERIALS_CHAR"
+  },
+  {
+    "concept_id": "CONCEPT_HS_MME_12",
+    "name": "Welding metallurgy",
+    "domain": "hs_mme",
+    "kb_skill_id": "SKILL_MATERIALS_CHAR"
+  },
+  {
+    "concept_id": "CONCEPT_HS_MME_13",
+    "name": "Materials characterisation and testing",
+    "domain": "hs_mme",
+    "kb_skill_id": "SKILL_MATERIALS_CHAR"
   }
 ]

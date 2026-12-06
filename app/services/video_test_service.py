@@ -338,7 +338,7 @@ class VideoTestService:
         if domain == "startup":
             return []
         self._ensure_student_loaded(student_id)
-        if domain in ("sde", "da", "upsc", "hs_ee"):
+        if domain in ("sde", "da", "upsc", "hs_ee", "hs_mme"):
             active_tier = adaptive_routing_service.get_tier(student_id, track_id=domain)
             active_rev = adaptive_routing_service.get_active_revision(student_id, track_id=domain)
         else:
@@ -368,7 +368,7 @@ class VideoTestService:
             # Effective video for display: completed steps keep their submitted tier; upcoming steps use active_tier
             eff_tier = latest_tier if submitted else active_tier
             eff_vid = vid
-            if domain in ("sde", "da", "upsc", "hs_ee") and step_num is not None:
+            if domain in ("sde", "da", "upsc", "hs_ee", "hs_mme") and step_num is not None:
                 cand_vid = f"{domain.upper()}-R{int(step_num):02d}{eff_tier}"
                 if video_test_repo.get_video(cand_vid):
                     eff_vid = cand_vid

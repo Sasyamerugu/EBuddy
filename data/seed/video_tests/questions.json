@@ -53578,5 +53578,4165 @@
         "is_correct": true
       }
     ]
+  },
+  {
+    "question_id": "MCQ_HS_MME_01_01",
+    "content_hash": "1f9c09ff4d8c7502a1cd14e5",
+    "domain": "hs_mme",
+    "stem": "The number of atoms per unit cell of FCC is",
+    "difficulty": "medium",
+    "sub_topic": "Crystal structure and defects",
+    "question_type": "conceptual",
+    "explanation": "8 corners x 1/8 + 6 faces x 1/2 = 4.",
+    "explanation_generated": false,
+    "generated": false,
+    "source_name": "user-provided",
+    "source_url": "ebuddy://user-provided-hs_mme-quizzes",
+    "licence": "user-provided",
+    "concept_ids": [
+      "CONCEPT_HS_MME_01"
+    ],
+    "options": [
+      {
+        "option_id": "MCQ_HS_MME_01_01__OPT_1",
+        "text": "2",
+        "is_correct": false
+      },
+      {
+        "option_id": "MCQ_HS_MME_01_01__OPT_2",
+        "text": "8",
+        "is_correct": false
+      },
+      {
+        "option_id": "MCQ_HS_MME_01_01__OPT_3",
+        "text": "4",
+        "is_correct": true
+      },
+      {
+        "option_id": "MCQ_HS_MME_01_01__OPT_4",
+        "text": "6",
+        "is_correct": false
+      }
+    ]
+  },
+  {
+    "question_id": "MCQ_HS_MME_01_02",
+    "content_hash": "4c77807b2180df4dea593e8e",
+    "domain": "hs_mme",
+    "stem": "The atomic packing factor of BCC is",
+    "difficulty": "medium",
+    "sub_topic": "Crystal structure and defects",
+    "question_type": "conceptual",
+    "explanation": "BCC packs 68 percent, FCC and HCP 74 percent.",
+    "explanation_generated": false,
+    "generated": false,
+    "source_name": "user-provided",
+    "source_url": "ebuddy://user-provided-hs_mme-quizzes",
+    "licence": "user-provided",
+    "concept_ids": [
+      "CONCEPT_HS_MME_01"
+    ],
+    "options": [
+      {
+        "option_id": "MCQ_HS_MME_01_02__OPT_1",
+        "text": "0.52",
+        "is_correct": false
+      },
+      {
+        "option_id": "MCQ_HS_MME_01_02__OPT_2",
+        "text": "0.34",
+        "is_correct": false
+      },
+      {
+        "option_id": "MCQ_HS_MME_01_02__OPT_3",
+        "text": "0.68",
+        "is_correct": true
+      },
+      {
+        "option_id": "MCQ_HS_MME_01_02__OPT_4",
+        "text": "0.74",
+        "is_correct": false
+      }
+    ]
+  },
+  {
+    "question_id": "MCQ_HS_MME_01_03",
+    "content_hash": "832fcb45ff55fc2ebd18a08d",
+    "domain": "hs_mme",
+    "stem": "The coordination number of FCC is",
+    "difficulty": "medium",
+    "sub_topic": "Crystal structure and defects",
+    "question_type": "conceptual",
+    "explanation": "Each atom touches 12 neighbours.",
+    "explanation_generated": false,
+    "generated": false,
+    "source_name": "user-provided",
+    "source_url": "ebuddy://user-provided-hs_mme-quizzes",
+    "licence": "user-provided",
+    "concept_ids": [
+      "CONCEPT_HS_MME_01"
+    ],
+    "options": [
+      {
+        "option_id": "MCQ_HS_MME_01_03__OPT_1",
+        "text": "6",
+        "is_correct": false
+      },
+      {
+        "option_id": "MCQ_HS_MME_01_03__OPT_2",
+        "text": "4",
+        "is_correct": false
+      },
+      {
+        "option_id": "MCQ_HS_MME_01_03__OPT_3",
+        "text": "12",
+        "is_correct": true
+      },
+      {
+        "option_id": "MCQ_HS_MME_01_03__OPT_4",
+        "text": "8",
+        "is_correct": false
+      }
+    ]
+  },
+  {
+    "question_id": "MCQ_HS_MME_01_04",
+    "content_hash": "b17bf953760847a040a2bc83",
+    "domain": "hs_mme",
+    "stem": "A plane intercepts the axes at 1, infinity, infinity. Its Miller indices are",
+    "difficulty": "medium",
+    "sub_topic": "Crystal structure and defects",
+    "question_type": "applied",
+    "explanation": "Reciprocals are 1, 0, 0.",
+    "explanation_generated": false,
+    "generated": false,
+    "source_name": "user-provided",
+    "source_url": "ebuddy://user-provided-hs_mme-quizzes",
+    "licence": "user-provided",
+    "concept_ids": [
+      "CONCEPT_HS_MME_01"
+    ],
+    "options": [
+      {
+        "option_id": "MCQ_HS_MME_01_04__OPT_1",
+        "text": "(010)",
+        "is_correct": false
+      },
+      {
+        "option_id": "MCQ_HS_MME_01_04__OPT_2",
+        "text": "(110)",
+        "is_correct": false
+      },
+      {
+        "option_id": "MCQ_HS_MME_01_04__OPT_3",
+        "text": "(100)",
+        "is_correct": true
+      },
+      {
+        "option_id": "MCQ_HS_MME_01_04__OPT_4",
+        "text": "(111)",
+        "is_correct": false
+      }
+    ]
+  },
+  {
+    "question_id": "MCQ_HS_MME_01_05",
+    "content_hash": "e806c6db65bc19dd151b1f62",
+    "domain": "hs_mme",
+    "stem": "The Burgers vector of an edge dislocation is",
+    "difficulty": "medium",
+    "sub_topic": "Crystal structure and defects",
+    "question_type": "conceptual",
+    "explanation": "Screw dislocations have b parallel to the line.",
+    "explanation_generated": false,
+    "generated": false,
+    "source_name": "user-provided",
+    "source_url": "ebuddy://user-provided-hs_mme-quizzes",
+    "licence": "user-provided",
+    "concept_ids": [
+      "CONCEPT_HS_MME_01"
+    ],
+    "options": [
+      {
+        "option_id": "MCQ_HS_MME_01_05__OPT_1",
+        "text": "zero",
+        "is_correct": false
+      },
+      {
+        "option_id": "MCQ_HS_MME_01_05__OPT_2",
+        "text": "parallel to it",
+        "is_correct": false
+      },
+      {
+        "option_id": "MCQ_HS_MME_01_05__OPT_3",
+        "text": "perpendicular to the dislocation line",
+        "is_correct": true
+      },
+      {
+        "option_id": "MCQ_HS_MME_01_05__OPT_4",
+        "text": "random",
+        "is_correct": false
+      }
+    ]
+  },
+  {
+    "question_id": "MCQ_HS_MME_01_06",
+    "content_hash": "d3d5a7761f0efcdf1456bc08",
+    "domain": "hs_mme",
+    "stem": "Vacancy concentration in a crystal",
+    "difficulty": "medium",
+    "sub_topic": "Crystal structure and defects",
+    "question_type": "conceptual",
+    "explanation": "n = N exp(-Q/kT).",
+    "explanation_generated": false,
+    "generated": false,
+    "source_name": "user-provided",
+    "source_url": "ebuddy://user-provided-hs_mme-quizzes",
+    "licence": "user-provided",
+    "concept_ids": [
+      "CONCEPT_HS_MME_01"
+    ],
+    "options": [
+      {
+        "option_id": "MCQ_HS_MME_01_06__OPT_1",
+        "text": "rises with temperature",
+        "is_correct": true
+      },
+      {
+        "option_id": "MCQ_HS_MME_01_06__OPT_2",
+        "text": "is zero at equilibrium",
+        "is_correct": false
+      },
+      {
+        "option_id": "MCQ_HS_MME_01_06__OPT_3",
+        "text": "is independent of temperature",
+        "is_correct": false
+      },
+      {
+        "option_id": "MCQ_HS_MME_01_06__OPT_4",
+        "text": "falls with temperature",
+        "is_correct": false
+      }
+    ]
+  },
+  {
+    "question_id": "MCQ_HS_MME_01_07",
+    "content_hash": "496640683ce91c2e39531b80",
+    "domain": "hs_mme",
+    "stem": "BCC iron has a = 0.287 nm. The atomic radius is about",
+    "difficulty": "medium",
+    "sub_topic": "Crystal structure and defects",
+    "question_type": "applied",
+    "explanation": "r = sqrt(3) a / 4 = 0.1243 nm.",
+    "explanation_generated": false,
+    "generated": false,
+    "source_name": "user-provided",
+    "source_url": "ebuddy://user-provided-hs_mme-quizzes",
+    "licence": "user-provided",
+    "concept_ids": [
+      "CONCEPT_HS_MME_01"
+    ],
+    "options": [
+      {
+        "option_id": "MCQ_HS_MME_01_07__OPT_1",
+        "text": "0.143 nm",
+        "is_correct": false
+      },
+      {
+        "option_id": "MCQ_HS_MME_01_07__OPT_2",
+        "text": "0.287 nm",
+        "is_correct": false
+      },
+      {
+        "option_id": "MCQ_HS_MME_01_07__OPT_3",
+        "text": "0.101 nm",
+        "is_correct": false
+      },
+      {
+        "option_id": "MCQ_HS_MME_01_07__OPT_4",
+        "text": "0.124 nm",
+        "is_correct": true
+      }
+    ]
+  },
+  {
+    "question_id": "MCQ_HS_MME_01_08",
+    "content_hash": "2a1aeee88ff867885b6e5761",
+    "domain": "hs_mme",
+    "stem": "A Schottky defect is",
+    "difficulty": "medium",
+    "sub_topic": "Crystal structure and defects",
+    "question_type": "conceptual",
+    "explanation": "It preserves charge neutrality.",
+    "explanation_generated": false,
+    "generated": false,
+    "source_name": "user-provided",
+    "source_url": "ebuddy://user-provided-hs_mme-quizzes",
+    "licence": "user-provided",
+    "concept_ids": [
+      "CONCEPT_HS_MME_01"
+    ],
+    "options": [
+      {
+        "option_id": "MCQ_HS_MME_01_08__OPT_1",
+        "text": "an interstitial atom",
+        "is_correct": false
+      },
+      {
+        "option_id": "MCQ_HS_MME_01_08__OPT_2",
+        "text": "a grain boundary",
+        "is_correct": false
+      },
+      {
+        "option_id": "MCQ_HS_MME_01_08__OPT_3",
+        "text": "a dislocation loop",
+        "is_correct": false
+      },
+      {
+        "option_id": "MCQ_HS_MME_01_08__OPT_4",
+        "text": "a pair of cation and anion vacancies in an ionic crystal",
+        "is_correct": true
+      }
+    ]
+  },
+  {
+    "question_id": "MCQ_HS_MME_02_01",
+    "content_hash": "8d4b892d8897006b71fc384f",
+    "domain": "hs_mme",
+    "stem": "The Gibbs free energy is defined as",
+    "difficulty": "medium",
+    "sub_topic": "Thermodynamics of materials",
+    "question_type": "conceptual",
+    "explanation": "This is the Gibbs energy definition.",
+    "explanation_generated": false,
+    "generated": false,
+    "source_name": "user-provided",
+    "source_url": "ebuddy://user-provided-hs_mme-quizzes",
+    "licence": "user-provided",
+    "concept_ids": [
+      "CONCEPT_HS_MME_02"
+    ],
+    "options": [
+      {
+        "option_id": "MCQ_HS_MME_02_01__OPT_1",
+        "text": "G = U - TS",
+        "is_correct": false
+      },
+      {
+        "option_id": "MCQ_HS_MME_02_01__OPT_2",
+        "text": "G = U + PV",
+        "is_correct": false
+      },
+      {
+        "option_id": "MCQ_HS_MME_02_01__OPT_3",
+        "text": "G = H + TS",
+        "is_correct": false
+      },
+      {
+        "option_id": "MCQ_HS_MME_02_01__OPT_4",
+        "text": "G = H - TS",
+        "is_correct": true
+      }
+    ]
+  },
+  {
+    "question_id": "MCQ_HS_MME_02_02",
+    "content_hash": "ff683137e26606b0f547e239",
+    "domain": "hs_mme",
+    "stem": "At constant T and P a process is spontaneous if",
+    "difficulty": "medium",
+    "sub_topic": "Thermodynamics of materials",
+    "question_type": "conceptual",
+    "explanation": "Spontaneity requires a fall in Gibbs energy.",
+    "explanation_generated": false,
+    "generated": false,
+    "source_name": "user-provided",
+    "source_url": "ebuddy://user-provided-hs_mme-quizzes",
+    "licence": "user-provided",
+    "concept_ids": [
+      "CONCEPT_HS_MME_02"
+    ],
+    "options": [
+      {
+        "option_id": "MCQ_HS_MME_02_02__OPT_1",
+        "text": "delta G is negative",
+        "is_correct": true
+      },
+      {
+        "option_id": "MCQ_HS_MME_02_02__OPT_2",
+        "text": "delta G is positive",
+        "is_correct": false
+      },
+      {
+        "option_id": "MCQ_HS_MME_02_02__OPT_3",
+        "text": "delta S is zero",
+        "is_correct": false
+      },
+      {
+        "option_id": "MCQ_HS_MME_02_02__OPT_4",
+        "text": "delta H is positive",
+        "is_correct": false
+      }
+    ]
+  },
+  {
+    "question_id": "MCQ_HS_MME_02_03",
+    "content_hash": "3989d49ad287df0bcdf66d09",
+    "domain": "hs_mme",
+    "stem": "The Gibbs phase rule is",
+    "difficulty": "medium",
+    "sub_topic": "Thermodynamics of materials",
+    "question_type": "conceptual",
+    "explanation": "It gives the degrees of freedom.",
+    "explanation_generated": false,
+    "generated": false,
+    "source_name": "user-provided",
+    "source_url": "ebuddy://user-provided-hs_mme-quizzes",
+    "licence": "user-provided",
+    "concept_ids": [
+      "CONCEPT_HS_MME_02"
+    ],
+    "options": [
+      {
+        "option_id": "MCQ_HS_MME_02_03__OPT_1",
+        "text": "F = P - C + 2",
+        "is_correct": false
+      },
+      {
+        "option_id": "MCQ_HS_MME_02_03__OPT_2",
+        "text": "F = C - P",
+        "is_correct": false
+      },
+      {
+        "option_id": "MCQ_HS_MME_02_03__OPT_3",
+        "text": "F = C + P - 2",
+        "is_correct": false
+      },
+      {
+        "option_id": "MCQ_HS_MME_02_03__OPT_4",
+        "text": "F = C - P + 2",
+        "is_correct": true
+      }
+    ]
+  },
+  {
+    "question_id": "MCQ_HS_MME_02_04",
+    "content_hash": "80edb718bb2389e0ddb8b183",
+    "domain": "hs_mme",
+    "stem": "On an Ellingham diagram, an oxide whose line lies lower is",
+    "difficulty": "medium",
+    "sub_topic": "Thermodynamics of materials",
+    "question_type": "conceptual",
+    "explanation": "A lower delta G of formation means a more stable oxide.",
+    "explanation_generated": false,
+    "generated": false,
+    "source_name": "user-provided",
+    "source_url": "ebuddy://user-provided-hs_mme-quizzes",
+    "licence": "user-provided",
+    "concept_ids": [
+      "CONCEPT_HS_MME_02"
+    ],
+    "options": [
+      {
+        "option_id": "MCQ_HS_MME_02_04__OPT_1",
+        "text": "always liquid",
+        "is_correct": false
+      },
+      {
+        "option_id": "MCQ_HS_MME_02_04__OPT_2",
+        "text": "more stable",
+        "is_correct": true
+      },
+      {
+        "option_id": "MCQ_HS_MME_02_04__OPT_3",
+        "text": "unstable at all T",
+        "is_correct": false
+      },
+      {
+        "option_id": "MCQ_HS_MME_02_04__OPT_4",
+        "text": "less stable",
+        "is_correct": false
+      }
+    ]
+  },
+  {
+    "question_id": "MCQ_HS_MME_02_05",
+    "content_hash": "47e64c63fc24ce022ed5b5ae",
+    "domain": "hs_mme",
+    "stem": "A reaction has delta H = -100 kJ and delta S = -0.1 kJ/K. At 1000 K delta G is",
+    "difficulty": "medium",
+    "sub_topic": "Thermodynamics of materials",
+    "question_type": "applied",
+    "explanation": "delta G = -100 - 1000 x (-0.1) = 0.",
+    "explanation_generated": false,
+    "generated": false,
+    "source_name": "user-provided",
+    "source_url": "ebuddy://user-provided-hs_mme-quizzes",
+    "licence": "user-provided",
+    "concept_ids": [
+      "CONCEPT_HS_MME_02"
+    ],
+    "options": [
+      {
+        "option_id": "MCQ_HS_MME_02_05__OPT_1",
+        "text": "+100 kJ",
+        "is_correct": false
+      },
+      {
+        "option_id": "MCQ_HS_MME_02_05__OPT_2",
+        "text": "-100 kJ",
+        "is_correct": false
+      },
+      {
+        "option_id": "MCQ_HS_MME_02_05__OPT_3",
+        "text": "-200 kJ",
+        "is_correct": false
+      },
+      {
+        "option_id": "MCQ_HS_MME_02_05__OPT_4",
+        "text": "0 kJ",
+        "is_correct": true
+      }
+    ]
+  },
+  {
+    "question_id": "MCQ_HS_MME_02_06",
+    "content_hash": "e20721f1378c89bbcd0c94a0",
+    "domain": "hs_mme",
+    "stem": "In an ideal solution, the activity of a component equals",
+    "difficulty": "medium",
+    "sub_topic": "Thermodynamics of materials",
+    "question_type": "conceptual",
+    "explanation": "Ideal behaviour follows Raoult's law.",
+    "explanation_generated": false,
+    "generated": false,
+    "source_name": "user-provided",
+    "source_url": "ebuddy://user-provided-hs_mme-quizzes",
+    "licence": "user-provided",
+    "concept_ids": [
+      "CONCEPT_HS_MME_02"
+    ],
+    "options": [
+      {
+        "option_id": "MCQ_HS_MME_02_06__OPT_1",
+        "text": "its mole fraction",
+        "is_correct": true
+      },
+      {
+        "option_id": "MCQ_HS_MME_02_06__OPT_2",
+        "text": "one always",
+        "is_correct": false
+      },
+      {
+        "option_id": "MCQ_HS_MME_02_06__OPT_3",
+        "text": "zero",
+        "is_correct": false
+      },
+      {
+        "option_id": "MCQ_HS_MME_02_06__OPT_4",
+        "text": "its mass fraction",
+        "is_correct": false
+      }
+    ]
+  },
+  {
+    "question_id": "MCQ_HS_MME_02_07",
+    "content_hash": "447c8cf862f9b03f76ca216d",
+    "domain": "hs_mme",
+    "stem": "The entropy of an isolated system during an irreversible process",
+    "difficulty": "medium",
+    "sub_topic": "Thermodynamics of materials",
+    "question_type": "conceptual",
+    "explanation": "This is the second law.",
+    "explanation_generated": false,
+    "generated": false,
+    "source_name": "user-provided",
+    "source_url": "ebuddy://user-provided-hs_mme-quizzes",
+    "licence": "user-provided",
+    "concept_ids": [
+      "CONCEPT_HS_MME_02"
+    ],
+    "options": [
+      {
+        "option_id": "MCQ_HS_MME_02_07__OPT_1",
+        "text": "is zero",
+        "is_correct": false
+      },
+      {
+        "option_id": "MCQ_HS_MME_02_07__OPT_2",
+        "text": "stays constant",
+        "is_correct": false
+      },
+      {
+        "option_id": "MCQ_HS_MME_02_07__OPT_3",
+        "text": "decreases",
+        "is_correct": false
+      },
+      {
+        "option_id": "MCQ_HS_MME_02_07__OPT_4",
+        "text": "increases",
+        "is_correct": true
+      }
+    ]
+  },
+  {
+    "question_id": "MCQ_HS_MME_02_08",
+    "content_hash": "7c5bfb979fd07c7504311b1f",
+    "domain": "hs_mme",
+    "stem": "If K for a reaction is greater than 1, delta G standard is",
+    "difficulty": "medium",
+    "sub_topic": "Thermodynamics of materials",
+    "question_type": "applied",
+    "explanation": "delta G standard = -RT ln K.",
+    "explanation_generated": false,
+    "generated": false,
+    "source_name": "user-provided",
+    "source_url": "ebuddy://user-provided-hs_mme-quizzes",
+    "licence": "user-provided",
+    "concept_ids": [
+      "CONCEPT_HS_MME_02"
+    ],
+    "options": [
+      {
+        "option_id": "MCQ_HS_MME_02_08__OPT_1",
+        "text": "negative",
+        "is_correct": true
+      },
+      {
+        "option_id": "MCQ_HS_MME_02_08__OPT_2",
+        "text": "positive",
+        "is_correct": false
+      },
+      {
+        "option_id": "MCQ_HS_MME_02_08__OPT_3",
+        "text": "zero",
+        "is_correct": false
+      },
+      {
+        "option_id": "MCQ_HS_MME_02_08__OPT_4",
+        "text": "undefined",
+        "is_correct": false
+      }
+    ]
+  },
+  {
+    "question_id": "MCQ_HS_MME_03_01",
+    "content_hash": "77cea6eb1c9f73563d5762d5",
+    "domain": "hs_mme",
+    "stem": "Fick's first law states that flux is",
+    "difficulty": "medium",
+    "sub_topic": "Diffusion and kinetics",
+    "question_type": "conceptual",
+    "explanation": "J = -D dC/dx.",
+    "explanation_generated": false,
+    "generated": false,
+    "source_name": "user-provided",
+    "source_url": "ebuddy://user-provided-hs_mme-quizzes",
+    "licence": "user-provided",
+    "concept_ids": [
+      "CONCEPT_HS_MME_03"
+    ],
+    "options": [
+      {
+        "option_id": "MCQ_HS_MME_03_01__OPT_1",
+        "text": "proportional to the concentration gradient",
+        "is_correct": true
+      },
+      {
+        "option_id": "MCQ_HS_MME_03_01__OPT_2",
+        "text": "independent of gradient",
+        "is_correct": false
+      },
+      {
+        "option_id": "MCQ_HS_MME_03_01__OPT_3",
+        "text": "proportional to concentration",
+        "is_correct": false
+      },
+      {
+        "option_id": "MCQ_HS_MME_03_01__OPT_4",
+        "text": "proportional to time",
+        "is_correct": false
+      }
+    ]
+  },
+  {
+    "question_id": "MCQ_HS_MME_03_02",
+    "content_hash": "1ee9f1290d81ca47369ee318",
+    "domain": "hs_mme",
+    "stem": "The diffusion coefficient varies with temperature as",
+    "difficulty": "medium",
+    "sub_topic": "Diffusion and kinetics",
+    "question_type": "conceptual",
+    "explanation": "D = D0 exp(-Q/RT).",
+    "explanation_generated": false,
+    "generated": false,
+    "source_name": "user-provided",
+    "source_url": "ebuddy://user-provided-hs_mme-quizzes",
+    "licence": "user-provided",
+    "concept_ids": [
+      "CONCEPT_HS_MME_03"
+    ],
+    "options": [
+      {
+        "option_id": "MCQ_HS_MME_03_02__OPT_1",
+        "text": "as a constant",
+        "is_correct": false
+      },
+      {
+        "option_id": "MCQ_HS_MME_03_02__OPT_2",
+        "text": "exponentially (Arrhenius)",
+        "is_correct": true
+      },
+      {
+        "option_id": "MCQ_HS_MME_03_02__OPT_3",
+        "text": "inversely",
+        "is_correct": false
+      },
+      {
+        "option_id": "MCQ_HS_MME_03_02__OPT_4",
+        "text": "linearly",
+        "is_correct": false
+      }
+    ]
+  },
+  {
+    "question_id": "MCQ_HS_MME_03_03",
+    "content_hash": "c42336d090dedeb0f4bc991d",
+    "domain": "hs_mme",
+    "stem": "Compared with substitutional diffusion, interstitial diffusion is generally",
+    "difficulty": "medium",
+    "sub_topic": "Diffusion and kinetics",
+    "question_type": "conceptual",
+    "explanation": "Small atoms like C hop between interstices easily.",
+    "explanation_generated": false,
+    "generated": false,
+    "source_name": "user-provided",
+    "source_url": "ebuddy://user-provided-hs_mme-quizzes",
+    "licence": "user-provided",
+    "concept_ids": [
+      "CONCEPT_HS_MME_03"
+    ],
+    "options": [
+      {
+        "option_id": "MCQ_HS_MME_03_03__OPT_1",
+        "text": "slower",
+        "is_correct": false
+      },
+      {
+        "option_id": "MCQ_HS_MME_03_03__OPT_2",
+        "text": "faster",
+        "is_correct": true
+      },
+      {
+        "option_id": "MCQ_HS_MME_03_03__OPT_3",
+        "text": "identical",
+        "is_correct": false
+      },
+      {
+        "option_id": "MCQ_HS_MME_03_03__OPT_4",
+        "text": "impossible",
+        "is_correct": false
+      }
+    ]
+  },
+  {
+    "question_id": "MCQ_HS_MME_03_04",
+    "content_hash": "9cb7ecc0df976017142404d5",
+    "domain": "hs_mme",
+    "stem": "To double the depth of a carburised case at the same temperature, time must increase by",
+    "difficulty": "medium",
+    "sub_topic": "Diffusion and kinetics",
+    "question_type": "applied",
+    "explanation": "Depth is proportional to sqrt(Dt).",
+    "explanation_generated": false,
+    "generated": false,
+    "source_name": "user-provided",
+    "source_url": "ebuddy://user-provided-hs_mme-quizzes",
+    "licence": "user-provided",
+    "concept_ids": [
+      "CONCEPT_HS_MME_03"
+    ],
+    "options": [
+      {
+        "option_id": "MCQ_HS_MME_03_04__OPT_1",
+        "text": "2 times",
+        "is_correct": false
+      },
+      {
+        "option_id": "MCQ_HS_MME_03_04__OPT_2",
+        "text": "16 times",
+        "is_correct": false
+      },
+      {
+        "option_id": "MCQ_HS_MME_03_04__OPT_3",
+        "text": "4 times",
+        "is_correct": true
+      },
+      {
+        "option_id": "MCQ_HS_MME_03_04__OPT_4",
+        "text": "8 times",
+        "is_correct": false
+      }
+    ]
+  },
+  {
+    "question_id": "MCQ_HS_MME_03_05",
+    "content_hash": "74e372ce11c7ef5dc4f9e56f",
+    "domain": "hs_mme",
+    "stem": "The SI unit of diffusion coefficient is",
+    "difficulty": "medium",
+    "sub_topic": "Diffusion and kinetics",
+    "question_type": "conceptual",
+    "explanation": "D = flux / gradient gives m^2/s.",
+    "explanation_generated": false,
+    "generated": false,
+    "source_name": "user-provided",
+    "source_url": "ebuddy://user-provided-hs_mme-quizzes",
+    "licence": "user-provided",
+    "concept_ids": [
+      "CONCEPT_HS_MME_03"
+    ],
+    "options": [
+      {
+        "option_id": "MCQ_HS_MME_03_05__OPT_1",
+        "text": "s/m^2",
+        "is_correct": false
+      },
+      {
+        "option_id": "MCQ_HS_MME_03_05__OPT_2",
+        "text": "m^2/s",
+        "is_correct": true
+      },
+      {
+        "option_id": "MCQ_HS_MME_03_05__OPT_3",
+        "text": "m/s",
+        "is_correct": false
+      },
+      {
+        "option_id": "MCQ_HS_MME_03_05__OPT_4",
+        "text": "kg/m^3",
+        "is_correct": false
+      }
+    ]
+  },
+  {
+    "question_id": "MCQ_HS_MME_03_06",
+    "content_hash": "db18f5512145cbed90f5a886",
+    "domain": "hs_mme",
+    "stem": "Vacancy diffusion requires",
+    "difficulty": "medium",
+    "sub_topic": "Diffusion and kinetics",
+    "question_type": "conceptual",
+    "explanation": "Atoms jump into neighbouring vacant sites.",
+    "explanation_generated": false,
+    "generated": false,
+    "source_name": "user-provided",
+    "source_url": "ebuddy://user-provided-hs_mme-quizzes",
+    "licence": "user-provided",
+    "concept_ids": [
+      "CONCEPT_HS_MME_03"
+    ],
+    "options": [
+      {
+        "option_id": "MCQ_HS_MME_03_06__OPT_1",
+        "text": "a free surface",
+        "is_correct": false
+      },
+      {
+        "option_id": "MCQ_HS_MME_03_06__OPT_2",
+        "text": "a dislocation",
+        "is_correct": false
+      },
+      {
+        "option_id": "MCQ_HS_MME_03_06__OPT_3",
+        "text": "an interstitial site",
+        "is_correct": false
+      },
+      {
+        "option_id": "MCQ_HS_MME_03_06__OPT_4",
+        "text": "an adjacent vacancy",
+        "is_correct": true
+      }
+    ]
+  },
+  {
+    "question_id": "MCQ_HS_MME_03_07",
+    "content_hash": "72e261ec8de117f0a23c1bf4",
+    "domain": "hs_mme",
+    "stem": "Activation energies are typically lowest for",
+    "difficulty": "medium",
+    "sub_topic": "Diffusion and kinetics",
+    "question_type": "conceptual",
+    "explanation": "More open paths need less energy.",
+    "explanation_generated": false,
+    "generated": false,
+    "source_name": "user-provided",
+    "source_url": "ebuddy://user-provided-hs_mme-quizzes",
+    "licence": "user-provided",
+    "concept_ids": [
+      "CONCEPT_HS_MME_03"
+    ],
+    "options": [
+      {
+        "option_id": "MCQ_HS_MME_03_07__OPT_1",
+        "text": "all equal",
+        "is_correct": false
+      },
+      {
+        "option_id": "MCQ_HS_MME_03_07__OPT_2",
+        "text": "lattice diffusion",
+        "is_correct": false
+      },
+      {
+        "option_id": "MCQ_HS_MME_03_07__OPT_3",
+        "text": "grain boundary diffusion",
+        "is_correct": false
+      },
+      {
+        "option_id": "MCQ_HS_MME_03_07__OPT_4",
+        "text": "surface diffusion, then grain boundary, then lattice",
+        "is_correct": true
+      }
+    ]
+  },
+  {
+    "question_id": "MCQ_HS_MME_03_08",
+    "content_hash": "8c0ed5ee22bfb693bcb11878",
+    "domain": "hs_mme",
+    "stem": "Carburising at a higher temperature gives a deeper case because",
+    "difficulty": "medium",
+    "sub_topic": "Diffusion and kinetics",
+    "question_type": "applied",
+    "explanation": "Higher T sharply raises D.",
+    "explanation_generated": false,
+    "generated": false,
+    "source_name": "user-provided",
+    "source_url": "ebuddy://user-provided-hs_mme-quizzes",
+    "licence": "user-provided",
+    "concept_ids": [
+      "CONCEPT_HS_MME_03"
+    ],
+    "options": [
+      {
+        "option_id": "MCQ_HS_MME_03_08__OPT_1",
+        "text": "steel is softer",
+        "is_correct": false
+      },
+      {
+        "option_id": "MCQ_HS_MME_03_08__OPT_2",
+        "text": "D rises exponentially with temperature",
+        "is_correct": true
+      },
+      {
+        "option_id": "MCQ_HS_MME_03_08__OPT_3",
+        "text": "time is shorter",
+        "is_correct": false
+      },
+      {
+        "option_id": "MCQ_HS_MME_03_08__OPT_4",
+        "text": "carbon content is lower",
+        "is_correct": false
+      }
+    ]
+  },
+  {
+    "question_id": "MCQ_HS_MME_04_01",
+    "content_hash": "4845121805f6979113f8f364",
+    "domain": "hs_mme",
+    "stem": "A eutectic reaction on cooling is",
+    "difficulty": "medium",
+    "sub_topic": "Phase diagrams",
+    "question_type": "conceptual",
+    "explanation": "L -> alpha + beta.",
+    "explanation_generated": false,
+    "generated": false,
+    "source_name": "user-provided",
+    "source_url": "ebuddy://user-provided-hs_mme-quizzes",
+    "licence": "user-provided",
+    "concept_ids": [
+      "CONCEPT_HS_MME_04"
+    ],
+    "options": [
+      {
+        "option_id": "MCQ_HS_MME_04_01__OPT_1",
+        "text": "solid to two solids",
+        "is_correct": false
+      },
+      {
+        "option_id": "MCQ_HS_MME_04_01__OPT_2",
+        "text": "liquid to gas",
+        "is_correct": false
+      },
+      {
+        "option_id": "MCQ_HS_MME_04_01__OPT_3",
+        "text": "liquid to two solid phases",
+        "is_correct": true
+      },
+      {
+        "option_id": "MCQ_HS_MME_04_01__OPT_4",
+        "text": "solid plus liquid to a new solid",
+        "is_correct": false
+      }
+    ]
+  },
+  {
+    "question_id": "MCQ_HS_MME_04_02",
+    "content_hash": "3c6c50117f8a26cdbcfa4ed1",
+    "domain": "hs_mme",
+    "stem": "The eutectoid composition of Fe-C steel is about",
+    "difficulty": "medium",
+    "sub_topic": "Phase diagrams",
+    "question_type": "conceptual",
+    "explanation": "At 727 C austenite becomes pearlite.",
+    "explanation_generated": false,
+    "generated": false,
+    "source_name": "user-provided",
+    "source_url": "ebuddy://user-provided-hs_mme-quizzes",
+    "licence": "user-provided",
+    "concept_ids": [
+      "CONCEPT_HS_MME_04"
+    ],
+    "options": [
+      {
+        "option_id": "MCQ_HS_MME_04_02__OPT_1",
+        "text": "4.3 wt percent C",
+        "is_correct": false
+      },
+      {
+        "option_id": "MCQ_HS_MME_04_02__OPT_2",
+        "text": "0.77 wt percent C",
+        "is_correct": true
+      },
+      {
+        "option_id": "MCQ_HS_MME_04_02__OPT_3",
+        "text": "2.14 wt percent C",
+        "is_correct": false
+      },
+      {
+        "option_id": "MCQ_HS_MME_04_02__OPT_4",
+        "text": "0.2 wt percent C",
+        "is_correct": false
+      }
+    ]
+  },
+  {
+    "question_id": "MCQ_HS_MME_04_03",
+    "content_hash": "1d4ef8094632d8838def9485",
+    "domain": "hs_mme",
+    "stem": "An alloy of 40 wt percent B lies between alpha (20 percent B) and liquid (60 percent B). Liquid fraction is",
+    "difficulty": "medium",
+    "sub_topic": "Phase diagrams",
+    "question_type": "applied",
+    "explanation": "(40 - 20)/(60 - 20) = 0.5.",
+    "explanation_generated": false,
+    "generated": false,
+    "source_name": "user-provided",
+    "source_url": "ebuddy://user-provided-hs_mme-quizzes",
+    "licence": "user-provided",
+    "concept_ids": [
+      "CONCEPT_HS_MME_04"
+    ],
+    "options": [
+      {
+        "option_id": "MCQ_HS_MME_04_03__OPT_1",
+        "text": "0.5",
+        "is_correct": true
+      },
+      {
+        "option_id": "MCQ_HS_MME_04_03__OPT_2",
+        "text": "0.75",
+        "is_correct": false
+      },
+      {
+        "option_id": "MCQ_HS_MME_04_03__OPT_3",
+        "text": "0.67",
+        "is_correct": false
+      },
+      {
+        "option_id": "MCQ_HS_MME_04_03__OPT_4",
+        "text": "0.25",
+        "is_correct": false
+      }
+    ]
+  },
+  {
+    "question_id": "MCQ_HS_MME_04_04",
+    "content_hash": "d98c10f06f04c7a30fb07a9f",
+    "domain": "hs_mme",
+    "stem": "The maximum solubility of carbon in austenite is about",
+    "difficulty": "medium",
+    "sub_topic": "Phase diagrams",
+    "question_type": "conceptual",
+    "explanation": "It occurs at 1147 C.",
+    "explanation_generated": false,
+    "generated": false,
+    "source_name": "user-provided",
+    "source_url": "ebuddy://user-provided-hs_mme-quizzes",
+    "licence": "user-provided",
+    "concept_ids": [
+      "CONCEPT_HS_MME_04"
+    ],
+    "options": [
+      {
+        "option_id": "MCQ_HS_MME_04_04__OPT_1",
+        "text": "0.77 wt percent",
+        "is_correct": false
+      },
+      {
+        "option_id": "MCQ_HS_MME_04_04__OPT_2",
+        "text": "0.022 wt percent",
+        "is_correct": false
+      },
+      {
+        "option_id": "MCQ_HS_MME_04_04__OPT_3",
+        "text": "2.14 wt percent",
+        "is_correct": true
+      },
+      {
+        "option_id": "MCQ_HS_MME_04_04__OPT_4",
+        "text": "6.67 wt percent",
+        "is_correct": false
+      }
+    ]
+  },
+  {
+    "question_id": "MCQ_HS_MME_04_05",
+    "content_hash": "ddd7eb810849e6427c43c3c2",
+    "domain": "hs_mme",
+    "stem": "Cementite Fe3C contains about",
+    "difficulty": "medium",
+    "sub_topic": "Phase diagrams",
+    "question_type": "conceptual",
+    "explanation": "12/(3 x 55.85 + 12) = 6.67 percent.",
+    "explanation_generated": false,
+    "generated": false,
+    "source_name": "user-provided",
+    "source_url": "ebuddy://user-provided-hs_mme-quizzes",
+    "licence": "user-provided",
+    "concept_ids": [
+      "CONCEPT_HS_MME_04"
+    ],
+    "options": [
+      {
+        "option_id": "MCQ_HS_MME_04_05__OPT_1",
+        "text": "6.67 wt percent C",
+        "is_correct": true
+      },
+      {
+        "option_id": "MCQ_HS_MME_04_05__OPT_2",
+        "text": "0.77 wt percent C",
+        "is_correct": false
+      },
+      {
+        "option_id": "MCQ_HS_MME_04_05__OPT_3",
+        "text": "4.3 wt percent C",
+        "is_correct": false
+      },
+      {
+        "option_id": "MCQ_HS_MME_04_05__OPT_4",
+        "text": "2.14 wt percent C",
+        "is_correct": false
+      }
+    ]
+  },
+  {
+    "question_id": "MCQ_HS_MME_04_06",
+    "content_hash": "5b1dd8184c15ca5fe950fc18",
+    "domain": "hs_mme",
+    "stem": "The eutectic mixture in the Fe-Fe3C system at 4.3 wt percent C is called",
+    "difficulty": "medium",
+    "sub_topic": "Phase diagrams",
+    "question_type": "conceptual",
+    "explanation": "It forms at 1147 C.",
+    "explanation_generated": false,
+    "generated": false,
+    "source_name": "user-provided",
+    "source_url": "ebuddy://user-provided-hs_mme-quizzes",
+    "licence": "user-provided",
+    "concept_ids": [
+      "CONCEPT_HS_MME_04"
+    ],
+    "options": [
+      {
+        "option_id": "MCQ_HS_MME_04_06__OPT_1",
+        "text": "bainite",
+        "is_correct": false
+      },
+      {
+        "option_id": "MCQ_HS_MME_04_06__OPT_2",
+        "text": "pearlite",
+        "is_correct": false
+      },
+      {
+        "option_id": "MCQ_HS_MME_04_06__OPT_3",
+        "text": "ledeburite",
+        "is_correct": true
+      },
+      {
+        "option_id": "MCQ_HS_MME_04_06__OPT_4",
+        "text": "martensite",
+        "is_correct": false
+      }
+    ]
+  },
+  {
+    "question_id": "MCQ_HS_MME_04_07",
+    "content_hash": "5cdcf809c51722deb2a3adc3",
+    "domain": "hs_mme",
+    "stem": "At the eutectic point of a binary system at constant pressure, the degrees of freedom are",
+    "difficulty": "medium",
+    "sub_topic": "Phase diagrams",
+    "question_type": "applied",
+    "explanation": "F = C - P + 1 = 2 - 3 + 1 = 0.",
+    "explanation_generated": false,
+    "generated": false,
+    "source_name": "user-provided",
+    "source_url": "ebuddy://user-provided-hs_mme-quizzes",
+    "licence": "user-provided",
+    "concept_ids": [
+      "CONCEPT_HS_MME_04"
+    ],
+    "options": [
+      {
+        "option_id": "MCQ_HS_MME_04_07__OPT_1",
+        "text": "2",
+        "is_correct": false
+      },
+      {
+        "option_id": "MCQ_HS_MME_04_07__OPT_2",
+        "text": "3",
+        "is_correct": false
+      },
+      {
+        "option_id": "MCQ_HS_MME_04_07__OPT_3",
+        "text": "0",
+        "is_correct": true
+      },
+      {
+        "option_id": "MCQ_HS_MME_04_07__OPT_4",
+        "text": "1",
+        "is_correct": false
+      }
+    ]
+  },
+  {
+    "question_id": "MCQ_HS_MME_04_08",
+    "content_hash": "e0f6bdf9298e468aec8778c3",
+    "domain": "hs_mme",
+    "stem": "A 0.4 wt percent C steel, slowly cooled to room temperature, has",
+    "difficulty": "medium",
+    "sub_topic": "Phase diagrams",
+    "question_type": "applied",
+    "explanation": "It is hypoeutectoid.",
+    "explanation_generated": false,
+    "generated": false,
+    "source_name": "user-provided",
+    "source_url": "ebuddy://user-provided-hs_mme-quizzes",
+    "licence": "user-provided",
+    "concept_ids": [
+      "CONCEPT_HS_MME_04"
+    ],
+    "options": [
+      {
+        "option_id": "MCQ_HS_MME_04_08__OPT_1",
+        "text": "cementite plus pearlite",
+        "is_correct": false
+      },
+      {
+        "option_id": "MCQ_HS_MME_04_08__OPT_2",
+        "text": "only pearlite",
+        "is_correct": false
+      },
+      {
+        "option_id": "MCQ_HS_MME_04_08__OPT_3",
+        "text": "only ferrite",
+        "is_correct": false
+      },
+      {
+        "option_id": "MCQ_HS_MME_04_08__OPT_4",
+        "text": "ferrite plus pearlite",
+        "is_correct": true
+      }
+    ]
+  },
+  {
+    "question_id": "MCQ_HS_MME_05_01",
+    "content_hash": "72fefc4b5b064863376ba10e",
+    "domain": "hs_mme",
+    "stem": "Martensite is",
+    "difficulty": "medium",
+    "sub_topic": "Phase transformations and heat treatment",
+    "question_type": "conceptual",
+    "explanation": "It forms by a diffusionless shear transformation.",
+    "explanation_generated": false,
+    "generated": false,
+    "source_name": "user-provided",
+    "source_url": "ebuddy://user-provided-hs_mme-quizzes",
+    "licence": "user-provided",
+    "concept_ids": [
+      "CONCEPT_HS_MME_05"
+    ],
+    "options": [
+      {
+        "option_id": "MCQ_HS_MME_05_01__OPT_1",
+        "text": "a supersaturated solid solution of carbon in iron (BCT)",
+        "is_correct": true
+      },
+      {
+        "option_id": "MCQ_HS_MME_05_01__OPT_2",
+        "text": "pure cementite",
+        "is_correct": false
+      },
+      {
+        "option_id": "MCQ_HS_MME_05_01__OPT_3",
+        "text": "a mixture of ferrite and cementite",
+        "is_correct": false
+      },
+      {
+        "option_id": "MCQ_HS_MME_05_01__OPT_4",
+        "text": "FCC iron",
+        "is_correct": false
+      }
+    ]
+  },
+  {
+    "question_id": "MCQ_HS_MME_05_02",
+    "content_hash": "357ebd106544929050e48927",
+    "domain": "hs_mme",
+    "stem": "Steel is quenched to obtain",
+    "difficulty": "medium",
+    "sub_topic": "Phase transformations and heat treatment",
+    "question_type": "conceptual",
+    "explanation": "Fast cooling suppresses diffusional transformations.",
+    "explanation_generated": false,
+    "generated": false,
+    "source_name": "user-provided",
+    "source_url": "ebuddy://user-provided-hs_mme-quizzes",
+    "licence": "user-provided",
+    "concept_ids": [
+      "CONCEPT_HS_MME_05"
+    ],
+    "options": [
+      {
+        "option_id": "MCQ_HS_MME_05_02__OPT_1",
+        "text": "ferrite",
+        "is_correct": false
+      },
+      {
+        "option_id": "MCQ_HS_MME_05_02__OPT_2",
+        "text": "graphite",
+        "is_correct": false
+      },
+      {
+        "option_id": "MCQ_HS_MME_05_02__OPT_3",
+        "text": "martensite",
+        "is_correct": true
+      },
+      {
+        "option_id": "MCQ_HS_MME_05_02__OPT_4",
+        "text": "coarse pearlite",
+        "is_correct": false
+      }
+    ]
+  },
+  {
+    "question_id": "MCQ_HS_MME_05_03",
+    "content_hash": "170fec5c39d4ff42f2292dce",
+    "domain": "hs_mme",
+    "stem": "Tempering of martensite is done to",
+    "difficulty": "medium",
+    "sub_topic": "Phase transformations and heat treatment",
+    "question_type": "applied",
+    "explanation": "Tempering trades some hardness for toughness.",
+    "explanation_generated": false,
+    "generated": false,
+    "source_name": "user-provided",
+    "source_url": "ebuddy://user-provided-hs_mme-quizzes",
+    "licence": "user-provided",
+    "concept_ids": [
+      "CONCEPT_HS_MME_05"
+    ],
+    "options": [
+      {
+        "option_id": "MCQ_HS_MME_05_03__OPT_1",
+        "text": "increase carbon",
+        "is_correct": false
+      },
+      {
+        "option_id": "MCQ_HS_MME_05_03__OPT_2",
+        "text": "melt cementite",
+        "is_correct": false
+      },
+      {
+        "option_id": "MCQ_HS_MME_05_03__OPT_3",
+        "text": "increase hardness",
+        "is_correct": false
+      },
+      {
+        "option_id": "MCQ_HS_MME_05_03__OPT_4",
+        "text": "reduce brittleness and relieve stresses",
+        "is_correct": true
+      }
+    ]
+  },
+  {
+    "question_id": "MCQ_HS_MME_05_04",
+    "content_hash": "5a072e0881c11a360cd0a055",
+    "domain": "hs_mme",
+    "stem": "Full annealing gives",
+    "difficulty": "medium",
+    "sub_topic": "Phase transformations and heat treatment",
+    "question_type": "conceptual",
+    "explanation": "Slow furnace cooling gives the softest structure.",
+    "explanation_generated": false,
+    "generated": false,
+    "source_name": "user-provided",
+    "source_url": "ebuddy://user-provided-hs_mme-quizzes",
+    "licence": "user-provided",
+    "concept_ids": [
+      "CONCEPT_HS_MME_05"
+    ],
+    "options": [
+      {
+        "option_id": "MCQ_HS_MME_05_04__OPT_1",
+        "text": "soft, coarse pearlite",
+        "is_correct": true
+      },
+      {
+        "option_id": "MCQ_HS_MME_05_04__OPT_2",
+        "text": "bainite",
+        "is_correct": false
+      },
+      {
+        "option_id": "MCQ_HS_MME_05_04__OPT_3",
+        "text": "fine pearlite",
+        "is_correct": false
+      },
+      {
+        "option_id": "MCQ_HS_MME_05_04__OPT_4",
+        "text": "martensite",
+        "is_correct": false
+      }
+    ]
+  },
+  {
+    "question_id": "MCQ_HS_MME_05_05",
+    "content_hash": "0f47d73bb966f24039536f5c",
+    "domain": "hs_mme",
+    "stem": "Compared with annealing, normalising gives",
+    "difficulty": "medium",
+    "sub_topic": "Phase transformations and heat treatment",
+    "question_type": "conceptual",
+    "explanation": "Air cooling is faster than furnace cooling.",
+    "explanation_generated": false,
+    "generated": false,
+    "source_name": "user-provided",
+    "source_url": "ebuddy://user-provided-hs_mme-quizzes",
+    "licence": "user-provided",
+    "concept_ids": [
+      "CONCEPT_HS_MME_05"
+    ],
+    "options": [
+      {
+        "option_id": "MCQ_HS_MME_05_05__OPT_1",
+        "text": "martensite",
+        "is_correct": false
+      },
+      {
+        "option_id": "MCQ_HS_MME_05_05__OPT_2",
+        "text": "coarser pearlite",
+        "is_correct": false
+      },
+      {
+        "option_id": "MCQ_HS_MME_05_05__OPT_3",
+        "text": "softer steel",
+        "is_correct": false
+      },
+      {
+        "option_id": "MCQ_HS_MME_05_05__OPT_4",
+        "text": "finer pearlite and higher strength",
+        "is_correct": true
+      }
+    ]
+  },
+  {
+    "question_id": "MCQ_HS_MME_05_06",
+    "content_hash": "f21a5feba00e8919134b3f50",
+    "domain": "hs_mme",
+    "stem": "Hardenability is measured by",
+    "difficulty": "medium",
+    "sub_topic": "Phase transformations and heat treatment",
+    "question_type": "conceptual",
+    "explanation": "It shows hardness versus depth.",
+    "explanation_generated": false,
+    "generated": false,
+    "source_name": "user-provided",
+    "source_url": "ebuddy://user-provided-hs_mme-quizzes",
+    "licence": "user-provided",
+    "concept_ids": [
+      "CONCEPT_HS_MME_05"
+    ],
+    "options": [
+      {
+        "option_id": "MCQ_HS_MME_05_06__OPT_1",
+        "text": "the Charpy test",
+        "is_correct": false
+      },
+      {
+        "option_id": "MCQ_HS_MME_05_06__OPT_2",
+        "text": "a tensile test",
+        "is_correct": false
+      },
+      {
+        "option_id": "MCQ_HS_MME_05_06__OPT_3",
+        "text": "XRD",
+        "is_correct": false
+      },
+      {
+        "option_id": "MCQ_HS_MME_05_06__OPT_4",
+        "text": "the Jominy end-quench test",
+        "is_correct": true
+      }
+    ]
+  },
+  {
+    "question_id": "MCQ_HS_MME_05_07",
+    "content_hash": "bb5c5bcf951129c672bffbde",
+    "domain": "hs_mme",
+    "stem": "A steel rod quenched slower than the critical cooling rate will mostly form",
+    "difficulty": "medium",
+    "sub_topic": "Phase transformations and heat treatment",
+    "question_type": "applied",
+    "explanation": "It does not miss the nose of the TTT curve.",
+    "explanation_generated": false,
+    "generated": false,
+    "source_name": "user-provided",
+    "source_url": "ebuddy://user-provided-hs_mme-quizzes",
+    "licence": "user-provided",
+    "concept_ids": [
+      "CONCEPT_HS_MME_05"
+    ],
+    "options": [
+      {
+        "option_id": "MCQ_HS_MME_05_07__OPT_1",
+        "text": "pearlite or bainite rather than martensite",
+        "is_correct": true
+      },
+      {
+        "option_id": "MCQ_HS_MME_05_07__OPT_2",
+        "text": "only austenite",
+        "is_correct": false
+      },
+      {
+        "option_id": "MCQ_HS_MME_05_07__OPT_3",
+        "text": "only martensite",
+        "is_correct": false
+      },
+      {
+        "option_id": "MCQ_HS_MME_05_07__OPT_4",
+        "text": "only ferrite",
+        "is_correct": false
+      }
+    ]
+  },
+  {
+    "question_id": "MCQ_HS_MME_05_08",
+    "content_hash": "4616010782f27d182e990cf0",
+    "domain": "hs_mme",
+    "stem": "Bainite forms",
+    "difficulty": "medium",
+    "sub_topic": "Phase transformations and heat treatment",
+    "question_type": "conceptual",
+    "explanation": "It is a non-lamellar ferrite and carbide mixture.",
+    "explanation_generated": false,
+    "generated": false,
+    "source_name": "user-provided",
+    "source_url": "ebuddy://user-provided-hs_mme-quizzes",
+    "licence": "user-provided",
+    "concept_ids": [
+      "CONCEPT_HS_MME_05"
+    ],
+    "options": [
+      {
+        "option_id": "MCQ_HS_MME_05_08__OPT_1",
+        "text": "isothermally between the pearlite and martensite temperature ranges",
+        "is_correct": true
+      },
+      {
+        "option_id": "MCQ_HS_MME_05_08__OPT_2",
+        "text": "above the eutectoid temperature",
+        "is_correct": false
+      },
+      {
+        "option_id": "MCQ_HS_MME_05_08__OPT_3",
+        "text": "below absolute zero",
+        "is_correct": false
+      },
+      {
+        "option_id": "MCQ_HS_MME_05_08__OPT_4",
+        "text": "from the liquid",
+        "is_correct": false
+      }
+    ]
+  },
+  {
+    "question_id": "MCQ_HS_MME_06_01",
+    "content_hash": "a2e4a5fae618a9021408f4a6",
+    "domain": "hs_mme",
+    "stem": "Young's modulus is the slope of the",
+    "difficulty": "medium",
+    "sub_topic": "Mechanical behaviour of materials",
+    "question_type": "conceptual",
+    "explanation": "E = stress / strain in the elastic region.",
+    "explanation_generated": false,
+    "generated": false,
+    "source_name": "user-provided",
+    "source_url": "ebuddy://user-provided-hs_mme-quizzes",
+    "licence": "user-provided",
+    "concept_ids": [
+      "CONCEPT_HS_MME_06"
+    ],
+    "options": [
+      {
+        "option_id": "MCQ_HS_MME_06_01__OPT_1",
+        "text": "plastic part",
+        "is_correct": false
+      },
+      {
+        "option_id": "MCQ_HS_MME_06_01__OPT_2",
+        "text": "UTS",
+        "is_correct": false
+      },
+      {
+        "option_id": "MCQ_HS_MME_06_01__OPT_3",
+        "text": "elastic part of the stress-strain curve",
+        "is_correct": true
+      },
+      {
+        "option_id": "MCQ_HS_MME_06_01__OPT_4",
+        "text": "fracture point",
+        "is_correct": false
+      }
+    ]
+  },
+  {
+    "question_id": "MCQ_HS_MME_06_02",
+    "content_hash": "b460e564069974b5eb67540e",
+    "domain": "hs_mme",
+    "stem": "A bar has UTS 500 MPa and area 100 mm^2. The maximum load is",
+    "difficulty": "medium",
+    "sub_topic": "Mechanical behaviour of materials",
+    "question_type": "applied",
+    "explanation": "500 MPa x 100 mm^2 = 50,000 N.",
+    "explanation_generated": false,
+    "generated": false,
+    "source_name": "user-provided",
+    "source_url": "ebuddy://user-provided-hs_mme-quizzes",
+    "licence": "user-provided",
+    "concept_ids": [
+      "CONCEPT_HS_MME_06"
+    ],
+    "options": [
+      {
+        "option_id": "MCQ_HS_MME_06_02__OPT_1",
+        "text": "500 kN",
+        "is_correct": false
+      },
+      {
+        "option_id": "MCQ_HS_MME_06_02__OPT_2",
+        "text": "50 kN",
+        "is_correct": true
+      },
+      {
+        "option_id": "MCQ_HS_MME_06_02__OPT_3",
+        "text": "5000 N",
+        "is_correct": false
+      },
+      {
+        "option_id": "MCQ_HS_MME_06_02__OPT_4",
+        "text": "5 kN",
+        "is_correct": false
+      }
+    ]
+  },
+  {
+    "question_id": "MCQ_HS_MME_06_03",
+    "content_hash": "1a4c709be7e733bcc7ef0472",
+    "domain": "hs_mme",
+    "stem": "Under Hall-Petch, yield strength",
+    "difficulty": "medium",
+    "sub_topic": "Mechanical behaviour of materials",
+    "question_type": "conceptual",
+    "explanation": "sigma_y = sigma0 + k d^(-1/2).",
+    "explanation_generated": false,
+    "generated": false,
+    "source_name": "user-provided",
+    "source_url": "ebuddy://user-provided-hs_mme-quizzes",
+    "licence": "user-provided",
+    "concept_ids": [
+      "CONCEPT_HS_MME_06"
+    ],
+    "options": [
+      {
+        "option_id": "MCQ_HS_MME_06_03__OPT_1",
+        "text": "doubles with annealing",
+        "is_correct": false
+      },
+      {
+        "option_id": "MCQ_HS_MME_06_03__OPT_2",
+        "text": "increases as grain size decreases",
+        "is_correct": true
+      },
+      {
+        "option_id": "MCQ_HS_MME_06_03__OPT_3",
+        "text": "decreases as grain size decreases",
+        "is_correct": false
+      },
+      {
+        "option_id": "MCQ_HS_MME_06_03__OPT_4",
+        "text": "is independent of grain size",
+        "is_correct": false
+      }
+    ]
+  },
+  {
+    "question_id": "MCQ_HS_MME_06_04",
+    "content_hash": "68303ce3ce5cf874a9ba1045",
+    "domain": "hs_mme",
+    "stem": "Toughness is represented by",
+    "difficulty": "medium",
+    "sub_topic": "Mechanical behaviour of materials",
+    "question_type": "conceptual",
+    "explanation": "It is energy absorbed to fracture.",
+    "explanation_generated": false,
+    "generated": false,
+    "source_name": "user-provided",
+    "source_url": "ebuddy://user-provided-hs_mme-quizzes",
+    "licence": "user-provided",
+    "concept_ids": [
+      "CONCEPT_HS_MME_06"
+    ],
+    "options": [
+      {
+        "option_id": "MCQ_HS_MME_06_04__OPT_1",
+        "text": "the yield point",
+        "is_correct": false
+      },
+      {
+        "option_id": "MCQ_HS_MME_06_04__OPT_2",
+        "text": "the UTS",
+        "is_correct": false
+      },
+      {
+        "option_id": "MCQ_HS_MME_06_04__OPT_3",
+        "text": "the slope",
+        "is_correct": false
+      },
+      {
+        "option_id": "MCQ_HS_MME_06_04__OPT_4",
+        "text": "the area under the stress-strain curve",
+        "is_correct": true
+      }
+    ]
+  },
+  {
+    "question_id": "MCQ_HS_MME_06_05",
+    "content_hash": "667023958fa9561ea3010e63",
+    "domain": "hs_mme",
+    "stem": "The fatigue endurance limit is",
+    "difficulty": "medium",
+    "sub_topic": "Mechanical behaviour of materials",
+    "question_type": "conceptual",
+    "explanation": "Many ferrous alloys show it; most non-ferrous do not.",
+    "explanation_generated": false,
+    "generated": false,
+    "source_name": "user-provided",
+    "source_url": "ebuddy://user-provided-hs_mme-quizzes",
+    "licence": "user-provided",
+    "concept_ids": [
+      "CONCEPT_HS_MME_06"
+    ],
+    "options": [
+      {
+        "option_id": "MCQ_HS_MME_06_05__OPT_1",
+        "text": "the yield strength",
+        "is_correct": false
+      },
+      {
+        "option_id": "MCQ_HS_MME_06_05__OPT_2",
+        "text": "the stress below which steels can survive indefinitely",
+        "is_correct": true
+      },
+      {
+        "option_id": "MCQ_HS_MME_06_05__OPT_3",
+        "text": "the UTS",
+        "is_correct": false
+      },
+      {
+        "option_id": "MCQ_HS_MME_06_05__OPT_4",
+        "text": "the fracture stress",
+        "is_correct": false
+      }
+    ]
+  },
+  {
+    "question_id": "MCQ_HS_MME_06_06",
+    "content_hash": "e359b6c2312d8a13ae9fc2b6",
+    "domain": "hs_mme",
+    "stem": "Creep is",
+    "difficulty": "medium",
+    "sub_topic": "Mechanical behaviour of materials",
+    "question_type": "conceptual",
+    "explanation": "It matters above about 0.4 Tm.",
+    "explanation_generated": false,
+    "generated": false,
+    "source_name": "user-provided",
+    "source_url": "ebuddy://user-provided-hs_mme-quizzes",
+    "licence": "user-provided",
+    "concept_ids": [
+      "CONCEPT_HS_MME_06"
+    ],
+    "options": [
+      {
+        "option_id": "MCQ_HS_MME_06_06__OPT_1",
+        "text": "fatigue crack growth",
+        "is_correct": false
+      },
+      {
+        "option_id": "MCQ_HS_MME_06_06__OPT_2",
+        "text": "elastic recovery",
+        "is_correct": false
+      },
+      {
+        "option_id": "MCQ_HS_MME_06_06__OPT_3",
+        "text": "instant failure",
+        "is_correct": false
+      },
+      {
+        "option_id": "MCQ_HS_MME_06_06__OPT_4",
+        "text": "time-dependent deformation under constant load at high temperature",
+        "is_correct": true
+      }
+    ]
+  },
+  {
+    "question_id": "MCQ_HS_MME_06_07",
+    "content_hash": "35fa0614c8cb2950d7a9a70f",
+    "domain": "hs_mme",
+    "stem": "A 50 mm gauge length stretches to 52 mm. The engineering strain is",
+    "difficulty": "medium",
+    "sub_topic": "Mechanical behaviour of materials",
+    "question_type": "applied",
+    "explanation": "(52 - 50)/50 = 0.04.",
+    "explanation_generated": false,
+    "generated": false,
+    "source_name": "user-provided",
+    "source_url": "ebuddy://user-provided-hs_mme-quizzes",
+    "licence": "user-provided",
+    "concept_ids": [
+      "CONCEPT_HS_MME_06"
+    ],
+    "options": [
+      {
+        "option_id": "MCQ_HS_MME_06_07__OPT_1",
+        "text": "0.02",
+        "is_correct": false
+      },
+      {
+        "option_id": "MCQ_HS_MME_06_07__OPT_2",
+        "text": "0.04",
+        "is_correct": true
+      },
+      {
+        "option_id": "MCQ_HS_MME_06_07__OPT_3",
+        "text": "0.4",
+        "is_correct": false
+      },
+      {
+        "option_id": "MCQ_HS_MME_06_07__OPT_4",
+        "text": "4",
+        "is_correct": false
+      }
+    ]
+  },
+  {
+    "question_id": "MCQ_HS_MME_06_08",
+    "content_hash": "b7a9071faa646745ee7d80ba",
+    "domain": "hs_mme",
+    "stem": "A ductile-to-brittle transition with falling temperature is typical of",
+    "difficulty": "medium",
+    "sub_topic": "Mechanical behaviour of materials",
+    "question_type": "conceptual",
+    "explanation": "FCC metals like Cu and Al stay ductile at low T.",
+    "explanation_generated": false,
+    "generated": false,
+    "source_name": "user-provided",
+    "source_url": "ebuddy://user-provided-hs_mme-quizzes",
+    "licence": "user-provided",
+    "concept_ids": [
+      "CONCEPT_HS_MME_06"
+    ],
+    "options": [
+      {
+        "option_id": "MCQ_HS_MME_06_08__OPT_1",
+        "text": "amorphous glass",
+        "is_correct": false
+      },
+      {
+        "option_id": "MCQ_HS_MME_06_08__OPT_2",
+        "text": "BCC steels",
+        "is_correct": true
+      },
+      {
+        "option_id": "MCQ_HS_MME_06_08__OPT_3",
+        "text": "FCC metals",
+        "is_correct": false
+      },
+      {
+        "option_id": "MCQ_HS_MME_06_08__OPT_4",
+        "text": "HCP only",
+        "is_correct": false
+      }
+    ]
+  },
+  {
+    "question_id": "MCQ_HS_MME_07_01",
+    "content_hash": "aad3bb364cde7fdc12d52fd5",
+    "domain": "hs_mme",
+    "stem": "Limestone is charged in a blast furnace to",
+    "difficulty": "medium",
+    "sub_topic": "Ironmaking",
+    "question_type": "conceptual",
+    "explanation": "CaO combines with SiO2 to form a fluid slag.",
+    "explanation_generated": false,
+    "generated": false,
+    "source_name": "user-provided",
+    "source_url": "ebuddy://user-provided-hs_mme-quizzes",
+    "licence": "user-provided",
+    "concept_ids": [
+      "CONCEPT_HS_MME_07"
+    ],
+    "options": [
+      {
+        "option_id": "MCQ_HS_MME_07_01__OPT_1",
+        "text": "reduce iron oxide",
+        "is_correct": false
+      },
+      {
+        "option_id": "MCQ_HS_MME_07_01__OPT_2",
+        "text": "supply carbon",
+        "is_correct": false
+      },
+      {
+        "option_id": "MCQ_HS_MME_07_01__OPT_3",
+        "text": "form slag with silica and other gangue",
+        "is_correct": true
+      },
+      {
+        "option_id": "MCQ_HS_MME_07_01__OPT_4",
+        "text": "supply heat",
+        "is_correct": false
+      }
+    ]
+  },
+  {
+    "question_id": "MCQ_HS_MME_07_02",
+    "content_hash": "2df5abf3968f885b007f7c08",
+    "domain": "hs_mme",
+    "stem": "Coke in a blast furnace serves as",
+    "difficulty": "medium",
+    "sub_topic": "Ironmaking",
+    "question_type": "conceptual",
+    "explanation": "It burns for heat and gives CO.",
+    "explanation_generated": false,
+    "generated": false,
+    "source_name": "user-provided",
+    "source_url": "ebuddy://user-provided-hs_mme-quizzes",
+    "licence": "user-provided",
+    "concept_ids": [
+      "CONCEPT_HS_MME_07"
+    ],
+    "options": [
+      {
+        "option_id": "MCQ_HS_MME_07_02__OPT_1",
+        "text": "only slag",
+        "is_correct": false
+      },
+      {
+        "option_id": "MCQ_HS_MME_07_02__OPT_2",
+        "text": "fuel, reductant and burden support",
+        "is_correct": true
+      },
+      {
+        "option_id": "MCQ_HS_MME_07_02__OPT_3",
+        "text": "only flux",
+        "is_correct": false
+      },
+      {
+        "option_id": "MCQ_HS_MME_07_02__OPT_4",
+        "text": "only an oxidiser",
+        "is_correct": false
+      }
+    ]
+  },
+  {
+    "question_id": "MCQ_HS_MME_07_03",
+    "content_hash": "588f5ce5e83f7f8c252db598",
+    "domain": "hs_mme",
+    "stem": "The reaction Fe2O3 + 3CO -> 2Fe + 3CO2 is an example of",
+    "difficulty": "medium",
+    "sub_topic": "Ironmaking",
+    "question_type": "applied",
+    "explanation": "Gas (CO) does the reduction.",
+    "explanation_generated": false,
+    "generated": false,
+    "source_name": "user-provided",
+    "source_url": "ebuddy://user-provided-hs_mme-quizzes",
+    "licence": "user-provided",
+    "concept_ids": [
+      "CONCEPT_HS_MME_07"
+    ],
+    "options": [
+      {
+        "option_id": "MCQ_HS_MME_07_03__OPT_1",
+        "text": "indirect reduction",
+        "is_correct": true
+      },
+      {
+        "option_id": "MCQ_HS_MME_07_03__OPT_2",
+        "text": "direct reduction",
+        "is_correct": false
+      },
+      {
+        "option_id": "MCQ_HS_MME_07_03__OPT_3",
+        "text": "slagging",
+        "is_correct": false
+      },
+      {
+        "option_id": "MCQ_HS_MME_07_03__OPT_4",
+        "text": "calcination",
+        "is_correct": false
+      }
+    ]
+  },
+  {
+    "question_id": "MCQ_HS_MME_07_04",
+    "content_hash": "204aa7c151d19308578e06d4",
+    "domain": "hs_mme",
+    "stem": "The hottest zone of a blast furnace is near",
+    "difficulty": "medium",
+    "sub_topic": "Ironmaking",
+    "question_type": "conceptual",
+    "explanation": "Coke combustion with hot blast occurs here.",
+    "explanation_generated": false,
+    "generated": false,
+    "source_name": "user-provided",
+    "source_url": "ebuddy://user-provided-hs_mme-quizzes",
+    "licence": "user-provided",
+    "concept_ids": [
+      "CONCEPT_HS_MME_07"
+    ],
+    "options": [
+      {
+        "option_id": "MCQ_HS_MME_07_04__OPT_1",
+        "text": "the stack top",
+        "is_correct": false
+      },
+      {
+        "option_id": "MCQ_HS_MME_07_04__OPT_2",
+        "text": "the bosh only",
+        "is_correct": false
+      },
+      {
+        "option_id": "MCQ_HS_MME_07_04__OPT_3",
+        "text": "the throat",
+        "is_correct": false
+      },
+      {
+        "option_id": "MCQ_HS_MME_07_04__OPT_4",
+        "text": "the tuyeres (raceway)",
+        "is_correct": true
+      }
+    ]
+  },
+  {
+    "question_id": "MCQ_HS_MME_07_05",
+    "content_hash": "c15d388d139523b39b0c4f62",
+    "domain": "hs_mme",
+    "stem": "Blast furnace pig iron contains about",
+    "difficulty": "medium",
+    "sub_topic": "Ironmaking",
+    "question_type": "conceptual",
+    "explanation": "It is saturated with carbon.",
+    "explanation_generated": false,
+    "generated": false,
+    "source_name": "user-provided",
+    "source_url": "ebuddy://user-provided-hs_mme-quizzes",
+    "licence": "user-provided",
+    "concept_ids": [
+      "CONCEPT_HS_MME_07"
+    ],
+    "options": [
+      {
+        "option_id": "MCQ_HS_MME_07_05__OPT_1",
+        "text": "0.1 percent carbon",
+        "is_correct": false
+      },
+      {
+        "option_id": "MCQ_HS_MME_07_05__OPT_2",
+        "text": "4 percent carbon",
+        "is_correct": true
+      },
+      {
+        "option_id": "MCQ_HS_MME_07_05__OPT_3",
+        "text": "0.8 percent carbon",
+        "is_correct": false
+      },
+      {
+        "option_id": "MCQ_HS_MME_07_05__OPT_4",
+        "text": "10 percent carbon",
+        "is_correct": false
+      }
+    ]
+  },
+  {
+    "question_id": "MCQ_HS_MME_07_06",
+    "content_hash": "8660c861e21fe416868b023d",
+    "domain": "hs_mme",
+    "stem": "How much Fe is in 1 tonne of pure Fe2O3 (Fe 56, O 16)?",
+    "difficulty": "medium",
+    "sub_topic": "Ironmaking",
+    "question_type": "applied",
+    "explanation": "112/160 = 0.7.",
+    "explanation_generated": false,
+    "generated": false,
+    "source_name": "user-provided",
+    "source_url": "ebuddy://user-provided-hs_mme-quizzes",
+    "licence": "user-provided",
+    "concept_ids": [
+      "CONCEPT_HS_MME_07"
+    ],
+    "options": [
+      {
+        "option_id": "MCQ_HS_MME_07_06__OPT_1",
+        "text": "0.9 t",
+        "is_correct": false
+      },
+      {
+        "option_id": "MCQ_HS_MME_07_06__OPT_2",
+        "text": "0.5 t",
+        "is_correct": false
+      },
+      {
+        "option_id": "MCQ_HS_MME_07_06__OPT_3",
+        "text": "1.4 t",
+        "is_correct": false
+      },
+      {
+        "option_id": "MCQ_HS_MME_07_06__OPT_4",
+        "text": "0.7 t",
+        "is_correct": true
+      }
+    ]
+  },
+  {
+    "question_id": "MCQ_HS_MME_07_07",
+    "content_hash": "8738969856cf002c3d08482f",
+    "domain": "hs_mme",
+    "stem": "Hot blast improves blast furnace efficiency because",
+    "difficulty": "medium",
+    "sub_topic": "Ironmaking",
+    "question_type": "conceptual",
+    "explanation": "Preheated air carries sensible heat in.",
+    "explanation_generated": false,
+    "generated": false,
+    "source_name": "user-provided",
+    "source_url": "ebuddy://user-provided-hs_mme-quizzes",
+    "licence": "user-provided",
+    "concept_ids": [
+      "CONCEPT_HS_MME_07"
+    ],
+    "options": [
+      {
+        "option_id": "MCQ_HS_MME_07_07__OPT_1",
+        "text": "it lowers temperature",
+        "is_correct": false
+      },
+      {
+        "option_id": "MCQ_HS_MME_07_07__OPT_2",
+        "text": "it reduces coke consumption",
+        "is_correct": true
+      },
+      {
+        "option_id": "MCQ_HS_MME_07_07__OPT_3",
+        "text": "it cools the hearth",
+        "is_correct": false
+      },
+      {
+        "option_id": "MCQ_HS_MME_07_07__OPT_4",
+        "text": "it increases slag",
+        "is_correct": false
+      }
+    ]
+  },
+  {
+    "question_id": "MCQ_HS_MME_07_08",
+    "content_hash": "b6765a7bdab6be5166b4f7ca",
+    "domain": "hs_mme",
+    "stem": "Direct reduced iron (sponge iron) is made",
+    "difficulty": "medium",
+    "sub_topic": "Ironmaking",
+    "question_type": "conceptual",
+    "explanation": "Ore is reduced in the solid state.",
+    "explanation_generated": false,
+    "generated": false,
+    "source_name": "user-provided",
+    "source_url": "ebuddy://user-provided-hs_mme-quizzes",
+    "licence": "user-provided",
+    "concept_ids": [
+      "CONCEPT_HS_MME_07"
+    ],
+    "options": [
+      {
+        "option_id": "MCQ_HS_MME_07_08__OPT_1",
+        "text": "below the melting point of iron",
+        "is_correct": true
+      },
+      {
+        "option_id": "MCQ_HS_MME_07_08__OPT_2",
+        "text": "from liquid steel",
+        "is_correct": false
+      },
+      {
+        "option_id": "MCQ_HS_MME_07_08__OPT_3",
+        "text": "only by electrolysis",
+        "is_correct": false
+      },
+      {
+        "option_id": "MCQ_HS_MME_07_08__OPT_4",
+        "text": "above 2000 C",
+        "is_correct": false
+      }
+    ]
+  },
+  {
+    "question_id": "MCQ_HS_MME_08_01",
+    "content_hash": "c9173f64307c4ead49c73a71",
+    "domain": "hs_mme",
+    "stem": "BOF (LD) steelmaking blows",
+    "difficulty": "medium",
+    "sub_topic": "Steelmaking and refining",
+    "question_type": "conceptual",
+    "explanation": "Oxygen oxidises C, Si, Mn and P.",
+    "explanation_generated": false,
+    "generated": false,
+    "source_name": "user-provided",
+    "source_url": "ebuddy://user-provided-hs_mme-quizzes",
+    "licence": "user-provided",
+    "concept_ids": [
+      "CONCEPT_HS_MME_08"
+    ],
+    "options": [
+      {
+        "option_id": "MCQ_HS_MME_08_01__OPT_1",
+        "text": "air through the bottom only",
+        "is_correct": false
+      },
+      {
+        "option_id": "MCQ_HS_MME_08_01__OPT_2",
+        "text": "oxygen through a lance",
+        "is_correct": true
+      },
+      {
+        "option_id": "MCQ_HS_MME_08_01__OPT_3",
+        "text": "water",
+        "is_correct": false
+      },
+      {
+        "option_id": "MCQ_HS_MME_08_01__OPT_4",
+        "text": "nitrogen",
+        "is_correct": false
+      }
+    ]
+  },
+  {
+    "question_id": "MCQ_HS_MME_08_02",
+    "content_hash": "3621b433e0e96923bfca1492",
+    "domain": "hs_mme",
+    "stem": "An electric arc furnace mainly melts",
+    "difficulty": "medium",
+    "sub_topic": "Steelmaking and refining",
+    "question_type": "conceptual",
+    "explanation": "Electric arcs supply the heat.",
+    "explanation_generated": false,
+    "generated": false,
+    "source_name": "user-provided",
+    "source_url": "ebuddy://user-provided-hs_mme-quizzes",
+    "licence": "user-provided",
+    "concept_ids": [
+      "CONCEPT_HS_MME_08"
+    ],
+    "options": [
+      {
+        "option_id": "MCQ_HS_MME_08_02__OPT_1",
+        "text": "limestone only",
+        "is_correct": false
+      },
+      {
+        "option_id": "MCQ_HS_MME_08_02__OPT_2",
+        "text": "coke",
+        "is_correct": false
+      },
+      {
+        "option_id": "MCQ_HS_MME_08_02__OPT_3",
+        "text": "iron ore only",
+        "is_correct": false
+      },
+      {
+        "option_id": "MCQ_HS_MME_08_02__OPT_4",
+        "text": "scrap (and DRI)",
+        "is_correct": true
+      }
+    ]
+  },
+  {
+    "question_id": "MCQ_HS_MME_08_03",
+    "content_hash": "deb0947672db650c2beaca7b",
+    "domain": "hs_mme",
+    "stem": "Phosphorus is removed from steel using",
+    "difficulty": "medium",
+    "sub_topic": "Steelmaking and refining",
+    "question_type": "conceptual",
+    "explanation": "CaO-rich slag binds P2O5.",
+    "explanation_generated": false,
+    "generated": false,
+    "source_name": "user-provided",
+    "source_url": "ebuddy://user-provided-hs_mme-quizzes",
+    "licence": "user-provided",
+    "concept_ids": [
+      "CONCEPT_HS_MME_08"
+    ],
+    "options": [
+      {
+        "option_id": "MCQ_HS_MME_08_03__OPT_1",
+        "text": "hydrogen",
+        "is_correct": false
+      },
+      {
+        "option_id": "MCQ_HS_MME_08_03__OPT_2",
+        "text": "a basic, oxidising slag",
+        "is_correct": true
+      },
+      {
+        "option_id": "MCQ_HS_MME_08_03__OPT_3",
+        "text": "an acid slag",
+        "is_correct": false
+      },
+      {
+        "option_id": "MCQ_HS_MME_08_03__OPT_4",
+        "text": "a reducing slag only",
+        "is_correct": false
+      }
+    ]
+  },
+  {
+    "question_id": "MCQ_HS_MME_08_04",
+    "content_hash": "80ea27065730b46ca34e8e07",
+    "domain": "hs_mme",
+    "stem": "Aluminium is added to liquid steel to",
+    "difficulty": "medium",
+    "sub_topic": "Steelmaking and refining",
+    "question_type": "conceptual",
+    "explanation": "Al removes dissolved oxygen as alumina.",
+    "explanation_generated": false,
+    "generated": false,
+    "source_name": "user-provided",
+    "source_url": "ebuddy://user-provided-hs_mme-quizzes",
+    "licence": "user-provided",
+    "concept_ids": [
+      "CONCEPT_HS_MME_08"
+    ],
+    "options": [
+      {
+        "option_id": "MCQ_HS_MME_08_04__OPT_1",
+        "text": "raise phosphorus",
+        "is_correct": false
+      },
+      {
+        "option_id": "MCQ_HS_MME_08_04__OPT_2",
+        "text": "deoxidise it",
+        "is_correct": true
+      },
+      {
+        "option_id": "MCQ_HS_MME_08_04__OPT_3",
+        "text": "add carbon",
+        "is_correct": false
+      },
+      {
+        "option_id": "MCQ_HS_MME_08_04__OPT_4",
+        "text": "raise sulphur",
+        "is_correct": false
+      }
+    ]
+  },
+  {
+    "question_id": "MCQ_HS_MME_08_05",
+    "content_hash": "d718ad736c85d24d197d43ce",
+    "domain": "hs_mme",
+    "stem": "Killed steel is",
+    "difficulty": "medium",
+    "sub_topic": "Steelmaking and refining",
+    "question_type": "conceptual",
+    "explanation": "It solidifies quietly.",
+    "explanation_generated": false,
+    "generated": false,
+    "source_name": "user-provided",
+    "source_url": "ebuddy://user-provided-hs_mme-quizzes",
+    "licence": "user-provided",
+    "concept_ids": [
+      "CONCEPT_HS_MME_08"
+    ],
+    "options": [
+      {
+        "option_id": "MCQ_HS_MME_08_05__OPT_1",
+        "text": "high-carbon steel only",
+        "is_correct": false
+      },
+      {
+        "option_id": "MCQ_HS_MME_08_05__OPT_2",
+        "text": "rimmed steel",
+        "is_correct": false
+      },
+      {
+        "option_id": "MCQ_HS_MME_08_05__OPT_3",
+        "text": "stainless steel",
+        "is_correct": false
+      },
+      {
+        "option_id": "MCQ_HS_MME_08_05__OPT_4",
+        "text": "fully deoxidised with no gas evolution on solidification",
+        "is_correct": true
+      }
+    ]
+  },
+  {
+    "question_id": "MCQ_HS_MME_08_06",
+    "content_hash": "ee0fc59c7b78eae65d0d1d49",
+    "domain": "hs_mme",
+    "stem": "Continuous casting replaces",
+    "difficulty": "medium",
+    "sub_topic": "Steelmaking and refining",
+    "question_type": "conceptual",
+    "explanation": "Liquid steel is cast into a moving strand.",
+    "explanation_generated": false,
+    "generated": false,
+    "source_name": "user-provided",
+    "source_url": "ebuddy://user-provided-hs_mme-quizzes",
+    "licence": "user-provided",
+    "concept_ids": [
+      "CONCEPT_HS_MME_08"
+    ],
+    "options": [
+      {
+        "option_id": "MCQ_HS_MME_08_06__OPT_1",
+        "text": "ingot casting",
+        "is_correct": true
+      },
+      {
+        "option_id": "MCQ_HS_MME_08_06__OPT_2",
+        "text": "EAF",
+        "is_correct": false
+      },
+      {
+        "option_id": "MCQ_HS_MME_08_06__OPT_3",
+        "text": "rolling",
+        "is_correct": false
+      },
+      {
+        "option_id": "MCQ_HS_MME_08_06__OPT_4",
+        "text": "BOF",
+        "is_correct": false
+      }
+    ]
+  },
+  {
+    "question_id": "MCQ_HS_MME_08_07",
+    "content_hash": "ad786fca19d66ddff5563131",
+    "domain": "hs_mme",
+    "stem": "In steelmaking, carbon is removed mainly as",
+    "difficulty": "medium",
+    "sub_topic": "Steelmaking and refining",
+    "question_type": "conceptual",
+    "explanation": "C + O -> CO.",
+    "explanation_generated": false,
+    "generated": false,
+    "source_name": "user-provided",
+    "source_url": "ebuddy://user-provided-hs_mme-quizzes",
+    "licence": "user-provided",
+    "concept_ids": [
+      "CONCEPT_HS_MME_08"
+    ],
+    "options": [
+      {
+        "option_id": "MCQ_HS_MME_08_07__OPT_1",
+        "text": "CO gas",
+        "is_correct": true
+      },
+      {
+        "option_id": "MCQ_HS_MME_08_07__OPT_2",
+        "text": "diamond",
+        "is_correct": false
+      },
+      {
+        "option_id": "MCQ_HS_MME_08_07__OPT_3",
+        "text": "liquid carbon",
+        "is_correct": false
+      },
+      {
+        "option_id": "MCQ_HS_MME_08_07__OPT_4",
+        "text": "solid slag",
+        "is_correct": false
+      }
+    ]
+  },
+  {
+    "question_id": "MCQ_HS_MME_08_08",
+    "content_hash": "8f4065ca2afc107effc30bf3",
+    "domain": "hs_mme",
+    "stem": "A steel with 0.45 wt percent C is generally classed as",
+    "difficulty": "medium",
+    "sub_topic": "Steelmaking and refining",
+    "question_type": "applied",
+    "explanation": "Medium carbon is about 0.3 - 0.6 percent C.",
+    "explanation_generated": false,
+    "generated": false,
+    "source_name": "user-provided",
+    "source_url": "ebuddy://user-provided-hs_mme-quizzes",
+    "licence": "user-provided",
+    "concept_ids": [
+      "CONCEPT_HS_MME_08"
+    ],
+    "options": [
+      {
+        "option_id": "MCQ_HS_MME_08_08__OPT_1",
+        "text": "high carbon steel",
+        "is_correct": false
+      },
+      {
+        "option_id": "MCQ_HS_MME_08_08__OPT_2",
+        "text": "medium carbon steel",
+        "is_correct": true
+      },
+      {
+        "option_id": "MCQ_HS_MME_08_08__OPT_3",
+        "text": "low carbon steel",
+        "is_correct": false
+      },
+      {
+        "option_id": "MCQ_HS_MME_08_08__OPT_4",
+        "text": "cast iron",
+        "is_correct": false
+      }
+    ]
+  },
+  {
+    "question_id": "MCQ_HS_MME_09_01",
+    "content_hash": "998f79ddb8b091a86c09c657",
+    "domain": "hs_mme",
+    "stem": "The Bayer process produces",
+    "difficulty": "medium",
+    "sub_topic": "Non-ferrous extractive metallurgy",
+    "question_type": "conceptual",
+    "explanation": "Bauxite is digested in caustic soda.",
+    "explanation_generated": false,
+    "generated": false,
+    "source_name": "user-provided",
+    "source_url": "ebuddy://user-provided-hs_mme-quizzes",
+    "licence": "user-provided",
+    "concept_ids": [
+      "CONCEPT_HS_MME_09"
+    ],
+    "options": [
+      {
+        "option_id": "MCQ_HS_MME_09_01__OPT_1",
+        "text": "zinc oxide",
+        "is_correct": false
+      },
+      {
+        "option_id": "MCQ_HS_MME_09_01__OPT_2",
+        "text": "aluminium metal",
+        "is_correct": false
+      },
+      {
+        "option_id": "MCQ_HS_MME_09_01__OPT_3",
+        "text": "alumina from bauxite",
+        "is_correct": true
+      },
+      {
+        "option_id": "MCQ_HS_MME_09_01__OPT_4",
+        "text": "copper matte",
+        "is_correct": false
+      }
+    ]
+  },
+  {
+    "question_id": "MCQ_HS_MME_09_02",
+    "content_hash": "9d36f80c8d0f1202acc7e7ef",
+    "domain": "hs_mme",
+    "stem": "The Hall-Heroult process produces aluminium by",
+    "difficulty": "medium",
+    "sub_topic": "Non-ferrous extractive metallurgy",
+    "question_type": "conceptual",
+    "explanation": "Alumina is dissolved in cryolite and electrolysed.",
+    "explanation_generated": false,
+    "generated": false,
+    "source_name": "user-provided",
+    "source_url": "ebuddy://user-provided-hs_mme-quizzes",
+    "licence": "user-provided",
+    "concept_ids": [
+      "CONCEPT_HS_MME_09"
+    ],
+    "options": [
+      {
+        "option_id": "MCQ_HS_MME_09_02__OPT_1",
+        "text": "roasting",
+        "is_correct": false
+      },
+      {
+        "option_id": "MCQ_HS_MME_09_02__OPT_2",
+        "text": "carbon reduction",
+        "is_correct": false
+      },
+      {
+        "option_id": "MCQ_HS_MME_09_02__OPT_3",
+        "text": "flotation",
+        "is_correct": false
+      },
+      {
+        "option_id": "MCQ_HS_MME_09_02__OPT_4",
+        "text": "electrolysis of alumina in molten cryolite",
+        "is_correct": true
+      }
+    ]
+  },
+  {
+    "question_id": "MCQ_HS_MME_09_03",
+    "content_hash": "4b85d6c554c485e8db151f4b",
+    "domain": "hs_mme",
+    "stem": "The theoretical charge to deposit 1 mol of Al (n = 3) is",
+    "difficulty": "medium",
+    "sub_topic": "Non-ferrous extractive metallurgy",
+    "question_type": "applied",
+    "explanation": "3 x 96,485 = 289,455 C.",
+    "explanation_generated": false,
+    "generated": false,
+    "source_name": "user-provided",
+    "source_url": "ebuddy://user-provided-hs_mme-quizzes",
+    "licence": "user-provided",
+    "concept_ids": [
+      "CONCEPT_HS_MME_09"
+    ],
+    "options": [
+      {
+        "option_id": "MCQ_HS_MME_09_03__OPT_1",
+        "text": "about 96,500 C",
+        "is_correct": false
+      },
+      {
+        "option_id": "MCQ_HS_MME_09_03__OPT_2",
+        "text": "about 29,000 C",
+        "is_correct": false
+      },
+      {
+        "option_id": "MCQ_HS_MME_09_03__OPT_3",
+        "text": "about 193,000 C",
+        "is_correct": false
+      },
+      {
+        "option_id": "MCQ_HS_MME_09_03__OPT_4",
+        "text": "about 289,000 C",
+        "is_correct": true
+      }
+    ]
+  },
+  {
+    "question_id": "MCQ_HS_MME_09_04",
+    "content_hash": "a9ea706232465a2cbb5398fb",
+    "domain": "hs_mme",
+    "stem": "Copper from sulphide ore is typically extracted by",
+    "difficulty": "medium",
+    "sub_topic": "Non-ferrous extractive metallurgy",
+    "question_type": "conceptual",
+    "explanation": "The matte is blown with air to blister copper.",
+    "explanation_generated": false,
+    "generated": false,
+    "source_name": "user-provided",
+    "source_url": "ebuddy://user-provided-hs_mme-quizzes",
+    "licence": "user-provided",
+    "concept_ids": [
+      "CONCEPT_HS_MME_09"
+    ],
+    "options": [
+      {
+        "option_id": "MCQ_HS_MME_09_04__OPT_1",
+        "text": "smelting to matte, then converting",
+        "is_correct": true
+      },
+      {
+        "option_id": "MCQ_HS_MME_09_04__OPT_2",
+        "text": "only leaching",
+        "is_correct": false
+      },
+      {
+        "option_id": "MCQ_HS_MME_09_04__OPT_3",
+        "text": "only electrolysis of ore",
+        "is_correct": false
+      },
+      {
+        "option_id": "MCQ_HS_MME_09_04__OPT_4",
+        "text": "sublimation",
+        "is_correct": false
+      }
+    ]
+  },
+  {
+    "question_id": "MCQ_HS_MME_09_05",
+    "content_hash": "fd5459e10df5733b60af589f",
+    "domain": "hs_mme",
+    "stem": "Roasting of sulphide ores",
+    "difficulty": "medium",
+    "sub_topic": "Non-ferrous extractive metallurgy",
+    "question_type": "conceptual",
+    "explanation": "It oxidises the sulphur away as SO2.",
+    "explanation_generated": false,
+    "generated": false,
+    "source_name": "user-provided",
+    "source_url": "ebuddy://user-provided-hs_mme-quizzes",
+    "licence": "user-provided",
+    "concept_ids": [
+      "CONCEPT_HS_MME_09"
+    ],
+    "options": [
+      {
+        "option_id": "MCQ_HS_MME_09_05__OPT_1",
+        "text": "reduces them",
+        "is_correct": false
+      },
+      {
+        "option_id": "MCQ_HS_MME_09_05__OPT_2",
+        "text": "converts sulphides to oxides",
+        "is_correct": true
+      },
+      {
+        "option_id": "MCQ_HS_MME_09_05__OPT_3",
+        "text": "makes alloys",
+        "is_correct": false
+      },
+      {
+        "option_id": "MCQ_HS_MME_09_05__OPT_4",
+        "text": "removes iron",
+        "is_correct": false
+      }
+    ]
+  },
+  {
+    "question_id": "MCQ_HS_MME_09_06",
+    "content_hash": "d1e2cbc6b36813d2d177d2b8",
+    "domain": "hs_mme",
+    "stem": "Much zinc production is by",
+    "difficulty": "medium",
+    "sub_topic": "Non-ferrous extractive metallurgy",
+    "question_type": "conceptual",
+    "explanation": "Zinc oxide is leached and electrowon.",
+    "explanation_generated": false,
+    "generated": false,
+    "source_name": "user-provided",
+    "source_url": "ebuddy://user-provided-hs_mme-quizzes",
+    "licence": "user-provided",
+    "concept_ids": [
+      "CONCEPT_HS_MME_09"
+    ],
+    "options": [
+      {
+        "option_id": "MCQ_HS_MME_09_06__OPT_1",
+        "text": "Hall-Heroult",
+        "is_correct": false
+      },
+      {
+        "option_id": "MCQ_HS_MME_09_06__OPT_2",
+        "text": "Bayer process",
+        "is_correct": false
+      },
+      {
+        "option_id": "MCQ_HS_MME_09_06__OPT_3",
+        "text": "roast-leach-electrowin",
+        "is_correct": true
+      },
+      {
+        "option_id": "MCQ_HS_MME_09_06__OPT_4",
+        "text": "blast furnace only",
+        "is_correct": false
+      }
+    ]
+  },
+  {
+    "question_id": "MCQ_HS_MME_09_07",
+    "content_hash": "618cb2dffe94e4d9cf96deff",
+    "domain": "hs_mme",
+    "stem": "Froth flotation separates minerals using",
+    "difficulty": "medium",
+    "sub_topic": "Non-ferrous extractive metallurgy",
+    "question_type": "conceptual",
+    "explanation": "Collectors make the valuable mineral hydrophobic.",
+    "explanation_generated": false,
+    "generated": false,
+    "source_name": "user-provided",
+    "source_url": "ebuddy://user-provided-hs_mme-quizzes",
+    "licence": "user-provided",
+    "concept_ids": [
+      "CONCEPT_HS_MME_09"
+    ],
+    "options": [
+      {
+        "option_id": "MCQ_HS_MME_09_07__OPT_1",
+        "text": "differences in surface wettability",
+        "is_correct": true
+      },
+      {
+        "option_id": "MCQ_HS_MME_09_07__OPT_2",
+        "text": "magnetism only",
+        "is_correct": false
+      },
+      {
+        "option_id": "MCQ_HS_MME_09_07__OPT_3",
+        "text": "colour",
+        "is_correct": false
+      },
+      {
+        "option_id": "MCQ_HS_MME_09_07__OPT_4",
+        "text": "density only",
+        "is_correct": false
+      }
+    ]
+  },
+  {
+    "question_id": "MCQ_HS_MME_09_08",
+    "content_hash": "1762a51eee6e36979136018a",
+    "domain": "hs_mme",
+    "stem": "An ore with 2 percent Cu is processed at 100 percent recovery. Ore needed for 1 tonne of Cu is",
+    "difficulty": "medium",
+    "sub_topic": "Non-ferrous extractive metallurgy",
+    "question_type": "applied",
+    "explanation": "1 / 0.02 = 50 t.",
+    "explanation_generated": false,
+    "generated": false,
+    "source_name": "user-provided",
+    "source_url": "ebuddy://user-provided-hs_mme-quizzes",
+    "licence": "user-provided",
+    "concept_ids": [
+      "CONCEPT_HS_MME_09"
+    ],
+    "options": [
+      {
+        "option_id": "MCQ_HS_MME_09_08__OPT_1",
+        "text": "200 t",
+        "is_correct": false
+      },
+      {
+        "option_id": "MCQ_HS_MME_09_08__OPT_2",
+        "text": "50 t",
+        "is_correct": true
+      },
+      {
+        "option_id": "MCQ_HS_MME_09_08__OPT_3",
+        "text": "2 t",
+        "is_correct": false
+      },
+      {
+        "option_id": "MCQ_HS_MME_09_08__OPT_4",
+        "text": "20 t",
+        "is_correct": false
+      }
+    ]
+  },
+  {
+    "question_id": "MCQ_HS_MME_10_01",
+    "content_hash": "f6d7d0c8d77512d9f0588245",
+    "domain": "hs_mme",
+    "stem": "In an electrochemical corrosion cell, oxidation occurs at the",
+    "difficulty": "medium",
+    "sub_topic": "Corrosion and degradation",
+    "question_type": "conceptual",
+    "explanation": "Metal dissolves at the anode.",
+    "explanation_generated": false,
+    "generated": false,
+    "source_name": "user-provided",
+    "source_url": "ebuddy://user-provided-hs_mme-quizzes",
+    "licence": "user-provided",
+    "concept_ids": [
+      "CONCEPT_HS_MME_10"
+    ],
+    "options": [
+      {
+        "option_id": "MCQ_HS_MME_10_01__OPT_1",
+        "text": "electrolyte",
+        "is_correct": false
+      },
+      {
+        "option_id": "MCQ_HS_MME_10_01__OPT_2",
+        "text": "cathode",
+        "is_correct": false
+      },
+      {
+        "option_id": "MCQ_HS_MME_10_01__OPT_3",
+        "text": "salt bridge",
+        "is_correct": false
+      },
+      {
+        "option_id": "MCQ_HS_MME_10_01__OPT_4",
+        "text": "anode",
+        "is_correct": true
+      }
+    ]
+  },
+  {
+    "question_id": "MCQ_HS_MME_10_02",
+    "content_hash": "742c5e65818066332a68cb99",
+    "domain": "hs_mme",
+    "stem": "In a galvanic couple, the metal that corrodes is",
+    "difficulty": "medium",
+    "sub_topic": "Corrosion and degradation",
+    "question_type": "conceptual",
+    "explanation": "The less noble metal becomes the anode.",
+    "explanation_generated": false,
+    "generated": false,
+    "source_name": "user-provided",
+    "source_url": "ebuddy://user-provided-hs_mme-quizzes",
+    "licence": "user-provided",
+    "concept_ids": [
+      "CONCEPT_HS_MME_10"
+    ],
+    "options": [
+      {
+        "option_id": "MCQ_HS_MME_10_02__OPT_1",
+        "text": "the more noble one",
+        "is_correct": false
+      },
+      {
+        "option_id": "MCQ_HS_MME_10_02__OPT_2",
+        "text": "the more active (anodic) one",
+        "is_correct": true
+      },
+      {
+        "option_id": "MCQ_HS_MME_10_02__OPT_3",
+        "text": "neither",
+        "is_correct": false
+      },
+      {
+        "option_id": "MCQ_HS_MME_10_02__OPT_4",
+        "text": "both equally",
+        "is_correct": false
+      }
+    ]
+  },
+  {
+    "question_id": "MCQ_HS_MME_10_03",
+    "content_hash": "aad0054b1bc2584bc7b4005c",
+    "domain": "hs_mme",
+    "stem": "A zinc block attached to a steel hull protects it by",
+    "difficulty": "medium",
+    "sub_topic": "Corrosion and degradation",
+    "question_type": "conceptual",
+    "explanation": "Zinc corrodes in preference to steel.",
+    "explanation_generated": false,
+    "generated": false,
+    "source_name": "user-provided",
+    "source_url": "ebuddy://user-provided-hs_mme-quizzes",
+    "licence": "user-provided",
+    "concept_ids": [
+      "CONCEPT_HS_MME_10"
+    ],
+    "options": [
+      {
+        "option_id": "MCQ_HS_MME_10_03__OPT_1",
+        "text": "alloying",
+        "is_correct": false
+      },
+      {
+        "option_id": "MCQ_HS_MME_10_03__OPT_2",
+        "text": "painting",
+        "is_correct": false
+      },
+      {
+        "option_id": "MCQ_HS_MME_10_03__OPT_3",
+        "text": "sacrificial anode action",
+        "is_correct": true
+      },
+      {
+        "option_id": "MCQ_HS_MME_10_03__OPT_4",
+        "text": "passivation",
+        "is_correct": false
+      }
+    ]
+  },
+  {
+    "question_id": "MCQ_HS_MME_10_04",
+    "content_hash": "aa00af0504f60bfbcf69718b",
+    "domain": "hs_mme",
+    "stem": "Stainless steel resists corrosion mainly due to",
+    "difficulty": "medium",
+    "sub_topic": "Corrosion and degradation",
+    "question_type": "conceptual",
+    "explanation": "At least about 10.5 percent Cr forms the film.",
+    "explanation_generated": false,
+    "generated": false,
+    "source_name": "user-provided",
+    "source_url": "ebuddy://user-provided-hs_mme-quizzes",
+    "licence": "user-provided",
+    "concept_ids": [
+      "CONCEPT_HS_MME_10"
+    ],
+    "options": [
+      {
+        "option_id": "MCQ_HS_MME_10_04__OPT_1",
+        "text": "a zinc layer",
+        "is_correct": false
+      },
+      {
+        "option_id": "MCQ_HS_MME_10_04__OPT_2",
+        "text": "carbon",
+        "is_correct": false
+      },
+      {
+        "option_id": "MCQ_HS_MME_10_04__OPT_3",
+        "text": "nickel plating",
+        "is_correct": false
+      },
+      {
+        "option_id": "MCQ_HS_MME_10_04__OPT_4",
+        "text": "a passive Cr2O3 film",
+        "is_correct": true
+      }
+    ]
+  },
+  {
+    "question_id": "MCQ_HS_MME_10_05",
+    "content_hash": "76cc35a7685c534f09e0b22f",
+    "domain": "hs_mme",
+    "stem": "Pitting corrosion in stainless steel is most often caused by",
+    "difficulty": "medium",
+    "sub_topic": "Corrosion and degradation",
+    "question_type": "conceptual",
+    "explanation": "Chlorides break the passive film locally.",
+    "explanation_generated": false,
+    "generated": false,
+    "source_name": "user-provided",
+    "source_url": "ebuddy://user-provided-hs_mme-quizzes",
+    "licence": "user-provided",
+    "concept_ids": [
+      "CONCEPT_HS_MME_10"
+    ],
+    "options": [
+      {
+        "option_id": "MCQ_HS_MME_10_05__OPT_1",
+        "text": "nitrogen",
+        "is_correct": false
+      },
+      {
+        "option_id": "MCQ_HS_MME_10_05__OPT_2",
+        "text": "chloride ions",
+        "is_correct": true
+      },
+      {
+        "option_id": "MCQ_HS_MME_10_05__OPT_3",
+        "text": "hydrogen",
+        "is_correct": false
+      },
+      {
+        "option_id": "MCQ_HS_MME_10_05__OPT_4",
+        "text": "argon",
+        "is_correct": false
+      }
+    ]
+  },
+  {
+    "question_id": "MCQ_HS_MME_10_06",
+    "content_hash": "ed12f709e17d78ee7dcde849",
+    "domain": "hs_mme",
+    "stem": "A 1 A current for 1 hour dissolves iron (M = 55.85, n = 2). Mass lost is about",
+    "difficulty": "medium",
+    "sub_topic": "Corrosion and degradation",
+    "question_type": "applied",
+    "explanation": "m = (55.85 x 3600) / (2 x 96485) = 1.04 g.",
+    "explanation_generated": false,
+    "generated": false,
+    "source_name": "user-provided",
+    "source_url": "ebuddy://user-provided-hs_mme-quizzes",
+    "licence": "user-provided",
+    "concept_ids": [
+      "CONCEPT_HS_MME_10"
+    ],
+    "options": [
+      {
+        "option_id": "MCQ_HS_MME_10_06__OPT_1",
+        "text": "1.04 g",
+        "is_correct": true
+      },
+      {
+        "option_id": "MCQ_HS_MME_10_06__OPT_2",
+        "text": "2.08 g",
+        "is_correct": false
+      },
+      {
+        "option_id": "MCQ_HS_MME_10_06__OPT_3",
+        "text": "10.4 g",
+        "is_correct": false
+      },
+      {
+        "option_id": "MCQ_HS_MME_10_06__OPT_4",
+        "text": "0.52 g",
+        "is_correct": false
+      }
+    ]
+  },
+  {
+    "question_id": "MCQ_HS_MME_10_07",
+    "content_hash": "67d003e6e795db76bf91f351",
+    "domain": "hs_mme",
+    "stem": "Sensitisation of stainless steel is caused by",
+    "difficulty": "medium",
+    "sub_topic": "Corrosion and degradation",
+    "question_type": "conceptual",
+    "explanation": "Cr-depleted zones corrode intergranularly.",
+    "explanation_generated": false,
+    "generated": false,
+    "source_name": "user-provided",
+    "source_url": "ebuddy://user-provided-hs_mme-quizzes",
+    "licence": "user-provided",
+    "concept_ids": [
+      "CONCEPT_HS_MME_10"
+    ],
+    "options": [
+      {
+        "option_id": "MCQ_HS_MME_10_07__OPT_1",
+        "text": "chromium carbide precipitating at grain boundaries",
+        "is_correct": true
+      },
+      {
+        "option_id": "MCQ_HS_MME_10_07__OPT_2",
+        "text": "hydrogen",
+        "is_correct": false
+      },
+      {
+        "option_id": "MCQ_HS_MME_10_07__OPT_3",
+        "text": "lowering carbon",
+        "is_correct": false
+      },
+      {
+        "option_id": "MCQ_HS_MME_10_07__OPT_4",
+        "text": "stress relief",
+        "is_correct": false
+      }
+    ]
+  },
+  {
+    "question_id": "MCQ_HS_MME_10_08",
+    "content_hash": "3dbe4795e612e428ba21a0a3",
+    "domain": "hs_mme",
+    "stem": "In impressed-current cathodic protection, the structure is connected to",
+    "difficulty": "medium",
+    "sub_topic": "Corrosion and degradation",
+    "question_type": "applied",
+    "explanation": "The structure is made the cathode.",
+    "explanation_generated": false,
+    "generated": false,
+    "source_name": "user-provided",
+    "source_url": "ebuddy://user-provided-hs_mme-quizzes",
+    "licence": "user-provided",
+    "concept_ids": [
+      "CONCEPT_HS_MME_10"
+    ],
+    "options": [
+      {
+        "option_id": "MCQ_HS_MME_10_08__OPT_1",
+        "text": "an AC source",
+        "is_correct": false
+      },
+      {
+        "option_id": "MCQ_HS_MME_10_08__OPT_2",
+        "text": "the negative terminal of the DC source",
+        "is_correct": true
+      },
+      {
+        "option_id": "MCQ_HS_MME_10_08__OPT_3",
+        "text": "neither",
+        "is_correct": false
+      },
+      {
+        "option_id": "MCQ_HS_MME_10_08__OPT_4",
+        "text": "the positive terminal",
+        "is_correct": false
+      }
+    ]
+  },
+  {
+    "question_id": "MCQ_HS_MME_11_01",
+    "content_hash": "f2a76e695e96694877b565d3",
+    "domain": "hs_mme",
+    "stem": "By Chvorinov's rule, solidification time is proportional to",
+    "difficulty": "medium",
+    "sub_topic": "Casting and solidification",
+    "question_type": "conceptual",
+    "explanation": "t = B (V/A)^2.",
+    "explanation_generated": false,
+    "generated": false,
+    "source_name": "user-provided",
+    "source_url": "ebuddy://user-provided-hs_mme-quizzes",
+    "licence": "user-provided",
+    "concept_ids": [
+      "CONCEPT_HS_MME_11"
+    ],
+    "options": [
+      {
+        "option_id": "MCQ_HS_MME_11_01__OPT_1",
+        "text": "volume/area",
+        "is_correct": false
+      },
+      {
+        "option_id": "MCQ_HS_MME_11_01__OPT_2",
+        "text": "volume only",
+        "is_correct": false
+      },
+      {
+        "option_id": "MCQ_HS_MME_11_01__OPT_3",
+        "text": "(volume/surface area)^2",
+        "is_correct": true
+      },
+      {
+        "option_id": "MCQ_HS_MME_11_01__OPT_4",
+        "text": "surface area only",
+        "is_correct": false
+      }
+    ]
+  },
+  {
+    "question_id": "MCQ_HS_MME_11_02",
+    "content_hash": "1383376ea2e8aa97917ff850",
+    "domain": "hs_mme",
+    "stem": "If a casting's V/A ratio doubles, solidification time becomes",
+    "difficulty": "medium",
+    "sub_topic": "Casting and solidification",
+    "question_type": "applied",
+    "explanation": "Time scales with the square of the modulus.",
+    "explanation_generated": false,
+    "generated": false,
+    "source_name": "user-provided",
+    "source_url": "ebuddy://user-provided-hs_mme-quizzes",
+    "licence": "user-provided",
+    "concept_ids": [
+      "CONCEPT_HS_MME_11"
+    ],
+    "options": [
+      {
+        "option_id": "MCQ_HS_MME_11_02__OPT_1",
+        "text": "8 times",
+        "is_correct": false
+      },
+      {
+        "option_id": "MCQ_HS_MME_11_02__OPT_2",
+        "text": "unchanged",
+        "is_correct": false
+      },
+      {
+        "option_id": "MCQ_HS_MME_11_02__OPT_3",
+        "text": "4 times",
+        "is_correct": true
+      },
+      {
+        "option_id": "MCQ_HS_MME_11_02__OPT_4",
+        "text": "2 times",
+        "is_correct": false
+      }
+    ]
+  },
+  {
+    "question_id": "MCQ_HS_MME_11_03",
+    "content_hash": "09fefb2b44af498b5b4a34bd",
+    "domain": "hs_mme",
+    "stem": "A riser should solidify",
+    "difficulty": "medium",
+    "sub_topic": "Casting and solidification",
+    "question_type": "conceptual",
+    "explanation": "It must feed liquid metal to the casting.",
+    "explanation_generated": false,
+    "generated": false,
+    "source_name": "user-provided",
+    "source_url": "ebuddy://user-provided-hs_mme-quizzes",
+    "licence": "user-provided",
+    "concept_ids": [
+      "CONCEPT_HS_MME_11"
+    ],
+    "options": [
+      {
+        "option_id": "MCQ_HS_MME_11_03__OPT_1",
+        "text": "never",
+        "is_correct": false
+      },
+      {
+        "option_id": "MCQ_HS_MME_11_03__OPT_2",
+        "text": "before the casting",
+        "is_correct": false
+      },
+      {
+        "option_id": "MCQ_HS_MME_11_03__OPT_3",
+        "text": "after the casting",
+        "is_correct": true
+      },
+      {
+        "option_id": "MCQ_HS_MME_11_03__OPT_4",
+        "text": "at the same time as the mould",
+        "is_correct": false
+      }
+    ]
+  },
+  {
+    "question_id": "MCQ_HS_MME_11_04",
+    "content_hash": "e2ae232c84d04f8bfd145d78",
+    "domain": "hs_mme",
+    "stem": "The main function of a gating system is",
+    "difficulty": "medium",
+    "sub_topic": "Casting and solidification",
+    "question_type": "conceptual",
+    "explanation": "Good gating limits turbulence and slag entry.",
+    "explanation_generated": false,
+    "generated": false,
+    "source_name": "user-provided",
+    "source_url": "ebuddy://user-provided-hs_mme-quizzes",
+    "licence": "user-provided",
+    "concept_ids": [
+      "CONCEPT_HS_MME_11"
+    ],
+    "options": [
+      {
+        "option_id": "MCQ_HS_MME_11_04__OPT_1",
+        "text": "to deliver molten metal smoothly to the mould cavity",
+        "is_correct": true
+      },
+      {
+        "option_id": "MCQ_HS_MME_11_04__OPT_2",
+        "text": "to cool the metal",
+        "is_correct": false
+      },
+      {
+        "option_id": "MCQ_HS_MME_11_04__OPT_3",
+        "text": "to ventilate only",
+        "is_correct": false
+      },
+      {
+        "option_id": "MCQ_HS_MME_11_04__OPT_4",
+        "text": "to pour sand",
+        "is_correct": false
+      }
+    ]
+  },
+  {
+    "question_id": "MCQ_HS_MME_11_05",
+    "content_hash": "d8cb982a2787b97e9635063a",
+    "domain": "hs_mme",
+    "stem": "Grey cast iron has graphite in the form of",
+    "difficulty": "medium",
+    "sub_topic": "Casting and solidification",
+    "question_type": "conceptual",
+    "explanation": "Flake graphite gives damping but low ductility.",
+    "explanation_generated": false,
+    "generated": false,
+    "source_name": "user-provided",
+    "source_url": "ebuddy://user-provided-hs_mme-quizzes",
+    "licence": "user-provided",
+    "concept_ids": [
+      "CONCEPT_HS_MME_11"
+    ],
+    "options": [
+      {
+        "option_id": "MCQ_HS_MME_11_05__OPT_1",
+        "text": "flakes",
+        "is_correct": true
+      },
+      {
+        "option_id": "MCQ_HS_MME_11_05__OPT_2",
+        "text": "nodules only",
+        "is_correct": false
+      },
+      {
+        "option_id": "MCQ_HS_MME_11_05__OPT_3",
+        "text": "none",
+        "is_correct": false
+      },
+      {
+        "option_id": "MCQ_HS_MME_11_05__OPT_4",
+        "text": "spheres",
+        "is_correct": false
+      }
+    ]
+  },
+  {
+    "question_id": "MCQ_HS_MME_11_06",
+    "content_hash": "be2b3650e2f407b520507776",
+    "domain": "hs_mme",
+    "stem": "Gas porosity in castings arises from",
+    "difficulty": "medium",
+    "sub_topic": "Casting and solidification",
+    "question_type": "conceptual",
+    "explanation": "Hydrogen solubility drops sharply on freezing.",
+    "explanation_generated": false,
+    "generated": false,
+    "source_name": "user-provided",
+    "source_url": "ebuddy://user-provided-hs_mme-quizzes",
+    "licence": "user-provided",
+    "concept_ids": [
+      "CONCEPT_HS_MME_11"
+    ],
+    "options": [
+      {
+        "option_id": "MCQ_HS_MME_11_06__OPT_1",
+        "text": "dissolved gas released during solidification",
+        "is_correct": true
+      },
+      {
+        "option_id": "MCQ_HS_MME_11_06__OPT_2",
+        "text": "too much sand",
+        "is_correct": false
+      },
+      {
+        "option_id": "MCQ_HS_MME_11_06__OPT_3",
+        "text": "cooling too slowly",
+        "is_correct": false
+      },
+      {
+        "option_id": "MCQ_HS_MME_11_06__OPT_4",
+        "text": "too little metal",
+        "is_correct": false
+      }
+    ]
+  },
+  {
+    "question_id": "MCQ_HS_MME_11_07",
+    "content_hash": "622efae7811d33b8e04a4ff1",
+    "domain": "hs_mme",
+    "stem": "Dendritic growth is promoted by",
+    "difficulty": "medium",
+    "sub_topic": "Casting and solidification",
+    "question_type": "conceptual",
+    "explanation": "Solute build-up ahead of the front destabilises it.",
+    "explanation_generated": false,
+    "generated": false,
+    "source_name": "user-provided",
+    "source_url": "ebuddy://user-provided-hs_mme-quizzes",
+    "licence": "user-provided",
+    "concept_ids": [
+      "CONCEPT_HS_MME_11"
+    ],
+    "options": [
+      {
+        "option_id": "MCQ_HS_MME_11_07__OPT_1",
+        "text": "planar fronts",
+        "is_correct": false
+      },
+      {
+        "option_id": "MCQ_HS_MME_11_07__OPT_2",
+        "text": "high pressure",
+        "is_correct": false
+      },
+      {
+        "option_id": "MCQ_HS_MME_11_07__OPT_3",
+        "text": "isothermal conditions",
+        "is_correct": false
+      },
+      {
+        "option_id": "MCQ_HS_MME_11_07__OPT_4",
+        "text": "constitutional supercooling",
+        "is_correct": true
+      }
+    ]
+  },
+  {
+    "question_id": "MCQ_HS_MME_11_08",
+    "content_hash": "f52248398a13c01197659072",
+    "domain": "hs_mme",
+    "stem": "For large complex parts in small numbers, the best process is likely",
+    "difficulty": "medium",
+    "sub_topic": "Casting and solidification",
+    "question_type": "applied",
+    "explanation": "Sand moulds are cheap and flexible.",
+    "explanation_generated": false,
+    "generated": false,
+    "source_name": "user-provided",
+    "source_url": "ebuddy://user-provided-hs_mme-quizzes",
+    "licence": "user-provided",
+    "concept_ids": [
+      "CONCEPT_HS_MME_11"
+    ],
+    "options": [
+      {
+        "option_id": "MCQ_HS_MME_11_08__OPT_1",
+        "text": "die casting",
+        "is_correct": false
+      },
+      {
+        "option_id": "MCQ_HS_MME_11_08__OPT_2",
+        "text": "investment casting of tiny parts",
+        "is_correct": false
+      },
+      {
+        "option_id": "MCQ_HS_MME_11_08__OPT_3",
+        "text": "sand casting",
+        "is_correct": true
+      },
+      {
+        "option_id": "MCQ_HS_MME_11_08__OPT_4",
+        "text": "extrusion",
+        "is_correct": false
+      }
+    ]
+  },
+  {
+    "question_id": "MCQ_HS_MME_12_01",
+    "content_hash": "3661f91c557382c69ece8c29",
+    "domain": "hs_mme",
+    "stem": "The heat-affected zone (HAZ) is",
+    "difficulty": "medium",
+    "sub_topic": "Welding metallurgy",
+    "question_type": "conceptual",
+    "explanation": "It sees thermal cycles from the weld.",
+    "explanation_generated": false,
+    "generated": false,
+    "source_name": "user-provided",
+    "source_url": "ebuddy://user-provided-hs_mme-quizzes",
+    "licence": "user-provided",
+    "concept_ids": [
+      "CONCEPT_HS_MME_12"
+    ],
+    "options": [
+      {
+        "option_id": "MCQ_HS_MME_12_01__OPT_1",
+        "text": "the molten weld pool",
+        "is_correct": false
+      },
+      {
+        "option_id": "MCQ_HS_MME_12_01__OPT_2",
+        "text": "unmelted base metal whose microstructure changed",
+        "is_correct": true
+      },
+      {
+        "option_id": "MCQ_HS_MME_12_01__OPT_3",
+        "text": "the filler metal",
+        "is_correct": false
+      },
+      {
+        "option_id": "MCQ_HS_MME_12_01__OPT_4",
+        "text": "the slag",
+        "is_correct": false
+      }
+    ]
+  },
+  {
+    "question_id": "MCQ_HS_MME_12_02",
+    "content_hash": "048f848c8d57e509cb79fff2",
+    "domain": "hs_mme",
+    "stem": "A higher carbon equivalent means",
+    "difficulty": "medium",
+    "sub_topic": "Welding metallurgy",
+    "question_type": "conceptual",
+    "explanation": "Higher CE raises hardenability and crack risk.",
+    "explanation_generated": false,
+    "generated": false,
+    "source_name": "user-provided",
+    "source_url": "ebuddy://user-provided-hs_mme-quizzes",
+    "licence": "user-provided",
+    "concept_ids": [
+      "CONCEPT_HS_MME_12"
+    ],
+    "options": [
+      {
+        "option_id": "MCQ_HS_MME_12_02__OPT_1",
+        "text": "no effect",
+        "is_correct": false
+      },
+      {
+        "option_id": "MCQ_HS_MME_12_02__OPT_2",
+        "text": "softer steel",
+        "is_correct": false
+      },
+      {
+        "option_id": "MCQ_HS_MME_12_02__OPT_3",
+        "text": "poorer weldability",
+        "is_correct": true
+      },
+      {
+        "option_id": "MCQ_HS_MME_12_02__OPT_4",
+        "text": "better weldability",
+        "is_correct": false
+      }
+    ]
+  },
+  {
+    "question_id": "MCQ_HS_MME_12_03",
+    "content_hash": "b1d3c4b380025c5315a5e0e6",
+    "domain": "hs_mme",
+    "stem": "Preheating reduces the risk of cracking because",
+    "difficulty": "medium",
+    "sub_topic": "Welding metallurgy",
+    "question_type": "conceptual",
+    "explanation": "Slower cooling gives softer structures.",
+    "explanation_generated": false,
+    "generated": false,
+    "source_name": "user-provided",
+    "source_url": "ebuddy://user-provided-hs_mme-quizzes",
+    "licence": "user-provided",
+    "concept_ids": [
+      "CONCEPT_HS_MME_12"
+    ],
+    "options": [
+      {
+        "option_id": "MCQ_HS_MME_12_03__OPT_1",
+        "text": "it removes the HAZ",
+        "is_correct": false
+      },
+      {
+        "option_id": "MCQ_HS_MME_12_03__OPT_2",
+        "text": "it slows the cooling rate and limits martensite",
+        "is_correct": true
+      },
+      {
+        "option_id": "MCQ_HS_MME_12_03__OPT_3",
+        "text": "it raises hydrogen",
+        "is_correct": false
+      },
+      {
+        "option_id": "MCQ_HS_MME_12_03__OPT_4",
+        "text": "it adds carbon",
+        "is_correct": false
+      }
+    ]
+  },
+  {
+    "question_id": "MCQ_HS_MME_12_04",
+    "content_hash": "1bd17de97f35c386056a035e",
+    "domain": "hs_mme",
+    "stem": "Residual stresses in welds arise from",
+    "difficulty": "medium",
+    "sub_topic": "Welding metallurgy",
+    "question_type": "conceptual",
+    "explanation": "The weld metal shrinks against cooler base metal.",
+    "explanation_generated": false,
+    "generated": false,
+    "source_name": "user-provided",
+    "source_url": "ebuddy://user-provided-hs_mme-quizzes",
+    "licence": "user-provided",
+    "concept_ids": [
+      "CONCEPT_HS_MME_12"
+    ],
+    "options": [
+      {
+        "option_id": "MCQ_HS_MME_12_04__OPT_1",
+        "text": "non-uniform thermal expansion and contraction",
+        "is_correct": true
+      },
+      {
+        "option_id": "MCQ_HS_MME_12_04__OPT_2",
+        "text": "the filler type only",
+        "is_correct": false
+      },
+      {
+        "option_id": "MCQ_HS_MME_12_04__OPT_3",
+        "text": "the colour of the flux",
+        "is_correct": false
+      },
+      {
+        "option_id": "MCQ_HS_MME_12_04__OPT_4",
+        "text": "gravity",
+        "is_correct": false
+      }
+    ]
+  },
+  {
+    "question_id": "MCQ_HS_MME_12_05",
+    "content_hash": "1f2218f5a701c7518908af04",
+    "domain": "hs_mme",
+    "stem": "Sensitisation in the HAZ of austenitic stainless steel causes",
+    "difficulty": "medium",
+    "sub_topic": "Welding metallurgy",
+    "question_type": "conceptual",
+    "explanation": "Cr carbides form at grain boundaries.",
+    "explanation_generated": false,
+    "generated": false,
+    "source_name": "user-provided",
+    "source_url": "ebuddy://user-provided-hs_mme-quizzes",
+    "licence": "user-provided",
+    "concept_ids": [
+      "CONCEPT_HS_MME_12"
+    ],
+    "options": [
+      {
+        "option_id": "MCQ_HS_MME_12_05__OPT_1",
+        "text": "intergranular corrosion",
+        "is_correct": true
+      },
+      {
+        "option_id": "MCQ_HS_MME_12_05__OPT_2",
+        "text": "grain growth only",
+        "is_correct": false
+      },
+      {
+        "option_id": "MCQ_HS_MME_12_05__OPT_3",
+        "text": "higher ductility",
+        "is_correct": false
+      },
+      {
+        "option_id": "MCQ_HS_MME_12_05__OPT_4",
+        "text": "lower strength only",
+        "is_correct": false
+      }
+    ]
+  },
+  {
+    "question_id": "MCQ_HS_MME_12_06",
+    "content_hash": "0274f9f1d24a6298f56cc54a",
+    "domain": "hs_mme",
+    "stem": "A weld uses 20 V, 200 A at 4 mm/s (efficiency taken as 1). Heat input is",
+    "difficulty": "medium",
+    "sub_topic": "Welding metallurgy",
+    "question_type": "applied",
+    "explanation": "(20 x 200)/4 = 1000 J/mm.",
+    "explanation_generated": false,
+    "generated": false,
+    "source_name": "user-provided",
+    "source_url": "ebuddy://user-provided-hs_mme-quizzes",
+    "licence": "user-provided",
+    "concept_ids": [
+      "CONCEPT_HS_MME_12"
+    ],
+    "options": [
+      {
+        "option_id": "MCQ_HS_MME_12_06__OPT_1",
+        "text": "4 kJ/mm",
+        "is_correct": false
+      },
+      {
+        "option_id": "MCQ_HS_MME_12_06__OPT_2",
+        "text": "10 kJ/mm",
+        "is_correct": false
+      },
+      {
+        "option_id": "MCQ_HS_MME_12_06__OPT_3",
+        "text": "1 kJ/mm",
+        "is_correct": true
+      },
+      {
+        "option_id": "MCQ_HS_MME_12_06__OPT_4",
+        "text": "0.1 kJ/mm",
+        "is_correct": false
+      }
+    ]
+  },
+  {
+    "question_id": "MCQ_HS_MME_12_07",
+    "content_hash": "c87481ce8073bbaf9b5e510c",
+    "domain": "hs_mme",
+    "stem": "Hydrogen-induced cracking needs",
+    "difficulty": "medium",
+    "sub_topic": "Welding metallurgy",
+    "question_type": "conceptual",
+    "explanation": "All three conditions together.",
+    "explanation_generated": false,
+    "generated": false,
+    "source_name": "user-provided",
+    "source_url": "ebuddy://user-provided-hs_mme-quizzes",
+    "licence": "user-provided",
+    "concept_ids": [
+      "CONCEPT_HS_MME_12"
+    ],
+    "options": [
+      {
+        "option_id": "MCQ_HS_MME_12_07__OPT_1",
+        "text": "only nickel",
+        "is_correct": false
+      },
+      {
+        "option_id": "MCQ_HS_MME_12_07__OPT_2",
+        "text": "hydrogen, a hard microstructure and tensile stress",
+        "is_correct": true
+      },
+      {
+        "option_id": "MCQ_HS_MME_12_07__OPT_3",
+        "text": "only high temperature",
+        "is_correct": false
+      },
+      {
+        "option_id": "MCQ_HS_MME_12_07__OPT_4",
+        "text": "only hydrogen",
+        "is_correct": false
+      }
+    ]
+  },
+  {
+    "question_id": "MCQ_HS_MME_12_08",
+    "content_hash": "a9992ae70aa73e019c63b0c2",
+    "domain": "hs_mme",
+    "stem": "Flux in arc welding mainly",
+    "difficulty": "medium",
+    "sub_topic": "Welding metallurgy",
+    "question_type": "conceptual",
+    "explanation": "It also deoxidises the pool.",
+    "explanation_generated": false,
+    "generated": false,
+    "source_name": "user-provided",
+    "source_url": "ebuddy://user-provided-hs_mme-quizzes",
+    "licence": "user-provided",
+    "concept_ids": [
+      "CONCEPT_HS_MME_12"
+    ],
+    "options": [
+      {
+        "option_id": "MCQ_HS_MME_12_08__OPT_1",
+        "text": "shields the weld pool and forms slag",
+        "is_correct": true
+      },
+      {
+        "option_id": "MCQ_HS_MME_12_08__OPT_2",
+        "text": "increases hydrogen",
+        "is_correct": false
+      },
+      {
+        "option_id": "MCQ_HS_MME_12_08__OPT_3",
+        "text": "adds carbon",
+        "is_correct": false
+      },
+      {
+        "option_id": "MCQ_HS_MME_12_08__OPT_4",
+        "text": "cools the pool",
+        "is_correct": false
+      }
+    ]
+  },
+  {
+    "question_id": "MCQ_HS_MME_13_01",
+    "content_hash": "a30809e723674a3746aed07b",
+    "domain": "hs_mme",
+    "stem": "Bragg's law is",
+    "difficulty": "medium",
+    "sub_topic": "Materials characterisation and testing",
+    "question_type": "conceptual",
+    "explanation": "It gives the condition for constructive diffraction.",
+    "explanation_generated": false,
+    "generated": false,
+    "source_name": "user-provided",
+    "source_url": "ebuddy://user-provided-hs_mme-quizzes",
+    "licence": "user-provided",
+    "concept_ids": [
+      "CONCEPT_HS_MME_13"
+    ],
+    "options": [
+      {
+        "option_id": "MCQ_HS_MME_13_01__OPT_1",
+        "text": "n lambda = d sin(theta)",
+        "is_correct": false
+      },
+      {
+        "option_id": "MCQ_HS_MME_13_01__OPT_2",
+        "text": "n lambda = 2 d sin(theta)",
+        "is_correct": true
+      },
+      {
+        "option_id": "MCQ_HS_MME_13_01__OPT_3",
+        "text": "lambda = 2 d",
+        "is_correct": false
+      },
+      {
+        "option_id": "MCQ_HS_MME_13_01__OPT_4",
+        "text": "n d = 2 lambda sin(theta)",
+        "is_correct": false
+      }
+    ]
+  },
+  {
+    "question_id": "MCQ_HS_MME_13_02",
+    "content_hash": "c7ce793a11897edd77d8f40b",
+    "domain": "hs_mme",
+    "stem": "X-rays of 0.154 nm reflect from planes of d = 0.2 nm (n = 1). The Bragg angle is about",
+    "difficulty": "medium",
+    "sub_topic": "Materials characterisation and testing",
+    "question_type": "applied",
+    "explanation": "sin(theta) = 0.154 / 0.4 = 0.385.",
+    "explanation_generated": false,
+    "generated": false,
+    "source_name": "user-provided",
+    "source_url": "ebuddy://user-provided-hs_mme-quizzes",
+    "licence": "user-provided",
+    "concept_ids": [
+      "CONCEPT_HS_MME_13"
+    ],
+    "options": [
+      {
+        "option_id": "MCQ_HS_MME_13_02__OPT_1",
+        "text": "90 degrees",
+        "is_correct": false
+      },
+      {
+        "option_id": "MCQ_HS_MME_13_02__OPT_2",
+        "text": "22.6 degrees",
+        "is_correct": true
+      },
+      {
+        "option_id": "MCQ_HS_MME_13_02__OPT_3",
+        "text": "11.3 degrees",
+        "is_correct": false
+      },
+      {
+        "option_id": "MCQ_HS_MME_13_02__OPT_4",
+        "text": "45 degrees",
+        "is_correct": false
+      }
+    ]
+  },
+  {
+    "question_id": "MCQ_HS_MME_13_03",
+    "content_hash": "c8cf0df65b252f7ae550661e",
+    "domain": "hs_mme",
+    "stem": "A scanning electron microscope is mainly used for",
+    "difficulty": "medium",
+    "sub_topic": "Materials characterisation and testing",
+    "question_type": "conceptual",
+    "explanation": "Secondary and backscattered electrons form the image.",
+    "explanation_generated": false,
+    "generated": false,
+    "source_name": "user-provided",
+    "source_url": "ebuddy://user-provided-hs_mme-quizzes",
+    "licence": "user-provided",
+    "concept_ids": [
+      "CONCEPT_HS_MME_13"
+    ],
+    "options": [
+      {
+        "option_id": "MCQ_HS_MME_13_03__OPT_1",
+        "text": "crystal growth",
+        "is_correct": false
+      },
+      {
+        "option_id": "MCQ_HS_MME_13_03__OPT_2",
+        "text": "casting",
+        "is_correct": false
+      },
+      {
+        "option_id": "MCQ_HS_MME_13_03__OPT_3",
+        "text": "surface topography and composition",
+        "is_correct": true
+      },
+      {
+        "option_id": "MCQ_HS_MME_13_03__OPT_4",
+        "text": "bulk density",
+        "is_correct": false
+      }
+    ]
+  },
+  {
+    "question_id": "MCQ_HS_MME_13_04",
+    "content_hash": "544cd8b1257bd327b978b98b",
+    "domain": "hs_mme",
+    "stem": "A transmission electron microscope requires",
+    "difficulty": "medium",
+    "sub_topic": "Materials characterisation and testing",
+    "question_type": "conceptual",
+    "explanation": "Electrons must pass through the specimen.",
+    "explanation_generated": false,
+    "generated": false,
+    "source_name": "user-provided",
+    "source_url": "ebuddy://user-provided-hs_mme-quizzes",
+    "licence": "user-provided",
+    "concept_ids": [
+      "CONCEPT_HS_MME_13"
+    ],
+    "options": [
+      {
+        "option_id": "MCQ_HS_MME_13_04__OPT_1",
+        "text": "liquid metals",
+        "is_correct": false
+      },
+      {
+        "option_id": "MCQ_HS_MME_13_04__OPT_2",
+        "text": "powder only",
+        "is_correct": false
+      },
+      {
+        "option_id": "MCQ_HS_MME_13_04__OPT_3",
+        "text": "very thin specimens",
+        "is_correct": true
+      },
+      {
+        "option_id": "MCQ_HS_MME_13_04__OPT_4",
+        "text": "thick bars",
+        "is_correct": false
+      }
+    ]
+  },
+  {
+    "question_id": "MCQ_HS_MME_13_05",
+    "content_hash": "f0a7947fb97a8759b852c037",
+    "domain": "hs_mme",
+    "stem": "The Vickers hardness test uses",
+    "difficulty": "medium",
+    "sub_topic": "Materials characterisation and testing",
+    "question_type": "conceptual",
+    "explanation": "Vickers uses a square-based diamond pyramid.",
+    "explanation_generated": false,
+    "generated": false,
+    "source_name": "user-provided",
+    "source_url": "ebuddy://user-provided-hs_mme-quizzes",
+    "licence": "user-provided",
+    "concept_ids": [
+      "CONCEPT_HS_MME_13"
+    ],
+    "options": [
+      {
+        "option_id": "MCQ_HS_MME_13_05__OPT_1",
+        "text": "a steel ball",
+        "is_correct": false
+      },
+      {
+        "option_id": "MCQ_HS_MME_13_05__OPT_2",
+        "text": "a hammer",
+        "is_correct": false
+      },
+      {
+        "option_id": "MCQ_HS_MME_13_05__OPT_3",
+        "text": "a cone only",
+        "is_correct": false
+      },
+      {
+        "option_id": "MCQ_HS_MME_13_05__OPT_4",
+        "text": "a diamond pyramid indenter",
+        "is_correct": true
+      }
+    ]
+  },
+  {
+    "question_id": "MCQ_HS_MME_13_06",
+    "content_hash": "bcb2926368087e9cc190b658",
+    "domain": "hs_mme",
+    "stem": "Etching a polished metal specimen is done to",
+    "difficulty": "medium",
+    "sub_topic": "Materials characterisation and testing",
+    "question_type": "conceptual",
+    "explanation": "Different phases etch at different rates.",
+    "explanation_generated": false,
+    "generated": false,
+    "source_name": "user-provided",
+    "source_url": "ebuddy://user-provided-hs_mme-quizzes",
+    "licence": "user-provided",
+    "concept_ids": [
+      "CONCEPT_HS_MME_13"
+    ],
+    "options": [
+      {
+        "option_id": "MCQ_HS_MME_13_06__OPT_1",
+        "text": "add carbon",
+        "is_correct": false
+      },
+      {
+        "option_id": "MCQ_HS_MME_13_06__OPT_2",
+        "text": "reveal grain boundaries and phases",
+        "is_correct": true
+      },
+      {
+        "option_id": "MCQ_HS_MME_13_06__OPT_3",
+        "text": "harden the surface",
+        "is_correct": false
+      },
+      {
+        "option_id": "MCQ_HS_MME_13_06__OPT_4",
+        "text": "oxidise it fully",
+        "is_correct": false
+      }
+    ]
+  },
+  {
+    "question_id": "MCQ_HS_MME_13_07",
+    "content_hash": "b67e1049f4064b8351fc12c3",
+    "domain": "hs_mme",
+    "stem": "The Charpy test measures",
+    "difficulty": "medium",
+    "sub_topic": "Materials characterisation and testing",
+    "question_type": "conceptual",
+    "explanation": "Energy absorbed in breaking a notched bar is measured.",
+    "explanation_generated": false,
+    "generated": false,
+    "source_name": "user-provided",
+    "source_url": "ebuddy://user-provided-hs_mme-quizzes",
+    "licence": "user-provided",
+    "concept_ids": [
+      "CONCEPT_HS_MME_13"
+    ],
+    "options": [
+      {
+        "option_id": "MCQ_HS_MME_13_07__OPT_1",
+        "text": "creep rate",
+        "is_correct": false
+      },
+      {
+        "option_id": "MCQ_HS_MME_13_07__OPT_2",
+        "text": "fatigue life",
+        "is_correct": false
+      },
+      {
+        "option_id": "MCQ_HS_MME_13_07__OPT_3",
+        "text": "impact toughness",
+        "is_correct": true
+      },
+      {
+        "option_id": "MCQ_HS_MME_13_07__OPT_4",
+        "text": "hardness",
+        "is_correct": false
+      }
+    ]
+  },
+  {
+    "question_id": "MCQ_HS_MME_13_08",
+    "content_hash": "1459a49f55cbb984db9fa8a3",
+    "domain": "hs_mme",
+    "stem": "Ultrasonic testing is used to",
+    "difficulty": "medium",
+    "sub_topic": "Materials characterisation and testing",
+    "question_type": "applied",
+    "explanation": "Reflected sound waves show defects.",
+    "explanation_generated": false,
+    "generated": false,
+    "source_name": "user-provided",
+    "source_url": "ebuddy://user-provided-hs_mme-quizzes",
+    "licence": "user-provided",
+    "concept_ids": [
+      "CONCEPT_HS_MME_13"
+    ],
+    "options": [
+      {
+        "option_id": "MCQ_HS_MME_13_08__OPT_1",
+        "text": "find carbon",
+        "is_correct": false
+      },
+      {
+        "option_id": "MCQ_HS_MME_13_08__OPT_2",
+        "text": "detect internal flaws without damaging the part",
+        "is_correct": true
+      },
+      {
+        "option_id": "MCQ_HS_MME_13_08__OPT_3",
+        "text": "polish the part",
+        "is_correct": false
+      },
+      {
+        "option_id": "MCQ_HS_MME_13_08__OPT_4",
+        "text": "measure hardness",
+        "is_correct": false
+      }
+    ]
   }
 ]

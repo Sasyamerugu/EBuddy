@@ -4081,5 +4081,382 @@
       "MCQ_HS_EE_14_07",
       "MCQ_HS_EE_14_08"
     ]
+  },
+  {
+    "test_id": "STEST_HS_MME_01",
+    "video_id": "HS_MME-R01A",
+    "step_number": 1,
+    "playlist_video_ids": [
+      "HS_MME-R01A",
+      "HS_MME-R01B",
+      "HS_MME-R01C"
+    ],
+    "domain": "hs_mme",
+    "title": "Crystal structure and defects",
+    "draw_count": 8,
+    "subtopics": [
+      "Crystal structure and defects"
+    ],
+    "time_limit_seconds": 600,
+    "pass_percentage": 70.0,
+    "is_published": true,
+    "question_ids": [
+      "MCQ_HS_MME_01_01",
+      "MCQ_HS_MME_01_02",
+      "MCQ_HS_MME_01_03",
+      "MCQ_HS_MME_01_04",
+      "MCQ_HS_MME_01_05",
+      "MCQ_HS_MME_01_06",
+      "MCQ_HS_MME_01_07",
+      "MCQ_HS_MME_01_08"
+    ]
+  },
+  {
+    "test_id": "STEST_HS_MME_02",
+    "video_id": "HS_MME-R02A",
+    "step_number": 2,
+    "playlist_video_ids": [
+      "HS_MME-R02A",
+      "HS_MME-R02B",
+      "HS_MME-R02C"
+    ],
+    "domain": "hs_mme",
+    "title": "Thermodynamics of materials",
+    "draw_count": 8,
+    "subtopics": [
+      "Thermodynamics of materials"
+    ],
+    "time_limit_seconds": 600,
+    "pass_percentage": 70.0,
+    "is_published": true,
+    "question_ids": [
+      "MCQ_HS_MME_02_01",
+      "MCQ_HS_MME_02_02",
+      "MCQ_HS_MME_02_03",
+      "MCQ_HS_MME_02_04",
+      "MCQ_HS_MME_02_05",
+      "MCQ_HS_MME_02_06",
+      "MCQ_HS_MME_02_07",
+      "MCQ_HS_MME_02_08"
+    ]
+  },
+  {
+    "test_id": "STEST_HS_MME_03",
+    "video_id": "HS_MME-R03A",
+    "step_number": 3,
+    "playlist_video_ids": [
+      "HS_MME-R03A",
+      "HS_MME-R03B",
+      "HS_MME-R03C"
+    ],
+    "domain": "hs_mme",
+    "title": "Diffusion and kinetics",
+    "draw_count": 8,
+    "subtopics": [
+      "Diffusion and kinetics"
+    ],
+    "time_limit_seconds": 600,
+    "pass_percentage": 70.0,
+    "is_published": true,
+    "question_ids": [
+      "MCQ_HS_MME_03_01",
+      "MCQ_HS_MME_03_02",
+      "MCQ_HS_MME_03_03",
+      "MCQ_HS_MME_03_04",
+      "MCQ_HS_MME_03_05",
+      "MCQ_HS_MME_03_06",
+      "MCQ_HS_MME_03_07",
+      "MCQ_HS_MME_03_08"
+    ]
+  },
+  {
+    "test_id": "STEST_HS_MME_04",
+    "video_id": "HS_MME-R04A",
+    "step_number": 4,
+    "playlist_video_ids": [
+      "HS_MME-R04A",
+      "HS_MME-R04B",
+      "HS_MME-R04C"
+    ],
+    "domain": "hs_mme",
+    "title": "Phase diagrams",
+    "draw_count": 8,
+    "subtopics": [
+      "Phase diagrams"
+    ],
+    "time_limit_seconds": 600,
+    "pass_percentage": 70.0,
+    "is_published": true,
+    "question_ids": [
+      "MCQ_HS_MME_04_01",
+      "MCQ_HS_MME_04_02",
+      "MCQ_HS_MME_04_03",
+      "MCQ_HS_MME_04_04",
+      "MCQ_HS_MME_04_05",
+      "MCQ_HS_MME_04_06",
+      "MCQ_HS_MME_04_07",
+      "MCQ_HS_MME_04_08"
+    ]
+  },
+  {
+    "test_id": "STEST_HS_MME_05",
+    "video_id": "HS_MME-R05A",
+    "step_number": 5,
+    "playlist_video_ids": [
+      "HS_MME-R05A",
+      "HS_MME-R05B",
+      "HS_MME-R05C"
+    ],
+    "domain": "hs_mme",
+    "title": "Phase transformations and heat treatment",
+    "draw_count": 8,
+    "subtopics": [
+      "Phase transformations and heat treatment"
+    ],
+    "time_limit_seconds": 600,
+    "pass_percentage": 70.0,
+    "is_published": true,
+    "question_ids": [
+      "MCQ_HS_MME_05_01",
+      "MCQ_HS_MME_05_02",
+      "MCQ_HS_MME_05_03",
+      "MCQ_HS_MME_05_04",
+      "MCQ_HS_MME_05_05",
+      "MCQ_HS_MME_05_06",
+      "MCQ_HS_MME_05_07",
+      "MCQ_HS_MME_05_08"
+    ]
+  },
+  {
+    "test_id": "STEST_HS_MME_06",
+    "video_id": "HS_MME-R06A",
+    "step_number": 6,
+    "playlist_video_ids": [
+      "HS_MME-R06A",
+      "HS_MME-R06B",
+      "HS_MME-R06C"
+    ],
+    "domain": "hs_mme",
+    "title": "Mechanical behaviour of materials",
+    "draw_count": 8,
+    "subtopics": [
+      "Mechanical behaviour of materials"
+    ],
+    "time_limit_seconds": 600,
+    "pass_percentage": 70.0,
+    "is_published": true,
+    "question_ids": [
+      "MCQ_HS_MME_06_01",
+      "MCQ_HS_MME_06_02",
+      "MCQ_HS_MME_06_03",
+      "MCQ_HS_MME_06_04",
+      "MCQ_HS_MME_06_05",
+      "MCQ_HS_MME_06_06",
+      "MCQ_HS_MME_06_07",
+      "MCQ_HS_MME_06_08"
+    ]
+  },
+  {
+    "test_id": "STEST_HS_MME_07",
+    "video_id": "HS_MME-R07A",
+    "step_number": 7,
+    "playlist_video_ids": [
+      "HS_MME-R07A",
+      "HS_MME-R07B",
+      "HS_MME-R07C"
+    ],
+    "domain": "hs_mme",
+    "title": "Ironmaking",
+    "draw_count": 8,
+    "subtopics": [
+      "Ironmaking"
+    ],
+    "time_limit_seconds": 600,
+    "pass_percentage": 70.0,
+    "is_published": true,
+    "question_ids": [
+      "MCQ_HS_MME_07_01",
+      "MCQ_HS_MME_07_02",
+      "MCQ_HS_MME_07_03",
+      "MCQ_HS_MME_07_04",
+      "MCQ_HS_MME_07_05",
+      "MCQ_HS_MME_07_06",
+      "MCQ_HS_MME_07_07",
+      "MCQ_HS_MME_07_08"
+    ]
+  },
+  {
+    "test_id": "STEST_HS_MME_08",
+    "video_id": "HS_MME-R08A",
+    "step_number": 8,
+    "playlist_video_ids": [
+      "HS_MME-R08A",
+      "HS_MME-R08B",
+      "HS_MME-R08C"
+    ],
+    "domain": "hs_mme",
+    "title": "Steelmaking and refining",
+    "draw_count": 8,
+    "subtopics": [
+      "Steelmaking and refining"
+    ],
+    "time_limit_seconds": 600,
+    "pass_percentage": 70.0,
+    "is_published": true,
+    "question_ids": [
+      "MCQ_HS_MME_08_01",
+      "MCQ_HS_MME_08_02",
+      "MCQ_HS_MME_08_03",
+      "MCQ_HS_MME_08_04",
+      "MCQ_HS_MME_08_05",
+      "MCQ_HS_MME_08_06",
+      "MCQ_HS_MME_08_07",
+      "MCQ_HS_MME_08_08"
+    ]
+  },
+  {
+    "test_id": "STEST_HS_MME_09",
+    "video_id": "HS_MME-R09A",
+    "step_number": 9,
+    "playlist_video_ids": [
+      "HS_MME-R09A",
+      "HS_MME-R09B",
+      "HS_MME-R09C"
+    ],
+    "domain": "hs_mme",
+    "title": "Non-ferrous extractive metallurgy",
+    "draw_count": 8,
+    "subtopics": [
+      "Non-ferrous extractive metallurgy"
+    ],
+    "time_limit_seconds": 600,
+    "pass_percentage": 70.0,
+    "is_published": true,
+    "question_ids": [
+      "MCQ_HS_MME_09_01",
+      "MCQ_HS_MME_09_02",
+      "MCQ_HS_MME_09_03",
+      "MCQ_HS_MME_09_04",
+      "MCQ_HS_MME_09_05",
+      "MCQ_HS_MME_09_06",
+      "MCQ_HS_MME_09_07",
+      "MCQ_HS_MME_09_08"
+    ]
+  },
+  {
+    "test_id": "STEST_HS_MME_10",
+    "video_id": "HS_MME-R10A",
+    "step_number": 10,
+    "playlist_video_ids": [
+      "HS_MME-R10A",
+      "HS_MME-R10B",
+      "HS_MME-R10C"
+    ],
+    "domain": "hs_mme",
+    "title": "Corrosion and degradation",
+    "draw_count": 8,
+    "subtopics": [
+      "Corrosion and degradation"
+    ],
+    "time_limit_seconds": 600,
+    "pass_percentage": 70.0,
+    "is_published": true,
+    "question_ids": [
+      "MCQ_HS_MME_10_01",
+      "MCQ_HS_MME_10_02",
+      "MCQ_HS_MME_10_03",
+      "MCQ_HS_MME_10_04",
+      "MCQ_HS_MME_10_05",
+      "MCQ_HS_MME_10_06",
+      "MCQ_HS_MME_10_07",
+      "MCQ_HS_MME_10_08"
+    ]
+  },
+  {
+    "test_id": "STEST_HS_MME_11",
+    "video_id": "HS_MME-R11A",
+    "step_number": 11,
+    "playlist_video_ids": [
+      "HS_MME-R11A",
+      "HS_MME-R11B",
+      "HS_MME-R11C"
+    ],
+    "domain": "hs_mme",
+    "title": "Casting and solidification",
+    "draw_count": 8,
+    "subtopics": [
+      "Casting and solidification"
+    ],
+    "time_limit_seconds": 600,
+    "pass_percentage": 70.0,
+    "is_published": true,
+    "question_ids": [
+      "MCQ_HS_MME_11_01",
+      "MCQ_HS_MME_11_02",
+      "MCQ_HS_MME_11_03",
+      "MCQ_HS_MME_11_04",
+      "MCQ_HS_MME_11_05",
+      "MCQ_HS_MME_11_06",
+      "MCQ_HS_MME_11_07",
+      "MCQ_HS_MME_11_08"
+    ]
+  },
+  {
+    "test_id": "STEST_HS_MME_12",
+    "video_id": "HS_MME-R12A",
+    "step_number": 12,
+    "playlist_video_ids": [
+      "HS_MME-R12A",
+      "HS_MME-R12B",
+      "HS_MME-R12C"
+    ],
+    "domain": "hs_mme",
+    "title": "Welding metallurgy",
+    "draw_count": 8,
+    "subtopics": [
+      "Welding metallurgy"
+    ],
+    "time_limit_seconds": 600,
+    "pass_percentage": 70.0,
+    "is_published": true,
+    "question_ids": [
+      "MCQ_HS_MME_12_01",
+      "MCQ_HS_MME_12_02",
+      "MCQ_HS_MME_12_03",
+      "MCQ_HS_MME_12_04",
+      "MCQ_HS_MME_12_05",
+      "MCQ_HS_MME_12_06",
+      "MCQ_HS_MME_12_07",
+      "MCQ_HS_MME_12_08"
+    ]
+  },
+  {
+    "test_id": "STEST_HS_MME_13",
+    "video_id": "HS_MME-R13A",
+    "step_number": 13,
+    "playlist_video_ids": [
+      "HS_MME-R13A",
+      "HS_MME-R13B",
+      "HS_MME-R13C"
+    ],
+    "domain": "hs_mme",
+    "title": "Materials characterisation and testing",
+    "draw_count": 8,
+    "subtopics": [
+      "Materials characterisation and testing"
+    ],
+    "time_limit_seconds": 600,
+    "pass_percentage": 70.0,
+    "is_published": true,
+    "question_ids": [
+      "MCQ_HS_MME_13_01",
+      "MCQ_HS_MME_13_02",
+      "MCQ_HS_MME_13_03",
+      "MCQ_HS_MME_13_04",
+      "MCQ_HS_MME_13_05",
+      "MCQ_HS_MME_13_06",
+      "MCQ_HS_MME_13_07",
+      "MCQ_HS_MME_13_08"
+    ]
   }
 ]
