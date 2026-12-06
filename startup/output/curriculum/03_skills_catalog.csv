@@ -1,0 +1,19 @@
+skill_id,step_number,phase_id,skill_name
+STARTUP-S01,1,STARTUP-PH1,Entrepreneurship mindset & should you start up
+STARTUP-S02,2,STARTUP-PH1,Finding and evaluating startup ideas
+STARTUP-S03,3,STARTUP-PH1,Customer discovery & validation
+STARTUP-S04,4,STARTUP-PH1,Market research & sizing
+STARTUP-S05,5,STARTUP-PH2,"Business model, pricing & lean canvas"
+STARTUP-S06,6,STARTUP-PH2,Building an MVP (product & no-code)
+STARTUP-S07,7,STARTUP-PH2,"Branding, positioning & design"
+STARTUP-S08,8,STARTUP-PH2,Marketing & growth
+STARTUP-S09,9,STARTUP-PH3,Sales & getting early customers
+STARTUP-S10,10,STARTUP-PH3,Startup finance & unit economics
+STARTUP-S11,11,STARTUP-PH3,Pitch deck & storytelling
+STARTUP-S12,12,STARTUP-PH3,"Fundraising: angels, VCs & funding in India"
+STARTUP-S13,13,STARTUP-PH4,Legal basics & company setup in India
+STARTUP-S14,14,STARTUP-PH4,"Team building, hiring & culture"
+STARTUP-S15,15,STARTUP-PH4,Product-market fit & metrics
+STARTUP-S16,16,STARTUP-PH5,Scaling & operations
+STARTUP-S17,17,STARTUP-PH5,Founder leadership & productivity
+STARTUP-S18,18,STARTUP-PH5,Startup case studies & founder stories

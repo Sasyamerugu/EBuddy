@@ -1,0 +1,6 @@
+phase_id,phase_order,phase_name,objective,outcome,est_hours,hours_basis
+STARTUP-PH1,1,"Ideation, Discovery & Business Model","Validate founder fit, problem discovery, market sizing, and business model.",Complete Startup Steps 1-4 and real-world founder checkpoints.,60.0,design_default
+STARTUP-PH2,2,MVP & Product Execution,Build and ship an MVP with technical depth and early user feedback.,Complete Startup Steps 5-8 and real-world founder checkpoints.,60.0,design_default
+STARTUP-PH3,3,"Launch, GTM & Product Metrics","Acquire early users, run GTM/sales, and track retention and analytics.",Complete Startup Steps 9-12 and real-world founder checkpoints.,60.0,design_default
+STARTUP-PH4,4,"Unit Economics, Legal & Team","Master unit economics, company formation/IP compliance, and team execution.",Complete Startup Steps 13-15 and real-world founder checkpoints.,45.0,design_default
+STARTUP-PH5,5,"Fundraising, Pitch & Ecosystem","Prepare pitch decks, fundraising strategy, and leverage startup ecosystem schemes.",Complete Startup Steps 16-18 and real-world founder checkpoints.,45.0,design_default

@@ -369,7 +369,11 @@ class LLMClient:
         if cleaned.startswith("```"):
             cleaned = re.sub(r"^```[a-zA-Z0-9_-]*\s*|\s*```$", "", cleaned, flags=re.DOTALL).strip()
         if schema:
-            parsed = json.loads(cleaned)
+            try:
+                parsed = json.loads(cleaned)
+            except json.JSONDecodeError:
+                repaired = re.sub(r'\\(?!["\\/bfnrtu])', r'\\\\', cleaned)
+                parsed = json.loads(repaired)
             if isinstance(parsed, list) and purpose == "mcq_batch_gen":
                 parsed = {"questions": parsed}
             elif not isinstance(parsed, dict):

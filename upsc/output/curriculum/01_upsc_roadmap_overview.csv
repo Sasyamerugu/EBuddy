@@ -1,0 +1,6 @@
+phase_id,phase_order,phase_name,objective,outcome,est_hours,hours_basis
+UPSC-PH1,1,Foundations & Indian History,"Build exam strategy and master Ancient, Medieval, and Modern India.",Complete UPSC Steps 1-4 and pass step MCQ checkpoints.,60.0,design_default
+UPSC-PH2,2,"Art, Culture, Polity & Governance","Cover Art & Culture and the Constitution, Union & State Governance.",Complete UPSC Steps 5-8 and pass step MCQ checkpoints.,60.0,design_default
+UPSC-PH3,3,Geography & Economy Foundations,Master Indian/World Geography and Economy fundamentals.,Complete UPSC Steps 9-12 and pass step MCQ checkpoints.,60.0,design_default
+UPSC-PH4,4,"Economy Sectors, Environment, Sci-Tech & IR","Cover Agriculture/Trade, Environment, Science & Tech, and Governance & IR.",Complete UPSC Steps 13-16 and pass step MCQ checkpoints.,60.0,design_default
+UPSC-PH5,5,"Ethics, CSAT, International Orgs & Essay","Complete GS4 Ethics, CSAT Aptitude, International Organisations, and Essay Writing.",Complete UPSC Steps 17-20 and pass step MCQ checkpoints.,60.0,design_default

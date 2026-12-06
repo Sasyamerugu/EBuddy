@@ -1,19 +1,20 @@
-# SDE Video MCQ Ingestion & Verification Report
+# Video MCQ Ingestion & Verification Report (SDE & Data Analyst)
 
-*Updated at 2026-12-03T21:39:36+00:00 by `scripts/fill_step_pools.py`.*
+*Updated at 2026-12-05T19:49:16+00:00 by `scripts/fill_step_pools.py`.*
 
 ## 1. Question Bank Summary
-- **Total active SDE MCQs stored:** 517 (sourced: 322, verified generated: 195, `explanation_generated=true`: 5)
+- **Total active MCQs stored:** 758 (sourced: 350, verified generated: 408, `explanation_generated=true`: 5)
 
 ## 2. Counts by Source & Licence
 | Source (Licence) | Count |
 |---|---|
+| EBuddy Concept Assessment Bank (CC BY 4.0 (Generated)) | 408 |
 | coding-mcq-reasoning (HuggingFace) (MIT) | 218 |
-| EBuddy Concept Assessment Bank (CC BY 4.0 (Generated)) | 195 |
 | OpenDSA (Virginia Tech) (MIT) | 99 |
+| legacy project data (origin not recorded) (origin not recorded) | 28 |
 | anu1436/Python_MCQ_Quiz (GitHub) (MIT) | 5 |
 
-## 3. Counts per Concept, Difficulty & Provenance
+## 3. SDE Counts per Concept
 | Concept ID | Concept Name | Easy | Medium | Hard | Sourced | Generated | Total |
 |---|---|---|---|---|---|---|---|
 | `CONCEPT_SDE_PROGRAMMING_BASICS` | Programming Language Fundamentals & OOP Basics | 9 | 6 | 0 | 13 | 2 | **15** |
@@ -51,3 +52,27 @@
 | `CONCEPT_SDE_SYSTEM_DESIGN_HLD` | High-Level System Design & Distributed Systems | 4 | 5 | 4 | 0 | 13 | **13** |
 | `CONCEPT_SDE_BACKEND_DOCKER` | Backend APIs, Auth & Containers (Docker) | 6 | 6 | 4 | 3 | 13 | **16** |
 | `CONCEPT_SDE_INTERVIEW_READINESS` | Engineering Best Practices & Technical Interview Readiness | 2 | 0 | 0 | 2 | 0 | **2** |
+
+## 4. Data Analyst (DA) Counts per Concept
+| Concept ID | Concept Name | Easy | Medium | Hard | Sourced | Generated | Total |
+|---|---|---|---|---|---|---|---|
+| `CONCEPT_DA_CAREER_OVERVIEW` | Data Analyst Role, Tools & Career Overview | 6 | 6 | 4 | 0 | 16 | **16** |
+| `CONCEPT_DA_EXCEL_FUNDAMENTALS` | Excel Fundamentals (Formulas, Lookups, Pivots & Charts) | 6 | 6 | 4 | 3 | 13 | **16** |
+| `CONCEPT_DA_POWER_QUERY_EXCEL` | Advanced Excel & Power Query | 6 | 6 | 4 | 0 | 16 | **16** |
+| `CONCEPT_DA_SQL_BASICS` | SQL Basics (SELECT, Filtering, Aggregation & DDL/DML) | 11 | 4 | 1 | 12 | 4 | **16** |
+| `CONCEPT_DA_SQL_ADVANCED` | Advanced SQL (Joins, Subqueries, Window Functions & CTEs) | 6 | 6 | 4 | 4 | 12 | **16** |
+| `CONCEPT_DA_SQL_INTERVIEW` | SQL Interview-Style Problem Solving | 6 | 6 | 4 | 1 | 15 | **16** |
+| `CONCEPT_DA_STATISTICS` | Statistics for Data Analysts | 6 | 6 | 3 | 4 | 11 | **15** |
+| `CONCEPT_DA_PYTHON_BASICS` | Python Basics for Data Analysis | 9 | 4 | 1 | 12 | 2 | **14** |
+| `CONCEPT_DA_NUMPY` | NumPy Arrays, Broadcasting & Vectorisation | 6 | 6 | 4 | 0 | 16 | **16** |
+| `CONCEPT_DA_PANDAS` | Pandas DataFrames, GroupBy, Merge & Time Series | 6 | 6 | 3 | 3 | 12 | **15** |
+| `CONCEPT_DA_CLEANING_EDA` | Data Cleaning & Exploratory Data Analysis (Python) | 6 | 6 | 3 | 3 | 12 | **15** |
+| `CONCEPT_DA_PYTHON_VIZ` | Data Visualisation in Python (Matplotlib & Seaborn) | 6 | 6 | 3 | 1 | 14 | **15** |
+| `CONCEPT_DA_POWER_BI_BASICS` | Power BI Basics (Import, Power Query, Visuals & Slicers) | 6 | 6 | 4 | 1 | 15 | **16** |
+| `CONCEPT_DA_DAX_MODELLING` | Data Modelling & DAX in Power BI | 6 | 6 | 4 | 1 | 15 | **16** |
+| `CONCEPT_DA_TABLEAU` | Tableau Dashboards & Calculated Fields | 6 | 6 | 4 | 0 | 16 | **16** |
+| `CONCEPT_DA_STORYTELLING` | Data Storytelling & Dashboard Design | 6 | 6 | 4 | 4 | 12 | **16** |
+| `CONCEPT_DA_METRICS_AB_TEST` | Business Metrics, Funnels, Retention & A/B Testing | 6 | 5 | 4 | 2 | 13 | **15** |
+| `CONCEPT_DA_GIT_GITHUB` | Git & GitHub for Data Analytics Portfolios | 11 | 4 | 1 | 11 | 5 | **16** |
+| `CONCEPT_DA_PORTFOLIO_PROJECTS` | End-to-End Analytics Portfolio Projects | 0 | 0 | 0 | 0 | 0 | **0** |
+| `CONCEPT_DA_INTERVIEW_PREP` | Data Analyst Interview & Case Preparation | 0 | 0 | 0 | 0 | 0 | **0** |

@@ -1,0 +1,6 @@
+phase_id,total_module_hours,pass_threshold_pct,checkpoint_text
+STARTUP-PH1,60.0,70.0,Complete Startup Steps 1-4 founder checkpoints.
+STARTUP-PH2,60.0,70.0,Complete Startup Steps 5-8 founder checkpoints.
+STARTUP-PH3,60.0,70.0,Complete Startup Steps 9-12 founder checkpoints.
+STARTUP-PH4,45.0,70.0,Complete Startup Steps 13-15 founder checkpoints.
+STARTUP-PH5,45.0,70.0,Complete Startup Steps 16-18 founder checkpoints.

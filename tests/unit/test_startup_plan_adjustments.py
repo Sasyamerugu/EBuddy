@@ -221,11 +221,26 @@ class TestStartupPlanAdjustments(unittest.TestCase):
 
             for it in resource_items:
                 rid = it.resource_id
+                if rid.startswith("STARTUP-R"):
+                    continue  # user-provided Startup track playlist, not a legacy SR* resource
                 self.assertEqual(self.resources_map[rid]["verified"].strip().upper(), "TRUE")
 
             # Check exercise items for unverified skills (derived from data)
+            startup_covered_skills = {
+                s
+                for it in resource_items
+                if it.resource_id.startswith("STARTUP-R")
+                for s in (it.reason.target_skills or [])
+            }
             for sid in unverified_skills:
-                ex_items = [it for it in plan.items if it.item_type == "exercise" and sid in it.reason.target_skills]
+                if sid in startup_covered_skills:
+                    continue  # covered by user-provided STARTUP-R* track playlist
+                ex_items = [
+                    it for it in plan.items
+                    if it.item_type == "exercise"
+                    and not it.item_id.startswith("ITEM_TRACK")
+                    and sid in it.reason.target_skills
+                ]
                 self.assertGreater(len(ex_items), 0, f"Missing exercise item for unverified skill {sid}")
                 for ex in ex_items:
                     self.assertIn("not confirmed yet", ex.reason.why_this.lower())

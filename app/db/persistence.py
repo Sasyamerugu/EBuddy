@@ -484,3 +484,29 @@ def recent_queue(limit: int = 15) -> List[Dict[str, Any]]:
         return [dict(event_id=r[0], entity_type=r[1], entity_id=str(r[2])[:120], action=r[3], status=r[4],
                      enqueued_at=str(r[5]), processed_at=str(r[6]) if r[6] else None, result=r[7]) for r in cur.fetchall()]
     return _run(q, []) or []
+
+
+def list_resource_done_rows(student_id: str) -> List[tuple]:
+    def q(cur):
+        cur.execute("SELECT resource_id, track_id FROM student.student_resource_done WHERE student_id=%s", (student_id,))
+        return [(str(r[0]), str(r[1])) for r in cur.fetchall()]
+    return _run(q, []) or []
+
+
+def mark_resource_done(student_id: str, resource_id: str, track_id: str) -> bool:
+    def q(cur):
+        cur.execute(
+            """INSERT INTO student.student_resource_done (student_id, resource_id, track_id)
+               VALUES (%s, %s, %s)
+               ON CONFLICT (student_id, resource_id) DO UPDATE SET track_id = EXCLUDED.track_id, marked_at = CURRENT_TIMESTAMP""",
+            (student_id, resource_id, track_id),
+        )
+        return True
+    return bool(_run(q, False))
+
+
+def unmark_resource_done(student_id: str, resource_id: str) -> bool:
+    def q(cur):
+        cur.execute("DELETE FROM student.student_resource_done WHERE student_id=%s AND resource_id=%s", (student_id, resource_id))
+        return True
+    return bool(_run(q, False))

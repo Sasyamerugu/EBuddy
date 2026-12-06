@@ -244,6 +244,28 @@ def test_no_route_crashes_on_empty_or_bogus_input():
     assert not crashes, crashes
 
 
+def test_startup_student_quiz_offer_and_adaptive_endpoints_return_empty():
+    """Startup track has no quizzes, offers, tiers, or streaks by design."""
+    r_tests = client.get(f"/api/v2/students/{SEED_ID}/videos/tests")
+    assert r_tests.status_code == 200
+    assert r_tests.json()["tests"] == []
+
+    r_offers = client.get(f"/api/v2/students/{SEED_ID}/offers")
+    assert r_offers.status_code == 200
+    assert r_offers.json()["offers"] == []
+    assert r_offers.json()["pending_offers"] == []
+
+    r_state = client.get(f"/api/v2/students/{SEED_ID}/adaptive-state")
+    assert r_state.status_code == 200
+    body = r_state.json()
+    assert body["is_tiered"] is False
+    assert body["tier"] is None
+    assert body["streak_count"] == 0
+    assert body["pending_offer"] is None
+    assert body["pending_offers"] == []
+    assert body["enabled_offer_kinds"] == []
+
+
 # ----------------------------------------------------------------------------- assessment integrity
 def _evidence_count(sid):
     from app.services.diagnostic_service import diagnostic_service

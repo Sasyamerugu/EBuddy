@@ -1,0 +1,21 @@
+phase_id,step_number,topic_skill,checkpoint_type,checkpoint_text,passing_criteria_summary
+UPSC-PH1,1,"Exam pattern, syllabus & strategy",STEP_MCQ_QUIZ,"Draw your own plan: which subjects, which books, which stage first",>= 70% on step MCQ quiz
+UPSC-PH1,2,Ancient India,STEP_MCQ_QUIZ,Make a one-page timeline from Harappa to the Cholas,>= 70% on step MCQ quiz
+UPSC-PH1,3,Medieval India,STEP_MCQ_QUIZ,Explain the administrative systems of Sultanate vs Mughals,>= 70% on step MCQ quiz
+UPSC-PH1,4,Modern India (1757–1947),STEP_MCQ_QUIZ,Create a chronology of freedom movement events with acts and leaders,>= 70% on step MCQ quiz
+UPSC-PH2,5,Art & Culture,STEP_MCQ_QUIZ,Match 20 monuments/dances to their regions and rulers,>= 70% on step MCQ quiz
+UPSC-PH2,6,Polity 1: Constitution basics,STEP_MCQ_QUIZ,Explain 5 landmark judgments and the rights they changed,>= 70% on step MCQ quiz
+UPSC-PH2,7,Polity 2: Union government,STEP_MCQ_QUIZ,Draw a flow of how a Bill becomes law,>= 70% on step MCQ quiz
+UPSC-PH2,8,"Polity 3: States, local government & constitutional bodies",STEP_MCQ_QUIZ,List constitutional bodies with their Articles from memory,>= 70% on step MCQ quiz
+UPSC-PH3,9,Indian Geography,STEP_MCQ_QUIZ,"Label India's rivers, mountains and major states on a blank map",>= 70% on step MCQ quiz
+UPSC-PH3,10,World & Physical Geography,STEP_MCQ_QUIZ,Explain monsoon and El Niño with diagrams,>= 70% on step MCQ quiz
+UPSC-PH3,11,Indian Economy 1: Basics,STEP_MCQ_QUIZ,"Explain GDP, inflation and fiscal deficit in your own words",>= 70% on step MCQ quiz
+UPSC-PH3,12,"Indian Economy 2: Money, banking & budget",STEP_MCQ_QUIZ,Trace one rupee: budget → ministry → scheme,>= 70% on step MCQ quiz
+UPSC-PH4,13,"Indian Economy 3: Agriculture, industry & external sector",STEP_MCQ_QUIZ,List 10 schemes with ministry and purpose,>= 70% on step MCQ quiz
+UPSC-PH4,14,Environment & Ecology,STEP_MCQ_QUIZ,Map 10 protected areas and 10 conventions with their years,>= 70% on step MCQ quiz
+UPSC-PH4,15,Science & Technology,STEP_MCQ_QUIZ,Summarise 10 recent S&T developments in 3 lines each,>= 70% on step MCQ quiz
+UPSC-PH4,16,"Governance, social justice & international relations",STEP_MCQ_QUIZ,Write a 150-word note on one scheme and one IR grouping,>= 70% on step MCQ quiz
+UPSC-PH5,17,"Ethics, Integrity & Aptitude (GS4)",STEP_MCQ_QUIZ,Write 3 case-study answers with stakeholders and options,>= 70% on step MCQ quiz
+UPSC-PH5,18,CSAT (Prelims Paper II),STEP_MCQ_QUIZ,Score 50%+ on three timed CSAT papers,>= 70% on step MCQ quiz
+UPSC-PH5,19,International organisations & current affairs linkage,STEP_MCQ_QUIZ,Link 10 news items from the last month to static topics,>= 70% on step MCQ quiz
+UPSC-PH5,20,Essay & answer writing (Mains),STEP_MCQ_QUIZ,Write and self-review 5 essays and 20 GS answers,>= 70% on step MCQ quiz

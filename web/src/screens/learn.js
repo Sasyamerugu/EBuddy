@@ -175,24 +175,46 @@ function trackSection(t, quizzes, videoTests = []) {
   if (!ph) return section(`${esc(t.track_name)} track`, '<div class="alert alert-success">Every phase of this track is demonstrated.</div>');
   const vtByVid = {};
   videoTests.forEach((vt) => {
-    vtByVid[vt.video_id] = vt;
-    if (vt.effective_video_id) vtByVid[vt.effective_video_id] = vt;
-    (vt.playlist_video_ids || []).forEach((pid) => { vtByVid[pid] = vt; });
+    if (vt.video_id) vtByVid[vt.video_id] = vt;
+  });
+  videoTests.forEach((vt) => {
+    if (vt.effective_video_id && !vtByVid[vt.effective_video_id]) vtByVid[vt.effective_video_id] = vt;
+    (vt.playlist_video_ids || []).forEach((pid) => { if (!vtByVid[pid]) vtByVid[pid] = vt; });
   });
   const phaseResIds = new Set(ph.resources.map((r) => r.resource_id).filter(Boolean));
+  const seenPhaseTestIds = new Set();
   const phaseTests = phaseResIds.size
-    ? videoTests.filter((vt) => (vt.playlist_video_ids || [vt.video_id]).some((pid) => phaseResIds.has(pid)))
+    ? ph.resources
+        .map((r) => (r.resource_id ? vtByVid[r.resource_id] : null))
+        .filter((vt) => {
+          if (!vt) return false;
+          const k = vt.test_id || vt.video_id;
+          if (seenPhaseTestIds.has(k)) return false;
+          seenPhaseTestIds.add(k);
+          return true;
+        })
     : videoTests.filter((vt) => vt.phase_id === ph.phase_id);
-  const resources = ph.resources.map((r) => {
+  const doneResSet = new Set(t.done_resource_ids || []);
+  const wp = t.weekly_plan || null;
+  const pulledList = (wp && Array.isArray(wp.this_week)) ? wp.this_week.filter((x) => x.pulled_forward) : [];
+  const pulledSet = new Set(pulledList.map((x) => x.resource_id));
+  const extraPulled = pulledList.filter((x) => !phaseResIds.has(x.resource_id));
+  const renderResCard = (r, isMovedUp = false) => {
     const vt = r.resource_id ? vtByVid[r.resource_id] : null;
+    const isResDone = !!(r.resource_id && doneResSet.has(r.resource_id));
+    const movedBadge = (isMovedUp || (r.resource_id && pulledSet.has(r.resource_id))) ? badge('moved up', 'info') : '';
     const revWeak = r.revision_active && Array.isArray(r.weak_subtopics) && r.weak_subtopics.length
       ? `<div class="small" style="margin-top:4px;color:var(--color-warning);">Revise: ${esc(r.weak_subtopics.join(', '))}</div>`
       : '';
     return `<div class="card res-card${doneScope(`res:${r.url || r.title}`)}"><div class="done-row"><strong class="done-title">${esc(r.title)}</strong>${doneBtn(`res:${r.url || r.title}`, r.title)}</div>
-      <div class="small muted">${esc(r.provider || 'provider not stated')}${r.topic ? ` · ${esc(r.topic)}` : ''} ${r.tier ? badge(`Tier ${r.tier}`) : ''} ${r.revision_active ? badge('Revision', 'warning') : ''} ${r.on_hold ? badge('On hold', 'neutral') : ''}</div>
+      <div class="small muted">${esc(r.provider || 'provider not stated')}${r.topic ? ` · ${esc(r.topic)}` : ''} ${t.tier && r.tier ? badge(`Tier ${r.tier}`) : ''} ${movedBadge} ${r.revision_active ? badge('Revision', 'warning') : ''} ${r.on_hold ? badge('On hold', 'neutral') : ''}</div>
       ${revWeak}
-      <div class="vt-res-links">${link(r.url, vt ? 'Watch video' : 'Open')}</div>${quizLink(r, quizzes)}${renderVideoTestAction(vt, r.resource_id)}${r.usage_guidance ? more(`<span class="small">${esc(plainText(r.usage_guidance))}</span>`, 'How to use it') : ''}</div>`;
-  }).join('');
+      <div class="vt-res-links">${link(r.url, vt ? 'Watch video' : 'Open')}${r.resource_id ? ` <button type="button" class="btn btn-sm ${isResDone ? 'btn-success' : 'btn-outline'}" data-res-done="${esc(r.resource_id)}" data-done="${isResDone ? '1' : '0'}">${isResDone ? 'Done ✓' : 'Mark as done'}</button>` : ''}</div>${quizLink(r, quizzes)}${renderVideoTestAction(vt, r.resource_id)}${r.usage_guidance ? more(`<span class="small">${esc(plainText(r.usage_guidance))}</span>`, 'How to use it') : ''}</div>`;
+  };
+  const resources = ph.resources.map((r) => renderResCard(r, false)).join('');
+  const pulledHtml = extraPulled.length
+    ? `<div class="sr-block" style="margin-top:14px;"><h4>Moved up from next week (${extraPulled.length})</h4><div class="grid-2">${extraPulled.map((r) => renderResCard(r, true)).join('')}</div></div>`
+    : '';
   // the rest of this phase (other levels of the same steps), then a look at the next phase: links only, no tests
   const others = ph.other_resources || [];
   const tiered = others.some((r) => ['A', 'B', 'C'].includes(r.tier));
@@ -215,7 +237,8 @@ function trackSection(t, quizzes, videoTests = []) {
       <div class="small muted">${esc(e.organiser)} · expected ${esc(e.window || 'window not stated')}</div></div>`).join('') || empty('Nothing unlocked yet.')}</div>`;
 
   const adaptive = t.adaptive_state || null;
-  const tierLine = adaptive ? `<div class="pill-row" style="margin-top:6px;">${renderAdaptiveTierBadge(adaptive)}${adaptive.tier !== 'A' ? `<span class="chip">Return streak: ${adaptive.streak_count}/${adaptive.streak_target} at 60%+</span>` : ''}</div>` : '';
+  const retMark = Math.round((adaptive && adaptive.thresholds && adaptive.thresholds.return_at_or_above) ?? 60);
+  const tierLine = adaptive ? `<div class="pill-row" style="margin-top:6px;">${renderAdaptiveTierBadge(adaptive)}${adaptive.tier !== 'A' ? `<span class="chip">Return streak: ${adaptive.streak_count}/${adaptive.streak_target} at ${retMark}%+</span>` : ''}</div>` : '';
   const adaptiveBanners = `${adaptive && adaptive.pending_offer ? renderAdaptiveOfferCard(adaptive.pending_offer) : ''}${adaptive && adaptive.active_revision ? renderActiveRevisionBanner(adaptive.active_revision) : ''}`;
 
   return section(`${esc(t.track_name)} track`, `
@@ -228,7 +251,7 @@ function trackSection(t, quizzes, videoTests = []) {
     </div>
     ${adaptiveBanners}
     <div style="margin-top:16px;">${tabs('track', [
-      { id: 'res', label: `Resources (${ph.resources.length + others.length})`, html: (ph.resources.length ? `<div class="grid-2">${resources}</div>` : empty('No resources for this phase.')) + moreRes },
+      { id: 'res', label: `Resources (${ph.resources.length + others.length})`, html: (ph.resources.length ? `<div class="grid-2">${resources}</div>` : empty('No resources for this phase.')) + pulledHtml + moreRes },
       ...(libCount ? [{ id: 'lib', label: `Whole track (${libCount})`, html: `<p class="small muted" style="margin-bottom:12px;">Every resource in the ${esc(t.track_name)} track, phase by phase.</p>${library}` }] : []),
       ...(phaseTests.length ? [{ id: 'vtests', label: `Video Quizzes (${phaseTests.length})`, html: videoQuizGrid }] : []),
       { id: 'chk', label: 'Checkpoints & projects', html: checkpoints },
@@ -267,9 +290,10 @@ export function renderLearn(container, state) {
         api.getLearnV2(state.studentId),
         api.books(state.studentId).catch(() => null),
         api.quizIndex().catch(() => null),
-        api.listVideoTests(state.studentId, 'sde').catch(() => null),
+        api.listVideoTests(state.studentId, null).catch(() => null),
       ]);
       const quizzes = qz && qz.resources;
+      const trackDomain = (d.track && d.track.track_id) || 'sde';
       const videoTests = (vtRes && vtRes.tests) || [];
       const booksByCourse = {};
       if (bk) bk.this_semester.forEach((r) => { booksByCourse[r.course_id] = r; });
@@ -310,13 +334,15 @@ export function renderLearn(container, state) {
         if (now - lastRefreshAt < 300) return;
         lastRefreshAt = now;
         try {
-          const fresh = await api.listVideoTests(state.studentId, 'sde');
+          const fresh = await api.listVideoTests(state.studentId, trackDomain);
           if (!document.body.contains(body)) return;
           const byId = {};
           (fresh && fresh.tests || []).forEach((vt) => {
-            byId[vt.video_id] = vt;
-            if (vt.effective_video_id) byId[vt.effective_video_id] = vt;
-            (vt.playlist_video_ids || []).forEach((pid) => { byId[pid] = vt; });
+            if (vt.video_id) byId[vt.video_id] = vt;
+          });
+          (fresh && fresh.tests || []).forEach((vt) => {
+            if (vt.effective_video_id && !byId[vt.effective_video_id]) byId[vt.effective_video_id] = vt;
+            (vt.playlist_video_ids || []).forEach((pid) => { if (!byId[pid]) byId[pid] = vt; });
           });
           body.querySelectorAll('[data-vt-action]').forEach((el) => {
             const key = el.dataset.vtAction;
@@ -332,6 +358,17 @@ export function renderLearn(container, state) {
       const onVisibilityChange = () => { if (!document.hidden) refreshCardStatuses(); };
       window.addEventListener('focus', refreshCardStatuses);
       document.addEventListener('visibilitychange', onVisibilityChange);
+      body.querySelectorAll('button[data-res-done]').forEach((b) => b.addEventListener('click', async () => {
+        const rid = b.dataset.resDone;
+        const nextDone = b.dataset.done !== '1';
+        b.disabled = true;
+        try {
+          await api.setResourceDone(state.studentId, rid, nextDone, trackDomain);
+          await load();
+        } catch (err) {
+          b.disabled = false;
+        }
+      }));
       body.querySelectorAll('button[data-q]').forEach((b) => b.addEventListener('click', async () => {
         const qid = b.dataset.q; const sel = body.querySelector(`input[name="${CSS.escape(qid)}"]:checked`);
         const fb = b.closest('.q-card').querySelector('.fb');

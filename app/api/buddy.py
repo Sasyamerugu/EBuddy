@@ -18,6 +18,7 @@ from app.services.diagnostic_service import diagnostic_service
 from app.services.plan_service import plan_service
 from app.services.mastery_service import mastery_service
 from app.services.adaptive_routing_service import adaptive_routing_service
+from app.services.resource_done_service import resource_done_service
 from app.services.video_test_service import video_test_service
 from app.engine.skill_state import reliability_tier_for, TIER_WEIGHTS, SOURCE_WEIGHTS
 from app.db import persistence
@@ -395,13 +396,13 @@ def replan(student_id: str):
 
 
 def _sde_adaptive_context(student_id: str, goal_id: str) -> tuple[Optional[Dict[str, Any]], Dict[int, str]]:
-    """Return (adaptive_state, completed_tiers_by_step) for SDE goal students, else (None, {})."""
+    """Return (adaptive_state, completed_tiers_by_step) for adaptive track students, else (None, {})."""
     tid = track_repo.track_id_for_goal(goal_id)
-    if tid != "sde":
+    if tid not in ("sde", "da", "upsc"):
         return None, {}
     atts = video_test_service.get_student_attempts_snapshot(student_id)
-    state = adaptive_routing_service.get_adaptive_state(student_id, submitted_attempts=atts)
-    tests = video_test_service.list_tests_for_student(student_id, domain="sde")
+    state = adaptive_routing_service.get_adaptive_state(student_id, submitted_attempts=atts, track_id=tid)
+    tests = video_test_service.list_tests_for_student(student_id, domain=tid)
     completed = {
         int(t["step_number"]): (t.get("latest_submitted_tier") or "A")
         for t in tests
@@ -418,14 +419,14 @@ def _select_phase_resources_per_step(
     active_revision: Optional[Dict[str, Any]] = None,
 ) -> List[Dict[str, Any]]:
     """
-    For tiered tracks (e.g. SDE), select ONE resource per step:
+    For tiered tracks (SDE and DA), select ONE resource per step:
     - Steps that already have a submitted test attempt keep their submitted tier (so Completed status holds).
     - Upcoming steps select the student's active tier ('A' | 'B' | 'C'), falling back to Tier A / first row.
-    Non-tiered tracks (DA, AI/ML) retain up to 9 phase resources unchanged.
+    Non-tiered tracks (AI/ML) retain up to 9 phase resources unchanged.
     """
     if not resources:
         return []
-    is_tiered = track_id == "sde" or any((r.get("tier") or "") in ("A", "B", "C") for r in resources)
+    is_tiered = track_id in ("sde", "da", "upsc", "startup") or any((r.get("tier") or "") in ("A", "B", "C") for r in resources)
     if not is_tiered:
         return list(resources[:9])
     completed_map = completed_tiers_by_step or {}
@@ -437,7 +438,7 @@ def _select_phase_resources_per_step(
     order: List[str] = []
     for r in resources:
         rid = str(r.get("resource_id") or "")
-        m = re.match(r"^(SDE-R(\d+))[A-Z]$", rid)
+        m = re.match(r"^((?:SDE|DA|UPSC|STARTUP)-R(\d+))[A-Z]$", rid)
         key = m.group(1) if m else (r.get("topic") or rid or str(len(order)))
         step_num = int(m.group(2)) if m else None
         if key not in groups:
@@ -612,12 +613,16 @@ def learn(student_id: str):
         track_block = {
             "track_id": tid, "track_name": track_repo.get(tid)["name"], "phase_status": statuses,
             "schedule": tr.get("schedule", []),
+            "weekly_plan": tr.get("weekly_plan"),
+            "done_resource_ids": resource_done_service.get_done_ids(student_id, tid),
+
             "next_phase": nxt,
             "library": [{"phase_id": p["phase_id"], "name": p["name"], "order": p["order"],
                          "status": next((x["status"] for x in statuses if x["phase_id"] == p["phase_id"]), None),
                          "resources": [dict(r) for r in p["resources"]]}
                         for p in sorted((track_repo.phase(tid, x["phase_id"]) for x in (track_repo.get(tid).get("phases") or [])), key=lambda p: p["order"])],
-            "tier": active_tier if tid == "sde" else None,
+            "tier": active_tier if tid in ("sde", "da") else None,
+
             "adaptive_state": adaptive_state,
             "current_phase": ({"phase_id": ph["phase_id"], "name": ph["name"], "order": ph["order"], "objective": ph["objective"],
                                "outcome": ph["outcome"], "est_hours": ph["est_hours"], "hours_basis": ph["hours_basis"],
@@ -631,7 +636,7 @@ def learn(student_id: str):
         }
     pkg = persona_registry.for_goal(goal.goal_id)
     persona_block = None
-    if pkg and pkg.spec.persona_id in ("btech_upsc", "student_startup"):
+    if pkg and pkg.spec.persona_id in ("btech_upsc", "student_startup") and not track_block:
         res = _persona_resources(pkg.spec.persona_id)
         persona_block = {
             "persona_id": pkg.spec.persona_id,
@@ -779,6 +784,49 @@ def progress(student_id: str):
                       "source_type": e.source_type, "score": e.score, "reliability_tier": e.reliability_tier or reliability_tier_for(e.source_type),
                       "recorded_at": e.recorded_at.isoformat(), "notes": e.notes} for e in ev[:60]],
         "skill_states": [s.model_dump(mode="json") for s in diagnostic_service.skill_states.get(student_id, [])],
+    }
+
+
+class ResourceDoneRequest(BaseModel):
+    done: bool = True
+    track_id: Optional[str] = None
+
+
+@router.get("/students/{student_id}/resources/done")
+def list_resources_done(student_id: str, track_id: Optional[str] = None):
+    _need(student_id)
+    goal = onboarding_service.goals.get(student_id)
+    tid = track_id or (track_repo.track_id_for_goal(goal.goal_id) if goal else None)
+    return {
+        "student_id": student_id,
+        "track_id": tid,
+        "done_resource_ids": resource_done_service.get_done_ids(student_id, tid),
+    }
+
+
+@router.post("/students/{student_id}/resources/{resource_id}/done")
+def set_resource_done(student_id: str, resource_id: str, req: ResourceDoneRequest = ResourceDoneRequest()):
+    """Mark or unmark a track resource as done without creating skill evidence or affecting adaptation."""
+    _need(student_id)
+    res_obj = track_repo.resource(resource_id)
+    if not res_obj:
+        raise HTTPException(status_code=404, detail=f"Unknown track resource {resource_id}")
+    goal = onboarding_service.goals.get(student_id)
+    tid = (req.track_id or res_obj.get("track_id") or (track_repo.track_id_for_goal(goal.goal_id) if goal else "") or "").lower()
+    done_ids = resource_done_service.set_done(student_id, resource_id, tid, done=req.done)
+    action_label = "marked done" if req.done else "unmarked"
+    plan_res = plan_service.create_or_update_plan(
+        student_id,
+        trigger="resource_done" if req.done else "resource_undone",
+        reasons=[f"Resource {resource_id} {action_label} by student."],
+    )
+    return {
+        "student_id": student_id,
+        "resource_id": resource_id,
+        "track_id": tid,
+        "done": req.done,
+        "done_resource_ids": done_ids,
+        "plan_version": plan_res.get("version"),
     }
 
 
