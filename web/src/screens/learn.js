@@ -206,7 +206,7 @@ function trackSection(t, quizzes, videoTests = []) {
     const revWeak = r.revision_active && Array.isArray(r.weak_subtopics) && r.weak_subtopics.length
       ? `<div class="small" style="margin-top:4px;color:var(--color-warning);">Revise: ${esc(r.weak_subtopics.join(', '))}</div>`
       : '';
-    return `<div class="card res-card${doneScope(`res:${r.url || r.title}`)}"><div class="done-row"><strong class="done-title">${esc(r.title)}</strong>${doneBtn(`res:${r.url || r.title}`, r.title)}</div>
+    return `<div class="card res-card done-scope${isResDone ? ' is-done' : ''}"><div class="done-row"><strong class="done-title">${esc(r.title)}</strong>${isResDone ? badge('Done', 'success') : ''}</div>
       <div class="small muted">${esc(r.provider || 'provider not stated')}${r.topic ? ` · ${esc(r.topic)}` : ''} ${t.tier && r.tier ? badge(`Tier ${r.tier}`) : ''} ${movedBadge} ${r.revision_active ? badge('Revision', 'warning') : ''} ${r.on_hold ? badge('On hold', 'neutral') : ''}</div>
       ${revWeak}
       <div class="vt-res-links">${link(r.url, vt ? 'Watch video' : 'Open')}${r.resource_id && !r.on_hold ? ` <button type="button" class="btn btn-sm ${isResDone ? 'btn-success' : 'btn-outline'}" data-res-done="${esc(r.resource_id)}" data-done="${isResDone ? '1' : '0'}">${isResDone ? 'Done ✓' : 'Mark as done'}</button>` : ''}</div>${quizLink(r, quizzes)}${renderVideoTestAction(vt, r.resource_id)}${r.usage_guidance ? more(`<span class="small">${esc(plainText(r.usage_guidance))}</span>`, 'How to use it') : ''}</div>`;

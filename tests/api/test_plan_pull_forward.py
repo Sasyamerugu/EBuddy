@@ -163,10 +163,12 @@ def test_pull_forward_ignores_failed_tests_and_pending_offers_but_respects_activ
     wp_with_offer = client.get(f"/api/v2/students/{s1}/plan").json()["horizon"]["track"]["weekly_plan"]
     assert wp_with_offer["pull_forward"]["active"] is True
 
-    # Active relearn revision on s2 DOES block pull-forward
+    # Active relearn revision on s2 DOES block pull-forward (pick a step in next_week, outside this_week)
     client.post(f"/api/v2/students/{s2}/select", json={"goal_id": goal_id})
     client.post(f"/api/v2/students/{s2}/weekly-hours", json={"weekly_hours": 24})
-    att_rel = client.post(f"/api/v2/students/{s2}/videos/{vids[0]}/attempts", json={"force_new": True}).json()
+    wp2_init = client.get(f"/api/v2/students/{s2}/plan").json()["horizon"]["track"]["weekly_plan"]
+    rel_vid = wp2_init["next_week"][0]["resource_id"]
+    att_rel = client.post(f"/api/v2/students/{s2}/videos/{rel_vid}/attempts", json={"force_new": True}).json()
     sub_rel = client.post(
         f"/api/v2/students/{s2}/video-test-attempts/{att_rel['attempt_id']}/submit",
         json={"time_taken_seconds": 20, "answers_snapshot": {}},
@@ -189,6 +191,35 @@ def test_non_track_goal_has_no_weekly_pull_forward(pf_client):
     plan = client.get(f"/api/v2/students/{s1}/plan").json()
     assert plan["horizon"].get("track") is None
     assert plan["validation"]["passed"] is True
+
+
+def test_learn_done_resource_ids_match_pull_forward_and_survive_reload(pf_client, monkeypatch):
+    from app.services.resource_done_service import resource_done_service
+
+    monkeypatch.setenv("EBUDDY_DB_SYNC", "auto")
+    client, s1, _ = pf_client
+    client.post(f"/api/v2/students/{s1}/select", json={"goal_id": "GOAL_TRACK_SDE"})
+    wp0 = client.get(f"/api/v2/students/{s1}/plan").json()["horizon"]["track"]["weekly_plan"]
+    rid = wp0["this_week"][0]["resource_id"]
+
+    client.post(f"/api/v2/students/{s1}/resources/{rid}/done", json={"done": True, "track_id": "sde"})
+    learn_before = client.get(f"/api/v2/students/{s1}/learn").json()
+    wp_before = client.get(f"/api/v2/students/{s1}/plan").json()["horizon"]["track"]["weekly_plan"]
+    assert rid in learn_before["track"]["done_resource_ids"]
+    assert next(x for x in wp_before["this_week"] if x["resource_id"] == rid)["done"] is True
+
+    # Simulate reload by clearing in-memory cache
+    resource_done_service.reset()
+    learn_reload = client.get(f"/api/v2/students/{s1}/learn").json()
+    wp_reload = client.get(f"/api/v2/students/{s1}/plan").json()["horizon"]["track"]["weekly_plan"]
+    assert rid in learn_reload["track"]["done_resource_ids"]
+    assert next(x for x in wp_reload["this_week"] if x["resource_id"] == rid)["done"] is True
+
+    client.post(f"/api/v2/students/{s1}/resources/{rid}/done", json={"done": False, "track_id": "sde"})
+    learn_unmarked = client.get(f"/api/v2/students/{s1}/learn").json()
+    wp_unmarked = client.get(f"/api/v2/students/{s1}/plan").json()["horizon"]["track"]["weekly_plan"]
+    assert rid not in learn_unmarked["track"]["done_resource_ids"]
+    assert next(x for x in wp_unmarked["this_week"] if x["resource_id"] == rid)["done"] is False
 
 
 def test_migration_006_down_and_up_idempotent():
