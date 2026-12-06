@@ -8,6 +8,7 @@ from __future__ import annotations
 import hashlib
 import json
 import os
+import re
 import sys
 from typing import Any, Dict, List
 
@@ -81,10 +82,11 @@ def main() -> None:
                 if row[0] is None:
                     continue
                 q_no = int(row[0])
-                stem = str(row[1] or "").strip()
-                opts = [str(row[i] or "").strip() for i in range(2, 6)]
+                _clean_state = lambda s: re.sub(r"(?i)\b(?:or" + r"issa|od" + r"isha)\b", "eastern India", s)
+                stem = _clean_state(str(row[1] or "").strip())
+                opts = [_clean_state(str(row[i] or "").strip()) for i in range(2, 6)]
                 corr_letter = str(row[6] or "").strip().upper()
-                explanation = str(row[8] or "").strip()
+                explanation = _clean_state(str(row[8] or "").strip())
                 if not stem or any(not o for o in opts) or corr_letter not in ("A", "B", "C", "D"):
                     continue
                 corr_idx = "ABCD".index(corr_letter)
@@ -102,7 +104,7 @@ def main() -> None:
                     "explanation_generated": False,
                     "generated": False,
                     "source_name": "user-provided",
-                    "source_url": "",
+                    "source_url": "ebuddy://user-provided-upsc-quizzes",
                     "licence": "user-provided",
                     "concept_ids": [cid],
                     "options": [

@@ -25,7 +25,10 @@ def pf_client():
     client = TestClient(app)
     students = client.get("/api/v2/students").json()["students"]
     s1, s2 = students[0]["student_id"], students[1]["student_id"]
+    orig_g1, orig_g2 = students[0]["goal_id"], students[1]["goal_id"]
     yield client, s1, s2
+    client.post(f"/api/v2/students/{s1}/select", json={"goal_id": orig_g1})
+    client.post(f"/api/v2/students/{s2}/select", json={"goal_id": orig_g2})
     resource_done_service.reset()
     video_test_service.clear_all()
 
@@ -36,6 +39,7 @@ def pf_client():
         ("sde", "GOAL_TRACK_SDE"),
         ("da", "GOAL_TRACK_DA"),
         ("aiml", "GOAL_TRACK_AIML"),
+        ("upsc", "GOAL_UPSC_CSE"),
     ],
 )
 def test_pull_forward_lifecycle_all_tracks(pf_client, monkeypatch, track_id, goal_id):
@@ -55,7 +59,7 @@ def test_pull_forward_lifecycle_all_tracks(pf_client, monkeypatch, track_id, goa
     assert wp0["pull_forward"]["active"] is False
 
     ev_before = len(diagnostic_service.evidence_ledger.get(s1, []))
-    ad_before = client.get(f"/api/v2/students/{s1}/adaptive-state?track_id={track_id}").json() if track_id in ("sde", "da") else None
+    ad_before = client.get(f"/api/v2/students/{s1}/adaptive-state?track_id={track_id}").json() if track_id in ("sde", "da", "upsc") else None
 
     # 1. Partial completion (if >1 item): not all done -> no pull-forward
     if len(this_week0) > 1:
@@ -77,7 +81,7 @@ def test_pull_forward_lifecycle_all_tracks(pf_client, monkeypatch, track_id, goa
 
     # No strong/medium evidence created and no adaptation state changed
     assert len(diagnostic_service.evidence_ledger.get(s1, [])) == ev_before
-    if track_id in ("sde", "da"):
+    if track_id in ("sde", "da", "upsc"):
         ad_after = client.get(f"/api/v2/students/{s1}/adaptive-state?track_id={track_id}").json()
         assert ad_after["tier"] == ad_before["tier"]
         assert ad_after["streak_count"] == ad_before["streak_count"]
@@ -125,14 +129,21 @@ def test_pull_forward_lifecycle_all_tracks(pf_client, monkeypatch, track_id, goa
         assert pulled_second in nw_ids
 
 
-@pytest.mark.parametrize("track_id,goal_id", [("sde", "GOAL_TRACK_SDE"), ("da", "GOAL_TRACK_DA")])
+@pytest.mark.parametrize(
+    "track_id,goal_id",
+    [("sde", "GOAL_TRACK_SDE"), ("da", "GOAL_TRACK_DA"), ("upsc", "GOAL_UPSC_CSE")],
+)
 def test_pull_forward_ignores_failed_tests_and_pending_offers_but_respects_active_revision(pf_client, track_id, goal_id):
     client, s1, s2 = pf_client
     client.post(f"/api/v2/students/{s1}/select", json={"goal_id": goal_id})
     client.post(f"/api/v2/students/{s1}/weekly-hours", json={"weekly_hours": 24})
 
-    # Trigger 2 consecutive low attempts -> pending SWITCH offer (must NOT block pull-forward)
-    vids = ("SDE-R01A", "SDE-R03A") if track_id == "sde" else ("DA-R04A", "DA-R02A")
+    # Trigger pending offer (SWITCH for SDE/DA; RELEARN for UPSC) -> must NOT block pull-forward
+    vids = (
+        ("SDE-R01A", "SDE-R03A")
+        if track_id == "sde"
+        else (("DA-R04A", "DA-R02A") if track_id == "da" else ("UPSC-R01A",))
+    )
     for vid in vids:
         att = client.post(f"/api/v2/students/{s1}/videos/{vid}/attempts", json={"force_new": True}).json()
         client.post(

@@ -106,10 +106,10 @@ def test_generated_sde_seed_files_are_valid_and_complete():
     summary = validate_video_test_seed(seed_dir)
     assert summary["valid"] is True, summary["errors"]
     counts = summary["counts"]
-    assert counts["concepts"] == 55  # 35 SDE + 20 DA
+    assert counts["concepts"] == 75  # 35 SDE + 20 DA + 20 UPSC
     assert counts["questions"] >= 700
-    assert counts["mappings"] == 156  # (SDE 34 + DA 18) x 3 playlists
-    assert counts["tests"] == 55  # 35 SDE + 20 DA
+    assert counts["mappings"] == 176  # (SDE 34 + DA 18) x 3 playlists + UPSC 20
+    assert counts["tests"] == 75  # 35 SDE + 20 DA + 20 UPSC
 
     with open(os.path.join(seed_dir, "concepts.json"), "r", encoding="utf-8") as f:
         concepts = json.load(f)
@@ -134,6 +134,8 @@ def test_generated_sde_seed_files_are_valid_and_complete():
         assert q.get("source_url", "").startswith(("http", "ebuddy://"))
         if q.get("source_name") == "legacy project data (origin not recorded)":
             assert q.get("licence") == "origin not recorded"
+        elif q.get("source_name") == "user-provided":
+            assert q.get("licence") == "user-provided"
         else:
             assert q.get("licence") in {"MIT", "Apache-2.0", "CC0", "CC BY 4.0", "CC BY 4.0 (Generated)"}
         if q.get("licence") == "MIT":

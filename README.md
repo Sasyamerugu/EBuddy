@@ -784,6 +784,12 @@ python scripts/map_videos_to_concepts.py --min-pool 12 --target-pool 20 --draw-c
   - **RELEARN:** Overall score strictly below `RELEARN_BELOW` (`30%`) -> marks that step for `Revision` with weak sub-topics and places later steps `On hold` until re-attempt or `Done revising, continue` / `Move ahead`.
 - Central thresholds configured in `app/config.py`: `RELEARN_BELOW=30`, `SWITCH_BELOW=50`, `STREAK_LEN=2`, `RETURN_AT_OR_ABOVE=60`, `MIN_TYPE_QUESTIONS=3`.
 
+### UPSC Track (`GOAL_UPSC_CSE`, Tier A & RELEARN-Only)
+- **Source files & rebuild (A playlist only):** Built deterministically from `data/source/upsc/upsc_roadmap_playlists.xlsx` (20 steps, using only `Tier == 'A'`) and `data/source/upsc/upsc_quizzes.xlsx` (20 topic sheets × 10 MCQs = 200 `unknown`-type items, `source="user-provided"`). Rebuild with:
+  - `python scripts/build_upsc_csvs.py` (writes `upsc/output/curriculum/*.csv`)
+  - `python scripts/build_upsc_quizzes.py` (merges `STEST_UPSC_01..20` into `data/seed/video_tests/`)
+- **RELEARN-only adaptation & config:** Per-track offer kinds live in `app/config.py` (`ENABLED_OFFER_KINDS_BY_TRACK["upsc"] = frozenset({"relearn"})`, using `RELEARN_BELOW = 30`). `SWITCH` and `RETURN` are disabled for UPSC (single standard A playlist, no tier labels or type-score KPIs shown). Migration `007` (`migrations/007_upsc_track_support_{up,down}.sql`) extends `track_id` constraints to include `'upsc'`.
+
 - Run the feature unit & API test suite:
 
 ```bash
