@@ -50,7 +50,7 @@ flowchart TD
     end
 
     subgraph LLMGateway ["LiteLLM Gateway (Air-Gapped, Temp 0.0)"]
-        LiteLLM["LiteLLM Wrapper (openai/gpt-4o-mini default)"]
+        LiteLLM["LiteLLM Wrapper (openai/gpt-5.4-mini default)"]
         IDVal["Entity ID Validator (2 Retries + Fallback)"]
     end
 

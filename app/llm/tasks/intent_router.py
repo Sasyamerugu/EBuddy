@@ -4,7 +4,7 @@ from app.contracts.chat import Intent, ContextCard
 from app.llm.client import llm_client
 from app.llm import guardrails
 
-_COURSE_CODE = re.compile(r"\b[A-Z]{2}\d[A-Z]\d{3}\b")
+_COURSE_CODE = re.compile(r"\b[A-Z]{2}\d[A-Z]\d{3}(?:_[A-Z]+)?\b", re.I)
 
 
 class IntentRouter:
@@ -23,12 +23,18 @@ class IntentRouter:
             return Intent.OFF_TOPIC
         if any(k in m for k in ("switch to", "change my goal", "change goal", "switch my goal", "switch goal", "pivot to", "want to become", "move to the")):
             return Intent.GOAL_CHANGE
-        if any(k in m for k in ("diagnostic", "take a quiz", "test me", "quiz me", "assess me")):
+        if (
+            any(k in m for k in ("take a diagnostic", "start diagnostic", "start a diagnostic", "open diagnostic", "diagnostic quiz", "diagnostic test", "take a quiz", "start a quiz", "test me", "quiz me", "assess me"))
+            or m.strip() == "diagnostic"
+        ):
             return Intent.DIAGNOSTIC_REQUEST
-        if any(k in m for k in ("my progress", "how am i doing", "mastery", "am i ready", "readiness")):
+        if any(k in m for k in ("my progress", "how am i doing", "my mastery", "mastery status", "am i ready", "readiness")):
             return Intent.PROGRESS_CHECK
         if _COURSE_CODE.search(user_message or "") or any(k in m for k in (
-                "roadmap", "my plan", "why is", "why was", "why did", "elective", "credit", "semester", "backlog", "schedule", "what changed")):
+                "roadmap", "semester plan", "my plan", "study plan", "why is", "why was", "why did", "elective",
+                "credit cap", "credit limit", "probation cap",
+                "what changed", "plan change", "plan diff", "version history", "latest changes",
+                "weakest skill", "weak skill", "what i know", "what do i know", "my skills")):
             return Intent.PLAN_QUERY
         if any(k in m for k in ("what is", "explain", "how does", "difference between", "define", "derive")):
             return Intent.DOMAIN_CONCEPT
@@ -46,13 +52,12 @@ class IntentRouter:
         )
         res = llm_client.generate(prompt, schema={"type": "object", "properties": {"intent": {"type": "string"}}}, purpose="intent_router",
                                   student_id=card.student_id)
-        raw_intent = str(res.get("intent", "plan_query")).lower()
-        # Off-topic is decided by the deterministic screen above. When the label comes from the offline fallback
-        # (no model, timeout, bad JSON), "off_topic" only means "no keyword matched", so the message is answered
-        # from the plan instead of being refused.
-        if raw_intent == "off_topic" and (res.get("_meta") or {}).get("fallback_used"):
+        raw_intent = str(res.get("intent", "clarification")).lower()
+        # Off-topic is decided strictly by the deterministic guardrails screen above; never refuse an allowed
+        # student question because the router guessed off_topic.
+        if raw_intent == "off_topic":
             return Intent.DOMAIN_CONCEPT
         for member in Intent:
             if member.value == raw_intent:
                 return member
-        return Intent.PLAN_QUERY
+        return Intent.CLARIFICATION

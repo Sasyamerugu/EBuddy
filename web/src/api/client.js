@@ -189,6 +189,7 @@ class ApiClient {
 
   // Chat
   chat(id, message) { return this._send('POST', '/api/chat', { student_id: id, message }); }
+  chatHistory(id, limit = 100) { return this._get(`/api/chat/${encodeURIComponent(id)}/history?limit=${limit}`); }
 
   // Adaptation simulator
   compareQuiz(id, body = {}) { return this._send('POST', `/api/sim/${encodeURIComponent(id)}/compare/quiz`, body); }

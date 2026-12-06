@@ -67,7 +67,8 @@ export const plainText = (t) => String(t || '')
   .replace(/\s*\(link_verified=(?:true|false)\)/g, '')
   .replace(/\bfrom future_options\b/g, 'in later semesters')
   .replace(/\bfuture_options\b/g, 'later semesters')
-  .replace(/\[WARNING: ([a-z_]+)\]\s*/g, (m, w) => `Note (${WARN_WORDS[w] || w.replace(/_/g, ' ')}): `)
+  .replace(/\[WARNING: ([a-z_]+)\]\s*:?\s*/g, (m, w) => `Note (${WARN_WORDS[w] || w.replace(/_/g, ' ')}): `)
+  .replace(/Note \(([^)]+)\):\s*:/g, 'Note ($1):')
   .replace(/(?<![\w/.=?&#:-])(?=[A-Za-z0-9_]*[a-z])[A-Za-z][A-Za-z0-9]*(?:_[A-Za-z0-9]+){2,}\b(?![/.]\w)/g, (m) => m.replace(/_/g, ' '))
   .replace(/\bBTECH_(EE|MM)\b/g, (id) => PROG_NAMES[id])
   .replace(/\bslot (?:SLOT_SEM\d+_|MM_)?(ELECTIVE|LATERAL|BREADTH)_?\d*\b/gi, (m, k) => `${{ elective: 'an elective', lateral: 'a lateral', breadth: 'a breadth' }[k.toLowerCase()]} slot`)
@@ -105,6 +106,59 @@ export const needStudent = (container) => {
 export const link = (url, label) => url ? `<a href="${esc(url)}" target="_blank" rel="noopener noreferrer">${esc(label)} ↗</a>` : `<span class="text-muted">${esc(label)} (no link in knowledge base)</span>`;
 export const errorBox = (err) => `<div class="alert alert-error"><p>${esc(err.message || err)}</p></div>`;
 export const md = (text) => esc(text).replace(/\*\*(.+?)\*\*/g, '<strong>$1</strong>').replace(/\n/g, '<br/>');
+
+function inlineMarkdown(rawLine) {
+  let s = esc(rawLine);
+  s = s.replace(/`([^`\n]+?)`/g, '<code>$1</code>');
+  s = s.replace(/\*\*([^\n]+?)\*\*/g, '<strong>$1</strong>');
+  s = s.replace(/(^|[\s(>])\*([^*\n]+?)\*(?=[\s.,;:!?)]|$)/g, '$1<em>$2</em>');
+  return s;
+}
+
+/**
+ * XSS-safe Markdown renderer for chat bubbles: escapes HTML first, then renders
+ * headings, bullet/numbered lists, paragraphs, line breaks, **bold**, *italic*, and `code`.
+ */
+export function renderMarkdown(text) {
+  const lines = String(text ?? '').replace(/\r\n?/g, '\n').split('\n');
+  const out = [];
+  let i = 0;
+  while (i < lines.length) {
+    const line = lines[i];
+    if (!line.trim()) { i += 1; continue; }
+    if (/^\s*[-*•]\s+/.test(line)) {
+      const items = [];
+      while (i < lines.length && /^\s*[-*•]\s+/.test(lines[i])) {
+        items.push(`<li>${inlineMarkdown(lines[i].replace(/^\s*[-*•]\s+/, ''))}</li>`);
+        i += 1;
+      }
+      out.push(`<ul>${items.join('')}</ul>`);
+      continue;
+    }
+    if (/^\s*\d+\.\s+/.test(line)) {
+      const items = [];
+      while (i < lines.length && /^\s*\d+\.\s+/.test(lines[i])) {
+        items.push(`<li>${inlineMarkdown(lines[i].replace(/^\s*\d+\.\s+/, ''))}</li>`);
+        i += 1;
+      }
+      out.push(`<ol>${items.join('')}</ol>`);
+      continue;
+    }
+    const para = [];
+    while (
+      i < lines.length &&
+      lines[i].trim() &&
+      !/^\s*[-*•]\s+/.test(lines[i]) &&
+      !/^\s*\d+\.\s+/.test(lines[i])
+    ) {
+      const cur = lines[i].replace(/^#{1,3}\s+/, '');
+      para.push(inlineMarkdown(cur));
+      i += 1;
+    }
+    out.push(`<p>${para.join('<br/>')}</p>`);
+  }
+  return out.join('') || '<p></p>';
+}
 // Notes from the official sources (course_note.csv). The duplicate-code warning is shown on the visible line;
 // codeWarning() returns just that warning, courseNotes() renders every note for a course's details.
 export const codeWarning = (notes) => (notes || []).filter((n) => n.type === 'code_conflict')

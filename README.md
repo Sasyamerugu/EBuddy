@@ -162,9 +162,10 @@ All settings come from environment variables; see [`.env.example`](.env.example)
 
 | Variable | Default | Purpose |
 |---|---|---|
-| `LLM_MODEL` | `openai/gpt-5-mini` | Model string for LiteLLM (default in `.env.example` and `docker-compose.yml`); `fake` means offline deterministic mode. With no `LLM_API_KEY` the app runs offline |
+| `LLM_MODEL` | `openai/gpt-5.4-mini` | Model string for LiteLLM (default in `.env.example` and `docker-compose.yml`); `fake` means offline deterministic mode. With no `LLM_API_KEY` the app runs offline |
 | `LLM_API_KEY` | empty | Provider key |
 | `LLM_API_BASE` | empty | Optional custom endpoint |
+| `LLM_REASONING_EFFORT` | `none` | Reasoning effort for GPT-5 / reasoning models (`none`, `low`, `medium`, `high`); omit when empty |
 | `EMBEDDING_MODEL`, `EMBEDDING_DIMENSIONS` | `openai/text-embedding-3-small`, 768 | Embedding model for LiteLLM and its vector size |
 | `LLM_TIMEOUT_SECONDS`, `LLM_MAX_RETRIES` | 12, 2 | Per-call timeout and retries before the deterministic fallback |
 | `LLM_BREAKER_THRESHOLD`, `LLM_BREAKER_COOLDOWN_SECONDS` | 3, 60 | Circuit breaker |
@@ -193,7 +194,7 @@ Behaviour API clients should know:
 |---|---|
 | `data/raw/` | Source material: EE and MME curricula, playlists, research projects, library publications, higher-studies, UPSC and startup tables |
 | `data/seed/kb/` | Knowledge base seeds: 136 courses, 65 prerequisite edges, 319 resources, 60 exercises (plus 42 CAT items mapped from `data/seed/mba/` at seed time), 66 skills, 17 goals, 2,312 relevance tags, 46 logged data issues |
-| `data/seed/embeddings/kb_embeddings.jsonl` | Precomputed embeddings for every course, skill and learning resource (521 items), built by `scripts/build_embeddings.py` through LiteLLM with `EMBEDDING_MODEL` (default `openai/text-embedding-3-small`, 768 dimensions). **Not shipped yet:** it needs an OpenAI key; until it exists, search and course tagging use keyword overlap (Admin shows which) |
+| `data/seed/embeddings/kb_embeddings.jsonl` | Precomputed embeddings for every course, skill and learning resource (521/521 items embedded via `openai/text-embedding-3-small`, 768 dims), built by `scripts/build_embeddings.py` through LiteLLM (`EMBEDDING_MODEL`). **Shipped:** semantic search and course tagging use these precomputed 768-d vectors (Admin shows status) |
 | `data/seed/student/` | 75 synthetic profiles: transcript with grades, goals, declared interests, evidence with reliability tier, constraints |
 | `data/seed/personas/<id>/students.csv` | Per-persona rosters used by the conformance tests |
 | `data/seed/core_to_core`, `mba`, `core_to_mba`, `core_to_mtech` | Feature-module seeds from earlier work |
@@ -286,7 +287,7 @@ Run the suite inside the Docker image (it uses `ebuddy_test` on the compose data
 docker exec ebuddy_app python -m pytest tests -q
 ```
 
-Admin-console and embedding tests (`tests/api/test_admin_*.py`, `tests/unit/test_embeddings.py`) pass inside the Docker image. Last results: 491 tests passed (765 subtests) locally on 3 Dec 2026 (356 also passed inside the Docker image at an earlier commit); `scripts/ci.sh` passed at an earlier commit; 75/75 profiles passed all 16 checks (`docs/evaluation/verify_75_profiles_report.md`); `scripts/check_data.py` reports 56 logged issues, 3 of them acknowledged high-severity (the ML4L001-ML4L003 code clash, the EE3L002 orphan module, the removed MBA reviewer attributions).
+Admin-console and embedding tests (`tests/api/test_admin_*.py`, `tests/unit/test_embeddings.py`) pass inside the Docker image. Last results (6 Dec 2026): 732 passed, 1 skipped (765 subtests) inside Docker (`ebuddy_app`) and 12 passed on host, with live end-to-end verification completed on `openai/gpt-5.4-mini` (`LLM_REASONING_EFFORT=none`) and `openai/text-embedding-3-small` (768 dims); `scripts/ci.sh` passed at an earlier commit; 75/75 profiles passed all 16 checks (`docs/evaluation/verify_75_profiles_report.md`); `scripts/check_data.py` reports 56 logged issues, 3 of them acknowledged high-severity (the ML4L001-ML4L003 code clash, the EE3L002 orphan module, the removed MBA reviewer attributions).
 
 ---
 
@@ -341,7 +342,7 @@ flowchart TD
 #### A. Non-Negotiable Rules & Hard Constraints
 - **Zero Rigid Timetables:** The buddy **NEVER** generates day-by-day or hour-by-hour timetables. It outputs weekly focus goals, an hours budget, suggested activities, and study approaches. The student decides when to execute.
 - **Never Contact on Student's Behalf:** Draft emails, CV bullets, and interview questions are generated for the student to review, personalize, and send themselves. The buddy never communicates with faculty.
-- **Air-Gapped LiteLLM Gateway:** All LLM completions and embeddings route through LiteLLM reading `LLM_MODEL`, `LLM_API_KEY`, `LLM_API_BASE`, and `EMBEDDING_MODEL` from environment variables. Local cost map is locked (`True`) and telemetry is disabled (`False`). Default model: `openai/gpt-5-mini` (GPT 5.x, as the evaluation uses) with `openai/text-embedding-3-small` at 768 dimensions.
+- **Air-Gapped LiteLLM Gateway:** All LLM completions and embeddings route through LiteLLM reading `LLM_MODEL`, `LLM_API_KEY`, `LLM_API_BASE`, and `EMBEDDING_MODEL` from environment variables. Local cost map is locked (`True`) and telemetry is disabled (`False`). Default model: `openai/gpt-5.4-mini` (GPT 5.x, as the evaluation uses) with `openai/text-embedding-3-small` at 768 dimensions.
 - **Zero Hallucination Grounding:** Every claim about a professor or paper is strictly grounded in rows stored in `data/seed/core_to_core/`. Unknown fields are rendered as `"not available"`.
 - **Data Ethics & Open Access Compliance:** Full text chunks are provided only for open-access publications (`open_access = True`). Non-open-access publications strictly display public metadata, abstracts, and DOI links.
 - **Data Quality & No SAMPLE- Mix:** The 44 faculty and 120 publications were taken from the Institute institutional pages in earlier work. Their `verified` flags were set then and have not been re-checked (see the note at the top of this section), so treat them as sourced but unconfirmed. Mixing `SAMPLE-` rows with these rows is not allowed.
@@ -349,7 +350,7 @@ flowchart TD
 
 #### B. LLM vs. Deterministic Split
 
-| Component | Deterministic Core (Python / SQL) | LiteLLM Model (`gpt-5-mini` @ Temp 0.0) |
+| Component | Deterministic Core (Python / SQL) | LiteLLM Model (`gpt-5.4-mini` @ Temp 0.0) |
 |---|---|---|
 | **Free-Hours Budget** | Computes contact hours $\sum(L+T+P)$ and calendar factor adjustments. | Writes weekly study advice grounded in retrieved courses. |
 | **Prerequisites & Rules** | Validates course eligibility, credit caps, and DAG sequencing. | Explains reason for prerequisite gating in human language. |
@@ -406,7 +407,7 @@ The **Core to MBA** feature guides core engineering students (**B.Tech EE & B.Te
 
 #### C. Deterministic Split & Tested Models
 - **Deterministic Split:** All hours budgets, IRT skill estimations, rubric benchmarks, percentile bands, shortlist tiers, clashes, and version diffs are computed by 100% deterministic Python/SQL engines.
-- **Models:** default `openai/gpt-5-mini` and `openai/text-embedding-3-small` (768 dimensions), set in `.env.example`; any LiteLLM model (`azure/...`, `gemini/...`, local `ollama/...`) works through `LLM_MODEL`. Earlier development runs used `gemini/gemini-3.5-flash-lite`; a full live run on GPT 5.x is still to be recorded.
+- **Models:** default `openai/gpt-5.4-mini` (`LLM_REASONING_EFFORT=none`) and `openai/text-embedding-3-small` (768 dims), set in `.env.example`; any LiteLLM model (`azure/...`, `gemini/...`, local `ollama/...`) works through `LLM_MODEL`. Live end-to-end verification completed on `openai/gpt-5.4-mini` (`LLM_REASONING_EFFORT=none`) and `openai/text-embedding-3-small` (768 dims) (earlier development runs used `gemini/gemini-3.5-flash-lite`).
 
 #### D. Verification & Scorecard
 - **Comprehensive Test Suite:** `tests/test_core_to_mba.py` (15/15 tests passing).
@@ -442,13 +443,13 @@ flowchart TD
 - **Zero Rigid Timetables:** The buddy **NEVER** outputs hourly schedules or calendar slot bookings. It computes weekly focus goals, recommended activities, and an hours budget scaled by academic calendar phases. The student retains autonomous execution control.
 - **Strictly Grounded Deterministic Core:** All decisions regarding GATE exam year eligibility, paper combinations, syllabus topic priority ($Priority = Weightage \times (1 - Mastery) \times PrerequisiteFactor$), template phase durations, score band estimation, Reach/Target/Safe tiering, and application deadlines are executed in deterministic Python and SQL. LiteLLM is utilized solely for conversational delivery, side-question synthesis, and non-ghostwriting feedback.
 - **Air-Gapped Operation & Zero Outbound Calls:** Zero runtime scraping, zero Google Scholar / GATE portal HTTP calls, and zero external web fonts/scripts. All syllabus topics, exam dates, cut-offs, and PYQ items are loaded from local CSV seed files.
-- **Air-Gapped LiteLLM Gateway:** Configured via `LLM_MODEL`, `LLM_API_KEY`, `LLM_API_BASE` (optional), and `EMBEDDING_MODEL`. Default model `openai/gpt-5-mini` (embeddings `openai/text-embedding-3-small`, 768 dimensions) with `LITELLM_LOCAL_MODEL_COST_MAP=True` and `LITELLM_TELEMETRY=False`.
+- **Air-Gapped LiteLLM Gateway:** Configured via `LLM_MODEL`, `LLM_API_KEY`, `LLM_API_BASE` (optional), and `EMBEDDING_MODEL`. Default model `openai/gpt-5.4-mini` (embeddings `openai/text-embedding-3-small`, 768 dimensions) with `LITELLM_LOCAL_MODEL_COST_MAP=True` and `LITELLM_TELEMETRY=False`.
 - **Data Integrity & Traceability Protocol:** Every fact row stored in `data/seed/core_to_mtech/` carries `source_url, source_type, retrieved_on, cycle, verified, verified_by`. Any row marked `verified=TRUE` without a human verifier name and official source is rejected at startup. Currently, all generated seed rows are explicitly flagged with `verified=FALSE` and prefixed `SAMPLE-`.
 - **CGPA Protection Priority:** When academic stress rises (midsem/endsem exam weeks with calendar factors 0.4 / 0.2, or active backlogs > 0), the buddy curtails pure GATE preparation and reallocates study hours to semester courses, emphasizing "double-benefit" subjects that serve both semester grades and GATE syllabus coverage.
 
 #### B. LLM vs. Deterministic Split
 
-| Component | Deterministic Core (Python / SQL) | LiteLLM Model (`gpt-5-mini` @ Temp 0.0) |
+| Component | Deterministic Core (Python / SQL) | LiteLLM Model (`gpt-5.4-mini` @ Temp 0.0) |
 |---|---|---|
 | **GATE Eligibility & Cycle** | Resolves target cycle (2027 for 3rd year, 2026 for 4th year, `eligible_later` for 2nd year) and validates allowed 2-paper combinations (EE+IN, MT+XE). | Conversational explanation of eligibility rules with source citations. |
 | **Adaptive Diagnostic** | IRT item selection, topic mastery updating ($P(\text{known} \mid \text{score})$), and mapped course grade skipping ($\ge 8.5 \implies$ skip). | Delivers problem statements and structured explanations. |
@@ -517,7 +518,7 @@ Recommends electives for the current semester. Everything that decides is rule-b
 - `GET /api/v2/students/{id}/recommendations?query=...` fills the request from the selected student's profile (branch, semester, CGPA, goal, transcript, backlogs, avoided courses). This is what the **Choose electives** screen uses.
 - `POST /recommend` takes the same fields directly (see `app/recommender/api.py`).
 - Data notes: MME slot IDs carry no semester, so `MME_SLOT_SEMESTER_MAP` in `app/recommender/kb.py` assigns one (to verify against the MME curriculum PDF); 10 wrong course-to-skill links were corrected and 33 missing ones added (`data/seed/kb/data_issue.csv`, `docs/course_skill_corrections.md`). Status and sanity rankings: `docs/RECOMMENDER_STATUS.md`.
-- The explanations were first tuned with `gemini/gemini-3.5-flash-lite`; the project default is now `openai/gpt-5-mini` (set through `LLM_MODEL` / `LLM_API_KEY` in `.env`). With no key the app runs offline with deterministic explanations.
+- The explanations were first tuned with `gemini/gemini-3.5-flash-lite`; the project default is now `openai/gpt-5.4-mini` (set through `LLM_MODEL` / `LLM_API_KEY` in `.env`). With no key the app runs offline with deterministic explanations.
 - Tests: `tests/test_recommender.py` (24) and `tests/api/test_recommendations_endpoint.py`.
 
 ---
@@ -683,9 +684,10 @@ pip install -r requirements.txt
 ```ini
 # LLM Model Configuration
 # Default model (GPT 5.x family, as used in evaluation)
-LLM_MODEL=openai/gpt-5-mini
+LLM_MODEL=openai/gpt-5.4-mini
 LLM_API_KEY=your_api_key_here
 LLM_API_BASE=
+LLM_REASONING_EFFORT=none
 EMBEDDING_MODEL=openai/text-embedding-3-small
 EMBEDDING_DIMENSIONS=768
 
@@ -740,16 +742,16 @@ python scripts/migrate_video_tests.py --up
 python scripts/seed_video_tests.py --validate-only
 ```
 
-### Question Sourcing, DA Quiz Bank Build, Haiku Guard, Cache & Publish Gate
+### Question Sourcing, DA Quiz Bank Build, Strict LLM Guard, Cache & Publish Gate
 - **Sources & licences (`758` active MCQs across SDE + DA, see [`data/seed/video_tests/NOTICE.md`](data/seed/video_tests/NOTICE.md); zero `CC BY-NC` / `CC BY-SA` items):**
   - Open-repo SDE/shared items (`322` items, `MIT` / `MIT` metadata): `OpenDSA (Virginia Tech)` (`99`), `tuandunghcmut/coding-mcq-reasoning` (`218`, upstream CodeMMLU provenance noted in `NOTICE.md`), `anu1436/Python_MCQ_Quiz` (`5`).
   - Verified generated concept/sub-topic gap items (`EBuddy Concept Assessment Bank`, `408` `CC BY 4.0 (Generated)`: `195` SDE + `213` DA).
   - Imported legacy DA items (`28` `MCQ_DA_L_*` items from `da/archive/legacy_roadmap/data/Data_Analyst_Questions.xlsx`, blind-verified via `dual_llm_consensus`): stored with `source_name="legacy project data (origin not recorded)"` and `licence="origin not recorded"` because the archived workbook does not record an author or licence.
 - **Verification methods recorded per question:** SQL items are verified via SQLite execution + blind consensus (`sql_sqlite_exec+dual_llm_consensus`), Python/NumPy/Pandas code-trace items via isolated Python execution + blind consensus (`python_exec+dual_llm_consensus`), and conceptual / BI-tool items (Excel, Power Query, Power BI, DAX, Tableau, statistics, storytelling, metrics, career overview) via second-pass independent blind-solver consensus (`dual_llm_consensus`).
-- **Configurable Claude Haiku script guard (`MCQ_ALLOW_NON_HAIKU`):** By default (`MCQ_ALLOW_NON_HAIKU=false`), all uncached LLM calls made by curation scripts (`scripts/mcq_llm_pipeline.py`, `scripts/fill_step_pools.py`, `scripts/build_da_step_pools.py`, `scripts/scrape_sde_mcqs.py`) must use Claude Haiku (`MCQ_LLM_MODEL=anthropic/claude-haiku-4-5-20251001`) with a valid `ANTHROPIC_API_KEY` (or `MCQ_LLM_API_KEY`), failing immediately with `RuntimeError` if another model or non-Anthropic key is configured. Setting `MCQ_ALLOW_NON_HAIKU=true` permits the scripts to use the configured `LLM_MODEL` / `LLM_API_KEY` (still rejecting `fake` or missing credentials).
-- **LLM cache behaviour (`.cache/mcq_llm/`):** Cache writes use model-agnostic SHA-256 keys (`namespace:payload`). Cache reads check the model-agnostic hash first and fall back read-only to legacy `gemini/gemini-3.5-flash-lite` / Gemini-keyed hashes so previously verified entries remain reusable without triggering mass re-verification across model changes (delete legacy cache entries explicitly if fresh Haiku re-verification is desired).
+- **Strict script LLM guard:** All uncached LLM calls made by curation scripts (`scripts/mcq_llm_pipeline.py`, `scripts/fill_step_pools.py`, `scripts/build_da_step_pools.py`, `scripts/scrape_sde_mcqs.py`) use the same `LLM_MODEL` / `LLM_API_KEY` / `LLM_API_BASE` configuration as the app and fail loudly with `RuntimeError` if `LLM_MODEL` is `fake`/empty or credentials are missing (never falling back silently to `FakeLLM`).
+- **LLM cache behaviour (`.cache/mcq_llm/`):** Cache writes use model-agnostic SHA-256 keys (`namespace:payload`). Cache reads check the model-agnostic hash first and fall back read-only to legacy cache hashes so previously verified entries remain reusable without triggering mass re-verification across model changes.
 - **Updating SDE or DA from the Excel workbooks:**
-  - For **DA**, edit `data/source/Data_Analyst_Roadmap_with_Playlists.xlsx`, then regenerate the DA curriculum CSVs (`python da/scripts/build_da_csvs.py`; legacy pre-rebuild assets remain archived in `da/archive/legacy_roadmap/`) and rebuild the DA step pools (`MCQ_ALLOW_NON_HAIKU=true python scripts/build_da_step_pools.py --target-per-step 16 --min-per-subtopic 2` — reuses verified matching SDE SQL/Python/Git items, blind-verifies legacy DA MCQs, fills remaining sub-topic gaps, syncs `da/output/quiz/01_question_bank.csv`, and regenerates reports).
+  - For **DA**, edit `data/source/Data_Analyst_Roadmap_with_Playlists.xlsx`, then regenerate the DA curriculum CSVs (`python da/scripts/build_da_csvs.py`; legacy pre-rebuild assets remain archived in `da/archive/legacy_roadmap/`) and rebuild the DA step pools (`python scripts/build_da_step_pools.py --target-per-step 16 --min-per-subtopic 2` — reuses verified matching SDE SQL/Python/Git items, blind-verifies legacy DA MCQs, fills remaining sub-topic gaps, syncs `da/output/quiz/01_question_bank.csv`, and regenerates reports).
   - For **SDE**, edit `data/source/SDE_Prep_Roadmap_with_Playlists.xlsx` (or `data/seed/video_tests/video_concept_overrides.json`), then run:
 
 ```bash

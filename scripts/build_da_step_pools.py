@@ -473,7 +473,7 @@ def main() -> int:
     parser.add_argument("--steps", default="", help="Optional comma-separated DA steps (default 1..18).")
     args = parser.parse_args()
 
-    llm_client.script_haiku_config()
+    llm_client.script_llm_config()
     upsert_da_concepts()
 
     with open(QUESTIONS_PATH, "r", encoding="utf-8-sig") as f:

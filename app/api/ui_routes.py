@@ -341,6 +341,61 @@ def submit_diagnostic_answer_ui(student_id: str, req: DiagnosticAnswerRequest):
 # -----------------------------------------------------------------------------
 # 5. Tutor Chat Endpoint (Page 5)
 # -----------------------------------------------------------------------------
+def _deterministic_chat_fallback(student_id: str, message: str) -> Dict[str, Any]:
+    """Grounded deterministic fallback if an unexpected runtime error occurs during chat_turn."""
+    from app.contracts.chat import ContextCard
+    from app.agents.conversation import conversation
+    student = onboarding_service.students.get(student_id)
+    goal = onboarding_service.goals.get(student_id)
+    plan = plan_service.get_plan(student_id)
+    states = diagnostic_service.skill_states.get(student_id, [])
+    card = ContextCard(
+        student_id=student_id,
+        programme_id=student.programme_id if student else "BTECH_EE",
+        current_semester=student.current_semester if student else 1,
+        cgpa=student.cgpa if student else None,
+        goal_id=goal.goal_id if goal else "GOAL_EE_CORE_POWER",
+        goal_name=goal.name if goal else "Core Engineering Track",
+        skill_gaps=[{"skill_id": s.skill_id, "estimated_level": s.estimated_level} for s in states],
+        current_plan_items=[it.model_dump() for it in plan.items] if plan else [],
+        verified_facts=[],
+        unverified_advisories=[],
+    )
+    msg_l = (message or "").lower()
+    if any(k in msg_l for k in ("what changed", "plan change", "plan diff", "version history")):
+        text = conversation.plan_diff_answer(student_id, card)
+    elif any(k in msg_l for k in ("credit cap", "credit limit", "probation cap", "how many credits")):
+        text = conversation.credit_cap_answer(student_id, card)
+    elif any(k in msg_l for k in ("cgpa", "gpa", "probation", "academic standing")):
+        text = conversation.cgpa_standing_answer(student_id, card)
+    elif any(k in msg_l for k in ("backlog", "backlogs")):
+        text = conversation.backlogs_answer(student_id, card)
+    elif any(k in msg_l for k in ("completed course", "transcript")):
+        text = conversation.completed_courses_answer(student_id, card)
+    elif any(k in msg_l for k in ("weakest skill", "what i know", "what do i know", "my skills")):
+        text = conversation.skills_summary_answer(student_id, card)
+    else:
+        text = conversation.progress_summary_answer(student_id, card)
+    return {
+        "inferred_intent": "plan_query",
+        "response": text,
+        "proposal": None,
+        "llm_used": False,
+    }
+
+
+@router.get("/chat/{student_id}/history")
+def get_chat_history(student_id: str, limit: int = Query(100, ge=1, le=200)):
+    """Returns persisted conversation messages for the student across browser refreshes."""
+    onboarding_service.ensure_student_onboarded(student_id)
+    messages = roadmap_orchestrator.get_chat_history(student_id, limit=limit)
+    return {
+        "student_id": student_id,
+        "count": len(messages),
+        "messages": messages,
+    }
+
+
 @router.post("/chat")
 def handle_chat_message(req: ChatQueryRequest):
     """
@@ -358,13 +413,9 @@ def handle_chat_message(req: ChatQueryRequest):
 
     try:
         chat_res = roadmap_orchestrator.chat_turn(req.student_id, req.message)
-    except Exception as e:
-        logger.error(f"Chat execution error: {e}")
-        chat_res = {
-            "inferred_intent": "general_guidance",
-            "response": f"I am your academic assistant. Regarding '{req.message}': please refer to your course syllabus and advisor.",
-            "proposal": None
-        }
+    except Exception:
+        logger.exception("Chat execution error for %s; using grounded deterministic fallback", req.student_id)
+        chat_res = _deterministic_chat_fallback(req.student_id, req.message)
 
     raw_response = chat_res.get("response", "")
     
@@ -461,10 +512,14 @@ def get_admin_status(db: Session = Depends(get_db)):
         db_healthy = False
         logger.error(f"DB count error: {e}")
 
+    from app.llm.client import llm_client
+    llm_status = llm_client.status()
     return {
         "db_healthy": db_healthy,
         "llm_configured": _is_llm_configured(),
-        "configured_llm_model": settings.LLM_MODEL,
+        "configured_llm_model": llm_client.model,
+        "llm": llm_status,
+        "last_call": llm_status.get("last_call", {}),
         "adminer_port": settings.ADMINER_PORT,
         "counts": counts
     }
