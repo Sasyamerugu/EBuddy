@@ -1,4 +1,4 @@
-from typing import Dict, Any, List, Iterable
+from typing import Dict, Any, List, Iterable, Optional
 from app.contracts.chat import ContextCard
 from app.llm.client import llm_client
 from app.llm import guardrails
@@ -11,17 +11,19 @@ class Answerer:
     it cannot introduce course codes that are not in the catalogue.
     """
 
-    def build_context(self, card: ContextCard, max_items: int = 10, question: str = "") -> str:
+    def build_context(self, card: ContextCard, max_items: int = 12, question: str = "",
+                      skill_names: Optional[Dict[str, str]] = None, extra_facts: Iterable[str] = ()) -> str:
         lines = [
             f"Programme: {card.programme_id} | Semester: {card.current_semester} | CGPA: {card.cgpa}",
             f"Goal: {card.goal_name} ({card.goal_id})",
         ]
-        skill_names: Dict[str, str] = {}
+        names: Dict[str, str] = dict(skill_names or {})
         try:
             from app.services.onboarding_service import onboarding_service
             from app.services.plan_service import plan_service
             planner = plan_service.planner
-            skill_names = planner.skill_names
+            if not names:
+                names = planner.skill_names
             st = onboarding_service.students.get(card.student_id)
             if st is not None:
                 re_eng = planner.rule_engine
@@ -122,17 +124,19 @@ class Answerer:
         except Exception:
             pass
 
-        current = [
-            it for it in card.current_plan_items
-            if it.get("semester_number") == card.current_semester or it.get("planning_status") in (None, "current")
-        ][:max_items]
+        current = self.current_items(card)[:max_items]
         if current:
-            lines.append("Current-semester plan items:")
+            credits = sum(float(it.get("credits") or 0) for it in current if it.get("item_type") == "course")
+            lines.append(f"Current-semester plan items (course credits this semester: {credits:g}):")
             for it in current:
-                label = it.get("course_id") or it.get("title") or it.get("item_type")
-                why = str((it.get("reason") or {}).get("why_this", ""))[:100]
-                cr = f" ({it.get('credits'):g} cr)" if it.get("item_type") == "course" and it.get("credits") else ""
-                lines.append(f"- [{it.get('item_type')}] {label} {it.get('title') or ''}{cr}: {why}")
+                label = " ".join(x for x in (it.get("course_id"), it.get("title")) if x) or it.get("item_type")
+                size = []
+                if it.get("credits"):
+                    size.append(f"{float(it['credits']):g} credits")
+                if it.get("estimated_hours"):
+                    size.append(f"about {float(it['estimated_hours']):g} h")
+                why = str((it.get("reason") or {}).get("why_this", ""))[:140]
+                lines.append(f"- [{it.get('item_type')}] {label}{' (' + ', '.join(size) + ')' if size else ''}: {why}")
         if card.skill_gaps:
             try:
                 from app.agents.conversation import conversation
@@ -144,25 +148,49 @@ class Answerer:
             low = sorted(rel, key=lambda g: float(g.get("estimated_level") or 0.0))[:6]
             high = sorted(rel, key=lambda g: -float(g.get("estimated_level") or 0.0))[:4]
             combined_sk = list({g.get("skill_id"): g for g in (low + high)}.values())
-            lines.append("Relevant skill levels: " + "; ".join(
-                f"{skill_names.get(g.get('skill_id', ''), g.get('skill_id', ''))}={float(g.get('estimated_level') or 0):.0f}/100"
+            lines.append("Relevant skill levels (out of 100): " + "; ".join(
+                f"{names.get(g.get('skill_id', ''), g.get('skill_id', ''))}={float(g.get('estimated_level') or 0):.0f}"
                 for g in combined_sk
             ))
+        lines.extend(f"Knowledge base: {fact}" for fact in extra_facts)
         if card.long_term_memory:
-            lines.append("Student memory:\n" + card.long_term_memory)
+            kept = [ln for ln in card.long_term_memory.splitlines() if not ln.startswith("Turn:")]
+            if kept:
+                lines.append(guardrails.wrap_untrusted("\n".join(kept), "REMEMBERED_ABOUT_STUDENT", limit=600))
         for f in card.verified_facts[:4]:
             lines.append(f"Fact: {f.get('fact')}: {f.get('value')}")
         for a in card.unverified_advisories[:3]:
-            lines.append(f"Not confirmed yet: {a.get('advisory')}: {a.get('value')}")
+            lines.append(f"Not confirmed yet: {a.get('advisory')}: {a.get('value', '')}")
         lines.append("Not confirmed yet: exact exam dates/timetables, tuition fees, future GATE/placement cut-offs.")
-        ctx = "\n".join(lines)
-        return ctx[:4400]
+        return "\n".join(lines)[:5600]
 
-    def answer(self, question: str, card: ContextCard, valid_course_ids: Iterable[str]) -> Dict[str, Any]:
+    @staticmethod
+    def current_items(card: ContextCard) -> List[Dict[str, Any]]:
+        cur = [it for it in card.current_plan_items if it.get("semester_number") == card.current_semester]
+        return cur or [it for it in card.current_plan_items if it.get("planning_status") in (None, "current")]
+
+    @staticmethod
+    def weakest_skills(card: ContextCard, limit: int) -> List[Dict[str, Any]]:
+        """Weakest assessed skills, preferring those the plan targets (an assessment can also cover other branches)."""
+        targeted = {s for it in card.current_plan_items for s in (it.get("reason") or {}).get("target_skills") or []}
+        gaps = [g for g in card.skill_gaps if g.get("skill_id") in targeted] or card.skill_gaps
+        return sorted(gaps, key=lambda g: float(g.get("estimated_level") or 0))[:limit]
+
+    @staticmethod
+    def build_history(history: Iterable[Dict[str, str]]) -> str:
+        turns = [f"Student: {t.get('student', '')}\nBuddy: {t.get('buddy', '')}" for t in history]
+        if not turns:
+            return ""
+        return guardrails.wrap_untrusted("\n".join(turns), "CONVERSATION_SO_FAR", limit=3000) + "\n\n"
+
+    def answer(self, question: str, card: ContextCard, valid_course_ids: Iterable[str],
+               history: Iterable[Dict[str, str]] = (), skill_names: Optional[Dict[str, str]] = None,
+               extra_facts: Iterable[str] = ()) -> Dict[str, Any]:
         prompt = (
-            "Answer Task.\nCONTEXT:\n" + self.build_context(card, question=question) + "\n\n"
-            + guardrails.wrap_untrusted(question, "STUDENT_QUESTION", limit=600)
-            + "\nAnswer using only the CONTEXT."
+            "Answer Task.\nCONTEXT:\n" + self.build_context(card, question=question, skill_names=skill_names, extra_facts=extra_facts) + "\n\n"
+            + self.build_history(history)
+            + guardrails.wrap_untrusted(question, "STUDENT_QUESTION", limit=1200)
+            + "\nAnswer this question, following your rules."
         )
         res = llm_client.generate(prompt, purpose="answerer", student_id=card.student_id)
         meta = res.get("_meta", {})

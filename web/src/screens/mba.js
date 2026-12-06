@@ -23,6 +23,12 @@ const field = (id, label, attrs = '') => `<label class="small" style="display:bl
 const area = (id, label, rows = 2) => `<label class="small" style="display:block;">${label}<textarea id="${id}" rows="${rows}" style="width:100%;margin-top:4px;"></textarea></label>`;
 const UNREVIEWED = 'Team-written study material, not yet reviewed.';
 const STEPS = [['today', '1. Where you stand'], ['exams', '2. Exams'], ['colleges', '3. Colleges'], ['prepare', '4. Prepare'], ['interview', '5. Interview']];
+const resourceCard = (r) => `<div class="card res-card${doneScope(`res:${r.url || r.title}`)}">
+  <div class="done-row"><strong class="done-title">${esc(r.title)}</strong>${doneBtn(`res:${r.url || r.title}`, r.title)}</div>
+  <div class="small muted">${esc(r.provider || 'provider not stated')}${r.type ? ` · ${esc(r.type)}` : ''}</div>
+  <div class="pill-row">${r.free ? badge('free', 'info') : ''}${checked(r)}${(r.exam_names || []).map((n) => `<span class="chip">${esc(n)}</span>`).join('')}</div>
+  <div class="vt-res-links">${link(r.url, 'Open resource')}</div>
+</div>`;
 
 export function renderMBA(container, state, navigate) {
   if (!state.studentId) { needStudent(container); return; }
@@ -137,9 +143,10 @@ export function renderMBA(container, state, navigate) {
         ${row('Length', e.total_minutes ? `${e.total_minutes} minutes, ${e.total_questions} questions` : '')}
         ${row('Marking', e.marking_scheme)}${row('Who can apply', e.eligibility)}${row('Attempts', e.attempts_rule)}${row('Score', e.score_scale)}
         ${e.sections.length ? more(e.sections.map((s) => `<div class="criterion"><span>${esc(s.section)}</span><span>${esc(s.questions)} questions${s.minutes ? `, ${esc(s.minutes)} min` : ''}</span></div>`).join(''), 'Sections') : ''}
-        <p class="small" style="margin-top:8px;">${link(e.source_url, 'Source for these facts')}${e.resources.map((r) => ` · ${link(r.url, r.title)}`).join('')}</p>
+        <p class="small" style="margin-top:8px;">${link(e.source_url, 'Source for these facts')}${e.resources.filter((r) => String(r.type || '').toLowerCase().startsWith('official')).map((r) => ` · ${link(r.url, r.title)}`).join('')} · <button type="button" class="link-btn small" data-go="prepare">Study resources →</button></p>
       </div>`;
     }).join('');
+    view.querySelectorAll('[data-go]').forEach((b) => b.addEventListener('click', () => open(b.dataset.go)));
   }
 
   // ---------------------------------------------------------------- 3. colleges
@@ -183,10 +190,18 @@ export function renderMBA(container, state, navigate) {
   // ---------------------------------------------------------------- 4. prepare
   async function prepare(view) {
     const diag = recall(diagKey);
-    const [plan, band] = await Promise.all([
+    const [plan, band, resData] = await Promise.all([
       call('/api/mba/plan', { student_id: sid, branch, current_cgpa: cgpa, backlogs, free_hours_per_week: hours, total_weeks: 16, verbal_gap: !!(diag && diag.verbal_gap) }),
-      call(`/api/mba/mocks/band/${encodeURIComponent(sid)}`)
+      call(`/api/mba/mocks/band/${encodeURIComponent(sid)}`),
+      call('/api/mba/resources').catch(() => ({ resources: [], categories: [], learning_methods: [], note: '' }))
     ]);
+    const allRes = resData.resources || [];
+    const cats = resData.categories || [];
+    const methods = resData.learning_methods || [];
+    const renderResGrid = (cat) => {
+      const list = cat === 'All' ? allRes : allRes.filter((r) => r.category === cat);
+      return list.length ? grid(list.map(resourceCard)) : empty('No resources in this category yet.');
+    };
     const week = (w, i) => {
       const key = `mbaweek:${w.week_number}`;
       const h = w.hours_budget;
@@ -200,6 +215,11 @@ export function renderMBA(container, state, navigate) {
       ${section('Aptitude check', `<div class="card"><p class="small">Up to 15 questions across QA, DILR and VARC. It finds your weakest section; it is not a percentile prediction.</p>
         <div id="d-area" style="margin-top:8px;"><button class="btn btn-primary" id="d-start">${diag ? 'Take it again' : 'Start the check'}</button>
         ${diag ? `<span class="small muted" style="margin-left:8px;">Last result: ${diag.verbal_gap ? 'verbal gap found' : 'no verbal gap'}</span>` : ''}</div></div>`)}
+      ${section('Study resources', allRes.length ? `<div class="filters" id="r-filters" style="margin-bottom:10px;">
+        <button type="button" class="btn btn-primary btn-sm" data-cat="All">All (${allRes.length})</button>
+        ${cats.map((c) => `<button type="button" class="btn btn-outline btn-sm" data-cat="${esc(c)}">${esc(c)} (${allRes.filter((r) => r.category === c).length})</button>`).join('')}
+      </div><div id="r-grid">${renderResGrid('All')}</div>${resData.note ? note(esc(resData.note)) : ''}` : empty('No MBA study resources loaded.'), 'QA, DILR, VARC, XAT Decision Making & WAT/PI')}
+      ${methods.length ? section('Study methods', more(grid(methods.map((m) => `<div class="card"><h4>${esc(m.name)}</h4><p class="small muted">${esc(m.when_to_use || '')}</p><p class="small">${esc(m.how || '')}</p></div>`)), `Show ${methods.length} study methods`)) : ''}
       ${section('Your next 16 weeks', `${plan.weekly_schedule.slice(0, 4).map(week).join('')}
         ${more(plan.weekly_schedule.slice(4).map((w) => week(w, 1)).join(''), `Weeks 5 to ${plan.weekly_schedule.length}`)}`,
         diag && diag.verbal_gap ? 'Extra verbal time, from your last check' : 'Study hours drop in mid-sem and end-sem weeks')}
@@ -207,6 +227,14 @@ export function renderMBA(container, state, navigate) {
         <div class="grid grid-3" style="margin-top:8px;">${field('m-name', 'Mock name')}${field('m-score', 'Raw score', 'type="number"')}${field('m-pct', 'Percentile', 'type="number" min="0" max="100" step="0.01"')}</div>
         <p class="filters" style="margin-top:12px;"><button class="btn btn-outline" id="m-save">Log mock</button></p></div>`)}
       ${note(`Practice questions and weekly goals: ${UNREVIEWED}`)}`;
+
+    view.querySelectorAll('#r-filters [data-cat]').forEach((b) => b.addEventListener('click', () => {
+      view.querySelectorAll('#r-filters [data-cat]').forEach((x) => {
+        x.classList.toggle('btn-primary', x === b);
+        x.classList.toggle('btn-outline', x !== b);
+      });
+      view.querySelector('#r-grid').innerHTML = renderResGrid(b.dataset.cat);
+    }));
 
     const box = view.querySelector('#d-area');
     const question = (data) => {
@@ -240,7 +268,11 @@ export function renderMBA(container, state, navigate) {
 
   // ---------------------------------------------------------------- 5. interview
   async function interview(view) {
-    const data = await call(`/api/mba/interview/topics?branch=${branch}`);
+    const [data, resData] = await Promise.all([
+      call(`/api/mba/interview/topics?branch=${branch}`),
+      call('/api/mba/resources').catch(() => ({ resources: [] }))
+    ]);
+    const watPiRes = (resData.resources || []).filter((r) => r.category === 'WAT & PI' || r.category === 'Decision Making & GK');
     const questions = (list, text = (q) => q.question) => (list || []).map((q) => `<div class="card${doneScope(`pi:${q.id}`)}" style="margin-bottom:8px;">
       <div class="done-row"><span class="done-title">${esc(text(q))}</span>${doneBtn(`pi:${q.id}`, 'Interview question')}</div>
       ${q.what_good_looks_like ? more(`<span class="small muted">${esc(q.what_good_looks_like)}</span>`, 'What a good answer does') : ''}</div>`).join('') || empty('None yet.');
@@ -251,7 +283,8 @@ export function renderMBA(container, state, navigate) {
       ${section('Check your profile', `<div class="card">${grid([area('p-projects', 'Projects (one per line)'), area('p-roles', 'Positions of responsibility (one per line)'), field('p-intern', 'Internship, if any'), field('p-weeks', 'Internship length in weeks', 'type="number" min="0"'), area('p-extra', 'Extracurriculars (one per line)'), field('p-work', 'Work-experience plan')])}
         <p class="filters" style="margin-top:8px;"><button class="btn btn-outline" id="p-go">Check my profile</button></p><div id="p-out"></div></div>`)}
       ${section('Questions to practise', `<h4>From your branch</h4>${questions(data.branch_questions)}<h4 style="margin-top:12px;">General</h4>${more(questions(data.general_questions), `Show ${(data.general_questions || []).length} questions`)}
-        <h4 style="margin-top:12px;">Writing topics</h4>${more(questions(data.wat_topics), `Show ${(data.wat_topics || []).length} topics`)}${note(UNREVIEWED)}`)}`;
+        <h4 style="margin-top:12px;">Writing topics</h4>${more(questions(data.wat_topics), `Show ${(data.wat_topics || []).length} topics`)}${note(UNREVIEWED)}`)}
+      ${watPiRes.length ? section('Reading & prep resources', grid(watPiRes.map(resourceCard)), 'Business fundamentals, policy GK & case studies') : ''}`;
     on(view, '#s-go', async () => {
       const text = view.querySelector('#s-text').value.trim();
       if (text.length < 10) throw new Error('Write a few sentences first.');

@@ -167,7 +167,7 @@ All settings come from environment variables; see [`.env.example`](.env.example)
 | `LLM_API_BASE` | empty | Optional custom endpoint |
 | `LLM_REASONING_EFFORT` | `none` | Reasoning effort for GPT-5 / reasoning models (`none`, `low`, `medium`, `high`); omit when empty |
 | `EMBEDDING_MODEL`, `EMBEDDING_DIMENSIONS` | `openai/text-embedding-3-small`, 768 | Embedding model for LiteLLM and its vector size |
-| `LLM_TIMEOUT_SECONDS`, `LLM_MAX_RETRIES` | 12, 2 | Per-call timeout and retries before the deterministic fallback |
+| `LLM_TIMEOUT_SECONDS`, `LLM_MAX_RETRIES` | 30, 2 | Per-call timeout and retries before the deterministic fallback |
 | `LLM_BREAKER_THRESHOLD`, `LLM_BREAKER_COOLDOWN_SECONDS` | 3, 60 | Circuit breaker |
 | `POSTGRES_DB`, `POSTGRES_USER`, `POSTGRES_PASSWORD`, `POSTGRES_HOST_PORT` | see file | Database container |
 | `DATABASE_URL`, `LOCAL_DATABASE_URL` | see file | Connection strings outside Compose |

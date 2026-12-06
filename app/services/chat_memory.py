@@ -9,6 +9,8 @@ What is remembered (all deterministic, no model involved):
   last_course   the course code the conversation was last about, so "what are its prerequisites?" works
   pending       an open question the buddy asked (e.g. which goal a vague goal change means)
   topics        short labels of what was discussed, newest last
+  history       the last few questions and answers (shortened), so the model can follow the conversation
+  noticed       which one-off notices were already shown, and in which session
   recent        the old-style rolling turn briefs (kept so earlier behaviour and tests still hold)
 """
 import json
@@ -20,6 +22,9 @@ TAG = "EBUDDY_MEMORY_V2 "
 MAX_TOPICS = 8
 MAX_RECENT = 4
 MAX_QUESTIONS = 8
+MAX_HISTORY = 4           # exchanges replayed to the model
+HISTORY_QUESTION_CHARS = 200
+HISTORY_ANSWER_CHARS = 450
 
 _COURSE_CODE = re.compile(r"\b[A-Z]{2}\d[A-Z]\d{3}(?:_[A-Z]+)?\b")
 
@@ -62,6 +67,8 @@ class StudentMemory:
         self.topics: List[str] = list(d.get("topics") or [])
         self.recent: List[str] = list(d.get("recent") or [])
         self.questions: List[str] = list(d.get("questions") or [])
+        self.history: List[Dict[str, str]] = list(d.get("history") or [])
+        self.noticed: Dict[str, int] = dict(d.get("noticed") or {})
         self.turns: int = int(d.get("turns") or 0)
         self.sessions: int = int(d.get("sessions") or 0)
         self.updated_at: Optional[str] = d.get("updated_at")
@@ -85,6 +92,7 @@ class StudentMemory:
             "preferences": self.preferences, "last_course": self.last_course, "pending": self.pending,
             "topics": self.topics[-MAX_TOPICS:], "recent": self.recent[-MAX_RECENT:],
             "questions": self.questions[-MAX_QUESTIONS:], "turns": self.turns,
+            "history": self.history[-MAX_HISTORY:], "noticed": self.noticed,
             "sessions": self.sessions, "updated_at": self.updated_at, "legacy": self.legacy[-400:],
         }, ensure_ascii=False)
 
@@ -140,6 +148,10 @@ class StudentMemory:
         if clean_msg and not is_recall_cmd:
             self.questions.append(clean_msg[:160])
             self.questions = self.questions[-MAX_QUESTIONS:]
+        if intent != "off_topic":  # refused messages are never replayed to the model
+            self.history.append({"student": (message or "")[:HISTORY_QUESTION_CHARS],
+                                 "buddy": (response or "")[:HISTORY_ANSWER_CHARS]})
+            self.history = self.history[-MAX_HISTORY:]
         self.turns += 1
         self.updated_at = _now()
         codes = _COURSE_CODE.findall((message or "").upper())
@@ -194,6 +206,7 @@ class StudentMemory:
     def forget_preferences(self) -> int:
         n = len(self.preferences)
         self.preferences = {}
+        self.history = []  # the replayed conversation may repeat what was just forgotten
         return n
 
 

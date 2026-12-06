@@ -1,6 +1,7 @@
 import { api } from '../api/client.js';
 import { esc, needStudent, pageHeader, proposalLabel, proposalWhy, renderMarkdown } from '../ui.js';
 import { buddy } from '../buddy.js';
+import { renderMarkdown } from '../markdown.js';
 
 const SUGGESTIONS = [
   ['Explain', 'Why is the first course of this semester on my roadmap?'],

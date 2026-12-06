@@ -5,3 +5,25 @@ MBA-R03,XAT official website,https://xatonline.in,XLRI,Official site,MBA-EX-XAT,
 MBA-R04,XAT 2027 bulletin (has links to past papers),https://xatonline.in/assets/pdf/xat-bulletin-2027.pdf,XLRI,Official bulletin,MBA-EX-XAT,TRUE
 MBA-R05,SNAP official website,https://www.snaptest.org,Symbiosis,Official site,MBA-EX-SNAP,TRUE
 MBA-R06,Statistics and Probability,https://www.khanacademy.org/math/statistics-probability,Khan Academy,Video course,MBA-EX-CAT;MBA-EX-GMAT,TRUE
+MBA-R07,CAT 2026 official media release (pattern and candidates),https://cdn.digialm.com/per/g06/pub/32842/EForms/image/CAT2026/CAT_2026_Media_Release_30-Nov-2026.pdf,IIMs,Official release,MBA-EX-CAT,TRUE
+MBA-R08,SNAP official exam syllabus,https://www.snaptest.org/snap-exam-syllabus,Symbiosis,Official syllabus,MBA-EX-SNAP,TRUE
+MBA-R09,GMAT official website,https://www.mba.com,GMAC,Official site,MBA-EX-GMAT,TRUE
+MBA-R10,GMAT Focus score scale,https://www.mba.com/exams-and-exam-prep/gmat-exam/gmat-focus-evolving-score-scale/amp,GMAC,Official guide,MBA-EX-GMAT,TRUE
+MBA-R11,"NCERT Mathematics textbooks, Classes 6-10 (Arithmetic & Geometry base)",https://ncert.nic.in/textbook.php,NCERT,QA · Textbook,MBA-EX-CAT;MBA-EX-XAT;MBA-EX-SNAP,TRUE
+MBA-R12,"Arithmetic (percentages, ratios, rates and number properties)",https://www.khanacademy.org/math/arithmetic,Khan Academy,QA · Video course,MBA-EX-CAT;MBA-EX-XAT;MBA-EX-SNAP;MBA-EX-GMAT,TRUE
+MBA-R13,"Algebra (equations, inequalities, functions and progressions)",https://www.khanacademy.org/math/algebra,Khan Academy,QA · Video course,MBA-EX-CAT;MBA-EX-XAT;MBA-EX-SNAP;MBA-EX-GMAT,TRUE
+MBA-R14,"Geometry and mensuration (triangles, circles and coordinate geometry)",https://www.khanacademy.org/math/geometry,Khan Academy,QA · Video course,MBA-EX-CAT;MBA-EX-XAT;MBA-EX-SNAP,TRUE
+MBA-R15,"Counting, permutations, combinations and sets (Precalculus)",https://www.khanacademy.org/math/precalculus,Khan Academy,QA · Video course,MBA-EX-CAT;MBA-EX-XAT;MBA-EX-GMAT,TRUE
+MBA-R16,"OpenIntro Statistics (distributions, charts and inference)",https://www.openintro.org/book/os/,OpenIntro,DILR · Textbook,MBA-EX-CAT;MBA-EX-XAT;MBA-EX-GMAT,TRUE
+MBA-R17,"Probability and Statistics – Prof. S. Kumar, IIT Kharagpur",https://www.youtube.com/playlist?list=PLbMVogVj5nJQrzbAweTVvnH6-vG5A4aN5,NPTEL,QA & DILR · Lectures,MBA-EX-CAT;MBA-EX-GMAT,TRUE
+MBA-R18,Grammar and usage foundations (sentence correction & syntax),https://www.khanacademy.org/humanities/grammar,Khan Academy,VARC · Video course,MBA-EX-CAT;MBA-EX-XAT;MBA-EX-SNAP;MBA-EX-GMAT,TRUE
+MBA-R19,Aeon Essays (daily long-form reading comprehension practice),https://aeon.co/essays,Aeon,VARC · Reading,MBA-EX-CAT;MBA-EX-XAT;MBA-EX-GMAT,TRUE
+MBA-R20,Stanford Encyclopedia of Philosophy (dense argument & inference reading),https://plato.stanford.edu/,Stanford University,VARC · Reading,MBA-EX-CAT;MBA-EX-XAT;MBA-EX-GMAT,TRUE
+MBA-R21,Moral Thinking: An Introduction to Values and Ethics – IIT Kanpur,https://onlinecourses.nptel.ac.in/noc23_hs89/preview,NPTEL / IIT Kanpur,Decision Making · Course,MBA-EX-XAT;MBA-EX-SNAP,TRUE
+MBA-R22,Economic Survey and Union Budget documents (economy & policy GK),https://www.indiabudget.gov.in/,Ministry of Finance,GK & WAT · Portal,MBA-EX-XAT;MBA-EX-CAT,TRUE
+MBA-R23,PRS Legislative Research bill and policy summaries,https://prsindia.org/,PRS Legislative Research,GK & WAT · Portal,MBA-EX-XAT;MBA-EX-CAT,TRUE
+MBA-R24,Press Information Bureau policy releases,https://pib.gov.in/,Government of India,GK & WAT · Portal,MBA-EX-XAT,TRUE
+MBA-R25,Business Fundamentals for Entrepreneurs (Operations) – IIT Bombay,https://onlinecourses.nptel.ac.in/noc24_mg67/preview,NPTEL / IIT Bombay,WAT & PI · Course,MBA-EX-CAT;MBA-EX-XAT,TRUE
+MBA-R26,Indian Economy: Some Contemporary Perspectives – IIT Kanpur,https://onlinecourses.nptel.ac.in/noc25_ec04/preview,NPTEL / IIT Kanpur,WAT & PI · Course,MBA-EX-CAT;MBA-EX-XAT,TRUE
+MBA-R27,Case Study Library & Business Teardowns,https://www.theproductfolks.com/product-management-case-studies,The Product Folks,WAT & PI · Case studies,MBA-EX-CAT;MBA-EX-XAT,TRUE
+MBA-R28,"Y Combinator Startup Library (unit economics, GTM and business metrics)",https://www.ycombinator.com/library,Y Combinator,WAT & PI · Reading,MBA-EX-CAT;MBA-EX-XAT;MBA-EX-GMAT,TRUE

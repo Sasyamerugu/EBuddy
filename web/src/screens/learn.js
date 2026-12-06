@@ -260,13 +260,15 @@ function trackSection(t, quizzes, videoTests = []) {
     ])}</div>`, 'current phase first');
 }
 
+const PERSONA_TITLE = { student_startup: 'Startup roadmap', core_to_mba: 'Core to MBA roadmap', btech_upsc: 'UPSC roadmap' };
 function personaSection(ps) {
-  return section(ps.persona_id === 'student_startup' ? 'Startup roadmap' : 'UPSC roadmap', `
+  const title = PERSONA_TITLE[ps.persona_id] || 'Career roadmap';
+  return section(title, `
     ${ps.advisories.map((a) => `<div class="alert alert-info">${esc(a)}</div>`).join('')}
     ${tabs('persona', [
       { id: 'ms', label: `Milestones (${ps.milestones.length})`, html: `<table class="table"><tbody>${ps.milestones.map((m) => `<tr class="${doneScope(`ms:${m.title}`)}"><td style="white-space:nowrap;"><span class="chip">Sem ${m.semester_target}</span></td><td><div class="done-row"><strong class="done-title">${esc(m.title)}</strong>${doneBtn(`ms:${m.title}`, m.title)}</div>${more(`<span class="small muted">${esc(m.description)}</span>`, 'Details')}</td></tr>`).join('')}</tbody></table>` },
-      { id: 'res', label: `Resources (${ps.resources.length})`, html: `<div class="grid-2">${ps.resources.map((r) => `<div class="card res-card${doneScope(`res:${r.url || r.title}`)}"><div class="done-row"><strong class="done-title">${esc(r.title)}</strong>${doneBtn(`res:${r.url || r.title}`, r.title)}</div> <div>${r.verified ? badge('verified', 'success') : badge('not confirmed yet', 'warning')}</div>
-          <div class="small muted">${esc(r.provider || '')} · ${skill(r.target_skill)}</div><div>${r.verified ? link(r.url, 'Open') : ''}</div><div class="small">${esc(r.note || '')}</div></div>`).join('')}</div>` },
+      { id: 'res', label: `Resources (${ps.resources.length})`, html: `<div class="grid-2">${ps.resources.map((r) => `<div class="card res-card${doneScope(`res:${r.url || r.title}`)}"><div class="done-row"><strong class="done-title">${esc(r.title)}</strong>${doneBtn(`res:${r.url || r.title}`, r.title)}</div> <div>${r.verified ? badge('verified', 'success') : badge(ps.persona_id === 'core_to_mba' ? 'not yet checked' : 'not confirmed yet', 'warning')}${r.free ? ` ${badge('free', 'info')}` : ''}</div>
+          <div class="small muted">${esc(r.provider || '')} · ${skill(r.target_skill)}</div><div>${(r.verified || r.show_unverified_link) && r.url ? link(r.url, 'Open') : ''}</div><div class="small">${esc(r.note || '')}</div></div>`).join('')}</div>` },
       ...(ps.incubation_and_club_pointers.length ? [{ id: 'inc', label: 'Institute pointers', html: `<div class="grid-2">${ps.incubation_and_club_pointers.map((r) => `<div class="card"><strong>${esc(r.title)}</strong><div class="small muted">${esc(r.provider)}</div><div>${link(r.url, 'Open official page')}</div><div class="small">${esc(r.note || '')}</div></div>`).join('')}</div>` }] : [])
     ])}`);
 }
@@ -315,7 +317,7 @@ export function renderLearn(container, state) {
         ${wsPart('academic', 'Books', booksSection(bk))}
         ${wsPart('career', 'Your goal', goalIntro(d))}
         ${d.track ? wsPart('career', `${d.track.track_name} track`, trackSection(d.track, quizzes, videoTests)) : ''}
-        ${d.persona ? wsPart('career', d.persona.persona_id === 'student_startup' ? 'Startup roadmap' : 'UPSC roadmap', personaSection(d.persona)) : ''}
+        ${d.persona ? wsPart('career', PERSONA_TITLE[d.persona.persona_id] || 'Career roadmap', personaSection(d.persona)) : ''}
         ${(d.goal_skill_resources || []).length ? wsPart('career', 'Goal skills', goalSkillSection(d)) : ''}`;
 
       wireTabs(body);
