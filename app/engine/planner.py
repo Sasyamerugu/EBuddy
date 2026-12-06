@@ -34,6 +34,7 @@ from app.engine.skill_state import reliability_tier_for, TIER_WEIGHTS
 from app.kb.repositories import ResourceRepo
 from app.kb.track_repo import TrackRepo
 from app.config import (
+    PULL_FORWARD_BATCH_CAP_MULTIPLIER,
     PULL_FORWARD_DEFAULT_ITEM_HOURS,
     WEEKLY_FLOW_DAYS_PER_WEEK,
     WEEKLY_FLOW_TODAY_ENV,
@@ -1476,6 +1477,7 @@ class Planner(IPlanner):
         pf_enabled = is_pull_forward_enabled(tid)
         blocked_by_revision = (rev_step is not None)
         prev_assignments: Dict[str, int] = dict(prev_wp.get("week_assignments") or {})
+        orig_assignments: Dict[str, int] = dict(prev_wp.get("original_week_assignments") or prev_assignments)
         prev_pulled_keys: Set[str] = set((prev_wp.get("pull_forward") or {}).get("pulled_step_keys") or [])
         prev_carried_keys: Set[str] = set((prev_wp.get("carry_over") or {}).get("carried_step_keys") or [])
 
@@ -1486,10 +1488,13 @@ class Planner(IPlanner):
 
         if not prev_assignments:
             assignments = _pack_weeks(ordered_res, current_week_idx, week_cap)
+            orig_assignments = dict(assignments)
         elif blocked_by_revision:
             max_prev_w = max(prev_assignments.values(), default=current_week_idx)
             for it_r in ordered_res:
                 assignments[it_r["step_key"]] = prev_assignments.get(it_r["step_key"], max_prev_w + 1)
+                if it_r["step_key"] not in orig_assignments:
+                    orig_assignments[it_r["step_key"]] = assignments[it_r["step_key"]]
             pulled_keys = {k for k in prev_pulled_keys if assignments.get(k) == current_week_idx}
             carried_over_keys = {k for k in prev_carried_keys if assignments.get(k) == current_week_idx}
         else:
@@ -1497,19 +1502,20 @@ class Planner(IPlanner):
             max_prev_w = max(prev_assignments.values(), default=current_week_idx)
             for it_r in ordered_res:
                 assignments[it_r["step_key"]] = prev_assignments.get(it_r["step_key"], max_prev_w + 1)
+                if it_r["step_key"] not in orig_assignments:
+                    orig_assignments[it_r["step_key"]] = assignments[it_r["step_key"]]
 
-            # 2. Reversibility: if non-pulled items of current_week are not all done, return unmarked pulled items to next week
+            # 2. Reversibility: if non-pulled items of current_week are not all done, return unmarked pulled items to original week
             non_pulled_cur = [
                 x for x in ordered_res
                 if assignments.get(x["step_key"]) == current_week_idx and x["step_key"] not in prev_pulled_keys and not x["on_hold"]
             ]
             cur_base_done = bool(non_pulled_cur) and all(x["done"] for x in non_pulled_cur)
-            returned_any = False
             if (not cur_base_done or not pf_enabled) and prev_pulled_keys:
                 for x in ordered_res:
                     if x["step_key"] in prev_pulled_keys and not x["done"]:
-                        assignments[x["step_key"]] = current_week_idx + 1
-                        returned_any = True
+                        orig_w = orig_assignments.get(x["step_key"], current_week_idx + 1)
+                        assignments[x["step_key"]] = max(current_week_idx + 1, orig_w)
 
             # 3. Carry-over: unfinished items in past weeks (< current_week_idx) move to current_week_idx ahead of others
             carried_now = [
@@ -1525,38 +1531,39 @@ class Planner(IPlanner):
                 ]
                 packed = _pack_weeks(repack_seq, current_week_idx, week_cap)
                 assignments.update(packed)
+                orig_assignments.update(packed)
             else:
                 carried_over_keys = {k for k in prev_carried_keys if assignments.get(k) == current_week_idx}
-                if returned_any:
-                    future_seq = [
-                        x for x in ordered_res
-                        if not x["done"] and assignments.get(x["step_key"], current_week_idx) >= current_week_idx + 1
-                    ]
-                    assignments.update(_pack_weeks(future_seq, current_week_idx + 1, week_cap))
 
-        # 4. Pull-forward: when all items in current_week are done and time_left > 0
+        # 4. Repeated batch pull-forward: whenever every item in current_week (base + pulled) is done and days_left > 0
         this_week_all = [x for x in ordered_res if assignments.get(x["step_key"]) == current_week_idx and not x["on_hold"]]
         kept_pulled = [x for x in this_week_all if x["step_key"] in prev_pulled_keys] if (pf_enabled and not blocked_by_revision) else []
         week1_finished = bool(this_week_all) and all(x["done"] for x in this_week_all)
         pulled_items: List[Dict[str, Any]] = list(kept_pulled)
-        if pf_enabled and not blocked_by_revision:
-            if week1_finished and days_left > 0 and time_left > 0:
+        batch_cap = week_cap * PULL_FORWARD_BATCH_CAP_MULTIPLIER
+        if pf_enabled and not blocked_by_revision and days_left > 0:
+            while True:
+                cur_items = [x for x in ordered_res if assignments.get(x["step_key"]) == current_week_idx and not x["on_hold"]]
+                if not cur_items or not all(x["done"] for x in cur_items):
+                    break
                 future_unfinished = [
                     x for x in ordered_res
-                    if assignments.get(x["step_key"]) == current_week_idx + 1 and not x["done"] and not x["on_hold"]
+                    if assignments.get(x["step_key"], 0) > current_week_idx and not x["done"] and not x["on_hold"]
                 ]
-                pf_hrs = sum(x["est_hours"] for x in kept_pulled)
-                newly_pulled = []
+                if not future_unfinished:
+                    break
+                batch_hrs = 0.0
+                batch: List[Dict[str, Any]] = []
                 for idx_f, cand in enumerate(future_unfinished):
-                    if (idx_f == 0 and not kept_pulled) or pf_hrs + cand["est_hours"] <= time_left + 1e-9:
-                        newly_pulled.append(cand)
-                        pf_hrs += cand["est_hours"]
+                    if idx_f == 0 or batch_hrs + cand["est_hours"] <= batch_cap + 1e-9:
+                        batch.append(cand)
+                        batch_hrs += cand["est_hours"]
                     else:
                         break
-                for px in newly_pulled:
+                for px in batch:
                     assignments[px["step_key"]] = current_week_idx
-                pulled_items.extend(newly_pulled)
-            pulled_keys = {px["step_key"] for px in pulled_items}
+                pulled_items.extend(batch)
+        pulled_keys = {px["step_key"] for px in pulled_items}
 
         this_week_items = [x for x in ordered_res if assignments.get(x["step_key"]) == current_week_idx and not x["on_hold"]]
         base_hours = round(sum(x["est_hours"] for x in this_week_items if x["step_key"] not in pulled_keys), 1)
@@ -1636,6 +1643,7 @@ class Planner(IPlanner):
             "week_cap_hours": week_cap,
             "base_hours": base_hours,
             "week_assignments": assignments,
+            "original_week_assignments": orig_assignments,
             "plan_end_date": plan_end_date.isoformat(),
             "target_date": target_date_d.isoformat() if target_date_d else None,
             "target_date_note": target_date_note,

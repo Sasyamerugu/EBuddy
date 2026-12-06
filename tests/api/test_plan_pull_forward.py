@@ -48,11 +48,11 @@ def pf_client():
 def test_pull_forward_lifecycle_all_tracks(pf_client, monkeypatch, track_id, goal_id):
     monkeypatch.setenv("EBUDDY_TODAY", "2026-12-06")
     client, s1, s2 = pf_client
-    client.post(f"/api/v2/students/{s1}/select", json={"goal_id": goal_id})
-    client.post(f"/api/v2/students/{s2}/select", json={"goal_id": goal_id})
     # Ensure enough weekly hours for >= 2 items per week
     client.post(f"/api/v2/students/{s1}/weekly-hours", json={"weekly_hours": 24})
     client.post(f"/api/v2/students/{s2}/weekly-hours", json={"weekly_hours": 24})
+    client.post(f"/api/v2/students/{s1}/select", json={"goal_id": goal_id})
+    client.post(f"/api/v2/students/{s2}/select", json={"goal_id": goal_id})
 
     plan0 = client.get(f"/api/v2/students/{s1}/plan").json()
     assert plan0["validation"]["passed"] is True
@@ -344,6 +344,74 @@ def test_weekly_flow_target_date_note_and_env_override(pf_client, monkeypatch):
     plan_service.create_or_update_plan(s1, trigger="manual_regen")
     wp_real = client.get(f"/api/v2/students/{s1}/plan").json()["horizon"]["track"]["weekly_plan"]
     assert wp_real["as_of_date"] != "2026-12-06" or wp["as_of_date"] == "2026-12-06"
+
+
+@pytest.mark.parametrize("track_id,goal_id", [("sde", "GOAL_TRACK_SDE"), ("upsc", "GOAL_UPSC_CSE")])
+def test_repeated_batch_pull_forward_until_track_ends_and_unmark(pf_client, monkeypatch, track_id, goal_id):
+    monkeypatch.setenv("EBUDDY_TODAY", "2026-12-06")
+    client, s1, s2 = pf_client
+
+    # Student 1: mark base -> batch 1 -> batch 2 -> ... until track ends
+    client.post(f"/api/v2/students/{s1}/select", json={"goal_id": goal_id})
+    client.post(f"/api/v2/students/{s1}/weekly-hours", json={"weekly_hours": 24})
+    wp = client.get(f"/api/v2/students/{s1}/plan").json()["horizon"]["track"]["weekly_plan"]
+    assert wp["days_left"] > 0
+
+    batches = 0
+    seen_done = set()
+    while True:
+        undone = [x for x in wp["this_week"] if not x["done"]]
+        if not undone:
+            break
+        for x in undone:
+            client.post(f"/api/v2/students/{s1}/resources/{x['resource_id']}/done", json={"done": True, "track_id": track_id})
+            seen_done.add(x["resource_id"])
+        wp = client.get(f"/api/v2/students/{s1}/plan").json()["horizon"]["track"]["weekly_plan"]
+        batches += 1
+        if not wp["next_week"] and all(x["done"] for x in wp["this_week"]):
+            break
+    assert batches >= 3
+    assert wp["next_week"] == []
+    assert all(x["done"] for x in wp["this_week"])
+
+    # Idempotent at track end
+    plan_service.create_or_update_plan(s1, trigger="manual_regen")
+    wp_end_idem = client.get(f"/api/v2/students/{s1}/plan").json()["horizon"]["track"]["weekly_plan"]
+    assert [x["resource_id"] for x in wp_end_idem["this_week"]] == [x["resource_id"] for x in wp["this_week"]]
+
+    # Student 2: batch 1 + batch 2, mark one item of batch 2 done, then unmark a base item ->
+    # only not-done pulled items return to original weeks; done pulled items stay.
+    client.post(f"/api/v2/students/{s2}/select", json={"goal_id": goal_id})
+    client.post(f"/api/v2/students/{s2}/weekly-hours", json={"weekly_hours": 24})
+    wp2_0 = client.get(f"/api/v2/students/{s2}/plan").json()["horizon"]["track"]["weekly_plan"]
+    base_rids = [x["resource_id"] for x in wp2_0["this_week"]]
+    for rid in base_rids:
+        client.post(f"/api/v2/students/{s2}/resources/{rid}/done", json={"done": True, "track_id": track_id})
+    wp2_b1 = client.get(f"/api/v2/students/{s2}/plan").json()["horizon"]["track"]["weekly_plan"]
+    b1_rids = list(wp2_b1["pull_forward"]["pulled_resource_ids"])
+    assert len(b1_rids) >= 1
+    for rid in b1_rids:
+        client.post(f"/api/v2/students/{s2}/resources/{rid}/done", json={"done": True, "track_id": track_id})
+    wp2_b2 = client.get(f"/api/v2/students/{s2}/plan").json()["horizon"]["track"]["weekly_plan"]
+    b2_only = [rid for rid in wp2_b2["pull_forward"]["pulled_resource_ids"] if rid not in b1_rids]
+    assert len(b2_only) >= 1
+
+    # Unmark first base item while b2_only are not done (and b1_rids ARE done)
+    client.post(f"/api/v2/students/{s2}/resources/{base_rids[0]}/done", json={"done": False, "track_id": track_id})
+    wp2_un = client.get(f"/api/v2/students/{s2}/plan").json()["horizon"]["track"]["weekly_plan"]
+    tw2_rids = {x["resource_id"] for x in wp2_un["this_week"]}
+    for rid in b1_rids:
+        assert rid in tw2_rids
+    for rid in b2_only:
+        assert rid not in tw2_rids
+        assert wp2_un["week_assignments"][f"{wp2_b2['this_week'][-1]['phase_id']}:{wp2_b2['this_week'][-1]['step_number']}"] >= 1
+
+    # days_left == 0 -> no pull
+    monkeypatch.setenv("EBUDDY_TODAY", "2026-12-12")
+    client.post(f"/api/v2/students/{s2}/resources/{base_rids[0]}/done", json={"done": True, "track_id": track_id})
+    wp2_d0 = client.get(f"/api/v2/students/{s2}/plan").json()["horizon"]["track"]["weekly_plan"]
+    assert wp2_d0["days_left"] == 0
+    assert all(rid not in {x["resource_id"] for x in wp2_d0["this_week"]} for rid in b2_only)
 
 
 def test_migration_006_down_and_up_idempotent():
