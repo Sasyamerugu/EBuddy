@@ -1,0 +1,5 @@
+phase_id,phase_order,phase_name,objective,outcome,est_hours,hours_basis
+HS_EE-PH1,1,Circuits & Network Foundations,"Master DC circuits, AC three-phase systems, and network theorems.",Complete HS_EE Steps 1-3 and pass step MCQ checkpoints.,18.0,design_default
+HS_EE-PH2,2,Electromagnetics & Electrical Machines,"Build depth in electromagnetic fields, transformers, DC machines, and AC machines.",Complete HS_EE Steps 4-7 and pass step MCQ checkpoints.,24.0,design_default
+HS_EE-PH3,3,"Electronics, Signals & Control","Cover analog/digital electronics, signals and systems, and control systems.",Complete HS_EE Steps 8-11 and pass step MCQ checkpoints.,24.0,design_default
+HS_EE-PH4,4,"Power Systems, Power Electronics & Measurements","Master power systems, power electronics and drives, and instrumentation.",Complete HS_EE Steps 12-14 and pass step MCQ checkpoints.,18.0,design_default

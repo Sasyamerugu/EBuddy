@@ -1,0 +1,15 @@
+skill_id,step_number,phase_id,skill_name
+HS_EE-S01,1,HS_EE-PH1,Basic electrical and DC circuits
+HS_EE-S02,2,HS_EE-PH1,AC circuits and three-phase systems
+HS_EE-S03,3,HS_EE-PH1,Network theory and theorems
+HS_EE-S04,4,HS_EE-PH2,Electromagnetic fields
+HS_EE-S05,5,HS_EE-PH2,Transformers
+HS_EE-S06,6,HS_EE-PH2,DC machines
+HS_EE-S07,7,HS_EE-PH2,Induction and synchronous machines
+HS_EE-S08,8,HS_EE-PH3,Analog electronics
+HS_EE-S09,9,HS_EE-PH3,Digital electronics
+HS_EE-S10,10,HS_EE-PH3,Signals and systems
+HS_EE-S11,11,HS_EE-PH3,Control systems
+HS_EE-S12,12,HS_EE-PH4,Power systems
+HS_EE-S13,13,HS_EE-PH4,Power electronics and drives
+HS_EE-S14,14,HS_EE-PH4,Measurements and instrumentation

@@ -1,0 +1,15 @@
+phase_id,step_number,topic_skill,checkpoint_type,checkpoint_text,passing_criteria_summary
+HS_EE-PH1,1,Basic electrical and DC circuits,STEP_MCQ_QUIZ,Solve mixed series-parallel networks and power questions without notes.,>= 70% on step MCQ quiz
+HS_EE-PH1,2,AC circuits and three-phase systems,STEP_MCQ_QUIZ,"Compute power factor, line/phase quantities and resonance for RLC circuits.",>= 70% on step MCQ quiz
+HS_EE-PH1,3,Network theory and theorems,STEP_MCQ_QUIZ,Apply each theorem to a circuit and match the answers.,>= 70% on step MCQ quiz
+HS_EE-PH2,4,Electromagnetic fields,STEP_MCQ_QUIZ,State and apply the four Maxwell equations to simple geometries.,>= 70% on step MCQ quiz
+HS_EE-PH2,5,Transformers,STEP_MCQ_QUIZ,Find efficiency and regulation from test data.,>= 70% on step MCQ quiz
+HS_EE-PH2,6,DC machines,STEP_MCQ_QUIZ,Choose a DC motor and speed-control method for a given load.,>= 70% on step MCQ quiz
+HS_EE-PH2,7,Induction and synchronous machines,STEP_MCQ_QUIZ,"Compute slip, torque and efficiency of an induction motor.",>= 70% on step MCQ quiz
+HS_EE-PH3,8,Analog electronics,STEP_MCQ_QUIZ,Design simple op-amp amplifiers and rectifier circuits.,>= 70% on step MCQ quiz
+HS_EE-PH3,9,Digital electronics,STEP_MCQ_QUIZ,Design a counter and a combinational circuit from a truth table.,>= 70% on step MCQ quiz
+HS_EE-PH3,10,Signals and systems,STEP_MCQ_QUIZ,Compute convolution and Fourier transforms by hand.,>= 70% on step MCQ quiz
+HS_EE-PH3,11,Control systems,STEP_MCQ_QUIZ,Judge stability and sketch root locus and Bode plots.,>= 70% on step MCQ quiz
+HS_EE-PH4,12,Power systems,STEP_MCQ_QUIZ,Compute per-unit values and a symmetrical fault current.,>= 70% on step MCQ quiz
+HS_EE-PH4,13,Power electronics and drives,STEP_MCQ_QUIZ,Design buck/boost converters and compute rectifier outputs.,>= 70% on step MCQ quiz
+HS_EE-PH4,14,Measurements and instrumentation,STEP_MCQ_QUIZ,Extend meter ranges and compute bridge balance and errors.,>= 70% on step MCQ quiz
